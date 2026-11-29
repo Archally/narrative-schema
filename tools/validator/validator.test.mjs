@@ -651,3 +651,181 @@ test('validates storyworld and audience assumptions in strict and compat modes',
     assert.ok(compat.findings.some((f) => f.code === m.code && f.severity === 'error'), `${m.name} expected ${m.code}`);
   }
 });
+
+/** @param {import('node:test').TestContext} context
+ * @param {Record<string, unknown>[]} onSlide
+ * @param {{ language?: string, film?: boolean }} [options]
+ */
+function validateSlideWords(context, onSlide, options = {}) {
+  const dir = createMinimalModel(context);
+  editYaml(dir, 'narrative.yaml', (doc) => {
+    const planes = /** @type {any} */ (doc.planes);
+    planes.delivery.scripts = ['delivery/script.pl-PL.yaml'];
+  });
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    const scenes = /** @type {any[]} */ (doc.scenes);
+    scenes[0].slide_hooks = { suggested_slides: [
+      { id: 'SL001', kind: 'concept', title: 'One' },
+      { id: 'SL002', kind: 'concept', title: 'Two' },
+    ] };
+  });
+  editYaml(dir, 'delivery/variants.yaml', (doc) => {
+    const [variant] = /** @type {any[]} */ (doc.variants);
+    variant.language = options.language ?? 'pl-PL';
+    if (options.film) variant.film = { voice: { source: 'none' } };
+  });
+  put(dir, 'delivery/script.pl-PL.yaml', YAML.stringify({
+    version: '1.0.0', generation: { status: 'draft' }, voice: { language: 'pl-PL' },
+    script: { scenes: [], title: 'Tytuł', on_slide: onSlide },
+  }));
+  return validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR }).findings;
+}
+
+test('slide words report missing and wrong-kind references for both target fields', (context) => {
+  const findings = validateSlideWords(context, [
+    { slide_ref: 'SL999', title: 'Missing slide' },
+    { slide_ref: 'SC001', title: 'Wrong slide kind' },
+    { scene_ref: 'SC999', title: 'Missing scene' },
+    { scene_ref: 'SL001', title: 'Wrong scene kind' },
+  ]);
+  assert.deepEqual(
+    findings.filter((finding) => finding.layer === 'reference').map(({ code, path }) => [code, path]),
+    [
+      ['missing_reference', 'script.on_slide[0].slide_ref'],
+      ['invalid_reference_kind', 'script.on_slide[1].slide_ref'],
+      ['missing_reference', 'script.on_slide[2].scene_ref'],
+      ['invalid_reference_kind', 'script.on_slide[3].scene_ref'],
+    ],
+  );
+});
+
+test('a script can word a slide or a default scene slide once per target', (context) => {
+  const slide = { slide_ref: 'SL001', title: 'Jeden' };
+  const scene = { scene_ref: 'SC002', title: 'Wniosek' };
+  const findings = validateSlideWords(context, [slide, scene, slide, scene]);
+  assert.deepEqual(findings.filter((finding) => finding.code === 'script_duplicate_slide_words')
+    .map(({ path, severity }) => [path, severity]), [
+    ['script.on_slide[2].slide_ref', 'error'], ['script.on_slide[3].scene_ref', 'error'],
+  ]);
+});
+
+test('coverage lists only unworded suggested slides once per foreign-language deck variant', (context) => {
+  const words = [{ slide_ref: 'SL001', title: 'Jeden' }, { scene_ref: 'SC002', title: 'Wniosek' }];
+  const coverage = (/** @type {{ code: string }} */ finding) => finding.code === 'deck_slide_missing_words';
+  const findings = validateSlideWords(context, words);
+  assert.equal(findings.filter(({ layer }) => layer === 'schema').length, 0);
+  const missing = findings.filter(coverage);
+  assert.equal(missing.length, 1);
+  assert.equal(missing[0].severity, 'warning');
+  assert.deepEqual(missing[0].message.match(/\bSL\d{3}\b/g), ['SL002']);
+  assert.match(missing[0].message, /SL002 \(SC001\).*en-US/);
+  const noScript = validateSlideWords(context, words, { language: 'fr-FR' }).filter(coverage);
+  assert.equal(noScript.length, 1);
+  assert.deepEqual(noScript[0].message.match(/\bSL\d{3}\b/g), ['SL001', 'SL002']);
+  assert.match(noScript[0].message, /no script/);
+  assert.equal(validateSlideWords(context, words, { film: true }).filter(coverage).length, 0);
+  assert.equal(validateSlideWords(context, words, { language: 'en-US' }).filter(coverage).length, 0);
+});
+
+test('scene wording warns with all suggested slide ids when the scene declares slides', (context) => {
+  const findings = validateSlideWords(context, [{ scene_ref: 'SC001', title: 'Moved wording' }]);
+  const warning = findings.filter(({ code }) => code === 'script_slide_words_scene_has_slides');
+  assert.equal(warning.length, 1);
+  assert.equal(warning[0].severity, 'warning');
+  assert.deepEqual(warning[0].message.match(/\bSL\d{3}\b/g), ['SL001', 'SL002']);
+});
+
+test('slide wording requires a title and exactly one target', (context) => {
+  for (const entry of [{ title: 'No target' }, { slide_ref: 'SL001', scene_ref: 'SC002', title: 'Two targets' },
+    { slide_ref: 'SL001', bullets: ['Missing title'] }]) {
+    const findings = validateSlideWords(context, [entry]);
+    assert.ok(findings.some(({ code, path }) => code === 'schema_violation' && path === '/script/on_slide/0'));
+  }
+});
+
+/**
+ * @param {import('node:test').TestContext} context
+ * @param {Record<string, unknown>[]} recordTitles
+ * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean }} [options]
+ */
+function validateRecordTitles(context, recordTitles, options = {}) {
+  const dir = createMinimalModel(context);
+  editYaml(dir, 'narrative.yaml', (doc) => {
+    const planes = /** @type {any} */ (doc.planes);
+    planes.delivery.scripts = ['delivery/script.pl-PL.yaml'];
+    if (options.authoringScript) planes.delivery.script = 'delivery/script.en-US.yaml';
+  });
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    const [subject, trace] = /** @type {any[]} */ (doc.scenes);
+    subject.slide_hooks = { suggested_slides: [{ id: 'SL001', kind: 'concept', title: 'Subject' }] };
+    trace.slide_hooks = { suggested_slides: [{ id: 'SL002', kind: options.trace === false ? 'concept' : 'diagram', title: 'Trace of SL001' }] };
+  });
+  editYaml(dir, 'delivery/variants.yaml', (doc) => {
+    const [variant] = /** @type {any[]} */ (doc.variants);
+    variant.language = options.language ?? 'pl-PL';
+    if (options.film) variant.film = { voice: { source: 'none' } };
+  });
+  if (options.wrongKind) {
+    editYaml(dir, 'knowledge/concepts.yaml', (doc) => {
+      const concepts = /** @type {any[]} */ (doc.concepts);
+      concepts.push({ ...concepts[0], id: 'E009' });
+    });
+  }
+  for (const language of options.authoringScript ? ['pl-PL', 'en-US'] : ['pl-PL']) {
+    put(dir, `delivery/script.${language}.yaml`, YAML.stringify({
+      version: '1.0.0', generation: { status: 'draft' }, voice: { language },
+      script: { scenes: [], record_titles: recordTitles },
+    }));
+  }
+  return validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR }).findings;
+}
+
+test('record titles resolve by prefix and duplicate errors name both locations', (context) => {
+  const findings = validateRecordTitles(context, [
+    { target_ref: 'CLM999', title: 'Missing' },
+    { target_ref: 'E009', title: 'Wrong kind' },
+    { target_ref: 'SC001', title: 'Pierwszy' },
+    { target_ref: 'SC001', title: 'Drugi' },
+  ], { wrongKind: true });
+  assert.deepEqual(findings.filter(({ path }) => path?.startsWith('script.record_titles'))
+    .map(({ code, path, severity }) => [code, path, severity]).sort(), [
+    ['invalid_reference_kind', 'script.record_titles[1].target_ref', 'error'],
+    ['missing_reference', 'script.record_titles[0].target_ref', 'error'],
+    ['script_duplicate_record_title', 'script.record_titles[3].target_ref', 'error'],
+  ]);
+  const duplicate = findings.find(({ code }) => code === 'script_duplicate_record_title');
+  assert.match(duplicate?.message ?? '', /record_titles\[2\]\.target_ref.*record_titles\[3\]\.target_ref/);
+});
+
+test('record title coverage follows the diagram subject and skips other provenance', (context) => {
+  const title = { target_ref: 'SC001', title: ' Otwarcie ' };
+  const warnings = (/** @type {ReturnType<typeof validateRecordTitles>} */ findings) =>
+    findings.filter(({ code }) => code === 'deck_trace_missing_title');
+  const findings = validateRecordTitles(context, [title], { authoringScript: true });
+  assert.equal(findings.filter(({ layer }) => layer === 'schema').length, 0);
+  assert.equal(findings.filter(({ code }) => code === 'script_duplicate_record_title').length, 0);
+  const missing = warnings(findings);
+  assert.equal(missing.length, 1);
+  assert.equal(missing[0].severity, 'warning');
+  assert.match(missing[0].message, /pl-PL.*CLM001.*en-US/);
+  assert.doesNotMatch(missing[0].message, /SC002|E001/);
+  const noScript = warnings(validateRecordTitles(context, [title], { language: 'fr-FR' }));
+  assert.equal(noScript.length, 1);
+  assert.match(noScript[0].message, /fr-FR.*CLM001.*SC001.*no script/i);
+  assert.equal(warnings(validateRecordTitles(context, [title], { film: true })).length, 0);
+  assert.equal(warnings(validateRecordTitles(context, [title], { language: 'en-US', authoringScript: true })).length, 0);
+  assert.equal(warnings(validateRecordTitles(context, [title], { trace: false })).length, 0);
+  assert.equal(warnings(validateRecordTitles(context, [title, { target_ref: 'CLM001', title: 'Teza' }])).length, 0);
+});
+
+test('record titles require a supported target and a nonblank title', (context) => {
+  for (const [entry, field] of [
+    [{ target_ref: 'C001', title: 'Unsupported target' }, 'target_ref'],
+    [{ target_ref: 'SC001', title: ' \t ' }, 'title'],
+  ]) {
+    const findings = validateRecordTitles(context, [/** @type {Record<string, unknown>} */ (entry)]);
+    assert.ok(findings.some(({ code, path }) =>
+      code === 'schema_violation' && path === `/script/record_titles/0/${field}`));
+    assert.ok(findings.every(({ path }) => !path?.startsWith('script.record_titles')));
+  }
+});

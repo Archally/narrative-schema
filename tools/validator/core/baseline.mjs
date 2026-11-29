@@ -3,6 +3,7 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
+import { checkRecordTitles } from './record-titles.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
 import { extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
@@ -1299,6 +1300,163 @@ function collectVariantFindings(pointerMap, findings) {
 /**
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {readonly any[]} schemaBackedPointers
+ * @param {ReturnType<typeof extractNarrativeOccurrences>} occurrences
+ * @param {any[]} findings
+ */
+function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, findings) {
+  const scripts = loadedScripts(schemaBackedPointers);
+  /** @type {Map<string, string>} */
+  const scriptLabelsByLanguage = new Map();
+  for (const script of scripts) {
+    if (script.language && !scriptLabelsByLanguage.has(script.language)) {
+      scriptLabelsByLanguage.set(script.language, script.label);
+    }
+  }
+
+  /** @type {Map<string, Set<string>>} */
+  const entityKinds = new Map();
+  /** @type {Map<string, Set<string>>} */
+  const slidesByScene = new Map();
+  for (const entity of occurrences.entityOccurrences) {
+    const kinds = entityKinds.get(entity.id) ?? new Set();
+    kinds.add(entity.entityType);
+    entityKinds.set(entity.id, kinds);
+    if (entity.entityType === 'suggested_slide' && entity.parentId) {
+      const slides = slidesByScene.get(entity.parentId) ?? new Set();
+      slides.add(entity.id);
+      slidesByScene.set(entity.parentId, slides);
+    }
+  }
+
+  /** @type {Map<string, Set<string>>} */
+  const targetsByScript = new Map();
+  /** @type {Map<string, Set<string>>} */
+  const slideWordsByScript = new Map();
+  for (const ref of occurrences.references) {
+    const isSlideWords = ref.relationType === 'script_words_slide';
+    if (!isSlideWords && ref.relationType !== 'script_words_text') continue;
+
+    const { file, path } = ref.location;
+    const { field, pointerLabel, targetId } = ref;
+    const targets = targetsByScript.get(pointerLabel) ?? new Set();
+    const targetKey = `${field}:${targetId}`;
+    if (targets.has(targetKey)) {
+      findings.push({
+        layer: 'duplicate',
+        code: isSlideWords ? 'script_duplicate_slide_words' : 'script_duplicate_text_words',
+        severity: 'error',
+        file, path, pointerLabel, section: 'cross',
+        message: `${pointerLabel} (${ref.language ?? 'unknown language'}) words ${targetId} twice in ${isSlideWords ? 'on_slide' : 'on_screen'}`,
+      });
+    }
+    targets.add(targetKey);
+    targetsByScript.set(pointerLabel, targets);
+    if (!isSlideWords) continue;
+
+    const expectedKind = field === 'scene_ref' ? 'scene' : 'suggested_slide';
+    const actualKinds = entityKinds.get(targetId);
+    if (!actualKinds?.has(expectedKind)) {
+      const location = `${pointerLabel}.${path}`;
+      findings.push({
+        layer: 'reference',
+        code: actualKinds ? 'invalid_reference_kind' : 'missing_reference',
+        severity: 'error',
+        file, path, pointerLabel, section: 'cross',
+        message: actualKinds
+          ? `Invalid reference '${targetId}' at ${location}: expected ${expectedKind}, found ${[...actualKinds].sort().join(', ')}`
+          : `Missing reference '${targetId}' (${expectedKind}) at ${location}`,
+      });
+      continue;
+    }
+
+    if (field === 'scene_ref') {
+      const slides = slidesByScene.get(targetId);
+      if (slides?.size) {
+        findings.push({
+          layer: 'variant',
+          code: 'script_slide_words_scene_has_slides',
+          severity: 'warning',
+          file, path, pointerLabel, section: 'warnings',
+          message: `${targetId} declares suggested slides ${[...slides].join(', ')}. Move its wording to the corresponding slide_ref entries.`,
+        });
+      }
+      continue;
+    }
+
+    const wordedSlides = slideWordsByScript.get(pointerLabel) ?? new Set();
+    wordedSlides.add(targetId);
+    slideWordsByScript.set(pointerLabel, wordedSlides);
+  }
+
+  const constraints = getDoc(pointerMap, 'intent')?.['constraints'];
+  const authoringLanguage = isRecord(constraints) ? constraints['language'] : undefined;
+  const variants = getDoc(pointerMap, 'delivery.variants')?.['variants'];
+  findings.push(...checkRecordTitles(
+    occurrences, scripts, authoringLanguage, variants, getFile(pointerMap, 'delivery.variants'),
+  ));
+
+  if (typeof authoringLanguage !== 'string') return;
+
+  if (!Array.isArray(variants)) return;
+
+  variants.forEach((variant, index) => {
+    if (!isRecord(variant) || Object.hasOwn(variant, 'film')) return;
+    const language = variant['language'];
+    if (typeof language !== 'string' || language === authoringLanguage) return;
+
+    const selection = variant['scene_selection'];
+    if (!isRecord(selection) || !Array.isArray(selection['scene_ids'])) return;
+    const scriptLabel = scriptLabelsByLanguage.get(language);
+    const wordedSlides = scriptLabel ? slideWordsByScript.get(scriptLabel) : undefined;
+    /** @type {Map<string, string>} */
+    const missing = new Map();
+    for (const sceneId of selection['scene_ids']) {
+      for (const slideId of slidesByScene.get(sceneId) ?? []) {
+        if (!wordedSlides?.has(slideId)) missing.set(slideId, sceneId);
+      }
+    }
+    if (missing.size === 0) return;
+
+    const unworded = [...missing].map(([slideId, sceneId]) => `${slideId} (${sceneId})`).join(', ');
+    const scriptNote = scriptLabel ? '' : ` no script declares ${language}.`;
+    findings.push({
+      layer: 'variant',
+      code: 'deck_slide_missing_words',
+      severity: 'warning',
+      file: getFile(pointerMap, 'delivery.variants'),
+      path: `variants[${index}].scene_selection.scene_ids`,
+      pointerLabel: 'delivery.variants',
+      section: 'warnings',
+      message: `Deck variant ${String(variant['id'] ?? '?')} has no ${language} wording for ${unworded}.` +
+        `${scriptNote} The deck uses scene text in ${authoringLanguage}.`,
+    });
+  });
+}
+
+/** @param {readonly any[]} schemaBackedPointers */
+function loadedScripts(schemaBackedPointers) {
+  return schemaBackedPointers
+    .filter(
+      (p) =>
+        p.status === 'loaded' &&
+        (p.label === 'delivery.script' || p.label.startsWith('delivery.scripts[')) &&
+        isRecord(p.content),
+    )
+    .map((p) => {
+      const doc = /** @type {Record<string, unknown>} */ (p.content);
+      const voice = isRecord(doc.voice) ? doc.voice : undefined;
+      return {
+        label: p.label,
+        file: p.location.file,
+        doc,
+        language: typeof voice?.language === 'string' ? voice.language : undefined,
+      };
+    });
+}
+
+/**
+ * @param {ReadonlyMap<string, any>} pointerMap
+ * @param {readonly any[]} schemaBackedPointers
  * @param {any[]} findings
  */
 function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
@@ -1364,23 +1522,7 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
     return [];
   };
 
-  const scripts = schemaBackedPointers
-    .filter(
-      (p) =>
-        p.status === 'loaded' &&
-        (p.label === 'delivery.script' || p.label.startsWith('delivery.scripts[')) &&
-        isRecord(p.content),
-    )
-    .map((p) => {
-      const doc = /** @type {Record<string, unknown>} */ (p.content);
-      const voice = isRecord(doc.voice) ? doc.voice : undefined;
-      return {
-        label: p.label,
-        file: p.location.file,
-        doc,
-        language: typeof voice?.language === 'string' ? voice.language : undefined,
-      };
-    });
+  const scripts = loadedScripts(schemaBackedPointers);
 
   /** @type {Map<string, (typeof scripts)[number]>} */
   const scriptByLanguage = new Map();
@@ -2316,7 +2458,11 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     if (!ID_RE.test(ref.targetId)) {
       continue;
     }
-    if (STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)) {
+    if (
+      ref.relationType === 'script_words_slide' ||
+      ref.relationType === 'script_titles_record' ||
+      STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)
+    ) {
       continue;
     }
     if (!isCheckedRefField(ref.field)) {
@@ -2356,6 +2502,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     }),
   );
   collectVariantFindings(pointerMap, otherFindings);
+  collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings);
   collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings);
   collectPictureFindings(pointerMap, otherFindings);
   collectLinkFindings(pointerMap, otherFindings);

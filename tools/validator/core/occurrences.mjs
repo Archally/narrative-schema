@@ -3,6 +3,8 @@
 // Extracts schema-defined authored entities, typed local references, duplicate definitions,
 // and external model links with exact file and YAML path provenance.
 
+import { recordTitleKind } from './record-titles.mjs';
+
 /** @type {readonly (readonly [string, string])[]} */
 const REFS_CATEGORY_RELATION = [
   ['goals', 'references_goal'],
@@ -1071,6 +1073,34 @@ function extractScript(collector, pointer) {
       file,
       `script.on_screen[${index}].text_ref`,
       language,
+    );
+  });
+
+  asArray(script.on_slide).forEach((entry, index) => {
+    if (!isRecord(entry)) return;
+    for (const field of ['slide_ref', 'scene_ref']) {
+      addRef(
+        collector,
+        null,
+        entry[field],
+        'script_words_slide',
+        field,
+        'delivery',
+        pointer.label,
+        file,
+        `script.on_slide[${index}].${field}`,
+        language,
+      );
+    }
+  });
+
+  asArray(script.record_titles).forEach((entry, index) => {
+    if (!isRecord(entry)) return;
+    const target = entry.target_ref;
+    if (typeof target !== 'string' || !recordTitleKind(target)) return;
+    addRef(
+      collector, null, target, 'script_titles_record', 'target_ref', 'delivery',
+      pointer.label, file, `script.record_titles[${index}].target_ref`, language,
     );
   });
 }

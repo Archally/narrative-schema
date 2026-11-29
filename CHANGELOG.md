@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.1]
+
+- Set the deck title and word individual slides in each script's language.
+- Title scenes, claims and evidence in deck traces using the same model IDs across languages. The validator reports which trace labels fall back to the authoring language.
+- Read each slide's wording language and the resolved trace labels in the presentation IR.
+
 ## [1.7.0]
 
 - Position events in story time and record prerequisites separately from the order in which scenes tell them.

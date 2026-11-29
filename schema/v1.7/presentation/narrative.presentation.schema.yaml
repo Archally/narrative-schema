@@ -2,11 +2,7 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:narrative:presentation:1.0.0"
 title: "Narrative Presentation IR"
 description: >
-  Render-ready slide model (the "IR") projected from a narrative model. This is the
-  human-inspectable checkpoint between the narrative (content) and a rendered deck
-  (appearance). The generated artifact normally lives at <narrative-root>/build/presentation.yaml.
-  Every slide carries provenance back to the source narrative. Appearance, including fonts,
-  colors, and layout geometry, lives in the separate visual-config.
+  Render-ready slide model (the "IR") projected from a narrative model. This is the human-inspectable checkpoint between the narrative (content) and a rendered deck (appearance). The generated artifact normally lives at <narrative-root>/build/presentation.yaml. Every slide carries provenance back to the source narrative. Appearance, including fonts, colors, and layout geometry, lives in the separate visual-config.
 type: object
 additionalProperties: false
 
@@ -15,8 +11,7 @@ $defs:
     type: object
     additionalProperties: false
     description: >
-      Slide-level hero/background directive. Distinct from an inline body_blocks[image_ref]:
-      this describes the slide's dominant visual, while an image_ref block is placed content.
+      Slide-level hero/background directive. Distinct from an inline body_blocks[image_ref]: this describes the slide's dominant visual, while an image_ref block is placed content.
     properties:
       kind:
         type: string
@@ -33,7 +28,7 @@ $defs:
       alt:
         type: string
         description: "Accessible description of the hero asset when uri is set."
-    required: [kind]
+    required: [ kind ]
 
   provenance:
     type: object
@@ -56,7 +51,23 @@ $defs:
       evidence_refs:
         type: array
         items: { type: string, pattern: "^E[0-9]{3}$" }
-    required: [scene_ref]
+      words:
+        type: object
+        additionalProperties: false
+        description: "The language and source of the slide's title and points."
+        properties:
+          language:
+            type: string
+            pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+            description: "Language of the slide's title and points."
+            examples: [ "pl-PL" ]
+          source:
+            type: string
+            enum: [ script, scene ]
+            description: "Script wording comes from on_slide. Scene wording comes from the suggested slide or the scene title and key points."
+            examples: [ "script" ]
+        required: [ language, source ]
+    required: [ scene_ref ]
 
   body_block:
     description: "A typed unit of slide content. bullets[] is a convenience shorthand the renderer normalizes into text blocks."
@@ -66,21 +77,21 @@ $defs:
         properties:
           type: { const: text }
           text: { type: string }
-        required: [type, text]
+        required: [ type, text ]
       - type: object
         additionalProperties: false
         properties:
           type: { const: code }
           language: { type: string, description: "Highlighting hint (e.g. ts, yaml, text)." }
           text: { type: string }
-        required: [type, text]
+        required: [ type, text ]
       - type: object
         additionalProperties: false
         properties:
           type: { const: quote }
           text: { type: string }
           attribution: { type: string }
-        required: [type, text]
+        required: [ type, text ]
       - type: object
         additionalProperties: false
         properties:
@@ -88,7 +99,7 @@ $defs:
           uri: { type: string, description: "Author-supplied by local path or URI; never generated. A local path keeps the render deterministic." }
           alt: { type: string }
           caption: { type: string }
-        required: [type, uri]
+        required: [ type, uri ]
       - type: object
         additionalProperties: false
         properties:
@@ -96,7 +107,7 @@ $defs:
           uri: { type: string, description: "Author-supplied vector/diagram by local path or URI; never generated." }
           alt: { type: string }
           caption: { type: string }
-        required: [type, uri]
+        required: [ type, uri ]
       - type: object
         additionalProperties: false
         properties:
@@ -110,7 +121,7 @@ $defs:
               type: array
               items: { type: string }
           caption: { type: string }
-        required: [type, rows]
+        required: [ type, rows ]
 
   slide:
     type: object
@@ -126,7 +137,7 @@ $defs:
         description: "Sequence position. REQUIRED and independent of id so a refinement pass can reorder/split/merge without touching ids."
       kind:
         type: string
-        enum: [title, concept, diagram, code, demo, quote, recap, appendix]
+        enum: [ title, concept, diagram, code, demo, quote, recap, appendix ]
         description: "Reuses the slide kind enum of the scenes schema."
       layout:
         type: string
@@ -153,7 +164,7 @@ $defs:
         description: "Progressive-reveal step labels. The renderer may expand these into N incremental slides or one composite slide."
         items: { type: string }
       provenance: { $ref: "#/$defs/provenance" }
-    required: [id, order, kind, title, provenance]
+    required: [ id, order, kind, title, provenance ]
 
   demo_plan:
     type: object
@@ -188,21 +199,55 @@ properties:
         description: "BCP-47-ish tag, e.g. en-US, pl-PL."
       aspect_ratio:
         type: string
-        enum: ["16:9", "4:3", "16:10"]
+        enum: [ "16:9", "4:3", "16:10" ]
         default: "16:9"
       format:
         type: string
-        enum: [talk, partner-briefing, lightning, workshop]
+        enum: [ talk, partner-briefing, lightning, workshop ]
         description: >
-          Choose the deck's presentation format independently of the talk-oriented
-          intent.constraints.format enum.
+          Choose the deck's presentation format independently of the talk-oriented intent.constraints.format enum.
+      trace_titles:
+        title: "Trace record titles"
+        description: >
+          Resolved labels available to the deck trace by model ID (CQ-D2). When present, this lookup is the source of record labels.
+        type: object
+        patternProperties:
+          "^(SC|CLM|E)[0-9]{3}$":
+            type: object
+            additionalProperties: false
+            properties:
+              title:
+                title: "Resolved title"
+                description: "Complete record label shown beside its ID."
+                type: string
+                pattern: '\S'
+                examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
+              language:
+                title: "Title language"
+                description: "Language of this label."
+                type: string
+                pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+                examples: [ "pl-PL", "en-US" ]
+              source:
+                title: "Title source"
+                description: "Use script for a record_titles entry and model for the base record label."
+                type: string
+                enum: [ script, model ]
+                examples: [ "script" ]
+            required: [ title, language, source ]
+        additionalProperties: false
       source_narrative:
         type: object
         additionalProperties: false
         properties:
           id: { type: string, pattern: "^N[0-9]{3}$" }
           path: { type: string, description: "Relative path from the IR to the source narrative root." }
-        required: [id, path]
+          variant_ref:
+            type: string
+            pattern: "^DLV[0-9]{3}$"
+            description: "The selected delivery variant. It determines the scene selection and order and supplies the default deck language."
+            examples: [ "DLV002" ]
+        required: [ id, path ]
       generated_by:
         type: object
         additionalProperties: false
@@ -210,13 +255,11 @@ properties:
           tool: { type: string, description: "e.g. narrative-presentation@v1." }
           mode:
             type: string
-            enum: [projection, ai-refined, hand]
+            enum: [ projection, ai-refined, hand ]
             description: >
-              How this IR was produced. projection = the deterministic default;
-              ai-refined = an optional AI pass; hand = human-authored. Generation
-              refuses to overwrite a non-projection IR without --force.
-        required: [tool, mode]
-    required: [title, language, format, source_narrative, generated_by]
+              How this IR was produced. projection = the deterministic default; ai-refined = an optional AI pass; hand = human-authored. Generation refuses to overwrite a non-projection IR without --force.
+        required: [ tool, mode ]
+    required: [ title, language, format, source_narrative, generated_by ]
 
   slides:
     type: array
@@ -225,4 +268,12 @@ properties:
 
   demo_plan: { $ref: "#/$defs/demo_plan" }
 
-required: [deck, slides]
+required: [ deck, slides ]
+
+x-gdsm:
+  version: "1.2.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: presentation
+  design_notes: >
+    The deck records its selected variant when one is named. Each slide can record the language of its wording and whether the words come from a script or a scene.
+  status: review
