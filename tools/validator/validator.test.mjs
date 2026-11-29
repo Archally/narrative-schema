@@ -17,6 +17,7 @@ import {
   resolveScenesSchemaUrn,
   validateNarrative,
 } from './index.mjs';
+import { deckPartGoals } from './core/record-titles.mjs';
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
@@ -746,10 +747,20 @@ test('slide wording requires a title and exactly one target', (context) => {
 /**
  * @param {import('node:test').TestContext} context
  * @param {Record<string, unknown>[]} recordTitles
- * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean }} [options]
+ * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean, parts?: boolean }} [options]
  */
 function validateRecordTitles(context, recordTitles, options = {}) {
   const dir = createMinimalModel(context);
+  if (options.parts) {
+    editYaml(dir, 'intent/intent.yaml', (doc) => {
+      const goals = /** @type {any[]} */ (doc.goals);
+      goals.push({ id: 'G002', statement: 'Check the claims', priority: 'should' });
+    });
+    editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+      const [, second] = /** @type {any[]} */ (doc.scenes);
+      second.supports_goals = ['G002'];
+    });
+  }
   editYaml(dir, 'narrative.yaml', (doc) => {
     const planes = /** @type {any} */ (doc.planes);
     planes.delivery.scripts = ['delivery/script.pl-PL.yaml'];
@@ -821,11 +832,56 @@ test('record title coverage follows the diagram subject and skips other provenan
 test('record titles require a supported target and a nonblank title', (context) => {
   for (const [entry, field] of [
     [{ target_ref: 'C001', title: 'Unsupported target' }, 'target_ref'],
+    [{ target_ref: 'GX01', title: 'Malformed goal' }, 'target_ref'],
+    [{ target_ref: 'P001', title: 'Unsupported prefix' }, 'target_ref'],
     [{ target_ref: 'SC001', title: ' \t ' }, 'title'],
   ]) {
     const findings = validateRecordTitles(context, [/** @type {Record<string, unknown>} */ (entry)]);
     assert.ok(findings.some(({ code, path }) =>
       code === 'schema_violation' && path === `/script/record_titles/0/${field}`));
     assert.ok(findings.every(({ path }) => !path?.startsWith('script.record_titles')));
+  }
+});
+
+test('goal titles resolve as goals and repeat or dangle as errors', (context) => {
+  const findings = validateRecordTitles(context, [
+    { target_ref: 'G999', title: 'Brak' },
+    { target_ref: 'G002', title: 'Pierwszy' },
+    { target_ref: 'G002', title: 'Drugi' },
+  ], { parts: true });
+  assert.equal(findings.filter(({ layer }) => layer === 'schema').length, 0);
+  assert.deepEqual(findings.filter(({ path }) => path?.startsWith('script.record_titles'))
+    .map(({ code, path }) => [code, path]).sort(), [
+    ['missing_reference', 'script.record_titles[0].target_ref'],
+    ['script_duplicate_record_title', 'script.record_titles[2].target_ref'],
+  ]);
+  assert.match(findings.find(({ code }) => code === 'missing_reference')?.message ?? '', /G999.*goal/);
+});
+
+test('a goal that heads a part needs a title in every deck variant language', (context) => {
+  const partWarnings = (/** @type {ReturnType<typeof validateRecordTitles>} */ findings) =>
+    findings.filter(({ code }) => code === 'deck_part_missing_title');
+  const both = [{ target_ref: 'G001', title: 'Model' }, { target_ref: 'G002', title: 'Sprawdzenie' }];
+
+  const missing = partWarnings(validateRecordTitles(context, [both[0]], { parts: true }));
+  assert.deepEqual(missing.map(({ severity, path }) => [severity, path]),
+    [['warning', 'variants[0].scene_selection.scene_ids']]);
+  assert.match(missing[0].message, /pl-PL.*G002/);
+  assert.doesNotMatch(missing[0].message, /G001/);
+
+  assert.equal(partWarnings(validateRecordTitles(context, both, { parts: true })).length, 0);
+  assert.equal(partWarnings(validateRecordTitles(context, [both[0]], { parts: true, film: true })).length, 0);
+  assert.equal(partWarnings(validateRecordTitles(context, [both[0]])).length, 0, 'one part has no divider');
+  const noScript = partWarnings(validateRecordTitles(context, both, { parts: true, language: 'fr-FR' }));
+  assert.equal(noScript.length, 2);
+  assert.match(noScript[0].message, /fr-FR.*no script/i);
+  const authoring = partWarnings(validateRecordTitles(context, [{ target_ref: 'SC001', title: 'Opening' }], { parts: true, language: 'en-US' }));
+  assert.equal(authoring.length, 2, 'a goal has no model title, so the authoring language is checked too');
+});
+
+test('deck part goals follow the shared part cases', () => {
+  const { cases } = JSON.parse(fs.readFileSync(path.join(VALIDATOR_DIR, 'deck-parts.cases.json'), 'utf8'));
+  for (const { name, scenes, goals, parts } of cases) {
+    assert.deepEqual(deckPartGoals(scenes, goals), parts, name);
   }
 });

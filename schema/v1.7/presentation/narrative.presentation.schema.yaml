@@ -209,16 +209,16 @@ properties:
       trace_titles:
         title: "Trace record titles"
         description: >
-          Resolved labels available to the deck trace by model ID (CQ-D2). When present, this lookup is the source of record labels.
+          Resolved labels by model ID for the deck trace (CQ-D2) and for the goals that head the deck's parts (CQ-D3). When present, this lookup is the source of record labels. A goal appears only with source script.
         type: object
         patternProperties:
-          "^(SC|CLM|E)[0-9]{3}$":
+          "^(SC|CLM|E|G)[0-9]{3}$":
             type: object
             additionalProperties: false
             properties:
               title:
                 title: "Resolved title"
-                description: "Complete record label shown beside its ID."
+                description: "Complete record label, shown beside its ID in a trace or as the title of the part a goal heads."
                 type: string
                 pattern: '\S'
                 examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
@@ -271,7 +271,7 @@ properties:
 required: [ deck, slides ]
 
 x-gdsm:
-  version: "1.2.0"
+  version: "1.3.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: presentation
   design_notes: >

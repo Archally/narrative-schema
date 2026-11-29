@@ -30,6 +30,11 @@ interface RecordTitleFinding {
 
 export function recordTitleKind(id: string): string | undefined;
 
+export function deckPartGoals(
+  sceneIds: readonly string[],
+  sceneGoals: Readonly<Record<string, readonly string[] | undefined>>,
+): string[];
+
 export function checkRecordTitles(
   occurrences: {
     entityOccurrences: readonly RecordTitleEntity[];

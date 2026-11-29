@@ -1,0 +1,11 @@
+{
+  "description": "Cases for the rule that divides a deck into parts. The validator and the deck generator both run them.",
+  "cases": [
+    { "name": "two runs make two parts", "scenes": ["SC001", "SC002", "SC003"], "goals": { "SC001": ["G001"], "SC002": ["G001"], "SC003": ["G002"] }, "parts": ["G001", "G002"] },
+    { "name": "one run has no parts", "scenes": ["SC001", "SC002"], "goals": { "SC001": ["G001"], "SC002": ["G001"] }, "parts": [] },
+    { "name": "a scene with two goals has no parts", "scenes": ["SC001", "SC002"], "goals": { "SC001": ["G001", "G002"], "SC002": ["G002"] }, "parts": [] },
+    { "name": "a scene with no goal has no parts", "scenes": ["SC001", "SC002"], "goals": { "SC001": [], "SC002": ["G002"] }, "parts": [] },
+    { "name": "a returning goal has no parts", "scenes": ["SC001", "SC002", "SC003"], "goals": { "SC001": ["G001"], "SC002": ["G002"], "SC003": ["G001"] }, "parts": [] },
+    { "name": "three runs make three parts", "scenes": ["SC003", "SC001", "SC002"], "goals": { "SC001": ["G002"], "SC002": ["G003"], "SC003": ["G001"] }, "parts": ["G001", "G002", "G003"] }
+  ]
+}

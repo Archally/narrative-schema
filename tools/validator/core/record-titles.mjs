@@ -4,11 +4,36 @@ const TARGET_KINDS = new Map([
   ['SC', 'scene'],
   ['CLM', 'claim'],
   ['E', 'evidence'],
+  ['G', 'goal'],
 ]);
 
 /** @param {string} id */
 export function recordTitleKind(id) {
-  return TARGET_KINDS.get(/^(SC|CLM|E)[0-9]{3}$/.exec(id)?.[1] ?? '');
+  return TARGET_KINDS.get(/^(SC|CLM|E|G)[0-9]{3}$/.exec(id)?.[1] ?? '');
+}
+
+/**
+ * The goals that head the parts of a deck, in order, or an empty list when the deck has no parts.
+ * A part is a run of consecutive delivered scenes that each support the same single goal. A deck
+ * has parts when it has two or more runs, every scene supports exactly one goal and no goal
+ * returns after another part. The deck generator derives its parts by the same rule.
+ * @param {readonly string[]} sceneIds delivered scenes in delivery order
+ * @param {Readonly<Record<string, readonly string[] | undefined>>} sceneGoals goals each scene supports
+ * @returns {string[]}
+ */
+export function deckPartGoals(sceneIds, sceneGoals) {
+  /** @type {string[]} */
+  const goals = [];
+  for (const sceneId of sceneIds) {
+    const supported = sceneGoals[sceneId];
+    if (!supported || supported.length !== 1) return [];
+    const goal = supported[0];
+    if (goals.at(-1) === goal) continue;
+    goals.push(goal);
+  }
+  if (goals.length < 2) return [];
+  if (new Set(goals).size !== goals.length) return [];
+  return goals;
 }
 
 /** @param {unknown} value */
@@ -85,7 +110,8 @@ function displayedTitles(scenes, selection, wording) {
     ).find((id) => id !== slide.id && byId.has(id));
     const subject = subjectId === undefined ? slide : byId.get(subjectId) ?? slide;
     for (const id of subject.records) {
-      if (typeof id === 'string' && recordTitleKind(id)) shown.add(id);
+      const kind = typeof id === 'string' ? recordTitleKind(id) : undefined;
+      if (kind && kind !== 'goal') shown.add(id);
     }
   }
   return [...shown].sort();
@@ -157,6 +183,8 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
 
   if (typeof authoringLanguage !== 'string' || !Array.isArray(variants)) return findings;
 
+  findings.push(...checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile));
+
   variants.forEach((rawVariant, index) => {
     const variant = asRecord(rawVariant);
     if (!variant || Object.hasOwn(variant, 'film')) return;
@@ -188,5 +216,53 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
     });
   });
 
+  return findings;
+}
+
+/**
+ * Warn once per deck variant and goal when a goal that heads a part of the deck has no title in
+ * the variant's language. A goal has no model title, so the authoring language is checked too.
+ * @param {Map<string, Record<string, unknown>>} scenes
+ * @param {readonly Script[]} scripts
+ * @param {string} authoringLanguage
+ * @param {unknown[]} variants
+ * @param {string} variantsFile
+ * @returns {Finding[]}
+ */
+function checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile) {
+  /** @type {Record<string, string[]>} */
+  const sceneGoals = {};
+  for (const [id, scene] of scenes) {
+    sceneGoals[id] = strings(scene.supports_goals);
+  }
+  /** @type {Finding[]} */
+  const findings = [];
+  variants.forEach((rawVariant, index) => {
+    const variant = asRecord(rawVariant);
+    if (!variant || Object.hasOwn(variant, 'film')) return;
+
+    const language = typeof variant.language === 'string' ? variant.language : authoringLanguage;
+    const selection = asRecord(variant.scene_selection);
+    const selected = Array.isArray(selection?.scene_ids);
+    const sceneIds = selected ? strings(selection?.scene_ids) : [...scenes.keys()];
+    const goals = deckPartGoals(sceneIds, sceneGoals);
+    if (goals.length === 0) return;
+
+    const matchingScript = scripts.find((script) => script.language === language);
+    const body = asRecord(matchingScript?.doc.script);
+    const titled = new Set(records(body?.record_titles)
+      .filter((entry) => nonblank(entry.title))
+      .map((entry) => entry.target_ref));
+    const scriptNote = matchingScript ? '' : ` No script declares ${language}.`;
+    for (const goal of goals) {
+      if (titled.has(goal)) continue;
+      findings.push({
+        layer: 'variant', code: 'deck_part_missing_title', severity: 'warning',
+        file: variantsFile, path: selected ? `variants[${index}].scene_selection.scene_ids` : `variants[${index}]`,
+        pointerLabel: 'delivery.variants', section: 'warnings',
+        message: `Deck variant ${String(variant.id ?? '?')} has no ${language} title for ${goal}, which heads a part; the part shows no title.${scriptNote}`,
+      });
+    }
+  });
   return findings;
 }

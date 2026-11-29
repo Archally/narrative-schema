@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.7.2]
+
+- Title each goal in each script's language, so a deck can name the part the goal heads. The validator reports a part whose goal has no title in a deck variant's language.
+
 ## [1.7.1]
 
 - Set the deck title and word individual slides in each script's language.

@@ -12,3 +12,8 @@ script:
       spoken_text: "By resolving the authored graph once, validation, MCP inspection, and deck projection share the exact same entity inventory."
     - scene_id: SC003
       spoken_text: "The sibling presentation IR records every scene, claim, concept, asset, and evidence reference so provenance stays verifiable after rendering."
+  record_titles:
+    - target_ref: G001
+      title: "One graph, one deck"
+    - target_ref: G002
+      title: "Provenance a team can check"

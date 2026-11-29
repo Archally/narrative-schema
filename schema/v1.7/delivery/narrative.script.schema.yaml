@@ -8,10 +8,10 @@ additionalProperties: false
 $defs:
   recordTitleTargetRef:
     title: "Record title target reference"
-    description: "A scene, claim or evidence record whose title the script supplies (CQ-D2)."
+    description: "A scene, claim, evidence or goal record whose title the script supplies (CQ-D2, CQ-D3)."
     type: string
-    pattern: "^(SC|CLM|E)[0-9]{3}$"
-    examples: [ "SC003", "CLM001", "E001" ]
+    pattern: "^(SC|CLM|E|G)[0-9]{3}$"
+    examples: [ "SC003", "CLM001", "E001", "G002" ]
 
 properties:
   version:
@@ -328,7 +328,7 @@ properties:
       record_titles:
         title: "Record titles"
         description: >
-          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces (CQ-D2). A missing entry uses the model title in the authoring language.
+          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces (CQ-D2), and for goals that head a part of the deck (CQ-D3). A missing scene, claim or evidence entry uses the model title in the authoring language. A goal has no model title, so a part whose goal has no entry shows no title.
         type: array
         minItems: 1
         items:
@@ -339,24 +339,25 @@ properties:
               $ref: "#/$defs/recordTitleTargetRef"
             title:
               title: "Display title"
-              description: "The complete label in the script's language (CQ-D2)."
+              description: "The complete label in the script's language (CQ-D2, CQ-D3)."
               type: string
               pattern: '\S'
               examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
           required: [ target_ref, title ]
         examples:
           - [ { target_ref: "E001", title: "Publiczna próba walidatora dla dwóch zmian" } ]
+          - [ { target_ref: "G002", title: "Prezentacja, którą słuchacze mogą sprawdzić" } ]
 
     required: [ scenes ]
 
 required: [ version, generation, voice, script ]
 
 x-gdsm:
-  version: "1.3.0"
+  version: "1.4.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text or film lines. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces use typed references so language changes preserve the trace.
+    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text or film lines. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces use typed references so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading.
   non_goals:
     - "Recordings, captions and pronunciation, which arrive with a voiced film"
   status: review
