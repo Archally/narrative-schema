@@ -8,5 +8,6 @@ The [schema directory](../schema/v1.7/) contains the JSON Schema 2020-12 definit
 - [Check compatibility with Narrative 1.7](2026-11-27-narrative-1-7-migration.md) for an existing timed model or an untimed outline.
 - [Word slides and deck traces in each script's language](2026-11-28-narrative-1-7-1-migration.md), new in Narrative 1.7.1.
 - [Title goals in each script's language](2026-11-29-narrative-1-7-2-migration.md), new in Narrative 1.7.2.
+- [Give characters dramatic profiles and typed relations](2026-11-30-narrative-1-7-3-migration.md), new in Narrative 1.7.3.
 
 See the [tool commands](../tools/README.md) to check a model locally.

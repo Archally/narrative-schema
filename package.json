@@ -1,6 +1,6 @@
 {
   "name": "@archally/narrative-schema",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "YAML format and conformance tools for narrative models",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Adam Walkowski",

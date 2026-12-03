@@ -1,7 +1,7 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:narrative:storyworld:1.0.0"
 title: "Narrative Storyworld"
-description: "Describe the characters who appear in a story and the events its scenes tell."
+description: "Describe the characters, their dramatic relationships, and the events the scenes tell."
 type: object
 additionalProperties: false
 
@@ -47,7 +47,58 @@ $defs:
       external_characters:
         $ref: "urn:narrative:metamodel:1.0.0#/$defs/external_links"
         description: "Entities in other models that this character represents, such as a persona or a person."
+      traits:
+        type: array
+        minItems: 1
+        items: { type: string, minLength: 1 }
+        description: "Behavioral tendencies that inform how the character acts."
+      stated_goals:
+        type: array
+        minItems: 1
+        items: { type: string, minLength: 1 }
+        description: "Goals the character explicitly states within the story."
+      hidden_goals:
+        type: array
+        minItems: 1
+        items: { type: string, minLength: 1 }
+        description: "Goals the character pursues without stating them within the story."
+      stakes: { type: string, minLength: 1, description: "What the character stands to lose." }
+      flaw: { type: string, minLength: 1, description: "A blind spot or habit that works against the character." }
+      vulnerability: { type: string, minLength: 1, description: "A sensitivity or exposure the story can put under pressure." }
+      acting_cues: { $ref: "#/$defs/acting_cues" }
+      visual_role: { type: string, minLength: 1, description: "The expressive function of the character in the frame, keyed to the Cast Sheet by the enclosing character ID." }
     required: [ id, name ]
+
+  acting_cues:
+    type: object
+    additionalProperties: false
+    minProperties: 1
+    description: "Observable performance cues for the character's Cast Sheet entry."
+    properties:
+      silhouette: { type: string, minLength: 1 }
+      posture: { type: string, minLength: 1 }
+      gaze: { type: string, minLength: 1 }
+      prop: { type: string, minLength: 1, description: "How the character handles a prop in performance." }
+
+  character_relation:
+    type: object
+    additionalProperties: false
+    description: "One authored and directed assertion about a relationship between two distinct characters."
+    properties:
+      id: { type: string, pattern: "^CRL[0-9]{3}$", description: "Stable identity of this relationship assertion." }
+      from_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Character from whose side the relation is asserted." }
+      to_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Other character in the relation." }
+      kind:
+        type: string
+        enum: [ opposes, depends_on, trusts, distrusts, hides_from, allies_with, mentors, blames, reports_to ]
+        description: "Directed relation from the source character to the target character."
+      tension: { type: string, minLength: 1, description: "Pressure or conflict this relationship creates." }
+      basis: { type: string, minLength: 1, description: "Story fact, history or motive that grounds this assertion." }
+      shifts_in_scene_ref:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "Scene that shows a relationship shift. The anchored entry's kind describes the relationship after the shift shown in that scene."
+    required: [ id, from_character_ref, to_character_ref, kind ]
 
   story_event:
     title: "Story Event"
@@ -179,6 +230,11 @@ properties:
     type: array
     description: "Cast of the story."
     items: { $ref: "#/$defs/character" }
+  character_relations:
+    type: array
+    minItems: 1
+    description: "Authored dramatic relationships between characters in this storyworld."
+    items: { $ref: "#/$defs/character_relation" }
   story_events:
     type: array
     description: "Events told by the story's scenes."
@@ -198,7 +254,7 @@ anyOf:
       story_events: { type: array, minItems: 1 }
 
 x-gdsm:
-  version: "1.1.0"
+  version: "1.2.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >

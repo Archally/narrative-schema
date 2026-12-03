@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.3]
+
+- Extend characters in `knowledge/storyworld.yaml` with optional dramatic profiles: `traits`, `stated_goals`, `hidden_goals`, `stakes`, `flaw`, and `acting_cues`.
+- Model typed inter-character relationships in `character_relations` (`CRL###`, kinds such as `opposes`, `depends_on`, `trusts`, `distrusts`, `hides_from`, `allies_with`, `mentors`, `blames`, `reports_to`) with optional `shifts_in_scene_ref` anchoring the resulting state after a scene turn.
+- Backward-compatible with existing 1.7 models; all new fields are optional.
+
 ## [1.7.2]
 
 - Title each goal in each script's language, so a deck can name the part the goal heads. The validator reports a part whose goal has no title in a deck variant's language.

@@ -317,6 +317,18 @@ properties:
               items: { type: string }
               description: "The slide's points in this script's language, in display order. Omit for a slide with no points."
               examples: [ [ "Każde twierdzenie wskazuje dowód." ] ]
+            quote:
+              type: object
+              additionalProperties: false
+              description: "A short excerpt from a public-domain edition, in this script's language."
+              properties:
+                text: { type: string, pattern: '\S', maxLength: 160 }
+                evidence_ref: { type: string, pattern: "^E[0-9]{3}$" }
+                translation_credit:
+                  type: string
+                  pattern: '\S'
+                  description: "Localized credit when the deck authors translated the excerpt."
+              required: [ text, evidence_ref ]
           required: [ title ]
           oneOf:
             - required: [ slide_ref ]
