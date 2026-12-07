@@ -1,0 +1,332 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:screenplay:1.0.0"
+title: "Narrative Screenplay"
+description: >
+  The narrative as a screenplay: for each scene the facts of its heading, its printed number and its blocks in print order, plus the title pages. A long scene can be divided into segments. For a branching story the file also names the documents the story is printed as and the paths that are recorded. The file carries no printed prose. Each language's script words the blocks, so one screenplay file fits every language and every delivery. The order of the scenes comes from the delivery variant or the selected story path.
+type: object
+additionalProperties: false
+
+$defs:
+  setting:
+    title: "Setting"
+    description: "Where and when a scene takes place, as its heading states it. Give one to every scene that has blocks; without it the scene's heading cannot be printed. Place and location are required because a heading always states both; the time is optional."
+    type: object
+    additionalProperties: false
+    properties:
+      place:
+        type: string
+        enum: [ interior, exterior, interior_exterior ]
+        description: "Whether the scene plays inside, outside, or moves between the two. The heading prints the matching abbreviation of the delivery language."
+        examples: [ "exterior" ]
+      location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        description: "The storyworld location the scene, or the blocks that close it for named transitions, are set in."
+        examples: [ "LOC001" ]
+      time:
+        type: string
+        enum: [ day, night, dawn, dusk, morning, evening, continuous, later ]
+        description: "Time of day the heading states, or its relation to the scene before it. Omit it to print a heading without a time."
+        examples: [ "dawn" ]
+    required: [ place, location_ref ]
+    examples:
+      - { place: exterior, location_ref: "LOC001", time: dawn }
+
+  route_setting:
+    title: "Route Setting"
+    description: >
+      Where and when the blocks that close a scene for named story transitions take place, when that differs from the scene's own setting. The heading prints, without a scene number, before the first such block of each of those transitions. Both fields are required.
+    type: object
+    additionalProperties: false
+    properties:
+      story_transition_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "The story transitions whose closing blocks play in this setting. Each leaves the scene."
+        items: { type: string, pattern: "^TR[0-9]{3}$" }
+        examples: [ [ "TR003" ] ]
+      setting:
+        $ref: "#/$defs/setting"
+    required: [ story_transition_refs, setting ]
+    examples:
+      - { story_transition_refs: [ "TR003" ], setting: { place: exterior, location_ref: "LOC003", time: continuous } }
+
+  block:
+    title: "Screenplay Block"
+    description: >
+      One printed block of a scene. Blocks print in list order. Consecutive speech and parenthetical blocks of one speaker in one delivery form a single turn under one cue. Every block needs an identifier and a kind. A speech also needs its speaker and a transition its transition name; speaker, delivery and line apply to a speech only. A transition or an action block may name the story transitions it closes the scene for. A decision block marks where the choices of a branching story appear and carries no other field.
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SB[0-9]{3}$"
+        description: "Stable identifier that each language's script uses to word the block."
+        examples: [ "SB004" ]
+      kind:
+        type: string
+        enum: [ action, speech, parenthetical, transition, decision ]
+        description: "What the block prints: action prose, one speech of a speaker, a direction placed before a speech, a transition between scenes, or the point where the choices of a branching story appear. Blocks after a decision block play while the choices are shown, except a block that names the story transitions it closes the scene for. A script may word a decision block as the prompt; without words it prints the choices only."
+        examples: [ "speech" ]
+      speaker_ref:
+        type: string
+        pattern: "^CHR[0-9]{3}$"
+        description: "The character who speaks a speech block. A narrator is a character."
+        examples: [ "CHR002" ]
+      delivery:
+        type: string
+        enum: [ off_screen, voice_over ]
+        description: "How a speech is heard when its speaker is not seen speaking: off_screen for a speaker present in the scene but out of view, voice_over for a voice from outside the scene. Omit it when the speaker is seen speaking."
+        examples: [ "voice_over" ]
+      line_ref:
+        type: string
+        pattern: "^LN[0-9]{3}$"
+        description: "A film line of the same scene whose words a speech block prints. The block then has no entry of its own in the scripts."
+        examples: [ "LN004" ]
+      transition:
+        type: string
+        enum: [ cut_to, match_cut_to, smash_cut_to, dissolve_to, fade_in, fade_out ]
+        description: "The transition a transition block prints. The standard name of the delivery language is printed unless a script words the block."
+        examples: [ "match_cut_to" ]
+      story_transition_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "The story transitions this block closes the scene for (CQ-I11). The block plays and prints only when one of them is taken: a screenplay of the whole story prints it with that choice, and a screenplay of one route prints it only if the route takes the transition. A block without the list belongs to every way out of the scene. Use it on a transition block, or on an action block that closes the scene."
+        items:
+          type: string
+          pattern: "^TR[0-9]{3}$"
+        examples: [ [ "TR002" ] ]
+    required: [ id, kind ]
+    dependentSchemas:
+      story_transition_refs:
+        properties: { kind: { enum: [ transition, action ] } }
+      speaker_ref:
+        properties: { kind: { const: speech } }
+      delivery:
+        properties: { kind: { const: speech } }
+      line_ref:
+        properties: { kind: { const: speech } }
+      transition:
+        properties: { kind: { const: transition } }
+    allOf:
+      - if:
+          properties: { kind: { const: speech } }
+          required: [ kind ]
+        then:
+          required: [ speaker_ref ]
+      - if:
+          properties: { kind: { const: transition } }
+          required: [ kind ]
+        then:
+          required: [ transition ]
+    examples:
+      - { id: "SB003", kind: action }
+      - { id: "SB004", kind: speech, speaker_ref: "CHR002", delivery: voice_over }
+      - { id: "SB009", kind: parenthetical }
+      - { id: "SB011", kind: transition, transition: match_cut_to }
+      - { id: "SB012", kind: decision }
+      - { id: "SB013", kind: transition, transition: cut_to, story_transition_refs: [ "TR003" ] }
+
+  scene_segment:
+    title: "Scene Segment"
+    description: >
+      One ordered segment of a scene: the unit that is recorded, that a viewer's decision can follow, and that a reader sees as a heading inside a long scene. Only the identifier is required, so a story can anchor a decision to a segment before its blocks are written.
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SEG[0-9]{3}$"
+        description: "Stable identifier, unique in the file, that a story transition, a decision and a script's titles use to name the segment."
+        examples: [ "SEG001" ]
+      number:
+        type: string
+        pattern: "^[1-9][0-9]*[A-Z]{0,2}$"
+        description: "The segment's printed number inside its scene, unique in the scene. A segment inserted later takes a letter suffix. Give it to every segment of a scene or to none; without it a segment prints its position. The printed address is the scene number, a dot and this number."
+        examples: [ "2", "2A" ]
+      blocks:
+        type: array
+        minItems: 1
+        description: "The segment's blocks in print order. The block after a parenthetical is a speech of the same segment."
+        items: { $ref: "#/$defs/block" }
+    required: [ id ]
+    examples:
+      - { id: "SEG001", number: "1", blocks: [ { id: "SB030", kind: action } ] }
+
+  packet:
+    title: "Packet"
+    description: >
+      One document of a branching story that is printed in parts: the scenes that the named paths visit between two scenes. The identifier, the name and at least one path are required; the two end scenes are optional because a packet can run from the start of a path or to its end.
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^PKT[0-9]{3}$"
+        description: "Stable identifier of the packet, unique in the file."
+        examples: [ "PKT002" ]
+      name:
+        type: string
+        pattern: '\S'
+        description: "Name of the packet in the authoring language, as printed on its document and in a jump that leads into it. A script can supply the name in its own language."
+        examples: [ "Pier to the lamp" ]
+      path_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: { type: string, pattern: "^PTH[0-9]{3}$" }
+        description: "The story paths whose scenes the packet prints. A scene visited by several of them prints once."
+        examples: [ [ "PTH001" ] ]
+      from_scene:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "The first scene of the packet, taken at its first visit on each path. Omit it to start at the first scene of each path."
+        examples: [ "SC002" ]
+      to_scene:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "The last scene of the packet, taken at its first visit at or after the first scene on each path. Omit it to run to the last scene of each path."
+        examples: [ "SC004" ]
+    required: [ id, name, path_refs ]
+    examples:
+      - { id: "PKT002", name: "Pier to the lamp", path_refs: [ "PTH001" ], from_scene: "SC002", to_scene: "SC004" }
+
+  screenplay_scene:
+    title: "Screenplay Scene"
+    description: "The page facts of one shared scene: its setting, its printed number and its blocks. Only the scene reference is required, so a scene can carry a number before its blocks are written."
+    type: object
+    additionalProperties: false
+    properties:
+      scene_ref:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "The scene these page facts belong to. A scene has at most one entry in the file."
+        examples: [ "SC002" ]
+      number:
+        type: string
+        pattern: "^[1-9][0-9]*[A-Z]{0,2}$"
+        description: "The scene's printed number, unique in the file and the same in every delivery. A scene inserted later takes a letter suffix. Without it the scene prints its position in the selected order."
+        examples: [ "2", "2A" ]
+      setting:
+        $ref: "#/$defs/setting"
+      route_settings:
+        type: array
+        minItems: 1
+        description: "Settings of the blocks that close the scene for named story transitions. A transition without an entry closes the scene in the scene's own setting. A transition has at most one entry."
+        items: { $ref: "#/$defs/route_setting" }
+      blocks:
+        type: array
+        minItems: 1
+        description: "The scene's blocks in print order. The block after a parenthetical is a speech. Give either blocks or segments."
+        items: { $ref: "#/$defs/block" }
+      segments:
+        type: array
+        minItems: 1
+        description: "The scene's segments in play and print order. Give either segments or blocks, never both: a scene without segments is recorded and read as one unit."
+        items: { $ref: "#/$defs/scene_segment" }
+    required: [ scene_ref ]
+    not:
+      required: [ blocks, segments ]
+    examples:
+      - { scene_ref: "SC002", number: "2", setting: { place: exterior, location_ref: "LOC001", time: dawn }, blocks: [ { id: "SB003", kind: action } ] }
+      - { scene_ref: "SC003", number: "3", segments: [ { id: "SEG001", blocks: [ { id: "SB023", kind: action } ] }, { id: "SEG002", blocks: [ { id: "SB024", kind: action } ] } ] }
+
+  title_page:
+    title: "Title Page"
+    description: "Credits and draft details printed on the title page. The title itself comes from the script of the delivery language. Every field is optional and an entry states at least one, because a draft may have a writer before it has a source or a date."
+    type: object
+    additionalProperties: false
+    minProperties: 1
+    properties:
+      variant_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: { type: string, pattern: "^DLV[0-9]{3}$" }
+        description: "Delivery variants this title page applies to. An entry without it is the default for every other variant. A variant matches at most one entry."
+        examples: [ [ "DLV001" ] ]
+      written_by:
+        type: array
+        minItems: 1
+        items: { type: string, pattern: '\S' }
+        description: "Writer names, as printed, in credit order."
+        examples: [ [ "A. Example" ] ]
+      based_on:
+        type: object
+        additionalProperties: false
+        description: "The source work a screenplay adapts. Fill it for an adaptation; the title is required and the author is optional, since some source works have none."
+        properties:
+          title: { type: string, pattern: '\S', description: "Title of the source work.", examples: [ "The Harbour Tale" ] }
+          author: { type: string, pattern: '\S', description: "Author of the source work, as printed.", examples: [ "B. Example" ] }
+        required: [ title ]
+      draft:
+        type: object
+        additionalProperties: false
+        description: "The draft this file holds, by label, by date, or both."
+        properties:
+          label: { type: string, pattern: '\S', description: "Name of the draft, as printed.", examples: [ "Revision 2" ] }
+          date: { type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", description: "Date of the draft, as year-month-day.", examples: [ "2026-12-06" ] }
+        anyOf:
+          - required: [ label ]
+          - required: [ date ]
+      contact:
+        type: string
+        pattern: '\S'
+        description: "Contact line for the title page. It is printed only when the render asks for it."
+        examples: [ "a.example@example.com" ]
+    examples:
+      - { variant_refs: [ "DLV001" ], written_by: [ "A. Example" ], based_on: { title: "The Harbour Tale", author: "B. Example" }, draft: { label: "Revision 2", date: "2026-12-06" } }
+
+properties:
+  version:
+    type: string
+    const: "1.0.0"
+    description: "Version of this document's format."
+    examples: [ "1.0.0" ]
+
+  title_pages:
+    type: array
+    minItems: 1
+    description: "Title pages, one default and any number scoped to delivery variants. Without one the title page prints the title only."
+    items: { $ref: "#/$defs/title_page" }
+
+  scenes:
+    type: array
+    minItems: 1
+    description: "Page facts of the scenes that print as dramatic scenes. A scene of a talk needs no entry."
+    items: { $ref: "#/$defs/screenplay_scene" }
+
+  packets:
+    type: array
+    minItems: 1
+    description: "The documents a branching story is printed as, in set order. A scene or segment that several packets cover is recorded with the first packet that covers it; later packets print it for reference."
+    items: { $ref: "#/$defs/packet" }
+
+  record_path_refs:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: { type: string, pattern: "^PTH[0-9]{3}$" }
+    description: "The story paths that are recorded. A segment, or a scene without segments, is marked for recording when one of these paths plays it, and counts once however many paths share it. The same marks apply in every document."
+    examples: [ [ "PTH001", "PTH002" ] ]
+
+required: [ version, scenes ]
+
+x-gdsm:
+  version: "1.0.2"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: orchestration
+  schema_ref_prefix: "SB"
+  design_notes: >
+    Blocks are the language-neutral join between a scene and every language's words, so they carry identity here and words in the scripts, as film lines do. Order inside a scene is list position. A turn is not a record: it is a run of speech and parenthetical blocks of one speaker in one delivery. A printed transition is a block kind, separate from a picture edit between shots and from a move in a branching story graph. Setting, number and blocks sit on a screenplay entry rather than on the scene, because a talk's scenes need none of them. A segment is one level between a scene and its blocks: the same leaf is the recorded unit, the anchor of a decision and a reading heading, so the three cannot disagree. A scene without segments is one implicit segment. A decision block gives the choices a place among the blocks and words in each language; what the choices are comes from the story graph. A printed cut that belongs to one choice is a page fact, so the closing block names its story transitions rather than the graph naming a block; one list lets several choices share a cut, and a block without it closes the scene for every way out. The place of such blocks is a route setting keyed by the transition that leaves the scene, so the closing of a choice prints its own heading without becoming a scene of the story graph. A packet states a range on named paths, and the state it starts with and the packet that owns a recorded unit are derived, so neither can contradict the graph.
+  non_goals:
+    - "Shot headings, dual dialogue, page locks and revision marks"
+    - "Runtime estimates"
+    - "Act and sequence headings"
+    - "Segments inside segments"
+    - "Two places inside one closing, or a second heading inside a scene on every route"
+    - "A packet that starts or ends inside a scene, or on a later visit of a scene"
+    - "Recording marks that differ between documents"
+  status: review

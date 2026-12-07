@@ -1,17 +1,17 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "urn:narrative:script:1.0.0"
 title: "Narrative Script"
-description: "Supply per-language wording and speaker cues for the narrative's shared scenes, film lines and suggested slides."
+description: "Supply per-language wording and speaker cues for the narrative's shared scenes, film lines, suggested slides and screenplay blocks."
 type: object
 additionalProperties: false
 
 $defs:
   recordTitleTargetRef:
     title: "Record title target reference"
-    description: "A scene, claim, evidence or goal record whose title the script supplies (CQ-D2, CQ-D3)."
+    description: "A scene, claim, evidence or goal record whose title the script supplies (CQ-D2, CQ-D3), a character or location whose name a screenplay prints (CQ-SP1, CQ-SP2), or a choice, path, packet or scene segment of a branching story whose label, name or heading a screenplay prints (CQ-I1, CQ-I4, CQ-I6, CQ-SP7)."
     type: string
-    pattern: "^(SC|CLM|E|G)[0-9]{3}$"
-    examples: [ "SC003", "CLM001", "E001", "G002" ]
+    pattern: "^(SC|CLM|E|G|CHR|LOC|TR|PTH|PKT|SEG)[0-9]{3}$"
+    examples: [ "SC003", "CLM001", "E001", "G002", "CHR002", "LOC001", "TR006", "PTH001", "PKT002", "SEG002" ]
 
 properties:
   version:
@@ -83,7 +83,7 @@ properties:
 
       scenes:
         type: array
-        description: "Script is primarily scene-based; must reference SC###."
+        description: "Per-scene words: spoken text for a talk and line words for a film, each entry naming its scene. Omit the list when the script words only a screenplay, slides or titles."
         items:
           type: object
           additionalProperties: false
@@ -144,12 +144,31 @@ properties:
                 properties:
                   kind:
                     type: string
-                    enum: [ pause, emphasize, gesture, move, breathe, repeat, ask, demo, transition ]
+                    enum: [ pause, emphasize, gesture, move, breathe, repeat, ask, demo, transition, slide ]
+                    description: "What the speaker does at this point. A slide cue marks where a slide of the scene appears in the spoken text."
+                    examples: [ "pause", "slide" ]
                   note: { type: string }
                   at:
                     type: string
-                    description: "Optional anchor: a short excerpt or marker within spoken_text."
+                    description: "Optional anchor: a short excerpt or marker within spoken_text. For a slide cue it is the excerpt before which the slide appears, and it must occur exactly once in the scene's spoken text."
+                    examples: [ "[Pause for ninety seconds." ]
+                  slide_ref:
+                    type: string
+                    pattern: "^SL[0-9]{3}$"
+                    description: "The slide that appears at this cue. Used only with kind slide; the slide must be one this scene shows."
+                    examples: [ "SL024" ]
                 required: [ kind ]
+                if:
+                  properties:
+                    kind: { const: slide }
+                  required: [ kind ]
+                then:
+                  required: [ slide_ref, at ]
+                else:
+                  not:
+                    required: [ slide_ref ]
+                examples:
+                  - { kind: slide, slide_ref: "SL024", at: "[Pause for ninety seconds." }
 
             interactive:
               type: array
@@ -337,10 +356,34 @@ properties:
           - [ { slide_ref: "SL003", title: "Twierdzenia i dowody" } ]
           - [ { scene_ref: "SC004", title: "Wnioski", bullets: [ "Sprawdź odwołania do dowodów." ] } ]
 
+      screenplay:
+        title: "Screenplay block words"
+        type: array
+        minItems: 1
+        description: >
+          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay file; this list only words it. A speech block that names a film line prints that line's words and has no entry here. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            block_ref:
+              type: string
+              pattern: "^SB[0-9]{3}$"
+              description: "The screenplay block being worded."
+              examples: [ "SB004" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "The block's words in this script's language, exactly as printed. A parenthetical is written without its brackets."
+              examples: [ "Mara, are you there?" ]
+          required: [ block_ref, text ]
+        examples:
+          - [ { block_ref: "SB004", text: "Mara, are you there?" }, { block_ref: "SB009", text: "whispers" } ]
+
       record_titles:
         title: "Record titles"
         description: >
-          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces (CQ-D2), and for goals that head a part of the deck (CQ-D3). A missing scene, claim or evidence entry uses the model title in the authoring language. A goal has no model title, so a part whose goal has no entry shows no title.
+          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces (CQ-D2), and for goals that head a part of the deck (CQ-D3). A missing scene, claim or evidence entry uses the model title in the authoring language. A goal has no model title, so a part whose goal has no entry shows no title. An entry for a character or a location supplies the speaker cue or the place name a screenplay prints in this language; without one the screenplay prints the model name. An entry for a transition, a path or a packet supplies the choice label or the name printed in this language, and an entry for a scene segment supplies its heading; without one the label or name of the authoring language is printed, and a segment prints its address alone.
         type: array
         minItems: 1
         items:
@@ -360,16 +403,169 @@ properties:
           - [ { target_ref: "E001", title: "Publiczna próba walidatora dla dwóch zmian" } ]
           - [ { target_ref: "G002", title: "Prezentacja, którą słuchacze mogą sprawdzić" } ]
 
-    required: [ scenes ]
+      state_labels:
+        title: "State label translations"
+        type: array
+        minItems: 1
+        description: "Translations into this script's language of the statements the story graph gives for state values (CQ-I10). A value without an entry prints the graph's statement in the authoring language."
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            variable:
+              type: string
+              pattern: "^[a-z][a-z0-9_]*$"
+              description: "Key of a state variable declared in the story graph."
+              examples: [ "has_lens" ]
+            value:
+              type: [ boolean, string ]
+              description: "The value whose statement is translated; the graph gives a statement for it."
+              examples: [ true, "cautious" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "The statement in this script's language."
+              examples: [ "Mara ma zapasową soczewkę" ]
+          required: [ variable, value, text ]
+        examples:
+          - [ { variable: "has_lens", value: true, text: "Mara ma zapasową soczewkę" } ]
+
+      ending_labels:
+        title: "Ending label translations"
+        type: array
+        minItems: 1
+        description: "Translations into this script's language of the labels of the story's endings (CQ-I10). An ending without an entry prints its label in the authoring language."
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            ending_code:
+              type: string
+              pattern: "^[a-z][a-z0-9_]*$"
+              description: "Code of an ending declared in the story graph."
+              examples: [ "relit" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "The ending's title as a reader sees it in this language."
+              examples: [ "Latarnia znów świeci" ]
+          required: [ ending_code, text ]
+        examples:
+          - [ { ending_code: "relit", text: "Latarnia znów świeci" } ]
+
+      posts:
+        title: "Post words"
+        type: array
+        minItems: 1
+        description: >
+          This language's written copy for the posts of a post series, one entry per scene (CQ-PS2). A post's order and channel come from the variant and its picture from the infographics file; this list only words it. Written copy is authored here and is never taken from a scene's spoken text.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            scene_ref:
+              type: string
+              pattern: "^SC[0-9]{3}$"
+              description: "The scene this post delivers."
+              examples: [ "SC004" ]
+            hook:
+              type: string
+              pattern: '\S'
+              description: "The opening line or question, read before the post is expanded."
+              examples: [ "Which business rule in your change has no test case?" ]
+            body:
+              type: string
+              pattern: '\S'
+              description: "The post's main text."
+            closing:
+              type: string
+              pattern: '\S'
+              description: "The last paragraph: what the reader is invited to do next."
+              examples: [ "Start with the change your team is preparing to make." ]
+            hashtags:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              description: "Hashtags printed after the text, in this order, each written with its leading #."
+              items: { type: string, pattern: '^#[\p{L}\p{N}_]+$' }
+              examples: [ [ "#Archally", "#SoftwareArchitecture" ] ]
+            call_to_action:
+              type: object
+              additionalProperties: false
+              description: "The page the closing invites the reader to open, printed after the text."
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: "Address of the page in this script's language."
+                  examples: [ "https://example.org/pilot/" ]
+              required: [ url ]
+          required: [ scene_ref, body ]
+
+      infographics:
+        title: "Infographic words"
+        type: array
+        minItems: 1
+        description: >
+          This language's words for the narrative's infographics (CQ-IG4). What an infographic shows comes from the infographics file; this list only words it. A text may name a group, a node, or a connection marked as labeled, and nothing else.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            infographic_ref:
+              type: string
+              pattern: "^IG[0-9]{3}$"
+              description: "The infographic being worded."
+              examples: [ "IG004" ]
+            title:
+              type: string
+              pattern: '\S'
+              description: "The picture's title in this script's language, drawn on it and used as its accessible name."
+              examples: [ "Build the product knowledge base" ]
+            caption:
+              type: string
+              pattern: '\S'
+              description: "One sentence drawn under the picture that states its point."
+            alt:
+              type: string
+              pattern: '\S'
+              description: "What the picture says, for a reader who cannot see it. Describe the content, not the arrangement."
+            texts:
+              type: array
+              minItems: 1
+              description: "The heading of each group, the name of each node and the label of each labeled connection."
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  target_ref:
+                    type: string
+                    pattern: "^[a-z][a-z0-9-]*$"
+                    description: "Local identifier of the group, node or connection of this infographic being worded."
+                    examples: [ "governance" ]
+                  text:
+                    type: string
+                    pattern: '\S'
+                    description: "The words as drawn, without a step number and without line breaks."
+                    examples: [ "Organization" ]
+                  short_heading:
+                    type: string
+                    pattern: '\S'
+                    description: "Optional short heading for a group in this script's language. Any picture that shows the group through a detail link uses this heading when present and the full heading otherwise. Allowed only when target_ref names a group of this infographic."
+                    examples: [ "Goals and decisions" ]
+                required: [ target_ref, text ]
+          required: [ infographic_ref ]
 
 required: [ version, generation, voice, script ]
 
 x-gdsm:
-  version: "1.4.0"
+  version: "1.5.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text or film lines. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces use typed references so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading.
+    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text or film lines. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces use typed references so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading. Screenplay blocks are worded by reference in the same way as film lines. A slide cue anchors a slide of the scene at an excerpt of the spoken text, per language like the words it anchors in; a slide without one appears at the start of the scene. A script translates the story graph's statements for state values and its ending labels, keyed by the graph's own variable keys and ending codes, and states none of its own: what a value means is the story's logic. The scene list is optional, because a script may word only a screenplay, slides, titles, posts or infographics. A post is a scene delivered in writing: its copy has a hook, a body and a closing of its own and is never taken from the spoken text, because a text written to be read and a text written to be said are two wordings of one scene. An infographic is worded by reference like a film line: the script names a group, a node or a labeled connection by its local identifier and adds no structure. A group can carry a short heading beside its full one, for pictures that show the group through a detail link.
   non_goals:
     - "Recordings, captions and pronunciation, which arrive with a voiced film"
+    - "Publishing, scheduling and analytics of posts, and channel length limits and hashtag counts, which belong to the post rendering tooling"
+    - "A post without a scene"
   status: review

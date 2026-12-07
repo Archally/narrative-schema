@@ -29,7 +29,7 @@ properties:
         required: [ folder, intent ]
 
       knowledge:
-        description: "Locate terms, claims, supporting material, characters, dramatic relationships, and story events."
+        description: "Locate terms, claims, supporting material, characters, dramatic relationships, story events, and infographics."
         type: object
         additionalProperties: false
         properties:
@@ -42,6 +42,10 @@ properties:
             type: string
             description: "Optional path to the file that records characters, their appearances and dramatic profiles, their relationships, and story events."
             examples: [ "knowledge/storyworld.yaml" ]
+          infographics:
+            type: string
+            description: "Optional path to the file that describes the narrative's infographics."
+            examples: [ "knowledge/infographics.yaml" ]
         required: [ folder, concepts, claims ]
 
       orchestration:
@@ -55,6 +59,11 @@ properties:
             type: string
             description: "Path to film.yaml, the film made from this narrative (optional)."
             examples: [ "orchestration/film.yaml" ]
+          screenplay:
+            type: string
+            title: "Screenplay file"
+            description: "Path to the screenplay file, which holds each scene's heading facts and ordered blocks for print (optional)."
+            examples: [ "orchestration/screenplay.yaml" ]
         required: [ folder, scenes ]
 
       delivery:
@@ -94,11 +103,11 @@ properties:
 required: [ version, name, planes ]
 
 x-gdsm:
-  version: "1.2.1"
+  version: "1.3.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: null
   design_notes: >
-    The narrative root composes plane files by path. A film adds one optional pointer to its film file and an optional list of further scripts, one per language, so a cut's language can select its words.
+    The narrative root composes plane files by path. A film adds one optional pointer to its film file and an optional list of further scripts, one per language, so a cut's language can select its words. A screenplay adds one optional pointer to its screenplay file, and a narrative with infographics one optional pointer to the file that describes them.
   non_goals:
     - "Discovery of plane files by folder listing"
   status: review

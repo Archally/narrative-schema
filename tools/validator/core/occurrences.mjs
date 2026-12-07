@@ -521,6 +521,17 @@ function extractStoryworld(collector, pointer) {
         file,
         `${basePath}.appearances[${appIdx}].scene`,
       );
+      addRefArray(
+        collector,
+        id,
+        rawAppearance.on_transitions,
+        'appears_on_transition',
+        'appearances.on_transitions',
+        'knowledge',
+        pointer.label,
+        file,
+        `${basePath}.appearances[${appIdx}].on_transitions`,
+      );
     });
     addExternalLinks(
       collector,

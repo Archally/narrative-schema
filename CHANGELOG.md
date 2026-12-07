@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.7]
+
+- Write a narrative as a screenplay with the new `orchestration/screenplay.yaml` (`schema/v1.7/orchestration/narrative.screenplay.schema.yaml`): each scene's setting, printed number and ordered blocks (action, speech, parenthetical, transition, decision), plus title pages. Each language's script words the blocks through `script.screenplay`, so one screenplay file serves every language. Name the places of the story in storyworld `locations`.
+- Describe an interactive story's choices: divide a long screenplay scene into `segments`, offer a choice after a segment with `from_segment` and enter one with `to_segment`, set what happens when the viewer gives no answer in the story graph's `decisions`, and name routes through the story in `paths` and `main_path`. A screenplay groups a branching story into `packets` and marks the paths to record with `record_path_refs`.
+- Give state values readable statements with `value_labels` in the story graph, and translate them and ending labels in each script with `state_labels` and `ending_labels`.
+- Deliver one named path of a branching story with a variant's `path_ref`, and place a slide change in a scene's spoken text with a `slide` cue and its `slide_ref`.
+- Deliver a narrative as a series of written posts: intent format `post_series`, a variant's `posts` with its `channel`, and each language's post copy in `script.posts`.
+- Describe the pictures of a narrative in the new `knowledge/infographics.yaml` (`schema/v1.7/knowledge/narrative.infographics.schema.yaml`): what each infographic shows as groups, nodes and connections, which scenes it illustrates, which renderer draws it and an optional signature `mark`. Each language's script words the pictures in `script.infographics`.
+- Record a page on which the party the narrative speaks for describes its own product as evidence with `kind: first_party_page`, and the day a linked source was read with `accessed_on`.
+- Scope a character's appearance to an arrival or departure with optional `on_transitions`, so readers can tell which choices bring the character into view.
+- Give a screenplay scene's closing passages their own settings with optional `route_settings`, so departing choices can take place in different locations within the same scene.
+- Name a story event's place with optional `location_ref`, so readers can locate the action in an outline without a screenplay.
+- Existing models need no data migration. Strict readers using earlier schemas reject the new fields. Readers that ignore them lose the screenplay, choice, post, picture, route-specific cast and place details. The standalone validator checks appearance scopes and does not read screenplay or infographics files; check those files against their schemas with a JSON Schema 2020-12 validator. See the [migration notes](docs/2026-12-07-narrative-1-7-7-migration.md).
+
 ## [1.7.3]
 
 - Extend characters in `knowledge/storyworld.yaml` with optional dramatic profiles: `traits`, `stated_goals`, `hidden_goals`, `stakes`, `flaw`, and `acting_cues`.

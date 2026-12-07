@@ -30,7 +30,7 @@ properties:
     type: string
     enum: [ untimed ]
     description: >
-      Set to untimed for a reading outline whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
+      Set to untimed for a reading outline or a post series, whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline or post_series with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
     examples: [ "untimed" ]
 
   scenes:
@@ -164,7 +164,7 @@ else:
         required: [ timebox ]
 
 x-gdsm:
-  version: "1.3.1"
+  version: "1.3.2"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >

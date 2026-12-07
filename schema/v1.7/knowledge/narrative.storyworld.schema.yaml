@@ -8,7 +8,7 @@ additionalProperties: false
 $defs:
   appearance:
     title: "Appearance"
-    description: "How one character is seen, heard, or mentioned in one scene."
+    description: "How one character is seen, heard, or mentioned in one scene, on every visit or only on the visits that take named transitions."
     type: object
     additionalProperties: false
     properties:
@@ -17,17 +17,26 @@ $defs:
         type: string
         enum: [ on_screen, heard, mentioned ]
         description: >
-          Mark the character as visible, audible off screen, or only talked about. The first visible appearance is the character's entrance. When presence_sequence is given, this value summarizes it: on_screen if the character is visible at any point in the scene, otherwise heard if audible at any point, otherwise mentioned.
+          Mark the character as visible, audible off screen, or only talked about. The character's entrance on a route is the first visit on which an entry that holds is on_screen. When presence_sequence is given, this value summarizes it: on_screen if the character is visible at any point in the scene, otherwise heard if audible at any point, otherwise mentioned.
       presence_sequence:
         type: array
         minItems: 2
         description: >
-          Optional order in which the character's presence changes within the scene, such as heard and then on_screen. The scene still has one appearance entry, and presence keeps the summary that entrance checks read.
+          Optional order in which the character's presence changes within the scene, such as heard and then on_screen. The order belongs to this entry, and presence keeps the summary that entrance checks read.
         examples:
           - [ heard, on_screen ]
         items:
           type: string
           enum: [ on_screen, heard, mentioned ]
+      on_transitions:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: >
+          In a branching story, this entry holds only on a visit to the scene that takes one of these transitions. Each transition enters or leaves the scene. An entry without this field holds on every visit. On one visit a character's presence is the strongest among the entries that hold: on_screen, then heard, then mentioned.
+        examples:
+          - [ TR003 ]
+        items: { type: string, pattern: "^TR[0-9]{3}$" }
       note: { type: string, description: "A short note on the character's part in the scene." }
     required: [ scene, presence ]
 
@@ -42,7 +51,7 @@ $defs:
       summary: { type: string, description: "Short description of the character's role in the story." }
       appearances:
         type: array
-        description: "Record how the character is present or mentioned, with at most one entry per scene."
+        description: "Record how the character is present or mentioned. A scene has at most one entry without transitions, and a transition is named by at most one entry of a scene."
         items: { $ref: "#/$defs/appearance" }
       external_characters:
         $ref: "urn:narrative:metamodel:1.0.0#/$defs/external_links"
@@ -110,6 +119,12 @@ $defs:
       title: { type: string, description: "Short label for the event." }
       summary: { type: string, description: "Short account of what happens." }
       occurs_in: { type: string, pattern: "^SC[0-9]{3}$", description: "Scene that tells the event." }
+      location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        description: >
+          Where this story event happens. If the screenplay supplies a place for the event, the location must agree with it: the route setting of the scene for each listed transition that leaves it, otherwise the scene's own setting. When omitted, the location is read from the screenplay if it supplies one.
+        examples: [ "LOC003" ]
       on_transitions:
         type: array
         minItems: 1
@@ -191,6 +206,17 @@ $defs:
         examples: [ "CHR010" ]
     required: [ id, name ]
 
+  location:
+    title: "Location"
+    description: "A place the story is set in, named once and shared by every scene setting, route setting and story event that names it. Add one for each place a heading names. The identifier and the name are required; the summary is optional."
+    type: object
+    additionalProperties: false
+    properties:
+      id: { type: string, pattern: "^LOC[0-9]{3}$", description: "Stable identifier that scene settings, route settings and story events reference.", examples: [ "LOC001" ] }
+      name: { type: string, minLength: 1, description: "Name of the place in the authoring language. A scene heading prints it unless a script titles the location in its own language.", examples: [ "Harbour" ] }
+      summary: { type: string, description: "Short description of the place and why the story is set there.", examples: [ "The working harbour below the lighthouse." ] }
+    required: [ id, name ]
+
   object_effect:
     title: "Object Effect"
     description: >
@@ -243,6 +269,13 @@ properties:
     type: array
     description: "Objects whose holder or availability the story's events change."
     items: { $ref: "#/$defs/story_object" }
+  locations:
+    type: array
+    minItems: 1
+    description: "Places the story's scenes, route settings and events are set in."
+    items: { $ref: "#/$defs/location" }
+    examples:
+      - [ { id: "LOC001", name: "Harbour" } ]
 
 required: [ version ]
 anyOf:
@@ -254,11 +287,11 @@ anyOf:
       story_events: { type: array, minItems: 1 }
 
 x-gdsm:
-  version: "1.2.0"
+  version: "1.2.2"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >
-    Story time and telling are separate. occurs_in and telling_position describe the telling; before, overlaps, recounts_events and requires_events describe story time as a partial order (Time Interval and Situation patterns). before covers an event ending before or as another starts; overlaps is symmetric and covers any shared duration. Appearance keeps one entry per character and scene and adds an optional ordered presence list (Sequence pattern). Object effects are an n-ary relation between an event, an object and its participants; the holder at any effect follows from the effects ordered by story time.
+    Story time and telling are separate. occurs_in and telling_position describe the telling; before, overlaps, recounts_events and requires_events describe story time as a partial order (Time Interval and Situation patterns). before covers an event ending before or as another starts; overlaps is symmetric and covers any shared duration. Appearance keeps at most one entry per character and scene that holds on every visit, and adds entries scoped to named transitions; scoped entries add presence and never remove it, so the strongest presence that holds on a visit wins. Each entry may carry an ordered presence list (Sequence pattern). Object effects are an n-ary relation between an event, an object and its participants; the holder at any effect follows from the effects ordered by story time. A location is a named record rather than a label on a scene, so one place reads the same in every heading and language. A story event may name its own location, so an outline without a screenplay can state where it happens; where the screenplay also supplies a place, the two must agree.
   non_goals:
     - "A shared clock, absolute dates or durations for story events"
     - "Object locations, quantities or states other than who holds an object and whether it is lost"

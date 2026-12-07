@@ -114,26 +114,26 @@ $defs:
       $ref: "#/$defs/external_link"
 
 x-gdsm:
-  version: "1.7.3"
+  version: "1.7.7"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >
-    Model one argument or story for delivery as a talk, a workshop with a deck, or a film. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form.
+    Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form.
   design_rationale: >
-    One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Visual styling belongs to presentation.
+    One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all, and neither has a series of posts. An infographic states what a picture names and leaves its arrangement to a renderer. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Visual styling belongs to presentation.
   status: review
   planes:
     - id: intent
       description: "Audience, goals, constraints and the north star of the narrative."
       schemas: [ "intent/narrative.intent.schema.yaml" ]
     - id: knowledge
-      description: "Concepts, claims, evidence, delivery assets, characters, their appearances and dramatic profiles, character relationships, story events, their order in story time, and story objects with their holders."
-      schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml" ]
+      description: "Concepts, claims, evidence, delivery assets, characters, their appearances and dramatic profiles, character relationships, story events, their order in story time, story objects with their holders, the locations scenes are set in, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
+      schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml", "knowledge/narrative.infographics.schema.yaml" ]
     - id: orchestration
-      description: "Scene order, arc and timing or an untimed reading outline; opt-in branching story graphs; a film's lines, on-screen texts and shots."
-      schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml" ]
+      description: "Scene order, arc and timing or an untimed reading outline; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
+      schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml", "orchestration/narrative.screenplay.schema.yaml" ]
     - id: delivery
-      description: "Per-language scripts and per-occasion variants, including how a variant is cut as a film."
+      description: "Per-language scripts and per-occasion variants, including how a variant is cut as a film, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics."
       schemas: [ "delivery/narrative.script.schema.yaml", "delivery/narrative.variants.schema.yaml" ]
     - id: assurance
       description: "Questions and answers, rehearsal checklists and view contracts."
@@ -152,14 +152,20 @@ x-gdsm:
     CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed dramatic assertion between two characters, optionally anchored to the scene that shows a shift." }
     EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells." }
     OBJ: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story object", description: "A thing whose holder or availability the story's events change." }
+    LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A place the story's scenes are set in." }
+    IG: { schema: "knowledge/narrative.infographics.schema.yaml", entity: "Infographic", description: "A picture that names things, their grouping and what leads to what, illustrates scenes and is worded per language." }
     SC: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Scene", description: "One step in the telling of an argument or story." }
     SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide hint inside a scene." }
     TR: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Transition", description: "An authored choice or default move between two scenes in an opt-in branching story graph." }
+    PTH: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Path", description: "A named route through a branching story, written as the transitions taken from the entry scene." }
     LN: { schema: "orchestration/narrative.film.schema.yaml", entity: "Line", description: "One sentence or one idea of a film, worded per language." }
     OT: { schema: "orchestration/narrative.film.schema.yaml", entity: "On-screen text", description: "A text a film shows rather than speaks, worded per language." }
     SH: { schema: "orchestration/narrative.film.schema.yaml", entity: "Shot", description: "One picture or card on a film's picture track." }
     AC: { schema: "orchestration/narrative.film.schema.yaml", entity: "Audio cue", description: "An authored music or sound effect cue at a film anchor." }
     AW: { schema: "orchestration/narrative.film.schema.yaml", entity: "Silence window", description: "An authored interval of silence for selected audio buses." }
+    SB: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Screenplay block", description: "One printed block of a scene: action, a speech, a parenthetical, a transition or the point where choices appear, worded per language." }
+    SEG: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Scene segment", description: "One ordered segment of a scene: the unit that is recorded, that a decision can follow, and that reads as a heading inside the scene." }
+    PKT: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Packet", description: "One document of a branching story printed in parts: the scenes its paths visit between two scenes." }
     CO: { schema: "delivery/narrative.script.schema.yaml", entity: "Callout", description: "A reusable emphasis in a script." }
     INT: { schema: "delivery/narrative.script.schema.yaml", entity: "Interaction", description: "An audience interaction moment." }
     DLV: { schema: "delivery/narrative.variants.schema.yaml", entity: "Variant", description: "One occasion the narrative is delivered on, as a session or a film." }
@@ -168,6 +174,10 @@ x-gdsm:
     VW: { schema: "assurance/narrative.views.schema.yaml", entity: "View", description: "A view contract." }
     MU: { schema: null, entity: "Music cue", description: "Reserved identifier prefix for music cues." }
   non_goals:
+    - "Publishing, scheduling and analytics of posts; channel length limits and hashtag counts; a post without a scene"
+    - "For an infographic: picture shapes other than a square, pixel sizes, custom palettes, explicit colours, fonts, icons, positions, rows and routes; a brand mark with a logo; node kinds beyond step, output, source and layer"
+    - "Shot headings, dual dialogue, page locks, revision marks, runtime estimates, and act or sequence headings in a screenplay"
+    - "In a branching story: an outcome of silence that is never offered as a choice, choices shown but unavailable, group voting, segments inside segments, and a packet that starts inside a scene or on a later visit"
     - "Simulating character relationship state across story paths or generating actor performances"
     - "A film with a voice: recordings, their alignment to lines, captions and timing by recording"
     - "Final audio mixing is outside this schema. Authors can declare music and sound effect cues (AC###) and silence windows (AW###) in the film."

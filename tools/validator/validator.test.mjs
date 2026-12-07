@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
+  collectGraphFindings,
   formatValidationReportText,
   parseStandaloneCliArgs,
   resolveDefaultSchemasDir,
@@ -286,6 +287,53 @@ test('passes valid linear and branching 1.1.0 models via CLI positional path, --
   const branchCompat = runCli(['--model', branchingDir, '--schemas', SCHEMAS_DIR, '--compat', '--json']);
   assert.equal(branchCompat.status, 0, branchCompat.stdout + branchCompat.stderr);
   assert.equal(JSON.parse(branchCompat.stdout).valid, true);
+});
+
+test('accepts graph decisions, named paths, state labels and segment anchors', () => {
+  const graph = {
+    entry: 'SC001',
+    endings: [{ scene_id: 'SC002', code: 'complete', label: 'Complete' }],
+    state: {
+      verified: {
+        type: 'boolean',
+        initial: false,
+        value_labels: [{ value: true, label: 'Proof reviewed' }],
+      },
+    },
+    transitions: [{
+      id: 'TR001',
+      from: 'SC001',
+      to: 'SC002',
+      kind: 'choice',
+      label: 'Review proof',
+      from_segment: 'SEG001',
+      to_segment: 'SEG002',
+      effects: { verified: true },
+    }],
+    decisions: [{ scene_id: 'SC001', after_segment: 'SEG001', no_input_choice: 'TR001' }],
+    paths: [{ id: 'PTH001', name: 'Proof reviewed', transitions: ['TR001'] }],
+    main_path: 'PTH001',
+  };
+  const pointerMap = new Map([
+    ['orchestration.scenes', {
+      content: { version: '1.1.0', scenes: [{ id: 'SC001' }, { id: 'SC002' }], graph },
+      location: { file: 'orchestration/scenes.yaml' },
+    }],
+  ]);
+  /** @type {Array<{ code: string, path: string }>} */
+  const findings = [];
+  collectGraphFindings(pointerMap, findings);
+  assert.deepEqual(findings, []);
+
+  Object.assign(graph, { mainPath: 'PTH001' });
+  Object.assign(graph.state.verified, { valueLabels: [] });
+  Object.assign(graph.transitions[0], { fromSegment: 'SEG001' });
+  collectGraphFindings(pointerMap, findings);
+  assert.deepEqual(findings.map(({ code, path }) => [code, path]), [
+    ['graph_unknown_property', 'graph.mainPath'],
+    ['graph_unknown_property', 'graph.state.verified.valueLabels'],
+    ['graph_unknown_property', 'graph.transitions[0].fromSegment'],
+  ]);
 });
 
 test('schema violation exits 1 in strict mode and downgrades to exit 0 warning in compat mode', (context) => {

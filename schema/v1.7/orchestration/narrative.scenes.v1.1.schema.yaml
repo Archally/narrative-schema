@@ -97,6 +97,93 @@ $defs:
               kind: default
               label: "Continue to the next scene"
         items: { $ref: "#/$defs/graph_transition" }
+      decisions:
+        type: array
+        minItems: 1
+        description: "What happens at a decision when the viewer gives no answer. A decision is the point where a scene, or one segment of it, offers choices. List only the decisions that name a no-input choice or a time limit; every other decision waits for a choice."
+        examples:
+          - - scene_id: SC002
+              no_input_choice: TR006
+              time_limit_seconds: 8
+        items: { $ref: "#/$defs/graph_decision" }
+      paths:
+        type: array
+        minItems: 1
+        description: "Named routes through the story. Each path is the exact list of transitions taken from the entry scene, so two routes through the same scenes stay distinct."
+        examples:
+          - - id: PTH001
+              name: "Pier"
+              transitions: [ TR001, TR002, TR004 ]
+        items: { $ref: "#/$defs/graph_path" }
+      main_path:
+        type: string
+        pattern: "^PTH[0-9]{3}$"
+        description: "The path a complete reading copy of the story prints first. It is independent of every no-input choice and of which ending a path reaches."
+        examples: [ "PTH001" ]
+
+  graph_decision:
+    type: object
+    additionalProperties: false
+    description: "The no-input behaviour of one decision: the choice taken when the viewer gives no answer, the time the viewer has, or both. The scene is required because it locates the decision. An entry states at least one of the two behaviours, since a decision without either simply waits and needs no entry."
+    examples:
+      - scene_id: SC002
+        no_input_choice: TR006
+        time_limit_seconds: 8
+      - scene_id: SC003
+        after_segment: SEG001
+        time_limit_seconds: 8
+    required: [ scene_id ]
+    anyOf:
+      - required: [ no_input_choice ]
+      - required: [ time_limit_seconds ]
+    properties:
+      scene_id:
+        $ref: "#/$defs/graph_scene_id"
+        description: "The scene whose choices this entry describes."
+        examples: [ "SC002" ]
+      after_segment:
+        type: string
+        pattern: "^SEG[0-9]{3}$"
+        description: "The segment of the scene after which the choices are offered. Omit it for the decision at the end of the scene. A scene has at most one entry per segment and one for its end."
+        examples: [ "SEG001" ]
+      no_input_choice:
+        type: string
+        pattern: "^TR[0-9]{3}$"
+        description: "The choice taken when the viewer gives no answer: one of the choices this decision offers, never the fallback. It is taken when the time limit expires, or without a time limit when the scene or segment has played out, and only while the choice is eligible. Without it the story waits for a choice."
+        examples: [ "TR006" ]
+      time_limit_seconds:
+        type: number
+        exclusiveMinimum: 0
+        maximum: 3600
+        description: "Seconds the viewer has to choose, counted from the moment the choices appear. At expiry the no-input choice is taken when it is eligible; otherwise the choices stay offered and the story waits."
+        examples: [ 8 ]
+
+  graph_path:
+    type: object
+    additionalProperties: false
+    description: "One named route through the story, written as the transitions taken from the entry scene. All three fields are required: the identifier is what a screenplay names, the name is what a reader sees, and the transitions are the route itself. A path may stop before an ending."
+    examples:
+      - id: PTH001
+        name: "Pier"
+        transitions: [ TR001, TR002, TR004 ]
+    required: [ id, name, transitions ]
+    properties:
+      id:
+        type: string
+        pattern: "^PTH[0-9]{3}$"
+        description: "Stable identifier that the main path, a screenplay's packets and its recording list use to name the path."
+        examples: [ "PTH001" ]
+      name:
+        $ref: "#/$defs/graph_text"
+        description: "Name of the path in the authoring language, as shown to a reader. A script can supply the name in its own language."
+        examples: [ "Pier" ]
+      transitions:
+        type: array
+        minItems: 1
+        description: "The transitions of the path in the order they are taken, starting at the entry scene. Each must be available when it is taken. A route that passes a transition twice lists it twice."
+        examples:
+          - [ TR001, TR002, TR004 ]
+        items: { type: string, pattern: "^TR[0-9]{3}$" }
 
   graph_ending:
     type: object
@@ -136,6 +223,11 @@ $defs:
       - type: enum
         initial: cautious
         values: [ cautious, bold ]
+      - type: boolean
+        initial: false
+        value_labels:
+          - value: true
+            label: "Mara has the spare lens"
     required: [ type, initial ]
     properties:
       type:
@@ -155,17 +247,56 @@ $defs:
         examples:
           - [ cautious, bold ]
         items: { $ref: "#/$defs/graph_text" }
+      value_labels:
+        type: array
+        minItems: 1
+        maxItems: 16
+        description: "Statements in the authoring language for values of this variable (CQ-I10). A screenplay prints a statement wherever it shows the condition of a choice or the state a path arrives with; a value without one prints as the variable key and the value. A script can translate a statement and cannot add one."
+        examples:
+          - - value: true
+              label: "Mara has the spare lens"
+            - value: false
+              label: "Mara has no spare lens"
+        items: { $ref: "#/$defs/graph_value_label" }
     if:
       properties:
         type: { const: boolean }
     then:
       properties:
         initial: { type: boolean }
+        value_labels:
+          items:
+            properties:
+              value: { type: boolean }
       not: { required: [ values ] }
     else:
       required: [ values ]
       properties:
         initial: { type: string }
+        value_labels:
+          items:
+            properties:
+              value: { type: string }
+
+  graph_value_label:
+    type: object
+    additionalProperties: false
+    description: "The statement a reader is told for one value of a state variable. Both fields are required: a statement without its value names nothing, and a value without a statement prints as the key and the value anyway."
+    examples:
+      - value: true
+        label: "Mara has the spare lens"
+      - value: cautious
+        label: "The responder acts cautiously"
+    required: [ value, label ]
+    properties:
+      value:
+        $ref: "#/$defs/graph_value"
+        description: "The value the statement describes: true or false for a flag, one of the declared values for an enumerated variable."
+        examples: [ true, "cautious" ]
+      label:
+        $ref: "#/$defs/graph_text"
+        description: "What a reader is told when the variable holds this value, as a complete phrase."
+        examples: [ "Mara has the spare lens" ]
 
   graph_assignments:
     type: object
@@ -207,7 +338,7 @@ $defs:
         examples: [ "SC002" ]
       kind:
         enum: [ choice, default ]
-        description: "Transition kind: an authored reader choice or the single unguarded default fallback when no choice is eligible."
+        description: "Transition kind: an authored viewer choice, or the single unguarded fallback offered only when no choice is eligible. A choice taken when the viewer gives no answer is named by the decision's no-input choice."
         examples: [ "choice", "default" ]
       label:
         $ref: "#/$defs/graph_text"
@@ -223,11 +354,24 @@ $defs:
         description: "Optional typed state variable assignments applied atomically once when this transition is accepted."
         examples:
           - checked_logs: true
+      from_segment:
+        type: string
+        pattern: "^SEG[0-9]{3}$"
+        description: "The segment of the source scene after which this choice is offered. Without it the choice is offered at the end of the scene. Only a choice can name one; the fallback always leaves from the end of the scene."
+        examples: [ "SEG001" ]
+      to_segment:
+        type: string
+        pattern: "^SEG[0-9]{3}$"
+        description: "The segment of the destination scene at which this move enters it. Without it the scene plays from its first segment."
+        examples: [ "SEG002" ]
     if:
       properties:
         kind: { const: default }
     then:
-      not: { required: [ when ] }
+      not:
+        anyOf:
+          - required: [ when ]
+          - required: [ from_segment ]
 
 properties:
   version:
@@ -249,7 +393,7 @@ properties:
     type: string
     enum: [ untimed ]
     description: >
-      Set to untimed for a reading outline whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
+      Set to untimed for a reading outline or a post series, whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline or post_series with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
     examples: [ "untimed" ]
 
   scenes:
@@ -399,12 +543,14 @@ else:
         required: [ timebox ]
 
 x-gdsm:
-  version: "1.1.1"
+  version: "1.1.3"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
-    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Keeps `urn:narrative:scenes:1.0.0` byte-for-byte unchanged for graph-absent decks and films while preserving linear `scenes`, `sequence`, source-order `pays_off`, and variant selection.
+    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Keeps `urn:narrative:scenes:1.0.0` byte-for-byte unchanged for graph-absent decks and films while preserving linear `scenes`, `sequence`, source-order `pays_off`, and variant selection. A decision has no record of its own: it is the scene or segment that offers choices, and an entry exists only to state what silence does there. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it.
   non_goals:
     - "Shots and lines, which belong to the film file"
     - "Unbounded runtime expressions or arbitrary scripting inside transitions"
+    - "An outcome of silence that is never offered as a choice, choices shown but unavailable, and group voting"
+    - "A fallback that leaves from a segment"
   status: review

@@ -1,0 +1,189 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:infographics:1.0.0"
+title: "Narrative Infographics"
+description: "Describe the narrative's infographics: what each picture shows, which scenes it illustrates and which renderer draws it. Every word on a picture comes from the per-language scripts."
+type: object
+additionalProperties: false
+
+$defs:
+  local_id:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*$"
+    title: "Local identifier"
+    description: "Identifier of a group, node or connection, unique among all three within its infographic. Scripts word the record by this identifier."
+    examples: [ "governance", "refresh-to-collect" ]
+
+properties:
+  version:
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    description: "Document version used for this list of infographics."
+    examples: [ "1.0.0" ]
+
+  mark:
+    type: object
+    additionalProperties: false
+    title: "Signature mark"
+    description: "A short signature drawn on every infographic of this narrative, the same in every language (CQ-IG6). Omit it for pictures without a signature."
+    properties:
+      text:
+        type: string
+        pattern: '\S'
+        title: "Mark text"
+        description: "The signature exactly as drawn, such as a hashtag or a product name."
+        examples: [ "#Archally" ]
+    required: [ text ]
+    examples:
+      - { text: "#Archally" }
+
+  infographics:
+    type: array
+    minItems: 1
+    description: "Every infographic of the narrative. One infographic can illustrate several scenes and serve a post, a slide and a page alike."
+    items:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: "^IG[0-9]{3}$"
+          title: "Infographic identifier"
+          description: "Stable identifier used by scripts that word the infographic and by nodes that use it as their detail."
+          examples: [ "IG004" ]
+
+        picture_edition:
+          type: integer
+          minimum: 1
+          title: "Picture edition"
+          description: "Edition of this infographic cited in review (CQ-IG2). Start at 1 and raise it when the picture changes."
+          examples: [ 1 ]
+
+        scene_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          title: "Illustrated scenes"
+          description: "The scenes this infographic illustrates (CQ-IG1). A post of one of these scenes carries this picture. Omit it for an infographic used only as a detail."
+          items: { type: string, pattern: "^SC[0-9]{3}$" }
+          examples: [ [ "SC004" ] ]
+
+        renderer:
+          type: object
+          additionalProperties: false
+          title: "Renderer"
+          description: "The program that draws this infographic (CQ-IG2). The set of known renderers and their versions belongs to the rendering tooling, which checks this name against it. An infographic without a renderer is valid and cannot be drawn yet."
+          properties:
+            id:
+              type: string
+              pattern: "^[a-z][a-z0-9-]*$"
+              description: "The renderer's identifier."
+              examples: [ "layer-planes" ]
+            version:
+              type: integer
+              minimum: 1
+              description: "The version of the renderer's input contract this infographic is written for."
+              examples: [ 1 ]
+          required: [ id, version ]
+          examples:
+            - { id: "layer-planes", version: 1 }
+
+        theme:
+          type: string
+          enum: [ light, dark ]
+          title: "Background theme"
+          description: "Background choice for this infographic in every delivery language (CQ-IG7). Omit it to use the assigned renderer contract's default background."
+          examples: [ "dark" ]
+
+        groups:
+          type: array
+          minItems: 1
+          title: "Groups"
+          description: "Named sets of nodes, in the order they are shown (CQ-IG3). Every group has a full heading in each delivery language and can have a short heading for detail links. A row that only arranges the picture is not a group."
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id: { $ref: "#/$defs/local_id" }
+            required: [ id ]
+          examples: [ [ { id: "governance" }, { id: "design" } ] ]
+
+        nodes:
+          type: array
+          minItems: 1
+          title: "Nodes"
+          description: "The things the picture names, in the order they are shown (CQ-IG3). Each node has a name in each delivery language."
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id: { $ref: "#/$defs/local_id" }
+              kind:
+                type: string
+                enum: [ step, output, source, layer ]
+                description: "What the node stands for. `step`: an action in a sequence. `output`: something produced. `source`: an input or a starting point. `layer`: one part of a whole. A renderer draws the kinds it supports and refuses the others."
+                examples: [ "step" ]
+              group_ref:
+                $ref: "#/$defs/local_id"
+                description: "The group of this infographic the node belongs to. Nodes of one group keep their order in the node list."
+                examples: [ "governance" ]
+              number:
+                type: string
+                pattern: "^[0-9]+[a-z]?$"
+                description: "The step number printed with the node, the same in every language. The script words the name only."
+                examples: [ "3", "5a" ]
+              emphasis:
+                type: string
+                enum: [ primary ]
+                description: "Marks the node the picture is about. Omit it for every other node."
+                examples: [ "primary" ]
+              detail_infographic_ref:
+                type: string
+                pattern: "^IG[0-9]{3}$"
+                description: "The infographic that describes this node's inside (CQ-IG5). The picture shows only that infographic's group headings inside the node, in group order. For each group use its short heading in the rendering language if present and its full heading in that language otherwise. The target declares at least one group, and a chain of details never returns to an infographic already on it."
+                examples: [ "IG004" ]
+            required: [ id, kind ]
+          examples:
+            - [ { id: "knowledge", kind: "step", number: "3", emphasis: "primary", detail_infographic_ref: "IG004" } ]
+
+        connections:
+          type: array
+          minItems: 1
+          title: "Connections"
+          description: "What leads to what: directed links between two nodes of this infographic (CQ-IG3)."
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id: { $ref: "#/$defs/local_id" }
+              from:
+                $ref: "#/$defs/local_id"
+                description: "The node the connection leaves."
+                examples: [ "refresh" ]
+              to:
+                $ref: "#/$defs/local_id"
+                description: "The node the connection reaches. It differs from the node it leaves."
+                examples: [ "collect" ]
+              labeled:
+                type: boolean
+                const: true
+                description: "States that the connection carries words. Each delivery language then words it, and a script words no connection without this mark."
+                examples: [ true ]
+            required: [ id, from, to ]
+          examples:
+            - [ { id: "refresh-to-collect", from: "refresh", to: "collect", labeled: true } ]
+      required: [ id, picture_edition, nodes ]
+
+required: [ version, infographics ]
+
+x-gdsm:
+  version: "1.0.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: knowledge
+  design_notes: >
+    An infographic has its own identity and points at the scenes it illustrates, so one picture serves a post, a slide and a page. It states what the picture names: groups, nodes of four kinds, directed connections, the primary node and a node's detail. Groups, nodes and connections are shown in list order and carry identifiers local to their infographic; the per-language scripts word them by those identifiers, and a printed step number is kept apart from the name. A connection carries words only when it is marked as labeled. A node whose inside another infographic describes shows that infographic's group headings and nothing else, so a list is authored once. The renderer assignment names a program and the version of its input contract; the picture edition is the author's count of picture changes, and the two change independently. An infographic without a renderer is valid and cannot be drawn yet. The author can choose a light or dark background per picture; palette, positions, sizes, fonts, rows and routes belong to the renderer. A picture is composed for a square.
+  non_goals:
+    - "Picture shapes other than a square, pixel sizes, custom palettes, explicit colours, fonts, icons, positions, rows and routes"
+    - "A brand mark with a logo"
+    - "Node kinds beyond step, output, source and layer"
+    - "A picture whose meaning is a position, such as a quadrant or a dated timeline, and a node with two details"
+  status: review

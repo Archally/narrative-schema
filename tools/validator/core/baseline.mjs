@@ -5,6 +5,7 @@
 
 import { checkRecordTitles } from './record-titles.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
+import { checkAppearanceEntries } from './route-scope.mjs';
 import { extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
@@ -42,10 +43,12 @@ const SCENE_ID_RE = /^SC[0-9]{3}$/;
 const TRANSITION_ID_RE = /^TR[0-9]{3}$/;
 const GRAPH_CODE_RE = /^[a-z][a-z0-9_]*$/;
 const GRAPH_TEXT_RE = /\S/;
-const GRAPH_ALLOWED_KEYS = new Set(['entry', 'endings', 'state', 'transitions']);
+const GRAPH_ALLOWED_KEYS = new Set(['entry', 'endings', 'state', 'transitions', 'decisions', 'paths', 'main_path']);
 const GRAPH_ENDING_ALLOWED_KEYS = new Set(['scene_id', 'code', 'label', 'outcome_summary']);
-const GRAPH_VAR_ALLOWED_KEYS = new Set(['type', 'initial', 'values']);
-const GRAPH_TRANSITION_ALLOWED_KEYS = new Set(['id', 'from', 'to', 'kind', 'label', 'when', 'effects']);
+const GRAPH_VAR_ALLOWED_KEYS = new Set(['type', 'initial', 'values', 'value_labels']);
+const GRAPH_TRANSITION_ALLOWED_KEYS = new Set([
+  'id', 'from', 'to', 'kind', 'label', 'when', 'effects', 'from_segment', 'to_segment',
+]);
 const GRAPH_MAX_STATE_VARS = 16;
 const GRAPH_MAX_ENUM_VALUES = 16;
 
@@ -705,6 +708,8 @@ const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
   'appears_in_scene',
   'occurs_in_scene',
   'occurs_on_transition',
+  'appears_on_transition',
+  'event_at_location',
   'requires_character',
   'requires_event',
   'assumes_concept',
@@ -905,7 +910,6 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
       return;
     }
     const charId = rawChar.id;
-    const charLabel = typeof charId === 'string' && charId.length > 0 ? charId : '?';
     if (typeof charId === 'string' && charId.length > 0) {
       if (seenCharacterIds.has(charId)) {
         pushSwError(
@@ -918,27 +922,11 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
       }
     }
 
-    /** @type {Set<string>} */
-    const seenScenes = new Set();
-    const rawAppearances = Array.isArray(rawChar.appearances) ? rawChar.appearances : [];
-    rawAppearances.forEach((rawApp, aIdx) => {
-      if (!isRecord(rawApp)) {
-        return;
-      }
-      const scenePath = `characters[${cIdx}].appearances[${aIdx}].scene`;
-      const sceneRef = rawApp.scene;
-      checkTypedRef(sceneRef, 'scene', swFile, scenePath, 'knowledge.storyworld');
-      if (typeof sceneRef === 'string' && sceneRef.length > 0) {
-        if (seenScenes.has(sceneRef)) {
-          pushSwError(
-            'storyworld_duplicate_appearance_scene',
-            scenePath,
-            `character '${charLabel}' declares scene '${sceneRef}' more than once in appearances`,
-          );
-        } else {
-          seenScenes.add(sceneRef);
-        }
-      }
+    checkAppearanceEntries(rawChar, cIdx, {
+      hasGraph,
+      transitions: transitionsById,
+      checkRef: (target, kind, path) => checkTypedRef(target, kind, swFile, path, 'knowledge.storyworld'),
+      issue: pushSwError,
     });
   });
 

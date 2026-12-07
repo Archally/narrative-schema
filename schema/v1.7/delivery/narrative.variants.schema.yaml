@@ -61,6 +61,12 @@ properties:
           description: >
             How this room differs from the audience the narrative's intent describes. Only the difference; the intent carries the rest.
 
+        path_ref:
+          type: string
+          pattern: "^PTH[0-9]{3}$"
+          description: "The named path of a branching story that this variant delivers. The variant's scenes are the scenes of that path, and a reading copy selected by the variant follows exactly that path. Only allowed when the scenes file declares a story graph."
+          examples: [ "PTH002" ]
+
         scene_selection:
           type: object
           additionalProperties: false
@@ -153,6 +159,21 @@ properties:
           examples:
             - { voice: { source: "none" }, max_seconds: 180 }
 
+        posts:
+          type: object
+          additionalProperties: false
+          description: >
+            How this occasion is delivered as a series of written posts: one post per selected scene, in selection order (CQ-PS1). Present only on variants delivered as posts. The variant's language selects the script that words each post and its infographic. Not allowed together with film, duration_minutes or scene overrides.
+          properties:
+            channel:
+              type: string
+              pattern: "^[a-z][a-z0-9-]*$"
+              description: "Where the posts are published, named by a channel id. The set of known channel ids belongs to the post rendering tooling, which checks this name against it."
+              examples: [ "linkedin" ]
+          required: [ channel ]
+          examples:
+            - { channel: "linkedin" }
+
         status:
           type: string
           enum: [ planned, rehearsed, delivered, cancelled ]
@@ -163,15 +184,25 @@ properties:
           description: "Anything about this occasion that the fields above do not hold."
 
       required: [ id, name, scene_selection ]
+      if:
+        required: [ posts ]
+      then:
+        properties:
+          film: false
+          duration_minutes: false
+          scene_selection:
+            properties:
+              overrides: false
 
 required: [ version, variants ]
 
 x-gdsm:
-  version: "1.2.0"
+  version: "1.3.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen.
+    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen. A variant of a branching story names the path it delivers, so one selection gives both the edition and its route. Its `posts` block says that the occasion is a series of written posts and names the channel by an id; a post is a selected scene, so the selection order is the post order and there is no post record.
   non_goals:
     - "Voice takes, timing by recording, captions, output frame shapes and music, which arrive with their producers"
+    - "A closed list of channels, channel length limits and hashtag counts, which belong to the post rendering tooling"
   status: review

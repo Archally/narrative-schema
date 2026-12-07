@@ -22,9 +22,9 @@ properties:
         title: { type: string, description: "Short source label for reviewers scanning the evidence." }
 
         kind:
-          description: "Classify the source so reviewers know what to inspect."
+          description: "Classify the source so reviewers know what to inspect. `first_party_page` is a public page on which the party the narrative speaks for describes its own product or service; it shows what that party states and is no independent confirmation, and it needs a url and an author."
           type: string
-          enum: [paper, book, blog, dataset, benchmark, internal, quote, demo, standard, law]
+          enum: [ paper, book, blog, dataset, benchmark, internal, quote, demo, standard, law, first_party_page ]
         citation:
           examples:
             - Synthetic workshop team, Rollback drill notes (2026), section 2.
@@ -34,6 +34,11 @@ properties:
         url: { type: string, description: "Direct link where a reader can inspect the cited source." }
         author: { type: string, description: "Person or organization credited with producing the source." }
         year: { type: integer, description: "Year the cited edition or result was published." }
+        accessed_on:
+          type: string
+          format: date
+          description: "The day the linked source was read. A page can change after it (CQ-E1)."
+          examples: [ "2026-12-06" ]
 
         excerpt:
           type: string
@@ -59,7 +64,7 @@ properties:
             - low
           description: "Rate source reliability for the point it supports by considering method, provenance, and corroboration. A single informal observation can have low credibility even when it backs a strong claim."
           type: string
-          enum: [low, medium, high]
+          enum: [ low, medium, high ]
         notes:
           type: string
           description: "Caveats, limitations, what not to overclaim."
@@ -68,6 +73,21 @@ properties:
           type: string
           description: "Record reuse terms or attribution needed when presenting this source."
 
-      required: [id, title, kind, citation]
+      required: [ id, title, kind, citation ]
+      if:
+        required: [ kind ]
+        properties: { kind: { const: first_party_page } }
+      then:
+        required: [ url, author ]
 
-required: [version, evidence]
+required: [ version, evidence ]
+
+x-gdsm:
+  version: "1.1.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: knowledge
+  design_notes: >
+    An evidence record identifies one source and says which claims, concepts and scenes it backs. Its kind tells a reviewer what to inspect. A first-party page is kept apart from a quote, a demo and a standard, because it shows what the party the narrative speaks for states about itself and confirms nothing independently; it names its address and its author, and the day it was read can be recorded because a page changes.
+  non_goals:
+    - "Archived copies of a linked page and automatic checks that a link still resolves"
+  status: review
