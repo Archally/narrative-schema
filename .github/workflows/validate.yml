@@ -26,7 +26,7 @@ jobs:
       - name: Validate worked example
         run: npm run validate:example
 
-      - name: Build worked example, suggest next IDs, and run semantic checks
+      - name: Exercise the public authoring loop and declared file controls
         run: |
           node --input-type=module <<'EOF'
           import assert from 'node:assert/strict';
@@ -34,45 +34,170 @@ jobs:
           import fs from 'node:fs';
           import os from 'node:os';
           import path from 'node:path';
+          import { parse, stringify } from 'yaml';
+
+          function runTool(tool, argumentsList, expectedExits = [0]) {
+            const result = spawnSync(process.execPath, [`tools/${tool}/cli.mjs`, ...argumentsList], {
+              encoding: 'utf8',
+            });
+            assert.ok(expectedExits.includes(result.status),
+              `${tool} ${argumentsList.join(' ')} exited ${result.status}, expected ${expectedExits.join(' or ')}.\n`
+              + `${result.error ?? ''}\n${result.stdout}\n${result.stderr}`);
+            return result;
+          }
+
+          function editYaml(file, edit) {
+            const document = parse(fs.readFileSync(file, 'utf8'));
+            edit(document);
+            fs.writeFileSync(file, stringify(document));
+          }
+
+          function checkLoop(model, snapshot, allocations, definitions = []) {
+            const validation = JSON.parse(runTool('validator', [model, '--json']).stdout);
+            assert.equal(validation.valid, true);
+            runTool('model-builder', [model, '--output', snapshot]);
+            const built = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
+            for (const [id, file, sourcePath] of definitions) {
+              assert.deepEqual(built.entities.find((entity) => entity.id === id)?.location,
+                { file, path: sourcePath }, `expected graph definition for ${id}`);
+            }
+            const semantic = JSON.parse(runTool('semantic-checker', [snapshot, '--strict', '--json']).stdout);
+            assert.equal(semantic.passed, true);
+            assert.equal(semantic.strict, true);
+            assert.equal(semantic.rules_loaded, 8);
+            assert.deepEqual(semantic.counts, { error: 0, warn: 0, info: 0 });
+            for (const [prefix, id] of Object.entries(allocations)) {
+              assert.equal(runTool('next-id', [snapshot, prefix]).stdout.trim(), id);
+            }
+            return validation;
+          }
+
+          function checkBrokenPointer(model, snapshot, role, file, code, validatorExit) {
+            const validation = JSON.parse(runTool('validator', [model, '--json'], [validatorExit]).stdout);
+            const diagnostic = validatorExit === 1
+              ? validation.findings.find((finding) => finding.code === code && finding.pointerLabel === role)
+              : validation.load_error;
+            assert.equal(diagnostic?.code, code, role);
+            assert.ok(diagnostic.message.includes(role), diagnostic.message);
+            assert.ok(diagnostic.message.includes(file), diagnostic.message);
+
+            const build = runTool('model-builder', [model, '--output', snapshot], [2]);
+            assert.ok(build.stderr.includes(role) && build.stderr.includes(file), build.stderr);
+            assert.equal(fs.existsSync(snapshot), false);
+            const checked = runTool('semantic-checker', [model, '--strict', '--json'], [validatorExit, 2]);
+            const semantic = JSON.parse(checked.stdout);
+            assert.equal(semantic.passed, false);
+            const preflightDiagnostic = validatorExit === 1
+              ? semantic.validation?.findings.find((finding) => finding.code === code && finding.pointerLabel === role)
+              : semantic.validation?.load_error;
+            const semanticMessage = preflightDiagnostic?.message ?? semantic.error?.message ?? '';
+            assert.equal(checked.status, semantic.status === 'preflight_failed' ? validatorExit : 2);
+            assert.ok(semanticMessage.includes(role) && semanticMessage.includes(file), checked.stdout);
+            assert.equal(runTool('next-id', [snapshot, 'SC'], [2]).stdout, '');
+          }
 
           const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-ci-tools-'));
           try {
-            const builtPath = path.join(scratch, 'public-deck.model.json');
-            const built = spawnSync(
-              process.execPath,
-              ['tools/model-builder/cli.mjs', 'examples/public-deck', '--pretty', '--output', builtPath],
-              { encoding: 'utf8' },
-            );
-            assert.equal(built.status, 0, built.stdout + built.stderr);
+            const deck = 'examples/public-deck';
+            const storyworld = 'examples/storyworld-linear';
+            const validation = checkLoop(deck, path.join(scratch, 'deck.json'), { CLM: 'CLM003', SC: 'SC004' });
+            checkLoop(storyworld, path.join(scratch, 'storyworld.json'), { CHR: 'CHR003', EVT: 'EVT003' });
 
-            const nextClaim = spawnSync(
-              process.execPath,
-              ['tools/next-id/cli.mjs', builtPath, 'CLM'],
-              { encoding: 'utf8' },
-            );
-            assert.equal(nextClaim.status, 0, nextClaim.stdout + nextClaim.stderr);
-            assert.equal(nextClaim.stdout.trim(), 'CLM003');
+            const installedLine = path.relative(process.cwd(), validation.schemas_path).split(path.sep).join('/');
+            assert.match(installedLine, /^schema\/v\d+\.\d+$/);
+            const help = runTool('validator', ['--help']).stdout;
+            const helpLine = help.match(/^  --schemas, -s +Latest installed schema line \(([^)]+)\)$/m)?.[1];
+            assert.equal(helpLine, installedLine, help);
 
-            const nextScene = spawnSync(
-              process.execPath,
-              ['tools/next-id/cli.mjs', builtPath, 'SC'],
-              { encoding: 'utf8' },
-            );
-            assert.equal(nextScene.status, 0, nextScene.stdout + nextScene.stderr);
-            assert.equal(nextScene.stdout.trim(), 'SC004');
+            const extendedDeck = path.join(scratch, 'extended-deck');
+            const extendedStoryworld = path.join(scratch, 'extended-storyworld');
+            fs.cpSync(deck, extendedDeck, { recursive: true });
+            fs.cpSync(storyworld, extendedStoryworld, { recursive: true });
 
-            const semantic = spawnSync(
-              process.execPath,
-              ['tools/semantic-checker/cli.mjs', 'examples/public-deck', '--strict', '--json'],
-              { encoding: 'utf8' },
-            );
-            assert.equal(semantic.status, 0, semantic.stdout + semantic.stderr);
-            const semanticReport = JSON.parse(semantic.stdout);
-            assert.equal(semanticReport.passed, true);
-            assert.equal(semanticReport.rules_loaded, 8);
-            assert.deepEqual(semanticReport.counts, { error: 0, warn: 0, info: 0 });
+            const infographic = 'knowledge/infographics.yaml';
+            const screenplay = 'orchestration/screenplay.yaml';
+            const slides = 'delivery/slides.yaml';
+            const scenes = 'orchestration/scenes.yaml';
+            const story = 'knowledge/storyworld.yaml';
+            editYaml(path.join(extendedDeck, 'narrative.yaml'), (manifest) => {
+              manifest.planes.knowledge.infographics = infographic;
+              manifest.planes.orchestration.screenplay = screenplay;
+              manifest.planes.delivery.slides = slides;
+            });
+            fs.writeFileSync(path.join(extendedDeck, infographic), stringify({
+              version: '1.0.0',
+              infographics: [{ id: 'IG001', picture_edition: 1, nodes: [{ id: 'first', kind: 'step' }] }],
+            }));
+            fs.writeFileSync(path.join(extendedDeck, screenplay), stringify({
+              version: '1.0.0',
+              scenes: [{ scene_ref: 'SC001', segments: [{ id: 'SEG001', blocks: [{ id: 'SB001', kind: 'action' }] }] }],
+              packets: [{ id: 'PKT001', name: 'Opening', path_refs: ['PTH001'] }],
+            }));
+            fs.writeFileSync(path.join(extendedDeck, slides), stringify({
+              slides: [{ id: 'SL001', title: 'Opening', scene_id: 'SC001' }],
+            }));
+            editYaml(path.join(extendedDeck, scenes), (document) => {
+              document.version = '1.1.0';
+              document.graph = {
+                entry: 'SC001',
+                endings: [{ scene_id: 'SC003', code: 'complete', label: 'Complete' }],
+                transitions: [
+                  { id: 'TR001', from: 'SC001', to: 'SC002', kind: 'default', label: 'Resolve' },
+                  { id: 'TR002', from: 'SC002', to: 'SC003', kind: 'default', label: 'Verify' },
+                ],
+                paths: [{ id: 'PTH001', name: 'Deck', transitions: ['TR001', 'TR002'] }],
+                main_path: 'PTH001',
+              };
+            });
+            editYaml(path.join(extendedStoryworld, story), (document) => {
+              document.locations = [{ id: 'LOC001', name: 'Harbour' }];
+              document.character_relations = [
+                { id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'trusts' },
+              ];
+            });
 
-            console.log('OK: built worked example, suggested CLM003/SC004, and passed all 8 semantic rules in strict mode.');
+            checkLoop(extendedDeck, path.join(scratch, 'extended-deck.json'), {
+              IG: 'IG002', PKT: 'PKT002', SEG: 'SEG002', SB: 'SB002', SL: 'SL002', PTH: 'PTH002',
+            }, [
+              ['IG001', infographic, 'infographics[0]'],
+              ['PKT001', screenplay, 'packets[0]'],
+              ['SEG001', screenplay, 'scenes[0].segments[0]'],
+              ['SB001', screenplay, 'scenes[0].segments[0].blocks[0]'],
+              ['SL001', slides, 'slides[0]'],
+              ['PTH001', scenes, 'graph.paths[0]'],
+            ]);
+            checkLoop(extendedStoryworld, path.join(scratch, 'extended-storyworld.json'), {
+              LOC: 'LOC002', CRL: 'CRL002',
+            }, [
+              ['LOC001', story, 'locations[0]'],
+              ['CRL001', story, 'character_relations[0]'],
+            ]);
+
+            const rejectedSnapshot = path.join(scratch, 'rejected.json');
+            for (const [source, role, file, malformedCode] of [
+              [extendedDeck, 'knowledge.infographics', infographic, 'plane_parse_error'],
+              [extendedDeck, 'orchestration.screenplay', screenplay, 'plane_parse_error'],
+              [extendedDeck, 'orchestration.scenes', scenes, 'plane_parse_error'],
+              [extendedDeck, 'delivery.slides', slides, 'plane_read_error'],
+              [extendedStoryworld, 'knowledge.storyworld', story, 'plane_parse_error'],
+            ]) {
+              const broken = path.join(scratch, role);
+              fs.cpSync(source, broken, { recursive: true });
+              const target = path.join(broken, file);
+              fs.rmSync(target);
+              checkBrokenPointer(broken, rejectedSnapshot, role, file, 'missing_model_file', 1);
+
+              if (role === 'delivery.slides') {
+                fs.mkdirSync(target);
+              } else {
+                fs.writeFileSync(target, 'version: [unclosed');
+              }
+              checkBrokenPointer(broken, rejectedSnapshot, role, file, malformedCode, 2);
+            }
+
+            fs.writeFileSync(path.join(extendedDeck, slides), 'slides: [unclosed');
+            checkLoop(extendedDeck, path.join(scratch, 'readable-slides.json'), { SL: 'SL001' });
+            console.log('OK: 5 authoring loops, 13 ID suggestions, 8 graph definitions, 10 broken-file controls, and validator help.');
           } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
           }
@@ -96,7 +221,7 @@ jobs:
             fs.writeFileSync(claimsPath, claimsText.replace('id: CLM001', 'id: CLM999'), 'utf8');
             const brokenRef = spawnSync(
               process.execPath,
-              ['tools/validator/cli.mjs', '--schemas', 'schema/v1.7', '--model', brokenRefDir],
+              ['tools/validator/cli.mjs', '--model', brokenRefDir],
               { encoding: 'utf8' },
             );
             assert.equal(brokenRef.status, 1, `expected exit 1 on broken ref, got ${brokenRef.status}`);
@@ -108,7 +233,7 @@ jobs:
             fs.writeFileSync(manifestPath, `${manifestText}\nunexpected_field: true\n`, 'utf8');
             const badSchema = spawnSync(
               process.execPath,
-              ['tools/validator/cli.mjs', '--schemas', 'schema/v1.7', '--model', badSchemaDir],
+              ['tools/validator/cli.mjs', '--model', badSchemaDir],
               { encoding: 'utf8' },
             );
             assert.equal(badSchema.status, 1, `expected exit 1 on schema error, got ${badSchema.status}`);

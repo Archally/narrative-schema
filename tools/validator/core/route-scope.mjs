@@ -3,6 +3,7 @@
 // visits that take one of its named transitions. Shared by the validator and the analyses that
 // read presence, so every consumer applies one rule.
 
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /** Presence values from strongest to weakest. */

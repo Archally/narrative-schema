@@ -683,6 +683,17 @@ function extractStoryworld(collector, pointer) {
       file,
       `${basePath}.occurs_in`,
     );
+    addRef(
+      collector,
+      id,
+      rawEvent.location_ref,
+      'event_at_location',
+      'location_ref',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.location_ref`,
+    );
     addRefArray(
       collector,
       id,

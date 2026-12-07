@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.9]
+
+The schema is unchanged. The standalone validator reports three authoring errors that it accepted in 1.7.8.
+A model with one of them now fails validation.
+
+- A story event's `location_ref` must name a location the storyworld declares.
+- A story event's location must match the place of the screenplay route it happens on.
+- A decision with a `picture_ref` cannot anchor to a segment ID that two screenplay scenes declare.
+
 ## [1.7.8]
 
 Each schema revision below is backward-compatible with existing models.

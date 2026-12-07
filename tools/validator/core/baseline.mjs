@@ -7,6 +7,7 @@ import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecis
 import { checkRecordTitles } from './record-titles.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
 import { checkAppearanceEntries } from './route-scope.mjs';
+import { checkEventLocations } from './route-places.mjs';
 import { extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
@@ -940,6 +941,7 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
   /** @type {Map<string, { reqs: string[], index: number }>} */
   const eventDeps = new Map();
   const rawEvents = Array.isArray(storyworldDoc.story_events) ? storyworldDoc.story_events : [];
+  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError);
   rawEvents.forEach((rawEvent, eIdx) => {
     if (!isRecord(rawEvent)) {
       return;
@@ -963,6 +965,13 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
       'scene',
       swFile,
       `story_events[${eIdx}].occurs_in`,
+      'knowledge.storyworld',
+    );
+    checkTypedRef(
+      rawEvent.location_ref,
+      'location',
+      swFile,
+      `story_events[${eIdx}].location_ref`,
       'knowledge.storyworld',
     );
 

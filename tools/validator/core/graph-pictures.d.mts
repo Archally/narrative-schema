@@ -51,3 +51,8 @@ export function checkGraphDecisions(
   issue: GraphIssue,
   pictureEntriesOnly?: boolean,
 ): void;
+export function checkPortablePictureDecisions(
+  graph: Record<string, unknown>,
+  screenplay: unknown,
+  issue: GraphIssue,
+): void;

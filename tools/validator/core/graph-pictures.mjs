@@ -205,6 +205,7 @@ export function checkPortablePictureDecisions(graph, screenplay, issue) {
 
   /** @type {Map<string, string>} */
   const sceneOfSegment = new Map();
+  const repeatedSegments = new Set();
   for (const value of rows(record(screenplay)?.scenes)) {
     const scene = record(value);
     const sceneId = text(scene?.scene_ref);
@@ -213,9 +214,14 @@ export function checkPortablePictureDecisions(graph, screenplay, issue) {
     }
     for (const segment of rows(scene.segments)) {
       const segmentId = text(record(segment)?.id);
-      if (segmentId && !sceneOfSegment.has(segmentId)) {
-        sceneOfSegment.set(segmentId, sceneId);
+      if (!segmentId) {
+        continue;
       }
+      if (sceneOfSegment.has(segmentId)) {
+        repeatedSegments.add(segmentId);
+        continue;
+      }
+      sceneOfSegment.set(segmentId, sceneId);
     }
   }
 
@@ -232,13 +238,19 @@ export function checkPortablePictureDecisions(graph, screenplay, issue) {
     if (id && !transitions.has(id)) {
       transitions.set(id, { from, kind, fromSegment });
     }
-    if (from && kind === 'choice' && (fromSegment === undefined || sceneOfSegment.get(fromSegment) === from)) {
+    if (from && kind === 'choice' && (fromSegment === undefined ||
+      (!repeatedSegments.has(fromSegment) && sceneOfSegment.get(fromSegment) === from))) {
       choiceAnchors.add(graphDecisionAnchorKey(from, fromSegment));
     }
   }
 
   /** @type {SegmentCheck} */
-  const checkSegment = (segmentId, sceneId, path, role) =>
-    checkGraphSegmentAnchor(segmentId, sceneId, path, role, sceneOfSegment, issue);
+  const checkSegment = (segmentId, sceneId, path, role) => {
+    if (segmentId !== undefined && repeatedSegments.has(segmentId)) {
+      issue('graph_ambiguous_segment', path, `${role} names segment '${segmentId}', which is declared more than once in the screenplay`);
+      return false;
+    }
+    return checkGraphSegmentAnchor(segmentId, sceneId, path, role, sceneOfSegment, issue);
+  };
   checkGraphDecisions(graph.decisions, transitions, choiceAnchors, checkSegment, issue, true);
 }

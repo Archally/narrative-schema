@@ -25,6 +25,7 @@ const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
 const SCHEMAS_DIR = resolveDefaultSchemasDir(VALIDATOR_DIR);
 const DEPLOYED_EXAMPLE = path.resolve(VALIDATOR_DIR, '..', '..', 'examples', 'public-deck');
+const CORE_SHIM = path.resolve(VALIDATOR_DIR, '../../v1/validation/validate-narrative.mjs');
 
 /**
  * @param {string} root
@@ -214,6 +215,68 @@ function runCli(args, cwd = VALIDATOR_DIR) {
     cwd,
     encoding: 'utf8',
   });
+}
+
+/**
+ * @param {string} directory
+ * @param {{ code: string, path: string }} expected
+ * @param {{ code: string, path: string }} [coreExpected]
+ */
+function assertRejectedByValidators(directory, expected, coreExpected = expected) {
+  const args = [directory, '--schemas', SCHEMAS_DIR, '--json'];
+  /**
+   * @param {ReturnType<typeof runCli>} result
+   * @param {{ code: string, path: string }} finding
+   */
+  const assertVerdict = (result, finding) => {
+    const report = /** @type {{ findings: { code: string, path: string, severity: string }[] }} */
+      (JSON.parse(result.stdout));
+    const errors = report.findings.filter(({ severity }) => severity === 'error');
+    assert.deepEqual({
+      status: result.status,
+      findings: errors.filter(({ code }) => code === finding.code).map(({ code, path }) => ({ code, path })),
+    }, { status: 1, findings: [finding] }, result.stdout);
+  };
+
+  if (fs.existsSync(CORE_SHIM)) {
+    const core = spawnSync(process.execPath, [CORE_SHIM, '--model', directory, '--json'], { encoding: 'utf8' });
+    assertVerdict(core, coreExpected);
+  }
+  assertVerdict(runCli(args), expected);
+}
+
+/**
+ * @param {string} directory
+ * @param {{ location: string, transition?: string }} event
+ */
+function putStoryworldLocationFixture(directory, { location, transition }) {
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ knowledge: Record<string, unknown> }} */ (document.planes);
+    planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  });
+  put(directory, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    locations: [{ id: 'LOC001', name: 'Harbour' }, { id: 'LOC003', name: 'Cliff' }],
+    story_events: [{
+      id: 'EVT001',
+      title: 'Lamp cracks',
+      occurs_in: 'SC001',
+      location_ref: location,
+      ...(transition ? { on_transitions: [transition] } : {}),
+    }],
+  }));
+}
+
+/**
+ * @param {string} directory
+ * @param {Record<string, unknown>[]} scenes
+ */
+function putScreenplayFixture(directory, scenes) {
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ orchestration: Record<string, unknown> }} */ (document.planes);
+    planes.orchestration.screenplay = 'orchestration/screenplay.yaml';
+  });
+  put(directory, 'orchestration/screenplay.yaml', YAML.stringify({ version: '1.0.0', scenes }));
 }
 
 test('validator source files contain zero workspace or tsx imports', () => {
@@ -1154,6 +1217,60 @@ test('a picture decision requires the exact choice anchor and cannot repeat it',
     ['graph_no_input_choice_not_offered', 'graph.decisions[0].no_input_choice'],
   ]);
 });
+
+test('rejects an undeclared event location without a screenplay', (context) => {
+  const directory = createMinimalModel(context);
+  putStoryworldLocationFixture(directory, { location: 'LOC009' });
+
+  assertRejectedByValidators(directory, {
+    code: 'missing_reference',
+    path: 'story_events[0].location_ref',
+  });
+});
+
+test('rejects an event location that disagrees with its outgoing route setting', (context) => {
+  const directory = createMinimalModel(context, { withGraph: true });
+  putStoryworldLocationFixture(directory, { location: 'LOC003', transition: 'TR001' });
+  putScreenplayFixture(directory, [{
+    scene_ref: 'SC001',
+    setting: { place: 'exterior', location_ref: 'LOC003' },
+    route_settings: [{
+      story_transition_refs: ['TR001'],
+      setting: { place: 'exterior', location_ref: 'LOC001' },
+    }],
+    blocks: [{ id: 'SB001', kind: 'action', story_transition_refs: ['TR001'] }],
+  }]);
+
+  assertRejectedByValidators(directory, {
+    code: 'storyworld_event_location_mismatch',
+    path: 'story_events[0].location_ref',
+  });
+});
+
+for (const firstScene of ['SC001', 'SC002']) {
+  test(`rejects a pictured decision on a duplicate segment with ${firstScene} declared first`, (context) => {
+    const directory = createPictureModel(context);
+    const secondScene = firstScene === 'SC001' ? 'SC002' : 'SC001';
+    putScreenplayFixture(directory, [firstScene, secondScene].map((scene) => ({
+      scene_ref: scene,
+      segments: [{ id: 'SEG001' }],
+    })));
+    editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+      const graph = /** @type {{ transitions: Record<string, unknown>[], decisions?: unknown[] }} */
+        (document.graph);
+      graph.transitions[0].from_segment = 'SEG001';
+      graph.decisions = [{ scene_id: 'SC001', after_segment: 'SEG001', picture_ref: 'A002' }];
+    });
+
+    assertRejectedByValidators(directory, {
+      code: 'graph_ambiguous_segment',
+      path: 'graph.decisions[0].after_segment',
+    }, {
+      code: 'screenplay_duplicate_segment_id',
+      path: 'scenes[1].segments[0].id',
+    });
+  });
+}
 
 test('graphless scenes cannot name a graph picture', (context) => {
   const dir = createPictureModel(context, false);
