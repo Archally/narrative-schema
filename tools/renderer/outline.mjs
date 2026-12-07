@@ -20,6 +20,13 @@ function markdown(value) {
 }
 
 /** @param {unknown} value */
+function markdownParagraph(value) {
+  return markdown(value)
+    .replace(/^(#{1,6}|[+-])(?= |$)|^-{3,}$/u, '\\$&')
+    .replace(/^(\d{1,9})([.)])(?= |$)/u, '$1\\$2');
+}
+
+/** @param {unknown} value */
 function mermaid(value) {
   return text(value).replace(/["#&<>\[\]|`{}]/gu, (character) => `#${character.charCodeAt(0)};`);
 }
@@ -61,6 +68,52 @@ function flowchart(graph, scenes, name, shown) {
 }
 
 /**
+ * @typedef {ReturnType<typeof import('../model-builder/index.mjs').loadAndBuildNarrativeModel>['model']} NarrativeModel
+ */
+
+/**
+ * @param {string} sceneId
+ * @param {NarrativeModel['relations']} relations
+ * @param {Map<string, NarrativeModel['entities'][number]>} entities
+ */
+function collectSceneRecords(sceneId, relations, entities) {
+  const claims = new Set();
+  const directEvidence = new Set();
+  const events = [];
+  for (const relation of relations) {
+    if (relation.type === 'covers_claim' && relation.source === sceneId) {
+      claims.add(relation.target);
+    }
+    if (relation.type === 'covered_in_scene' && relation.target === sceneId) {
+      claims.add(relation.source);
+    }
+    if (relation.type === 'covers_evidence' && relation.source === sceneId) {
+      directEvidence.add(relation.target);
+    }
+    if (relation.type === 'used_in_scene' && relation.target === sceneId && entities.get(relation.source)?.type === 'evidence') {
+      directEvidence.add(relation.source);
+    }
+    if (relation.type === 'occurs_in_scene' && relation.target === sceneId) {
+      events.push(relation.source);
+    }
+  }
+  const evidenceByClaim = new Map();
+  for (const claim of claims) {
+    const evidence = new Set();
+    for (const relation of relations) {
+      if (relation.type === 'backed_by_evidence' && relation.source === claim) {
+        evidence.add(relation.target);
+      }
+      if (relation.type === 'backs_claim' && relation.target === claim) {
+        evidence.add(relation.source);
+      }
+    }
+    evidenceByClaim.set(claim, evidence);
+  }
+  return { evidenceByClaim, directEvidence, events };
+}
+
+/**
  * @param {ReturnType<typeof import('../model-builder/index.mjs').loadAndBuildNarrativeModel>} built
  * @param {{ language?: string, noGraph?: boolean }} options
  */
@@ -91,7 +144,7 @@ export function renderOutline({ source, model }, { language, noGraph }) {
   const heading = [markdown(title), source.id && code(source.id)].filter(Boolean).join(' ');
   const lines = [`# ${heading}`];
   if (intent?.topic_statement) {
-    lines.push('', markdown(intent.topic_statement));
+    lines.push('', markdownParagraph(intent.topic_statement));
   }
   if (intent?.audience) {
     const audience = [intent.audience.level, ...array(intent.audience.roles)].map(markdown).filter(Boolean);
@@ -110,7 +163,7 @@ export function renderOutline({ source, model }, { language, noGraph }) {
   const characters = model.entities.filter((entity) => entity.type === 'character');
   /** @param {any} record */
   const routeQualifier = (record) => {
-    const routes = array(record.on_transitions).map((identifier) => reference(identifier));
+    const routes = array(record.on_transitions).map(showRecord);
     return routes.length > 0 ? ` on ${routes.join(' or ')}` : '';
   };
 
@@ -128,42 +181,14 @@ export function renderOutline({ source, model }, { language, noGraph }) {
     if (scene.idea) {
       details.push(`**Idea**: ${markdown(scene.idea)}`);
     }
-    const claims = [];
-    const directEvidence = [];
-    const events = [];
-    for (const relation of model.relations) {
-      if (relation.type === 'covers_claim' && relation.source === scene.id) {
-        claims.push(relation.target);
-      }
-      if (relation.type === 'covered_in_scene' && relation.target === scene.id) {
-        claims.push(relation.source);
-      }
-      if (relation.type === 'covers_evidence' && relation.source === scene.id) {
-        directEvidence.push(relation.target);
-      }
-      if (relation.type === 'used_in_scene' && relation.target === scene.id && entities.get(relation.source)?.type === 'evidence') {
-        directEvidence.push(relation.source);
-      }
-      if (relation.type === 'occurs_in_scene' && relation.target === scene.id) {
-        events.push(relation.source);
-      }
-    }
-    for (const claim of new Set(claims)) {
-      const evidence = new Set();
-      for (const relation of model.relations) {
-        if (relation.type === 'backed_by_evidence' && relation.source === claim) {
-          evidence.add(relation.target);
-        }
-        if (relation.type === 'backs_claim' && relation.target === claim) {
-          evidence.add(relation.source);
-        }
-      }
+    const { evidenceByClaim, directEvidence, events } = collectSceneRecords(scene.id, model.relations, entities);
+    for (const [claim, evidence] of evidenceByClaim) {
       const support = [...evidence].map(showRecord);
       const citation = support.length > 0 ? `. **Supporting evidence**: ${support.join(', ')}` : '';
       details.push(`**Claim**: ${showRecord(claim)}${citation}`);
     }
-    if (directEvidence.length > 0) {
-      details.push(`**Scene evidence**: ${[...new Set(directEvidence)].map(showRecord).join(', ')}`);
+    if (directEvidence.size > 0) {
+      details.push(`**Scene evidence**: ${[...directEvidence].map(showRecord).join(', ')}`);
     }
     for (const character of characters) {
       for (const appearance of array(character.data.appearances)) {

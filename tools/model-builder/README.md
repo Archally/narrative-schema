@@ -21,7 +21,7 @@ node tools/model-builder/cli.mjs <path-to-model-or-manifest> --stats --json
 
 By default the builder writes one compact graph object and a trailing newline to stdout. Use `--output` (or `-o`) to write those bytes to a file and receive a summary on stderr. `--pretty` (or `-p`) indents JSON with two spaces. `--json` on its own produces the same graph as the default. Use `--model` (or `-m`) as an alternative to the positional path.
 
-The serialized graph has this shape. A location names a model-relative file and a path inside its YAML document. Entities are sorted by ID and include all occurrences of their definition. Relations are sorted, deduplicated edges between uniquely defined entities. The occurrence inventory carries duplicates and references that could not become edges.
+The serialized graph has this shape. A location names a model-relative file and a path inside its YAML document. Entities are sorted by ID and include all occurrences of their definition. Relations are sorted, deduplicated edges between uniquely defined entities. The occurrence inventory carries duplicate definitions, unresolved and ambiguous references, and resolved references authored outside a source entity. Resolved references without a source entity have a null `sourceId` and are sorted by file, YAML path, target ID and relation type.
 
 ```ts
 type Plane = 'root' | 'intent' | 'knowledge' | 'orchestration' | 'delivery' | 'assurance';
@@ -123,6 +123,7 @@ interface NarrativeGraph {
     duplicates: { id: string; occurrences: DefinitionOccurrence[] }[];
     unresolvedReferences: Reference[];
     ambiguousReferences: Reference[];
+    resolvedReferencesWithoutSource: (Reference & { sourceId: null })[];
   };
   diagnostics: Diagnostic[];
   metadata: GraphMetadata;

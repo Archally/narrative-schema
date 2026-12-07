@@ -207,6 +207,11 @@ export function buildNarrativeModelFromSource(source) {
     .map(toSerializableReference)
     .sort(compareRefs);
 
+  const resolvedReferencesWithoutSource = extracted.references
+    .filter((reference) => reference.sourceId === null && reference.resolved)
+    .map(toSerializableReference)
+    .sort(compareRefs);
+
   const diagnostics = (source.diagnostics ?? []).map(toSerializableDiagnostic);
 
   const rootVersion = typeof source.root?.version === 'string' ? source.root.version : null;
@@ -222,6 +227,7 @@ export function buildNarrativeModelFromSource(source) {
       duplicates,
       unresolvedReferences,
       ambiguousReferences,
+      resolvedReferencesWithoutSource,
     },
     diagnostics,
     metadata: {

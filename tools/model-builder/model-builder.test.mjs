@@ -326,7 +326,7 @@ test('builds deployed examples/public-deck cleanly when present in the checkout'
 });
 
 
-test('indexes screenplay and infographic definitions and resolves their graph links', (context) => {
+test('indexes screenplay and infographic definitions and resolves their graph links', async (context) => {
   const directory = createSampleModel(context);
   const manifestPath = path.join(directory, 'narrative.yaml');
   const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -336,9 +336,19 @@ test('indexes screenplay and infographic definitions and resolves their graph li
 
   const infographicFile = 'knowledge/diagram.yaml';
   const screenplayFile = 'orchestration/print.yaml';
+  const scenesFile = 'orchestration/scenes.yaml';
   manifest.planes.knowledge.infographics = infographicFile;
   manifest.planes.orchestration.screenplay = screenplayFile;
   put(directory, 'narrative.yaml', YAML.stringify(manifest));
+  const scenesDocument = YAML.parse(fs.readFileSync(path.join(directory, scenesFile), 'utf8'));
+  scenesDocument.scenes.push({ id: 'SC002', title: 'Ending', role: 'summary' });
+  scenesDocument.graph = {
+    entry: 'SC001',
+    endings: [{ scene_id: 'SC002' }],
+    transitions: [{ id: 'TR001', from: 'SC001', to: 'SC002', kind: 'default' }],
+    paths: [{ id: 'PTH001', name: 'Opening to ending', transitions: ['TR001'] }],
+  };
+  put(directory, scenesFile, YAML.stringify(scenesDocument));
   put(directory, infographicFile, YAML.stringify({
     version: '1.0.0',
     infographics: [
@@ -355,6 +365,8 @@ test('indexes screenplay and infographic definitions and resolves their graph li
       { scene_ref: 'SC002', blocks: [{ id: 'SB001', kind: 'action' }] },
     ],
     packets: [{ id: 'PKT001', name: 'Opening', path_refs: ['PTH001'], from_scene: 'SC001' }],
+    record_path_refs: ['PTH001'],
+    title_pages: [{ variant_refs: ['DLV001'] }],
   }));
 
   const { model } = loadAndBuildNarrativeModel(directory);
@@ -377,6 +389,37 @@ test('indexes screenplay and infographic definitions and resolves their graph li
   ]) {
     assert.ok(model.relations.some((relation) =>
       relation.source === source && relation.target === target && relation.location.path === referencePath));
+  }
+
+  for (const [source, type, target, file, referencePath] of [
+    ['PKT001', 'packet_prints_path', 'PTH001', screenplayFile, 'packets[0].path_refs[0]'],
+    ['PTH001', 'path_takes_transition', 'TR001', scenesFile, 'graph.paths[0].transitions[0]'],
+  ]) {
+    const relationId = `${source}--${type}--${target}`;
+    assert.deepEqual(model.relations.find(({ id }) => id === relationId)?.occurrences, [{
+      file, path: referencePath,
+    }], relationId);
+  }
+
+  for (const [relationType, targetId, field, referencePath] of [
+    ['records_path', 'PTH001', 'record_path_refs', 'record_path_refs[0]'],
+    ['screenplay_prints_scene', 'SC001', 'scene_ref', 'scenes[0].scene_ref'],
+    ['title_page_for_variant', 'DLV001', 'variant_refs', 'title_pages[0].variant_refs[0]'],
+  ]) {
+    await context.test(`serializes a resolved ${field} reference with no source entity`, () => {
+      const location = { file: screenplayFile, path: referencePath };
+      assert.deepEqual(model.occurrences.resolvedReferencesWithoutSource?.find(
+        (reference) => reference.location.file === location.file && reference.location.path === location.path,
+      ), {
+        sourceId: null,
+        targetId,
+        relationType,
+        field,
+        plane: 'orchestration',
+        pointerLabel: 'orchestration.screenplay',
+        location,
+      });
+    });
   }
 });
 

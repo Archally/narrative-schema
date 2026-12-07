@@ -39,6 +39,15 @@ const SEVERITY_RANK = {
   info: 2,
 };
 
+// Entity kinds emitted by the portable Narrative v1 occurrence extractor.
+const SNAPSHOT_ENTITY_TYPES = new Set([
+  'asset', 'audio_cue', 'authored_slide', 'callout', 'character', 'character_relation',
+  'claim', 'concept', 'evidence', 'goal', 'infographic', 'interaction', 'line',
+  'location', 'narrative', 'on_screen_text', 'packet', 'question', 'rehearsal_check',
+  'scene', 'scene_segment', 'screenplay_block', 'shot', 'silence_window',
+  'story_event', 'story_object', 'story_path', 'suggested_slide', 'transition', 'variant', 'view',
+]);
+
 /**
  * @param {unknown} value
  * @returns {value is Record<string, unknown>}
@@ -273,9 +282,20 @@ function validateBuiltSnapshot(model, filename) {
   for (const [index, entity] of model.entities.entries()) {
     const field = `entities[${index}]`;
     requireStrings(entity, field, ['id', 'type', 'plane', 'name']);
+    requireField(SNAPSHOT_ENTITY_TYPES.has(entity.type), `${field}.type`, 'a Narrative v1 entity kind');
     requireField(!entityIds.has(entity.id), `${field}.id`, 'unique among entities');
     entityIds.add(entity.id);
     requireField(isRecord(entity.data), `${field}.data`, 'an object');
+    if (entity.type === 'scene' && Object.hasOwn(entity.data, 'timebox')) {
+      const timebox = entity.data.timebox;
+      const timeboxField = `${field}.data.timebox`;
+      requireField(isRecord(timebox), timeboxField, 'an object');
+      for (const bound of ['min', 'target', 'max']) {
+        if (Object.hasOwn(timebox, bound)) {
+          requireField(Number.isFinite(timebox[bound]), `${timeboxField}.${bound}`, 'a finite number');
+        }
+      }
+    }
     requireLocations(entity, field);
     const occurrenceCounts = model.occurrences.byIdCount;
     const validCount = Object.hasOwn(occurrenceCounts, entity.id)

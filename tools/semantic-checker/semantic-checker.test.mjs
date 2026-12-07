@@ -123,10 +123,12 @@ function baseCleanFiles() {
 /**
  * @param {import('node:test').TestContext} context
  * @param {Record<string, any>} files
+ * @param {string} [directoryName]
  */
-function createFixture(context, files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-semantic-'));
-  context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+function createFixture(context, files, directoryName) {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-semantic-'));
+  context.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
+  const dir = directoryName ? path.join(temporary, directoryName) : temporary;
 
   /** @type {Record<string, Record<string, string>>} */
   const planes = {
@@ -614,7 +616,7 @@ test('strict checking rejects a missing read-only slides file', (context) => {
 test('rejects an unexpected manifest property before evaluating semantic rules', (context) => {
   const files = baseCleanFiles();
   files.manifest = { unexpected: true };
-  const directory = createFixture(context, files);
+  const directory = createFixture(context, files, 'story.json');
   const manifestPath = path.join(directory, 'narrative.yaml');
 
   const result = runCli([manifestPath, '--strict', '--json']);
@@ -671,6 +673,39 @@ test('reports a source load failure before rule evaluation', (context) => {
   assert.equal(skipped.status, 2);
   assert.equal(JSON.parse(skipped.stdout).status, 'engine_error');
 });
+
+test('rejects a mistyped entity kind before strict rules can skip an isolated concept', (context) => {
+  const files = baseCleanFiles();
+  files.concepts.concepts.push({ id: 'C002', term: 'Isolated', definition: 'A disconnected concept.' });
+  const directory = createFixture(context, files);
+  const { model } = loadAndBuildNarrativeModel(directory);
+  const entityIndex = model.entities.findIndex((entity) => entity.id === 'C002');
+  model.entities[entityIndex].type = 'conecpt';
+  put(directory, 'model.json', JSON.stringify(model));
+  const result = runCli([path.join(directory, 'model.json'), '--strict', '--json']);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual([result.status, report.status, report.error?.message?.includes(`entities[${entityIndex}].type`)],
+    [2, 'engine_error', true]);
+});
+
+for (const [timebox, suffix] of [
+  [{ min: '5', target: '3', max: '1' }, '.min'],
+  [null, ''],
+  [{ max: Infinity }, '.max'],
+]) {
+  test(`rejects a malformed scene timebox (${suffix || 'container'}) before strict rule evaluation`, (context) => {
+    const directory = createFixture(context, baseCleanFiles());
+    const { model } = loadAndBuildNarrativeModel(directory);
+    const entityIndex = model.entities.findIndex((entity) => entity.id === 'SC001');
+    model.entities[entityIndex].data.timebox = timebox;
+    const json = JSON.stringify(model, (_key, value) => value === Infinity ? 'nonfinite-test-number' : value);
+    put(directory, 'model.json', json.replace('"nonfinite-test-number"', '1e999'));
+    const result = runCli([path.join(directory, 'model.json'), '--strict', '--json']);
+    const report = JSON.parse(result.stdout);
+    assert.deepEqual([result.status, report.status,
+      report.error?.message?.includes(`entities[${entityIndex}].data.timebox${suffix}`)], [2, 'engine_error', true]);
+  });
+}
 
 test('checks a standalone snapshot and rejects malformed graph data and provenance', (context) => {
   const directory = createFixture(context, baseCleanFiles());

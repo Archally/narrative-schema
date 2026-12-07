@@ -1,8 +1,9 @@
 // @ts-check
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { closeSync, cpSync, existsSync, linkSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -81,6 +82,91 @@ test('two invocations produce equal bytes and a manifest can write the same outp
   assert.deepEqual(readFileSync(output), Buffer.from(first, 'utf8'));
 });
 
+for (const target of ['manifest', 'pointer', 'symlink', 'hard link']) {
+  test(`file output protects the source through a ${target} destination`, (context) => {
+    const temporary = mkdtempSync(join(tmpdir(), 'narrative-renderer-'));
+    context.after(() => rmSync(temporary, { recursive: true, force: true }));
+    cpSync(linear, temporary, { recursive: true });
+    const manifest = join(temporary, 'narrative.yaml');
+    const sourceFile = target === 'manifest' ? manifest : join(temporary, 'orchestration', 'scenes.yaml');
+    const aliasesSource = target === 'symlink' || target === 'hard link';
+    const output = aliasesSource ? join(temporary, 'outline.md') : sourceFile;
+    if (target === 'symlink') {
+      symlinkSync(sourceFile, output);
+    }
+    if (target === 'hard link') {
+      linkSync(sourceFile, output);
+    }
+    const original = readFileSync(sourceFile);
+    const result = run(manifest, '--output', output);
+    assert.deepEqual({
+      status: result.status,
+      diagnostic: /would overwrite a Narrative source file/u.test(result.stderr),
+      sourcePreserved: readFileSync(sourceFile).equals(original),
+    }, { status: 2, diagnostic: true, sourcePreserved: true });
+  });
+}
+
+for (const [topic, escaped] of [
+  ['# Storm warning', '\\# Storm warning'],
+  ['- Storm warning', '\\- Storm warning'],
+  ['+ Storm warning', '\\+ Storm warning'],
+  ['1. Storm warning', '1\\. Storm warning'],
+  ['12) Storm warning', '12\\) Storm warning'],
+  ['---', '\\---'],
+]) {
+  test(`a topic beginning with "${topic}" renders as prose`, (context) => {
+    const temporary = mkdtempSync(join(tmpdir(), 'narrative-renderer-'));
+    context.after(() => rmSync(temporary, { recursive: true, force: true }));
+    cpSync(branching, temporary, { recursive: true });
+    const intent = join(temporary, 'intent', 'intent.yaml');
+    const authored = readFileSync(intent, 'utf8');
+    writeFileSync(intent, authored.replace(/^topic_statement: .+$/mu, `topic_statement: ${JSON.stringify(topic)}`));
+    assert.equal(render(temporary).split('\n')[2], escaped);
+  });
+}
+
+test('a closed stdout pipe exits quietly', async () => {
+  const child = spawn(process.execPath, [cli, branching], { stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.destroy();
+  child.stderr.setEncoding('utf8');
+  let diagnostics = '';
+  child.stderr.on('data', (chunk) => {
+    diagnostics += chunk;
+  });
+  const [status, signal] = await once(child, 'close');
+  assert.deepEqual({ status, signal, diagnostics }, { status: 0, signal: null, diagnostics: '' });
+});
+
+test('a non-pipe stdout failure exits with a renderer diagnostic', (context) => {
+  const temporary = mkdtempSync(join(tmpdir(), 'narrative-renderer-'));
+  context.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const destination = join(temporary, 'read-only');
+  writeFileSync(destination, '');
+  const descriptor = openSync(destination, 'r');
+  try {
+    const result = spawnSync(process.execPath, [cli, branching], {
+      encoding: 'utf8',
+      stdio: ['ignore', descriptor, 'pipe'],
+    });
+    assert.ifError(result.error);
+    assert.deepEqual([result.status, /^Narrative renderer failed:.*EBADF/u.test(result.stderr)], [2, true]);
+  } finally {
+    closeSync(descriptor);
+  }
+});
+
+test('Mermaid encodes label punctuation without changing the edge endpoints', (context) => {
+  const temporary = mkdtempSync(join(tmpdir(), 'narrative-renderer-'));
+  context.after(() => rmSync(temporary, { recursive: true, force: true }));
+  cpSync(branching, temporary, { recursive: true });
+  const scenes = join(temporary, 'orchestration', 'scenes.yaml');
+  const authored = readFileSync(scenes, 'utf8');
+  const label = 'Meet "Tomas" | take the `lens`';
+  writeFileSync(scenes, authored.replace('label: Meet Tomas on the cliff', `label: ${JSON.stringify(label)}`));
+  assert.match(render(temporary), /^  scene2 -->\|"Meet #34;Tomas#34; #124; take the #96;lens#96; \(choice\)"\| scene3$/mu);
+});
+
 test('a schema violation prevents output unless preflight is skipped', (context) => {
   const temporary = mkdtempSync(join(tmpdir(), 'narrative-renderer-'));
   context.after(() => rmSync(temporary, { recursive: true, force: true }));
@@ -120,7 +206,7 @@ test('--no-graph prints numbered scenes and preserves the named endings', () => 
   assert.match(outline, /^1\. Harbour at dawn `SC001`/mu);
   assert.match(outline, /^5\. Dark harbour fallback `SC005`/mu);
   assert.match(outline, /\*\*Ending\*\*: Beam restored `relit` at The lamp is relit `SC004`/u);
-  assert.match(outline, /\| transition \| 6 \| 6 \|/u);
+  assert.match(outline, /\| transition \| 6 \| 5 \|/u);
 });
 
 test('help succeeds and invalid arguments leave stdout empty', () => {

@@ -1,6 +1,6 @@
 // @ts-check
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, ftruncateSync, mkdirSync, openSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
@@ -38,6 +38,43 @@ function validateForRender(modelPath) {
   }
 }
 
+/**
+ * @param {string} output
+ * @param {string[]} sourcePaths
+ * @param {string} outline
+ */
+function writeOutlineFile(output, sourcePaths, outline) {
+  const protectedFiles = sourcePaths.map((sourcePath) => statSync(sourcePath, { bigint: true }));
+  mkdirSync(dirname(output), { recursive: true });
+  // Open without truncation so the identity check also covers symbolic and hard links.
+  const descriptor = openSync(output, constants.O_WRONLY | constants.O_CREAT);
+  try {
+    const destination = fstatSync(descriptor, { bigint: true });
+    if (protectedFiles.some((source) => source.dev === destination.dev && source.ino === destination.ino)) {
+      throw new Error(`Output would overwrite a Narrative source file: ${output}`);
+    }
+    if (destination.isFile()) {
+      ftruncateSync(descriptor, 0);
+    }
+    writeFileSync(descriptor, outline, 'utf8');
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+/** @param {unknown} error */
+function reportFailure(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`Narrative renderer failed: ${message}\n`);
+  process.exitCode = 2;
+}
+
+process.stdout.on('error', (error) => {
+  if (error.code !== 'EPIPE') {
+    reportFailure(error);
+  }
+});
+
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -72,14 +109,13 @@ try {
     }
     const outline = renderOutline(built, { language: values.language, noGraph: values['no-graph'] });
     if (values.output) {
-      mkdirSync(dirname(values.output), { recursive: true });
-      writeFileSync(values.output, outline, 'utf8');
+      const loadedFiles = built.source.pointers.flatMap((pointer) =>
+        pointer.status === 'loaded' && pointer.resolvedPath ? [pointer.resolvedPath] : []);
+      writeOutlineFile(values.output, [built.source.manifestPath, ...loadedFiles], outline);
     } else {
       process.stdout.write(outline);
     }
   }
 } catch (error) {
-  const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`Narrative renderer failed: ${message}\n`);
-  process.exitCode = 2;
+  reportFailure(error);
 }

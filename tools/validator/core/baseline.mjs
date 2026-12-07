@@ -707,7 +707,7 @@ export function collectGraphFindings(pointerMap, findings) {
 
 const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'story_object']);
 const PLANE_SPECIFIC_DUPLICATE_TYPES = new Set([
-  'screenplay_block', 'scene_segment', 'packet', 'infographic', 'location', 'character_relation', 'story_path',
+  'screenplay_block', 'packet', 'infographic', 'location', 'character_relation', 'story_path',
 ]);
 
 const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
@@ -2468,9 +2468,6 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
       ref.relationType === GRAPH_PICTURE_RELATION ||
       ref.relationType === 'script_words_slide' ||
       ref.relationType === 'script_titles_record' ||
-      ref.relationType === 'closes_scene_for_transition' ||
-      ref.relationType === 'route_setting_for_transition' ||
-      ref.pointerLabel === 'knowledge.infographics' ||
       STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)
     ) {
       continue;

@@ -1272,6 +1272,82 @@ for (const firstScene of ['SC001', 'SC002']) {
   });
 }
 
+for (const { description, referencePath, infographic, screenplayScene } of [
+  {
+    description: 'infographic drill-down',
+    referencePath: 'infographics[0].nodes[0].detail_infographic_ref',
+    infographic: { nodes: [{ id: 'first', kind: 'step', detail_infographic_ref: 'IG999' }] },
+  },
+  {
+    description: 'infographic scene',
+    referencePath: 'infographics[0].scene_refs[0]',
+    infographic: { nodes: [{ id: 'first', kind: 'step' }], scene_refs: ['SC999'] },
+  },
+  {
+    description: 'screenplay action transition',
+    referencePath: 'scenes[0].blocks[0].story_transition_refs[0]',
+    screenplayScene: { blocks: [{ id: 'SB001', kind: 'action', story_transition_refs: ['TR999'] }] },
+  },
+  {
+    description: 'screenplay route-setting transition',
+    referencePath: 'scenes[0].route_settings[0].story_transition_refs[0]',
+    screenplayScene: { route_settings: [{
+      story_transition_refs: ['TR999'],
+      setting: { place: 'exterior', location_ref: 'LOC001' },
+    }] },
+  },
+]) {
+  test(`rejects a missing ${description} reference at its YAML location`, (context) => {
+    const modelPath = createMinimalModel(context, { withGraph: true });
+    const file = infographic ? 'knowledge/infographics.yaml' : 'orchestration/screenplay.yaml';
+    if (infographic) {
+      editYaml(modelPath, 'narrative.yaml', (manifest) => {
+        manifest.planes.knowledge.infographics = file;
+      });
+      put(modelPath, file, YAML.stringify({
+        version: '1.0.0',
+        infographics: [{ id: 'IG001', picture_edition: 1, ...infographic }],
+      }));
+    } else {
+      if (screenplayScene?.route_settings) {
+        putStoryworldLocationFixture(modelPath, { location: 'LOC001' });
+      }
+      putScreenplayFixture(modelPath, [{ scene_ref: 'SC001', ...screenplayScene }]);
+    }
+
+    const report = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+    assert.deepEqual({
+      exitCode: report.exit_code,
+      findings: report.findings.map(({ code, severity, file, path }) => ({ code, severity, file, path })),
+    }, {
+      exitCode: 1,
+      findings: [{ code: 'missing_reference', severity: 'error', file, path: referencePath }],
+    });
+  });
+}
+
+test('warns when two screenplay scenes declare the same segment ID', (context) => {
+  const modelPath = createMinimalModel(context);
+  putScreenplayFixture(modelPath, ['SC001', 'SC002'].map((scene) => ({
+    scene_ref: scene,
+    segments: [{ id: 'SEG001' }],
+  })));
+
+  const report = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+  assert.deepEqual(report.findings.map(({ code, severity, file, path, message }) => ({
+    code, severity, file, path, message,
+  })), [{
+    code: 'duplicate_id',
+    severity: 'warning',
+    file: 'orchestration/screenplay.yaml',
+    path: 'scenes[0].segments[0]',
+    message: "Potential duplicate ID 'SEG001' in: " + [
+      'orchestration.screenplay.scenes.[0].segments.[0]',
+      'orchestration.screenplay.scenes.[1].segments.[0]',
+    ].join(', '),
+  }]);
+});
+
 test('graphless scenes cannot name a graph picture', (context) => {
   const dir = createPictureModel(context, false);
   editYaml(dir, 'orchestration/scenes.yaml', (doc) => {

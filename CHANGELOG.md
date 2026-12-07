@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.10]
+
+The schema is unchanged. The tools report errors that 1.7.9 accepted, and the renderer protects model files.
+A model with one of these errors now fails.
+
+- The Markdown renderer refuses an `--output` path that is one of the model's own files, escapes prose that starts with a Markdown block marker, and ends quietly when its output pipe closes.
+- The validator reports an infographic or a screenplay block that names a record the model does not declare, and warns when two screenplay segments share an ID.
+- The semantic checker rejects an unknown entity kind in a built snapshot and a scene timebox whose bounds are not numbers, so neither passes `--strict`.
+- The model builder keeps a resolved reference whose source is not an entity, with its YAML location.
+
 ## [1.7.9]
 
 The schema is unchanged. The standalone validator reports three authoring errors that it accepted in 1.7.8.
