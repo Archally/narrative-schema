@@ -1,0 +1,23 @@
+kind: card
+locale: pl-PL
+title: Scena SC003, „Polska zbliża się do średniej UE”, krok za slajdem 3
+description: "Scena SC003 jako karta - jej numer w wystąpieniu, zadanie (dowód), czas na scenie oraz tezy i źródła, które pokazuje."
+source: Zapisane w modelu, w pliku scen
+card:
+  file: ../orchestration/scenes.yaml
+  record: SC003
+  heading: Scena
+  fields:
+  - key: id
+    label: Krok wystąpienia
+    value: "krok {steps}"
+  - key: role
+    label: Zadanie
+    values:
+      proof: "dowód: pokazuje dane"
+  - key: timebox.target
+    label: Czas na scenie
+    value: "{minutes}"
+  - key: covers
+    label: Co pokazuje
+    value: "tezy: {count:covers.claims}, w tym nagłówek slajdu 3; źródła: {count:covers.evidence}, każda linia i punkt jego wykresu"

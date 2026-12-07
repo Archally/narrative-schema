@@ -1,0 +1,15 @@
+version: 1.0.0
+# Each later slide that explains an earlier one shows that whole slide beside it, by slide id.
+# A trace slide names its slide in its own selector and is not listed here.
+# SL017 shows no preview: its chart spec excerpt needs the whole picture column to stay readable.
+thumbnails:
+  - slide: SL013
+    shows: [SL001]
+  - slide: SL014
+    shows: [SL003]
+  - slide: SL015
+    shows: [SL003]
+  - slide: SL016
+    shows: [SL003]
+  - slide: SL018
+    shows: [SL003]

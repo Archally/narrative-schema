@@ -1,0 +1,298 @@
+version: 1.0.0
+characters:
+- id: CHR001
+  name: Little Red Riding Hood
+  summary: The girl visiting her sick grandmother. Grimm’s telling calls her Little Red-Cap.
+  appearances:
+  - scene: SC001
+    presence: on_screen
+  - scene: SC002
+    presence: on_screen
+  - scene: SC003
+    presence: on_screen
+  - scene: SC004
+    presence: on_screen
+  - scene: SC005
+    presence: on_screen
+  - scene: SC007
+    presence: on_screen
+  - scene: SC008
+    presence: on_screen
+  - scene: SC009
+    presence: on_screen
+  - scene: SC011
+    presence: on_screen
+  - scene: SC013
+    presence: on_screen
+  - scene: SC014
+    presence: on_screen
+  - scene: SC015
+    presence: on_screen
+- id: CHR002
+  name: Grandmother
+  summary: Her gift gives the girl her name, and her illness prompts the visit.
+  appearances:
+  - scene: SC001
+    presence: mentioned
+    note: The opening names her as the giver of the red head covering.
+  - scene: SC002
+    presence: mentioned
+    note: The mother sends the girl to visit her.
+  - scene: SC003
+    presence: mentioned
+    note: The mother sends the girl with provisions.
+  - scene: SC004
+    presence: mentioned
+    note: The girl tells the wolf whom she is visiting.
+  - scene: SC006
+    presence: on_screen
+  - scene: SC010
+    presence: on_screen
+  - scene: SC013
+    presence: on_screen
+  - scene: SC015
+    presence: on_screen
+- id: CHR003
+  name: Mother
+  summary: Asks her daughter to visit the grandmother.
+  appearances:
+  - scene: SC002
+    presence: on_screen
+  - scene: SC003
+    presence: on_screen
+  - scene: SC015
+    presence: mentioned
+    note: The girl recalls her mother’s warning.
+- id: CHR004
+  name: Wolf
+  summary: Uses two disguises to get close to his victims.
+  appearances:
+  - scene: SC004
+    presence: on_screen
+  - scene: SC005
+    presence: on_screen
+  - scene: SC006
+    presence: on_screen
+  - scene: SC007
+    presence: heard
+    note: Speaks to the girl through the closed door.
+  - scene: SC008
+    presence: on_screen
+  - scene: SC009
+    presence: on_screen
+  - scene: SC010
+    presence: on_screen
+  - scene: SC011
+    presence: on_screen
+  - scene: SC012
+    presence: heard
+    note: Snores inside the house before the huntsman enters.
+  - scene: SC013
+    presence: on_screen
+  - scene: SC014
+    presence: on_screen
+  - scene: SC015
+    presence: on_screen
+- id: CHR005
+  name: Huntsman
+  summary: Investigates the snoring and frees both victims in Grimm.
+  appearances:
+  - scene: SC012
+    presence: on_screen
+  - scene: SC013
+    presence: on_screen
+  - scene: SC015
+    presence: on_screen
+- id: CHR006
+  name: Woodcutters
+  summary: Their presence deters the first attack in Perrault.
+  appearances:
+  - scene: SC005
+    presence: on_screen
+- id: CHR007
+  name: Narrator
+  summary: Introduces the girl and speaks Perrault's closing moral.
+  appearances:
+  - scene: SC001
+    presence: heard
+  - scene: SC016
+    presence: heard
+locations:
+- id: LOC001
+  name: Kitchen at the Girl’s House
+- id: LOC002
+  name: Forest Path
+- id: LOC003
+  name: Grandmother’s House Beyond the Mill
+- id: LOC004
+  name: Grandmother’s House by the Oaks
+story_events:
+- id: EVT001
+  title: A gift gives the girl her name
+  summary: The grandmother provides the red head covering that gives the girl her nickname.
+  occurs_in: SC001
+  required_characters:
+  - CHR001
+  - CHR002
+- id: EVT002
+  title: Mother sends custard and butter
+  summary: Concern for the grandmother sends the girl to the other village.
+  occurs_in: SC002
+  required_characters:
+  - CHR001
+  - CHR003
+- id: EVT003
+  title: Mother sends cake and wine
+  summary: The girl agrees to her mother’s instructions before setting out for the house in the woods.
+  occurs_in: SC003
+  required_characters:
+  - CHR001
+  - CHR003
+- id: EVT004
+  title: The wolf learns the destination
+  summary: The girl answers the wolf’s question about her errand.
+  occurs_in: SC004
+  required_characters:
+  - CHR001
+  - CHR004
+- id: EVT005
+  title: The wolf takes the short road
+  summary: The girl identifies the house beyond the mill. With woodcutters nearby, the wolf proposes
+    a race, takes the shorter route and reaches the house first.
+  occurs_in: SC005
+  required_characters:
+  - CHR001
+  - CHR004
+  - CHR006
+  requires_events:
+  - EVT002
+  - EVT004
+  overlaps:
+  - EVT016
+- id: EVT006
+  title: The wolf eats the grandmother
+  summary: The ill grandmother lets the wolf in after he imitates the girl; he eats her and hides
+    in her bed.
+  occurs_in: SC006
+  required_characters:
+  - CHR002
+  - CHR004
+  requires_events:
+  - EVT005
+- id: EVT007
+  title: The girl follows the wolf’s directions
+  summary: Mistaking the voice for her sick grandmother’s, she opens the door and goes inside.
+  occurs_in: SC007
+  required_characters:
+  - CHR001
+  - CHR004
+  requires_events:
+  - EVT006
+  - EVT016
+- id: EVT008
+  title: The wolf eats the girl
+  summary: At his invitation the girl joins him in bed. He attacks after she questions his appearance.
+  occurs_in: SC008
+  required_characters:
+  - CHR001
+  - CHR004
+  requires_events:
+  - EVT007
+- id: EVT009
+  title: The girl leaves the path to pick flowers
+  summary: She describes the house by the oaks and hazel bushes, then leaves the path to pick flowers
+    at his prompting.
+  occurs_in: SC009
+  required_characters:
+  - CHR001
+  - CHR004
+  requires_events:
+  - EVT003
+  - EVT004
+  overlaps:
+  - EVT017
+- id: EVT010
+  title: The wolf swallows the grandmother
+  summary: The wolf tricks her into letting him lift the latch and then puts on her clothes and cap.
+  occurs_in: SC010
+  required_characters:
+  - CHR002
+  - CHR004
+  requires_events:
+  - EVT017
+- id: EVT011
+  title: The wolf swallows the girl
+  summary: She walks through the open door, greets the room, and questions the disguised wolf before
+    he springs.
+  occurs_in: SC011
+  required_characters:
+  - CHR001
+  - CHR004
+  requires_events:
+  - EVT009
+  - EVT010
+- id: EVT012
+  title: The huntsman stops at the house
+  summary: Loud snoring makes him suspect that the grandmother needs help.
+  occurs_in: SC012
+  required_characters:
+  - CHR004
+  - CHR005
+  requires_events:
+  - EVT011
+- id: EVT013
+  title: The girl and grandmother are rescued
+  summary: Recognizing the wolf, the huntsman uses shears instead of shooting. The girl emerges first;
+    the grandmother follows.
+  occurs_in: SC013
+  required_characters:
+  - CHR001
+  - CHR002
+  - CHR004
+  - CHR005
+  requires_events:
+  - EVT010
+  - EVT011
+  - EVT012
+- id: EVT014
+  title: The wolf dies
+  summary: The girl fetches stones to fill the wolf; the weight brings him down when he tries to
+    flee.
+  occurs_in: SC014
+  required_characters:
+  - CHR001
+  - CHR004
+  requires_events:
+  - EVT013
+- id: EVT015
+  title: The girl resolves to follow the path
+  summary: The huntsman takes the pelt and the grandmother recovers over cake and wine. The girl
+    resolves to obey the warning about the path.
+  occurs_in: SC015
+  required_characters:
+  - CHR001
+  - CHR002
+  - CHR005
+  requires_events:
+  - EVT003
+  - EVT009
+  - EVT013
+  - EVT014
+- id: EVT016
+  title: The girl takes the long road
+  summary: She takes the longer route, gathering nuts, chasing butterflies and picking flowers.
+  occurs_in: SC005
+  required_characters:
+  - CHR001
+  requires_events:
+  - EVT002
+  - EVT004
+- id: EVT017
+  title: The wolf goes to the grandmother’s house
+  summary: While the girl is occupied with flowers, the wolf goes straight to the house.
+  occurs_in: SC009
+  required_characters:
+  - CHR004
+  requires_events:
+  - EVT003
+  - EVT004

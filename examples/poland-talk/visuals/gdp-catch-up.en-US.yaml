@@ -1,0 +1,101 @@
+kind: line
+locale: en-US
+aspect: "21:9"
+title: "Poland rose from 44 to 81 on the EU scale"
+subtitle: "GDP per person, adjusted for prices • EU-27 = 100 • Selected years"
+description: "Poland rose from 44 in 1995 to 52 in 2004, 63 in 2010, 70 in 2015, 78 in 2020 and 81 in 2025. Of the other Central European countries that joined in 2004, Czechia moved from 78 to 92, Slovakia from 49 to 75 and Hungary from 52 to 76. Romania, which joined in 2007, rose from 30 to 78. Germany fell from 133 to 115. The EU-27 average is 100 in every year. The 2025 values for Germany, Hungary and Romania are provisional."
+source: "Eurostat, 2026 • 2025 provisional for Germany, Hungary and Romania"
+reference: 100
+reference_label: "EU average"
+series:
+  - id: PL
+    label: "Poland"
+    highlight: true
+    points:
+      - year: 1995
+        value: 44
+      - year: 2004
+        value: 52
+      - year: 2010
+        value: 63
+      - year: 2015
+        value: 70
+      - year: 2020
+        value: 78
+      - year: 2025
+        value: 81
+  - id: CZ
+    label: "Czechia"
+    points:
+      - year: 1995
+        value: 78
+      - year: 2004
+        value: 81
+      - year: 2010
+        value: 85
+      - year: 2015
+        value: 89
+      - year: 2020
+        value: 96
+      - year: 2025
+        value: 92
+  - id: SK
+    label: "Slovakia"
+    points:
+      - year: 1995
+        value: 49
+      - year: 2004
+        value: 58
+      - year: 2010
+        value: 76
+      - year: 2015
+        value: 78
+      - year: 2020
+        value: 74
+      - year: 2025
+        value: 75
+  - id: HU
+    label: "Hungary"
+    points:
+      - year: 1995
+        value: 52
+      - year: 2004
+        value: 62
+      - year: 2010
+        value: 65
+      - year: 2015
+        value: 70
+      - year: 2020
+        value: 75
+      - year: 2025
+        value: 76
+  - id: RO
+    label: "Romania"
+    points:
+      - year: 1995
+        value: 30
+      - year: 2004
+        value: 35
+      - year: 2010
+        value: 52
+      - year: 2015
+        value: 56
+      - year: 2020
+        value: 71
+      - year: 2025
+        value: 78
+  - id: DE
+    label: "Germany"
+    points:
+      - year: 1995
+        value: 133
+      - year: 2004
+        value: 124
+      - year: 2010
+        value: 122
+      - year: 2015
+        value: 126
+      - year: 2020
+        value: 124
+      - year: 2025
+        value: 115

@@ -1,0 +1,18 @@
+kind: excerpt
+locale: en-US
+title: "This is how it looks in the file: the chart spec behind slide 3"
+description: The chart spec of slide 3 holds the headline, the source line and the points of the line.
+source: visuals/gdp-catch-up.en-US.yaml
+excerpt:
+  file: gdp-catch-up.en-US.yaml
+  keys:
+  - title
+  - source
+  - series
+callouts:
+- key: title
+  label: 'title: the headline on slide 3'
+- key: source
+  label: 'source: the line under the chart'
+- key: series
+  label: 'series: the lines and their points'

@@ -12,7 +12,7 @@ npm run validate:example
 # Validate a model directory (positional path or --model)
 npm run validate -- path/to/model
 node tools/validator/cli.mjs examples/public-deck
-node tools/validator/cli.mjs --model examples/public-deck --schemas schema/v1.6
+node tools/validator/cli.mjs --model examples/public-deck --schemas schema/v1.7
 
 # Emit a structured JSON report
 node tools/validator/cli.mjs --model examples/public-deck --json
@@ -26,17 +26,18 @@ node tools/validator/cli.mjs --model path/to/model --compat
 | Flag | Default | Description |
 | --- | --- | --- |
 | `[PATH]` / `--model`, `-m` | `.narrative/v1` | Narrative model directory (containing `narrative.yaml`) or direct path to `narrative.yaml`. |
-| `--schemas`, `-s` | Auto-detected `schema/v1.6` | Direct schema version folder (for example `schema/v1.6`) or suite directory containing `schema/`. |
-| `--compat`, `-c` | `false` | Downgrade JSON Schema errors and missing-plane-file errors to warnings; cross-reference, structure, graph, variant, film, picture, and external-link errors stay fatal. |
+| `--schemas`, `-s` | Latest installed schema line | The public checkout ships `schema/v1.7`. Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder or suite directory containing `schema/`. |
+| `--compat`, `-c` | `false` | Downgrade JSON Schema violations to warnings. Missing files and cross-file checks still fail validation. |
 | `--json` | `false` | Print the structured `NarrativeValidationReport` JSON to stdout. |
 | `--help`, `-h` | `false` | Print CLI usage and exit 0. |
 
 ## Enforced Checks
 
 1. **JSON Schema 2020-12** (`Ajv2020`) against native `urn:narrative:*` URNs.
+   - Validates screenplay and infographics files declared in the manifest against their respective schemas.
    - `orchestration.scenes` dispatches by own-property presence of `graph`: absent selects `urn:narrative:scenes:1.0.0`, present selects `urn:narrative:scenes:1.1.0` (even for `null`, empty, or malformed `graph` values).
-   - Read-only `delivery.slides` pointers are never treated as load errors or baseline findings.
-2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`) and fails on unresolved local references across all schema-backed planes.
+   - All declared files must be readable. Read-only `delivery.slides` files have no schema binding and are checked for readability.
+2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`) and fails on unresolved local references for supported reference fields.
 3. **Scene structure**: validates `beat` values against root `structure_framework` and verifies `pays_off` targets exist, differ from self, and appear earlier in `scenes`.
 4. **Opt-in branching graph**: when `orchestration.scenes` declares `graph`, enforces `version: "1.1.0"`, unique scene IDs, valid entry/ending/transition references, non-empty endings with unique `scene_id`/`code`, no outgoing transitions from endings, at most one `default` transition per scene without a `when` guard, and declared state variable domains in `when`/`effects` (fatal in both strict and compat modes).
 5. **Storyworld and audience assumptions**: resolves character appearance scenes, story event scenes, transitions, required characters, required events, and audience assumed concepts and evidence to their declared entity kinds; rejects duplicate character or story-event IDs, repeated appearance scenes per character, repeated assumed concepts, cyclic event dependencies, `on_transitions` or `recorded_by` without a graph, unknown state keys, transitions that do not touch `occurs_in`, and incomplete `effects` assignments (fatal in both strict and compat modes).
@@ -57,8 +58,8 @@ The validator runs Ajv draft-2020-12 with `{ allErrors: true, strict: false, all
 | Code | Meaning |
 | --- | --- |
 | `0` | Passed (gap warnings or info lines may be present; in `--compat` mode, schema warnings alone still exit `0`). |
-| `1` | Validation failed (one or more schema errors in strict mode, or cross-reference/structure/graph/variant/film/picture/link errors in strict or compat mode). |
-| `2` | Runner or usage error (invalid CLI flags, missing model path or `narrative.yaml`, unreadable or invalid YAML in manifest or bound plane file, or unavailable/invalid schema directory). |
+| `1` | Validation failed (schema errors in strict mode, or missing declared files and cross-file errors in either mode). |
+| `2` | Runner or usage error (invalid CLI flags, missing model path or `narrative.yaml`, unreadable manifest or declared file, invalid YAML in manifest or schema-bound plane file, or unavailable/invalid schema directory). |
 
 ## Module Layout
 

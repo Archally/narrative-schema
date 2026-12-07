@@ -1,0 +1,453 @@
+version: "1.0.0"
+narrative_id: N003
+generation:
+  status: draft
+voice:
+  language: pl-PL
+  tone: pragmatic
+script:
+  title: Polska w centrum gospodarki Europy?
+  scenes:
+    - scene_id: SC001
+      spoken_text: >-
+        Po czym poznacie, że Polska znalazła się w gospodarczym centrum Europy?
+        Proponuję sprawdzić trzy rzeczy. Po pierwsze, czy średnio na mieszkańca
+        wytwarzamy tyle, ile w całej Unii Europejskiej. Po drugie, jak szeroko
+        firmy z Polski działają w Europie. Po trzecie, ile dla mniejszych sąsiadów
+        znaczy polski rynek. Moja teza jest taka: Polska może dołączyć do tego centrum
+        w ciągu dekady, jeśli utrzyma szybsze tempo nadrabiania dystansu i zacieśni
+        więzi gospodarcze w regionie. Zobaczmy, co już się zmieniło i czego jeszcze potrzeba.
+    - scene_id: SC002
+      spoken_text: >-
+        Cofnijmy się do przemian 1989 roku. Pierwszego stycznia 1990 roku Polska otworzyła rynek i handel z
+        zagranicą. Zmieniły się zasady działania firm. Pierwsze lata przyniosły recesję i utratę miejsc pracy.
+        Na osi czasu są też kraje, z którymi będziemy się porównywać. Grecja weszła do Wspólnot Europejskich w
+        1981 roku, Hiszpania i Portugalia w 1986. Polska weszła w 2004 roku, tego samego dnia co Czechy,
+        Słowacja i Węgry, a Rumunia w 2007. Dostęp do jednolitego rynku pozwolił polskim producentom
+        sprzedawać na większą skalę. Inwestycje z zagranicy połączyły fabryki z odbiorcami w całej Europie.
+        Pomogły też fundusze unijne, sprawniejsze instytucje i lepsze wykształcenie.
+    - scene_id: SC003
+      spoken_text: >-
+        Spójrzcie na przerywaną linię. W każdym roku średnia unijna to 100. Wykres pokazuje PKB na mieszkańca,
+        czyli wartość tego, co wytwarza gospodarka, w przeliczeniu na jedną osobę, z uwzględnieniem różnic
+        cen. Polska to jasna linia. W 1995 roku była na poziomie 44, przy wejściu do Unii 52, a w 2025 roku
+        już 81. Szare linie to Czechy, Słowacja i Węgry, które weszły do UE razem z Polską, a także Rumunia i Niemcy. Czechy
+        startowały wysoko i nadal są przed nami, na poziomie 92. Słowacja i Węgry też poszły w górę, ale mniej
+        niż Polska. Z tych czterech krajów Europy Środkowej Polska najbardziej zbliżyła się do średniej. Rumunia jeszcze
+        bardziej, ale z niższego poziomu. Niemcy są nad średnią, ale ich przewaga zmalała. Zapamiętajcie ten
+        wykres. Wrócimy do niego, gdy pokażę, jak przygotowałem wystąpienie. [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1, PKB na mieszkańca w PPS, UE-27 = 100. Dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
+    - scene_id: SC021
+      spoken_text: >-
+        Czy ktoś przeszedł już tę drogę? Grecja, Hiszpania i Portugalia weszły do Unii dużo wcześniej i z
+        innej sytuacji, dlatego pokazuję je na osobnym wykresie. Każda linia zaczyna się pięć lat przed
+        wejściem kraju, a lata liczymy od jego własnego wejścia. Porównujemy więc ten sam etap członkostwa.
+        Ten wykres korzysta z danych MFW, więc liczby różnią się trochę od poprzednich. Dwadzieścia jeden lat
+        po wejściu, czyli dziś, Polska ma 85. Grecja w tym samym momencie miała też 85. Później Grecja straciła, najwięcej w czasie kryzysu zadłużenia, i dziś ma 69. Portugalia i Hiszpania też straciły po swoich najlepszych latach.
+        Nadrabianie dystansu nie dzieje się samo. Może stanąć i może się odwrócić. [Pełne źródło slajdu to MFW, World Economic Outlook, październik 2026, wskaźnik PPPPC względem grupy Unia Europejska MFW, wyliczone. Polska ma tu 85, a na slajdzie 3 81, bo to dwa różne źródła.]
+    - scene_id: SC004
+      spoken_text: >-
+        Teraz spójrzcie na mapę. To porównanie z jednego roku.
+        Polska ma 81, Czechy 92, Włochy 96, a Francja 98. Niemcy są powyżej średniej
+        unijnej, na poziomie 115. Dane dla Francji i Niemiec są wstępne.
+        Skala jest ta sama co na poprzednim wykresie. Polsce jest bliżej do Włoch
+        i Francji niż do średniej UE. To punkt wyjścia, bo gospodarki tych krajów
+        też się zmieniają. Jak szybko Polska musiałaby odrabiać dystans,
+        żeby się z nimi zrównać? [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1; granice na mapie z Natural Earth, 1:50m.]
+    - scene_id: SC005
+      spoken_text: >-
+        Na tym wykresie ważne jest, o ile szybciej rośnie PKB na mieszkańca w Polsce
+        niż w gospodarce, z którą się porównujemy. Gdy Polska rośnie szybciej,
+        jej wynik w stosunku do drugiego kraju się poprawia. Pierwszy słupek pokazuje,
+        co wynika z danych za lata 2015–2025: względem średniej UE ten wynik poprawiał się
+        o 1,47% rocznie. Kolejne słupki odpowiadają na pytanie, w jakim tempie musiałby
+        się poprawiać, żeby Polska do 2035 roku dogoniła Włochy, Francję albo średnią UE.
+        Dla Włoch wystarczy 1,71% rocznie, dla Francji potrzeba 1,92%, a dla średniej UE 2,13%.
+        To warunki wyliczone dla trzech scenariuszy. Żeby dojść do średniej UE w tym terminie,
+        Polska musi przez dekadę nadrabiać dystans szybciej niż dotąd. [Pełne źródło slajdu to obliczenia na podstawie tabeli Eurostatu prc_ppp_ind_1.]
+    - scene_id: SC006
+      spoken_text: >-
+        Przejdźmy do firm. GUS liczy firmy z siedzibą w Polsce, które mają oddział,
+        udziały w innym przedsiębiorstwie lub inną jednostkę za granicą.
+        W 2008 roku było ich 1 106, a w 2024 już 2 094.
+        W zestawieniu są też firmy kontrolowane z zagranicy. Wystarczy jedna jednostka,
+        żeby trafić do badania. Jak może wyglądać działalność na większą skalę?
+        Weźmy grupę odzieżową LPP. Otwierała sklepy między innymi w pobliskich krajach
+        Europy. Na koniec roku obrotowego 2025 podawała, że jest obecna na 46 rynkach,
+        w tym przez internet. LPP to przykład jednej firmy. Zestawienie GUS pokazuje,
+        jak zmieniła się liczba firm z jednostkami za granicą.
+    - scene_id: SC007
+      spoken_text: >-
+        Spójrzmy, ile kapitału firmy ulokowały za granicą. Według UNCTAD wartość polskich
+        inwestycji bezpośrednich za granicą wzrosła z około 0,5 mld dolarów USA w 1995 roku
+        do około 46 mld w 2025 roku. To kwoty w cenach i po kursach z tamtych lat.
+        Żeby porównać kraje w 2025 roku, odnieśmy ich inwestycje do wielkości własnej
+        gospodarki. W Polsce było to 4,5% PKB. W Czechach 24,3%, a w Niemczech i Austrii
+        jeszcze więcej. Skala polskich inwestycji wzrosła, ale na tle tych krajów
+        nadal jest niewielka w stosunku do PKB.
+    - scene_id: SC022
+      spoken_text: >-
+        Ile gospodarka sprzedaje za granicę? Wykres pokazuje eksport towarów i usług jako część wszystkiego,
+        co wytwarza gospodarka. Gdy Polska wchodziła do UE, eksport stanowił około jednej trzeciej PKB. Dziś
+        to połowa, mniej więcej tyle co w całej Unii. Wynik UE obejmuje handel między krajami Unii. Mniejsi
+        sąsiedzi, Słowacja, Węgry i Czechy, eksportują większą część PKB, co jest typowe dla mniejszych
+        gospodarek. Niemcy i Rumunia mniejszą. Eksport liczy pełną wartość towarów, także części kupionych za
+        granicą. Wykres pokazuje więc, jak otwarta jest gospodarka, a nie ile wartości powstaje w Polsce. [Pełne źródło slajdu to Eurostat, 2026, tabele nama_10_gdp i tet00003; dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
+    - scene_id: SC008
+      spoken_text: >-
+        Odwróćmy perspektywę. Jak ważna jest Polska dla firm z sąsiednich krajów?
+        W 2025 roku była największym odbiorcą towarów z Ukrainy według ukraińskich
+        danych celnych. Wojna wpływa na to, gdzie ukraińskie firmy mogą sprzedawać
+        i którędy przewożą towary. W przypadku Litwy handel warto pokazać z drugiej
+        strony: Polska była jej największym dostawcą towarów w tym zestawieniu.
+        Spójrzcie jeszcze na Czechy. Z czeskiego eksportu towarów, dla którego
+        znamy kraj docelowy, 31,6% trafiło do Niemiec, a 7,4% do Polski.
+        Polska odgrywa w każdym z tych przykładów inną rolę. Żeby ocenić,
+        ile polski rynek znaczy dla sąsiadów, sprawdzajmy też, kto i ile u nas sprzedaje.
+    - scene_id: SC009
+      spoken_text: >-
+        Poza handlem są też bezpośrednie kontakty między ludźmi. Spójrzmy na podróże.
+        Badane obiekty noclegowe w Polsce odnotowały około 410 tys. przyjazdów
+        mieszkańców Czech w 2024 roku i 482 tys. rok później. W tych liczbach
+        mieszczą się podróże służbowe i kolejne wizyty tych samych osób.
+        Przyjazdów było więcej. O powodach wizyt, wrażeniach gości i trwałości
+        tej zmiany dowiedzielibyśmy się więcej z innych źródeł.
+    - scene_id: SC010
+      spoken_text: >-
+        Teraz kultura. Od ponad trzydziestu lat czeskie badanie CVVM pyta, jak ludzie odnoszą się do innych
+        krajów. W 1991 roku przychylnie o Polsce myślało tylko 18% Czechów. W 2023 roku już 61%. Wśród
+        trzynastu krajów w badaniu wyżej były tylko Słowacja i Austria. Niemcy, Węgry i Stany Zjednoczone
+        wypadły niżej. Do 2010 roku pytanie wymieniało kraj i jego mieszkańców, więc wczesne lata czytajmy
+        ostrożnie. W osobnym pytaniu CVVM ze stycznia 2026 roku 81% Czechów uznało Polskę za sojusznika. Według szacunku NATO wydatki
+        Polski na obronność wyniosły 4,3% PKB w 2025 roku. Polska i Litwa pracują nad projektami, które łączą
+        bezpieczeństwo cywilne i połączenia transportowe. Ich wpływ na gospodarkę pozostaje do zmierzenia. [Pełne źródło slajdu to raport CVVM pm231221, tabela 2, jesień 2023.]
+    - scene_id: SC011
+      spoken_text: >-
+        Co może spowolnić nadrabianie dystansu? Zacznijmy od ludzi. Według prognozy GUS
+        w Polsce będzie mniej osób w wieku produkcyjnym. Tym ważniejsze jest, żeby więcej osób mogło znaleźć pracę,
+        w której wykorzysta swoje umiejętności.
+        Druga sprawa to wydajność. Żeby w godzinę pracy wytwarzać więcej, firmy
+        potrzebują lepszego sprzętu, technologii i sposobów organizacji pracy.
+        To wymaga ludzi z odpowiednimi umiejętnościami i pieniędzy na inwestycje.
+        Dochodzi energia. Sieć musi móc przyjąć prąd z nowych źródeł.
+        Z czasem impuls z inwestycji finansowanych przez UE ma osłabnąć,
+        a obronność i obsługa długu też obciążają budżet. Jeśli firmom trudno
+        będzie inwestować lub sieć opóźni nowe projekty, trudniej będzie utrzymać
+        tempo potrzebne do dogonienia średniej UE.
+    - scene_id: SC012
+      spoken_text: >-
+        Wróćmy do trzech spraw z początku. Za dekadę Polska może znaleźć się
+        w gospodarczym centrum Europy, jeśli będzie szybciej nadrabiać dystans
+        w PKB na mieszkańca, więcej jej firm rozwinie działalność w Europie,
+        a mniejsi sąsiedzi znajdą w Polsce więcej klientów.
+        Włochy i Francja są dobrymi punktami odniesienia po drodze do średniej UE.
+        Firmy częściej działają za granicą, a dane o inwestycjach i czeskim handlu
+        pokazują, ile jeszcze zostało do zrobienia. Gdy wrócicie do tego tematu za kilka lat,
+        zapytajcie: czy dystans maleje dość szybko, czy firmy rozwijają działalność
+        za granicą i czy sąsiedzi więcej nam sprzedają?
+    - scene_id: SC023
+      spoken_text: 'Zanim rozłożymy wystąpienie na części, jedno słowo: model. Nie zacząłem od slajdów. Zapisałem wystąpienie jako krótkie, powiązane notatki w kilku plikach tekstowych. Cel mówi, co umiecie wyjaśnić po wystąpieniu. Teza to jedno zdanie, które wystąpienie uznaje za prawdziwe. Dowód mówi, skąd pochodzi liczba i kiedy ją odczytałem. Scena to jeden krok wystąpienia, z zadaniem i czasem, a każdy slajd wskazuje swoją scenę. Każda notatka ma krótki numer, na przykład CLM001 dla tezy, żeby inne notatki mogły się do niej odwołać. Pliki są po angielsku, więc obok polskich nazw widzicie angielskie. Narzędzie czyta te pliki i rysuje slajdy oraz wykresy. Ten zbiór notatek nazywam modelem.'
+    - scene_id: SC013
+      spoken_text: 'Wszystko, co widzieliście w części pierwszej, służyło jednej obietnicy. Po wystąpieniu umiecie wyjaśnić, co musi się stać, żeby Polska dołączyła do gospodarczego centrum Europy. Tę obietnicę zapisuje się, zanim powstanie pierwszy slajd. Po prawej widać cel w zapisie wystąpienia, a pod nim sposób sprawdzenia, że się udało: umiecie nazwać trzy testy, jeden warunek i jedno ograniczenie. Każdy krok wystąpienia wskazuje ten cel. Przy następnej prezentacji zacznijcie od obietnicy. Kto słucha i co ma umieć wyjaśnić albo zrobić?'
+    - scene_id: SC014
+      spoken_text: 'Pamiętacie slajd trzeci? Mówił jedno: wynik Polski wzrósł z czterdziestu czterech do osiemdziesięciu jeden przy średniej UE równej sto. To zdanie to nie tylko nagłówek. To teza, którą wystąpienie przechowuje pod numerem. Obok niej jest lista źródeł, które ją potwierdzają, i kroków wystąpienia, które z niej korzystają. Gdy ktoś pyta, skąd to wiem, wskazuję to miejsce. Spróbujcie z własnym slajdem: zapiszcie jedno zdanie, które slajd pokazuje, i wypiszcie jego źródła.'
+    - scene_id: SC015
+      spoken_text: 'Linia na slajdzie trzecim miała sześć punktów i źródło pod spodem. Każdy punkt ma własny zapis. Weźmy ostatni, dla 2025 roku. Podaje tabelę Eurostatu i dzień, w którym ją odczytałem. Podaje liczbę, osiemdziesiąt jeden przy średniej UE równej sto, i tezę, którą potwierdza. Średnia krajowa niewiele mówi o tym, ile może wydać gospodarstwo domowe, więc tego szukałbym gdzie indziej. Trzymajcie taki zapis dla każdej liczby, którą pokazujecie.'
+    - scene_id: SC016
+      spoken_text: 'Część pierwsza szła krokami: pytanie, potem reformy, potem dowód, potem to, co jeszcze musi się udać. Każdy krok ma jedno zadanie. Oto krok za slajdem trzecim. Jego zadaniem jest dowód. Ma trochę ponad minutę i wskazuje tezę oraz dowody, które pokazuje. Planując własne wystąpienie, dajcie każdemu krokowi jedno zadanie i czas, i zapytajcie, czego słuchacz potrzebuje przed następnym krokiem.'
+    - scene_id: SC017
+      spoken_text: 'Slajd trzeci pokazał nagłówek, wykres liniowy i linię źródła. Wszystkie trzy pochodzą z jednego krótkiego pliku. Nagłówek to jego tytuł. Linia źródła to jego źródło. Punkty rysują linię. Narzędzie do slajdów rysuje z tego pliku wykres po polsku i po angielsku, więc wykres i teza nie mogą się rozjechać. Trzymajcie słowa, liczby i źródło wykresu w jednym miejscu.'
+    - scene_id: SC018
+      spoken_text: |-
+        [Przed wystąpieniem wydrukuj kartę A4 z pliku visuals/story-map.a4.pl-PL.svg, po jednej kopii na osobę.]
+
+        Na wydruku albo na mapie na ekranie znajdźcie krok z wykresem o nadrabianiu dystansu i zanotujcie jego numer. Zapiszcie jego tezę w jednym
+        zdaniu i dopiszcie, o jaki dowód poprosilibyście. Macie 90 sekund.
+
+        [Odczekaj 90 sekund i pokaż kolejny slajd.]
+      cues:
+        - { kind: slide, slide_ref: SL024, at: "[Odczekaj 90 sekund" }
+    - scene_id: SC019
+      spoken_text: >-
+        Sprawdźmy odpowiedź. Zaczynamy od slajdu 3, na którym polski wynik rośnie
+        z 44 do 81 przy średniej UE równej 100. To krok o zbliżaniu się Polski
+        do średniej UE. Teza mówi, że Polska zmniejszyła dystans w PKB na mieszkańca.
+        Prowadzi nas do tabeli Eurostatu o sile nabywczej. Spójrzcie na źródła
+        pierwszego i ostatniego punktu. Czy oba odnoszą się do średniej UE na tej
+        samej skali? Tak. Pozostałe punkty pokazują, co działo się po drodze.
+        Na stronie można zacząć od samego wykresu i tą samą drogą dojść do tezy i danych.
+    - scene_id: SC020
+      spoken_text: >-
+        Weźcie jeden slajd z prezentacji, nad którą pracujecie. Zapiszcie,
+        do kogo mówicie i jakie jedno zdanie ci ludzie mają uznać za prawdziwe.
+        Połóżcie obok źródło. Zastanówcie się, co pokazać tuż przed tym slajdem,
+        żeby odbiorcy wiedzieli, jak go czytać. Gdy jakaś liczba się zmieni,
+        przejdźcie tę drogę w drugą stronę: od źródła przez tezę do slajdu
+        i notatek do wystąpienia. Sprawdźcie na koniec, czy ktoś inny potrafi
+        wskazać tezę i pokazać, gdzie ją zweryfikować.
+  on_slide:
+    - slide_ref: SL001
+      title: Polska w centrum gospodarki Europy?
+      bullets:
+        - Dojść do średniej UE w PKB na mieszkańca
+        - Mieć firmy działające w całej Europie
+        - Stać się rynkiem ważnym dla mniejszych sąsiadów
+    - slide_ref: SL002
+      title: "Reformy w 1990, Unia Europejska w 2004"
+    - slide_ref: SL003
+      title: "Wynik Polski wzrósł z 44 do 81 na skali UE"
+    - slide_ref: SL021
+      title: "Nadrabianie dystansu może się odwrócić"
+    - slide_ref: SL004
+      title: "Włochy i Francja są bliżej średniej UE"
+    - slide_ref: SL005
+      title: "Średnia UE w 2035 wymaga szybszego tempa"
+    - slide_ref: SL006
+      title: "Więcej firm z Polski ma jednostki za granicą"
+    - slide_ref: SL007
+      title: "Polskie inwestycje za granicą są wciąż małe"
+    - slide_ref: SL022
+      title: "Eksport Polski sięgnął połowy PKB"
+    - slide_ref: SL008
+      title: "Czeski eksport wciąż ciąży ku Niemcom"
+    - slide_ref: SL009
+      title: "Polskie noclegi: więcej gości z Czech"
+    - slide_ref: SL010
+      title: "Sympatia Czechów do Polski: z 18% do 61%"
+    - slide_ref: SL011
+      title: Szybsze nadrabianie zależy od ludzi, inwestycji, energii i pieniędzy
+      bullets:
+        - 'Ludzie i umiejętności: więcej osób w pracy, która wykorzystuje ich umiejętności'
+        - 'Wydajność i inwestycje: środki dla firm na lepszy sprzęt i sprawniejsze metody pracy'
+        - 'Energia i pieniądze: sieć gotowa na nowe źródła energii i pieniądze na dalsze inwestycje'
+    - slide_ref: SL012
+      title: Polska może dołączyć do gospodarczego centrum Europy
+      bullets:
+        - Obserwuj dystans w PKB na mieszkańca
+        - Sprawdź, jak firmy rozwijają działalność w Europie
+        - Zobacz, co mniejsi sąsiedzi sprzedają do Polski
+    - slide_ref: SL023
+      title: Wystąpienie zapisane jako powiązane notatki w kilku plikach
+    - slide_ref: SL013
+      title: Część pierwsza dotrzymała jednej obietnicy
+      bullets:
+        - 'Co widzieliście: Każdy slajd części pierwszej prowadził do jednego: co musi się stać, by Polska weszła do centrum.'
+        - 'Jak robi to model: Plik intencji nazywa odbiorców i cele. Każda scena wskazuje jeden cel.'
+    - slide_ref: SL014
+      title: Nagłówek slajdu 3 to sprawdzalna teza
+      bullets:
+        - 'Co widzieliście: Slajd 3 mówił jedno: wynik Polski wzrósł z 44 do 81 na skali UE.'
+        - 'Jak robi to model: Wystąpienie przechowuje to zdanie jako tezę o numerze CLM001. Teza wymienia swoje źródła i kroki, które z niej korzystają.'
+    - slide_ref: SL015
+      title: Każdy punkt na linii ze slajdu 3 ma źródło
+      bullets:
+        - 'Co widzieliście: Linia Polski na slajdzie 3 ma punkt dla każdego z sześciu lat, od 1995 do 2025 r., a pod wykresem stoi źródło.'
+        - 'Jak robi to model: Każdy punkt to zapis dowodu: tabela, dzień odczytu i liczba.'
+    - slide_ref: SL016
+      title: Każdy krok miał jedno zadanie i swój czas
+      bullets:
+        - 'Co widzieliście: Wystąpienie przeszło od pytania do dowodów, a potem do tego, co jeszcze musi się udać.'
+        - 'Jak robi to model: Każda scena ma rolę, na przykład wstęp albo dowód, czas w minutach i swoją tezę.'
+    - slide_ref: SL017
+      title: Wykres ze slajdu 3 powstał z krótkiego pliku
+      bullets:
+        - 'Co widzieliście: Na slajdzie 3 nagłówek, wykres liniowy i linię źródła.'
+        - 'Jak robi to model: Jedna specyfikacja wykresu zawiera wszystkie trzy. Narzędzie do slajdów rysuje z niej wykres w każdym języku.'
+    - slide_ref: SL018
+      title: Znajdź na tej mapie krok z wykresem ze slajdu 3
+    - slide_ref: SL024
+      title: Część druga ciągnie tę samą numerację
+    - slide_ref: SL019
+      title: Od slajdu 3 do tabeli Eurostatu, krok po kroku
+      bullets:
+        - SL003
+    - slide_ref: SL020
+      title: Sprawdź tak samo swoją następną prezentację
+      bullets:
+        - Zapisz tezę
+        - Trzymaj źródło obok tezy
+        - Po zmianie danych sprawdź slajd i notatki do wystąpienia
+  record_titles:
+    - target_ref: G001
+      title: Czy Polska dołączy do centrum gospodarki Europy?
+    - target_ref: G002
+      title: Prezentacja, którą słuchacze mogą sprawdzić
+    - target_ref: SC001
+      title: Co znaczy centrum gospodarki Europy?
+    - target_ref: SC002
+      title: Od reform rynkowych do jednolitego rynku UE
+    - target_ref: SC003
+      title: Polska zbliża się do średniej UE
+    - target_ref: SC021
+      title: Wcześniejsi członkowie UE
+    - target_ref: SC004
+      title: Polska na tle wybranych gospodarek
+    - target_ref: SC005
+      title: Tempo potrzebne do 2035 r.
+    - target_ref: SC006
+      title: Jak firmy z Polski działają za granicą?
+    - target_ref: SC007
+      title: Ile kapitału firmy ulokowały za granicą?
+    - target_ref: SC022
+      title: Ile gospodarka sprzedaje za granicę?
+    - target_ref: SC008
+      title: Gdzie sąsiedzi kupują i sprzedają?
+    - target_ref: SC009
+      title: Co podróże mówią o kontaktach z Czechami?
+    - target_ref: SC010
+      title: Jak Czesi widzą Polskę?
+    - target_ref: SC011
+      title: Od czego zależy tempo nadrabiania dystansu?
+    - target_ref: SC012
+      title: Wróć do trzech pytań
+    - target_ref: SC023
+      title: Czym jest model
+    - target_ref: SC013
+      title: Ustal, po co i do kogo mówisz
+    - target_ref: SC014
+      title: Zapisz tezę
+    - target_ref: SC015
+      title: Zapisz dowód i jego źródło
+    - target_ref: SC016
+      title: Ułóż wystąpienie krok po kroku
+    - target_ref: SC017
+      title: Przygotuj slajd do jednego kroku wystąpienia
+    - target_ref: SC018
+      title: Znajdź wykres na mapie wystąpienia
+    - target_ref: SC019
+      title: Sprawdź drogę od slajdu do źródła
+    - target_ref: SC020
+      title: Zastosuj tę metodę w kolejnym wystąpieniu
+    - target_ref: CLM001
+      title: Polska bliżej średniej PKB na osobę w UE
+    - target_ref: CLM002
+      title: W 2025 r. PKB na mieszkańca w Polsce był niższy niż we Włoszech, we Francji i średnio w UE
+    - target_ref: CLM003
+      title: Żeby dojść do średniej UE do 2035 r., Polska musi szybciej nadrabiać dystans
+    - target_ref: CLM004
+      title: Reformy rynkowe i integracja z UE pomogły Polsce nadrobić część dystansu
+    - target_ref: CLM005
+      title: Więcej firm z siedzibą w Polsce ma jednostki za granicą
+    - target_ref: CLM006
+      title: Wartość polskich inwestycji bezpośrednich za granicą jest nadal niewielka w stosunku do PKB
+    - target_ref: CLM007
+      title: Polska jest ważnym partnerem sąsiadów, a Czechy wciąż dużo więcej eksportują do Niemiec niż do Polski
+    - target_ref: CLM008
+      title: W 2025 r. polskie obiekty noclegowe odnotowały więcej przyjazdów z Czech
+    - target_ref: CLM009
+      title: Wielu czeskich ankietowanych uważa Polskę za sojusznika, a Polska i Litwa wspólnie rozwijają infrastrukturę
+    - target_ref: CLM010
+      title: Tempo nadrabiania dystansu zależy od ludzi i ich umiejętności, inwestycji firm, energii i finansowania
+    - target_ref: CLM011
+      title: Polska wejdzie do centrum gospodarki Europy w dekadę, jeśli utrzyma tempo i zacieśni więzi
+    - target_ref: CLM012
+      title: Polska zyskała najwięcej z krajów z 2004 r.
+    - target_ref: CLM013
+      title: Wcześniejsi członkowie UE pokazują, że nadrabianie może się odwrócić
+    - target_ref: CLM014
+      title: Eksport Polski to połowa PKB, blisko poziomu UE
+    - target_ref: CLM015
+      title: Sympatia Czechów do Polski wzrosła z 18% do 61%
+    - target_ref: E001
+      title: Eurostat • Polska w 1995 r.
+    - target_ref: E002
+      title: Eurostat • Polska w 2004 r.
+    - target_ref: E003
+      title: Eurostat • Polska w 2010 r.
+    - target_ref: E004
+      title: Eurostat • Polska w 2015 r.
+    - target_ref: E005
+      title: Eurostat • Polska w 2020 r.
+    - target_ref: E006
+      title: Eurostat • Polska w 2025 r.
+    - target_ref: E007
+      title: Eurostat • Średnia UE
+    - target_ref: E008
+      title: Eurostat • Niemcy w 2025 r.
+    - target_ref: E009
+      title: Eurostat • Francja w 2025 r.
+    - target_ref: E010
+      title: Eurostat • Włochy w 2025 r.
+    - target_ref: E011
+      title: Eurostat • Czechy w 2025 r.
+    - target_ref: E012
+      title: Tempo zbliżania się do średniej UE w latach 2015–2025
+    - target_ref: E013
+      title: Tempo potrzebne do dogonienia Włoch
+    - target_ref: E014
+      title: Tempo potrzebne do dogonienia Francji
+    - target_ref: E015
+      title: Tempo potrzebne do osiągnięcia średniej UE
+    - target_ref: E016
+      title: MFW • Początek reform rynkowych
+    - target_ref: E017
+      title: Bank Światowy • Recesja w pierwszych latach transformacji
+    - target_ref: E018
+      title: UE • Polska wchodzi na jednolity rynek
+    - target_ref: E019
+      title: Bank Światowy • Instytucje, inwestycje i umiejętności
+    - target_ref: E020
+      title: OECD • Powiązania w produkcji i eksporcie
+    - target_ref: E021
+      title: GUS • Firmy z jednostkami za granicą w 2008 r.
+    - target_ref: E022
+      title: GUS • Firmy z jednostkami za granicą w 2014 r.
+    - target_ref: E023
+      title: GUS • Firmy z jednostkami za granicą w 2024 r.
+    - target_ref: E024
+      title: LPP • Rynki na koniec roku obrotowego 2025
+    - target_ref: E025
+      title: LPP • Sklepy w Europie
+    - target_ref: E026
+      title: UNCTAD • Polskie inwestycje bezpośrednie za granicą w 1995 r.
+    - target_ref: E027
+      title: UNCTAD • Polskie inwestycje bezpośrednie za granicą w 2025 r.
+    - target_ref: E028
+      title: Inwestycje bezpośrednie za granicą • Polska, odsetek PKB
+    - target_ref: E029
+      title: Inwestycje bezpośrednie za granicą • Czechy, odsetek PKB
+    - target_ref: E030
+      title: Inwestycje bezpośrednie za granicą • Niemcy, odsetek PKB
+    - target_ref: E031
+      title: Inwestycje bezpośrednie za granicą • Austria, odsetek PKB
+    - target_ref: E032
+      title: Czeski eksport towarów • Udział Niemiec
+    - target_ref: E033
+      title: Czeski eksport towarów • Udział Polski
+    - target_ref: E034
+      title: Litewski import towarów • Polska na pierwszym miejscu
+    - target_ref: E035
+      title: Ukraiński eksport towarów • Polska na pierwszym miejscu
+    - target_ref: E036
+      title: GUS • Przyjazdy mieszkańców Czech do obiektów noclegowych w 2024 r.
+    - target_ref: E037
+      title: GUS za Ciekawe Statystyki • Przyjazdy mieszkańców Czech do obiektów noclegowych w 2025 r.
+    - target_ref: E038
+      title: CVVM • Polska jako sojusznik w oczach czeskich ankietowanych
+    - target_ref: E039
+      title: CVVM • Niemcy jako sojusznik w oczach czeskich ankietowanych
+    - target_ref: E040
+      title: CVVM • Stany Zjednoczone jako sojusznik w oczach czeskich ankietowanych
+    - target_ref: E041
+      title: NATO • Polskie wydatki na obronność
+    - target_ref: E042
+      title: Komisja Europejska • Wspólne projekty Polski i Litwy
+    - target_ref: E043
+      title: GUS • Mniej osób w wieku produkcyjnym
+    - target_ref: E044
+      title: Komisja Europejska • Umiejętności i aktywność zawodowa
+    - target_ref: E045
+      title: Komisja Europejska • Wydajność pracy i inwestycje firm
+    - target_ref: E046
+      title: Komisja Europejska • Ograniczenia sieci energetycznej
+    - target_ref: E047
+      title: Komisja Europejska • Obciążenia budżetu i finansowanie inwestycji
+    - target_ref: E048
+      title: Eurostat • Pozostali członkowie z 2004 r., Rumunia i Niemcy, 1995–2025
+    - target_ref: E049
+      title: MFW • PKB na mieszkańca wg PPP względem UE, w latach od wejścia
+    - target_ref: E050
+      title: Eurostat • Eksport towarów i usług jako udział w PKB, 2004–2025
+    - target_ref: E051
+      title: CVVM • Jak Czesi oceniają inne kraje, 1991–2023
+    - target_ref: E052
+      title: UE • Kiedy porównywane kraje weszły do UE

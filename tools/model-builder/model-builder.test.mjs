@@ -184,6 +184,11 @@ test('accepts directory or manifest path and emits deterministic JSON with claim
   assert.equal(fromDir.stdout, fromManifest.stdout, 'directory and manifest inputs must emit identical bytes');
 
   const model = JSON.parse(fromDir.stdout);
+  assert.deepEqual(Object.keys(model).sort(), [
+    'diagnostics', 'entities', 'metadata', 'occurrences', 'planes', 'relations', 'schema', 'schemaVersion',
+  ]);
+  assert.equal(fromDir.stdout, `${JSON.stringify(model)}\n`);
+  assert.equal(fromDir.stderr, '');
   assert.equal(model.schema, 'narrative');
   assert.equal(model.schemaVersion, '1.0');
   assert.deepEqual(model.planes, [...NARRATIVE_MODEL_PLANES]);
@@ -214,7 +219,9 @@ test('accepts directory or manifest path and emits deterministic JSON with claim
   const outFile = path.join(dir, 'out', 'model.json');
   const writeRun = runCli([dir, '--pretty', '--output', outFile]);
   assert.equal(writeRun.status, 0, writeRun.stderr);
-  assert.deepEqual(JSON.parse(fs.readFileSync(outFile, 'utf8')), model);
+  assert.equal(writeRun.stdout, '');
+  assert.equal(fs.readFileSync(outFile, 'utf8'), `${JSON.stringify(model, null, 2)}\n`);
+  assert.equal(writeRun.stderr, `Entities:  9\nRelations: ${model.relations.length}\nWritten:   ${outFile}\n`);
 
   const statsRun = runCli([dir, '--stats']);
   assert.equal(statsRun.status, 0, statsRun.stderr);
@@ -282,11 +289,15 @@ test('covers broken plane pointers and CLI exit 2 error handling', (context) => 
   assert.equal(cliBroken.status, 2);
   assert.match(cliBroken.stderr, /Missing model file for knowledge\.evidence/);
 
-  // Read-only broken delivery.slides does not fail CLI build.
+  // Legacy slide content can be left unparsed when the file is readable.
   const slidesDir = createSampleModel(context);
   const manifest = YAML.parse(fs.readFileSync(path.join(slidesDir, 'narrative.yaml'), 'utf8'));
   manifest.planes.delivery.slides = 'delivery/slides.yaml';
   put(slidesDir, 'narrative.yaml', YAML.stringify(manifest));
+  const missingSlides = runCli([slidesDir]);
+  assert.equal(missingSlides.status, 2);
+  assert.match(missingSlides.stderr, /delivery\.slides.*delivery\/slides\.yaml/);
+
   put(slidesDir, 'delivery/slides.yaml', 'slides: [unclosed');
   const slidesRun = runCli([slidesDir]);
   assert.equal(slidesRun.status, 0, slidesRun.stderr);
@@ -312,4 +323,138 @@ test('builds deployed examples/public-deck cleanly when present in the checkout'
   assert.equal(model.metadata.diagnosticCount, 0);
   assert.ok(model.metadata.totalEntities > 0);
   assert.ok(model.metadata.totalRelations > 0);
+});
+
+
+test('indexes screenplay and infographic definitions and resolves their graph links', (context) => {
+  const directory = createSampleModel(context);
+  const manifestPath = path.join(directory, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const baseline = loadAndBuildNarrativeModel(directory).model;
+  assert.equal(baseline.occurrences.byIdCount.IG001, undefined);
+  assert.equal(baseline.occurrences.byIdCount.PKT001, undefined);
+
+  const infographicFile = 'knowledge/diagram.yaml';
+  const screenplayFile = 'orchestration/print.yaml';
+  manifest.planes.knowledge.infographics = infographicFile;
+  manifest.planes.orchestration.screenplay = screenplayFile;
+  put(directory, 'narrative.yaml', YAML.stringify(manifest));
+  put(directory, infographicFile, YAML.stringify({
+    version: '1.0.0',
+    infographics: [
+      { id: 'IG001', picture_edition: 1, scene_refs: ['SC001'], nodes: [
+        { id: 'first', kind: 'step', detail_infographic_ref: 'IG002' },
+      ] },
+      { id: 'IG002', picture_edition: 1, groups: [{ id: 'detail' }], nodes: [{ id: 'second', kind: 'step' }] },
+    ],
+  }));
+  put(directory, screenplayFile, YAML.stringify({
+    version: '1.0.0',
+    scenes: [
+      { scene_ref: 'SC001', segments: [{ id: 'SEG001', blocks: [{ id: 'SB001', kind: 'action' }] }] },
+      { scene_ref: 'SC002', blocks: [{ id: 'SB001', kind: 'action' }] },
+    ],
+    packets: [{ id: 'PKT001', name: 'Opening', path_refs: ['PTH001'], from_scene: 'SC001' }],
+  }));
+
+  const { model } = loadAndBuildNarrativeModel(directory);
+  assert.deepEqual(model.entities.find(({ id }) => id === 'IG001')?.location, {
+    file: infographicFile, path: 'infographics[0]',
+  });
+  assert.deepEqual(model.entities.find(({ id }) => id === 'PKT001')?.location, {
+    file: screenplayFile, path: 'packets[0]',
+  });
+  assert.equal(model.entities.find(({ id }) => id === 'SEG001')?.parentId, 'SC001');
+  assert.equal(model.entities.find(({ id }) => id === 'SB001')?.parentId, 'SEG001');
+  assert.equal(model.occurrences.byIdCount.SB001, 2);
+  assert.deepEqual(model.occurrences.duplicates.find(({ id }) => id === 'SB001')?.occurrences.map(
+    ({ location }) => location.path,
+  ), ['scenes[0].segments[0].blocks[0]', 'scenes[1].blocks[0]']);
+  for (const [source, target, referencePath] of [
+    ['IG001', 'SC001', 'infographics[0].scene_refs[0]'],
+    ['IG001', 'IG002', 'infographics[0].nodes[0].detail_infographic_ref'],
+    ['PKT001', 'SC001', 'packets[0].from_scene'],
+  ]) {
+    assert.ok(model.relations.some((relation) =>
+      relation.source === source && relation.target === target && relation.location.path === referencePath));
+  }
+});
+
+for (const [plane, role] of [['orchestration', 'screenplay'], ['knowledge', 'infographics']]) {
+  test(`builder rejects a missing, unreadable or malformed ${role} file`, (context) => {
+    const directory = createSampleModel(context);
+    const manifestPath = path.join(directory, 'narrative.yaml');
+    const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const file = `${plane}/declared-${role}.yaml`;
+    manifest.planes[plane][role] = file;
+    put(directory, 'narrative.yaml', YAML.stringify(manifest));
+
+    for (const prepare of [
+      () => {},
+      () => fs.mkdirSync(path.join(directory, file)),
+      () => {
+        fs.rmdirSync(path.join(directory, file));
+        put(directory, file, 'version: [unclosed');
+      },
+    ]) {
+      prepare();
+      const result = runCli([directory]);
+      assert.equal(result.status, 2);
+      assert.equal(result.stdout, '');
+      assert.ok(result.stderr.includes(`${plane}.${role}`));
+      assert.ok(result.stderr.includes(file));
+    }
+  });
+}
+
+test('prints JSON stats on request while keeping graph and text stats output', (context) => {
+  const directory = createSampleModel(context);
+  const graphRun = runCli([directory]);
+  assert.equal(graphRun.status, 0, graphRun.stderr);
+  const graph = JSON.parse(graphRun.stdout);
+
+  const statsRun = runCli([directory, '--stats', '--json']);
+  assert.equal(statsRun.status, 0, statsRun.stderr);
+  assert.equal(statsRun.stderr, '');
+  assert.deepEqual(JSON.parse(statsRun.stdout), graph.metadata);
+  assert.deepEqual(Object.keys(graph.metadata).sort(), [
+    'ambiguousReferenceCount', 'diagnosticCount', 'duplicateIdCount', 'entityTypeCounts', 'id',
+    'manifestFile', 'name', 'planeCounts', 'relationTypeCounts', 'schemaVersion', 'totalEntities',
+    'totalEntityOccurrences', 'totalRelations', 'unresolvedReferenceCount', 'version',
+  ]);
+  assert.equal(graph.metadata.totalEntities, graph.entities.length);
+  assert.equal(graph.metadata.totalRelations, graph.relations.length);
+
+  const output = path.join(directory, 'stats.json');
+  const prettyStats = runCli([directory, '--stats', '--json', '--pretty', '--output', output]);
+  assert.equal(prettyStats.status, 0, prettyStats.stderr);
+  assert.equal(prettyStats.stdout, `${JSON.stringify(graph.metadata, null, 2)}\n`);
+  assert.equal(prettyStats.stderr, '');
+  assert.equal(fs.existsSync(output), false);
+
+  const jsonGraph = runCli([directory, '--json']);
+  assert.equal(jsonGraph.status, 0, jsonGraph.stderr);
+  assert.equal(jsonGraph.stdout, graphRun.stdout);
+  assert.equal(jsonGraph.stderr, '');
+});
+
+test('reports usage, model load and output file failures on stderr with exit 2', (context) => {
+  const directory = createSampleModel(context);
+  const brokenManifest = path.join(directory, 'broken.yaml');
+  put(directory, 'broken.yaml', 'version: [unclosed');
+  const directoryOutput = path.join(directory, 'intent');
+  const unreachableOutput = path.join(directory, 'narrative.yaml', 'model.json');
+  for (const { arguments: argumentsToRun, diagnostic } of [
+    { arguments: ['--output'], diagnostic: 'Missing value for --output' },
+    { arguments: [path.join(directory, 'missing')], diagnostic: 'missing' },
+    { arguments: [brokenManifest, '--stats', '--json'], diagnostic: 'broken.yaml' },
+    { arguments: [directory, '--output', directoryOutput], diagnostic: `failed to write ${directoryOutput}` },
+    { arguments: [directory, '--output', unreachableOutput], diagnostic: `failed to write ${unreachableOutput}` },
+  ]) {
+    const result = runCli(argumentsToRun);
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.ok(result.stderr.includes(diagnostic), result.stderr);
+    assert.doesNotMatch(result.stderr, /^\s+at /m);
+  }
 });

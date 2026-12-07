@@ -3,6 +3,7 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
+import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
 import { checkRecordTitles } from './record-titles.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
 import { checkAppearanceEntries } from './route-scope.mjs';
@@ -47,7 +48,7 @@ const GRAPH_ALLOWED_KEYS = new Set(['entry', 'endings', 'state', 'transitions', 
 const GRAPH_ENDING_ALLOWED_KEYS = new Set(['scene_id', 'code', 'label', 'outcome_summary']);
 const GRAPH_VAR_ALLOWED_KEYS = new Set(['type', 'initial', 'values', 'value_labels']);
 const GRAPH_TRANSITION_ALLOWED_KEYS = new Set([
-  'id', 'from', 'to', 'kind', 'label', 'when', 'effects', 'from_segment', 'to_segment',
+  'id', 'from', 'to', 'kind', 'label', 'when', 'effects', 'from_segment', 'to_segment', 'arrival_picture_ref',
 ]);
 const GRAPH_MAX_STATE_VARS = 16;
 const GRAPH_MAX_ENUM_VALUES = 16;
@@ -700,9 +701,13 @@ export function collectGraphFindings(pointerMap, findings) {
       checkAssignments(rawTr.effects, `${basePath}.effects`, 'effects');
     }
   });
+  checkPortablePictureDecisions(rawGraph, getDoc(pointerMap, 'orchestration.screenplay'), pushGraphError);
 }
 
 const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'story_object']);
+const PLANE_SPECIFIC_DUPLICATE_TYPES = new Set([
+  'screenplay_block', 'scene_segment', 'packet', 'infographic', 'location', 'character_relation', 'story_path',
+]);
 
 const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
   'appears_in_scene',
@@ -2346,6 +2351,21 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     }
   }
 
+  for (const pointer of source.pointers) {
+    if (pointer.status === 'missing') {
+      otherFindings.push({
+        layer: 'schema',
+        code: 'missing_model_file',
+        severity: 'error',
+        file: source.manifestFile,
+        path: pointer.pointerPath,
+        pointerLabel: pointer.label,
+        section: 'schema',
+        message: `Missing model file for ${pointer.label}: ${pointer.declaredFile ?? ''}`,
+      });
+    }
+  }
+
   for (const pointer of schemaBackedPointers) {
     if (pointer.status === 'omitted') {
       if (pointer.required) {
@@ -2379,27 +2399,13 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
       continue;
     }
 
-    if (pointer.status === 'missing') {
-      schemaFindings.push({
-        layer: 'schema',
-        code: 'missing_model_file',
-        severity: 'error',
-        file: source.manifestFile,
-        path: pointer.pointerPath,
-        pointerLabel: pointer.label,
-        section: 'schema',
-        message: `Missing model file for ${pointer.label}: ${pointer.declaredFile ?? ''}`,
-      });
-      continue;
-    }
-
     if (pointer.status !== 'loaded' || !pointer.schemaUrn) {
       continue;
     }
 
     filesChecked += 1;
     const validatePlane = registry.getValidator(pointer.schemaUrn);
-    if (validatePlane && !validatePlane(pointer.content)) {
+    if (!validatePlane(pointer.content)) {
       for (const err of formatAjvErrors(validatePlane.errors, pointer.schemaUrn)) {
         schemaFindings.push({
           layer: 'schema',
@@ -2428,6 +2434,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     if (duplicate.occurrences.every((occ) => STORYWORLD_ENTITY_TYPES.has(occ.entityType))) {
       continue;
     }
+    if (duplicate.occurrences.every((occ) => PLANE_SPECIFIC_DUPLICATE_TYPES.has(occ.entityType))) {
+      continue;
+    }
     const first = duplicate.occurrences[0];
     const locs = duplicate.occurrences.map(formatOccurrenceLocation);
     otherFindings.push({
@@ -2447,8 +2456,12 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
       continue;
     }
     if (
+      ref.relationType === GRAPH_PICTURE_RELATION ||
       ref.relationType === 'script_words_slide' ||
       ref.relationType === 'script_titles_record' ||
+      ref.relationType === 'closes_scene_for_transition' ||
+      ref.relationType === 'route_setting_for_transition' ||
+      ref.pointerLabel === 'knowledge.infographics' ||
       STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)
     ) {
       continue;
@@ -2473,6 +2486,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   const scenesPointer = pointerMap.get('orchestration.scenes');
   collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
   collectGraphFindings(pointerMap, otherFindings);
+  for (const finding of graphPictureFindings(occurrences)) {
+    otherFindings.push(finding);
+  }
   collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, otherFindings);
   checkOutlineTiming(
     getDoc(pointerMap, 'orchestration.scenes'),

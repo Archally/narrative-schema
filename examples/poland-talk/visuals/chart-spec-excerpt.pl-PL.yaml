@@ -1,0 +1,18 @@
+kind: excerpt
+locale: pl-PL
+title: "Tak to wygląda w pliku: specyfikacja wykresu ze slajdu 3"
+description: Specyfikacja wykresu ze slajdu 3 zawiera nagłówek, linię źródła i punkty linii.
+source: visuals/gdp-catch-up.pl-PL.yaml
+excerpt:
+  file: gdp-catch-up.pl-PL.yaml
+  keys:
+  - title
+  - source
+  - series
+callouts:
+- key: title
+  label: 'title: nagłówek slajdu 3'
+- key: source
+  label: 'source: linia źródła pod wykresem'
+- key: series
+  label: 'series: linie i ich punkty'

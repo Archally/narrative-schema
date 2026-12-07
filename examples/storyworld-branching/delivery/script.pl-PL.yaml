@@ -1,0 +1,56 @@
+version: "1.0.0"
+narrative_id: N001
+generation: { status: draft }
+voice: { language: pl-PL }
+script:
+  title: Rozdroże przy latarni
+  screenplay:
+    - { block_ref: SB003, text: "Deszcz zacina w poprzek pomostu. Radio trzeszczy." }
+    - { block_ref: SB004, text: "Maro, jesteś tam?" }
+    - { block_ref: SB005, text: "Soczewka pękła." }
+    - { block_ref: SB006, text: "Mara kładzie pękniętą soczewkę na stole." }
+    - { block_ref: SB007, text: "Masz jeszcze zapasową?" }
+    - { block_ref: SB008, text: "Na klifie." }
+    - { block_ref: SB009, text: "szeptem" }
+    - { block_ref: SB010, text: "To dłuższa droga. Pospiesz się." }
+    - { block_ref: SB021, text: "Światło latarni przesuwa się po zacumowanych łodziach. Mara przypina radio do kurtki. Pierwsze krople zostawiają ciemne plamy na deskach." }
+    - { block_ref: SB022, text: "Tomaszu, tylko ty masz zapasową soczewkę, prawda?" }
+    - { block_ref: SB023, text: "Mara dociera pod wieżę. Żelazne kółko dzwoni o drzwi, gdy fala rozbija się o skałę." }
+    - { block_ref: SB024, text: "Mara chowa się przed wiatrem we wnęce drzwi. Światło latarni nie wraca. Mara spogląda na ciemne szyby." }
+    - { block_ref: SB025, text: "Tomasz przytrzymuje oprawę, a Mara mocuje w niej zapasową soczewkę." }
+    - { block_ref: SB026, text: "Mara przestawia przełącznik. Snop światła obraca się ku morzu i kolejno oświetla białe grzbiety fal." }
+    - { block_ref: SB027, text: "Deszcz słabnie. Luźna cuma stuka o pomost. Nad portem szyby latarni wciąż są ciemne." }
+    - { block_ref: SB028, text: "Co zrobi Mara?" }
+    - { block_ref: SB031, text: "Na klifie Tomasz podaje Marze zapasową soczewkę i schodzi za nią w stronę latarni." }
+    - { block_ref: SB032, text: "Mara biegnie pomostem prosto do latarni. Ręce ma puste." }
+  record_titles:
+    - { target_ref: LOC001, title: Port }
+    - { target_ref: CHR002, title: Tomasz }
+    - { target_ref: CHR001, title: Mara }
+    - { target_ref: LOC002, title: Latarnia morska }
+    - { target_ref: LOC003, title: Klif }
+    - { target_ref: LOC004, title: Pomost przy latarni }
+    - { target_ref: SC001, title: Port o świcie }
+    - { target_ref: SC002, title: Ostrzeżenie przed sztormem }
+    - { target_ref: SC003, title: Przy latarni }
+    - { target_ref: SC004, title: Latarnia znów świeci }
+    - { target_ref: SC005, title: Port pozostaje w ciemności }
+    - { target_ref: TR001, title: Nadciąga sztorm }
+    - { target_ref: TR002, title: Idź prosto pomostem }
+    - { target_ref: TR003, title: Spotkaj się z Tomaszem na klifie }
+    - { target_ref: TR004, title: Zamontuj zapasową soczewkę }
+    - { target_ref: TR005, title: Przeczekaj sztorm }
+    - { target_ref: TR006, title: Zostań w porcie }
+    - { target_ref: PTH001, title: Prosto pomostem }
+    - { target_ref: PTH002, title: Droga przez klif }
+    - { target_ref: PKT001, title: Początek }
+    - { target_ref: PKT002, title: Od klifu do lampy }
+    - { target_ref: PKT003, title: Obie drogi do końca }
+    - { target_ref: SEG001, title: Pod wieżą }
+    - { target_ref: SEG002, title: Czekanie }
+  state_labels:
+    - { variable: has_lens, value: true, text: "Mara ma zapasową soczewkę" }
+    - { variable: has_lens, value: false, text: "Mara nie ma zapasowej soczewki" }
+  ending_labels:
+    - { ending_code: relit, text: "Latarnia znów świeci" }
+    - { ending_code: dark, text: "Port w ciemności" }

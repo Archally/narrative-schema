@@ -1,0 +1,17 @@
+kind: card
+locale: en-US
+title: Source E003
+description: The citation locates the rescue in the first Grimm edition.
+card:
+  file: ../knowledge/evidence.yaml
+  record: E003
+  heading: Source
+  fields:
+    - key: kind
+      label: Source type
+      values:
+        book: Book
+    - key: citation
+      label: Edition and pages
+      text: Grimm, Kinder- und Haus-Märchen (1812), vol. 1, tale 26, pp. 113–117.
+source: From the story model

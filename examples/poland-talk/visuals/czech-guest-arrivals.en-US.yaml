@@ -1,0 +1,13 @@
+kind: bar
+locale: en-US
+aspect: "21:9"
+title: "More Czech arrivals at Polish lodgings"
+subtitle: Czech residents’ arrivals at Polish lodgings
+description: Surveyed establishments logged about 410,000 Czech guest arrivals in 2024 and 482,000 in 2025. A
+  guest can be counted on more than one visit, and the count includes business trips.
+source: "Statistics Poland, data for 2024 and 2025"
+bars:
+  - label: '2024'
+    value: 410000
+  - label: '2025'
+    value: 482000

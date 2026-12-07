@@ -1,0 +1,12 @@
+version: 1.0.0
+claims:
+  - id: CLM001
+    title: The cliff handover makes relighting available at the lighthouse
+    strength: strong
+    supports_goals:
+      - G002
+    key_terms:
+      - C001
+      - C002
+    evidence_refs:
+      - E001

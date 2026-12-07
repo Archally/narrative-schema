@@ -259,13 +259,14 @@ export function loadAndBuildNarrativeModel(inputPath) {
 
 /**
  * Return pointer diagnostics that prevent building a complete authored model.
- * Read-only legacy delivery.slides entries never fail a build.
+ * Read-only slides must be readable. Their legacy content can be left unparsed.
  *
  * @param {{ diagnostics?: Array<{ role?: string, code?: string, message?: string }> }} model
  */
 export function getBlockingPointerDiagnostics(model) {
   const diagnostics = Array.isArray(model.diagnostics) ? model.diagnostics : [];
-  return diagnostics.filter((diag) => diag.role !== 'slides');
+  return diagnostics.filter((diagnostic) =>
+    diagnostic.role !== 'slides' || diagnostic.code !== 'parse_error');
 }
 
 /**
@@ -275,7 +276,7 @@ export function getBlockingPointerDiagnostics(model) {
  */
 export function getBuilderHelpText() {
   return [
-    'Usage: narrative-model [PATH] [--model PATH] [--output PATH] [--pretty] [--stats] [--help]',
+    'Usage: narrative-model [PATH] [--model PATH] [--output PATH] [--pretty] [--stats [--json]] [--help]',
     '',
     'Builds a deterministic authored-graph model.json from a Narrative directory or manifest.',
     '',
@@ -287,11 +288,12 @@ export function getBuilderHelpText() {
     '  --output, -o    Write JSON output to a file instead of stdout',
     '  --pretty, -p    Pretty-print JSON with 2-space indentation',
     '  --stats         Print entity, plane, and relation counts to stderr and exit',
+    '  --json          With --stats, print graph metadata as JSON to stdout',
     '  --help, -h      Show this help message',
     '',
     'Exit codes:',
-    '  0  Model built cleanly',
-    '  2  Usage, manifest load, or broken plane pointer error',
+    '  0  Graph, statistics, or help produced',
+    '  2  Usage, model load, broken plane pointer, or output file write error',
   ].join('\n');
 }
 
@@ -306,6 +308,7 @@ export function parseBuilderCliArgs(argv) {
     output: /** @type {string | null} */ (null),
     pretty: false,
     stats: false,
+    json: false,
     help: false,
   };
 
@@ -323,6 +326,10 @@ export function parseBuilderCliArgs(argv) {
     }
     if (token === '--stats') {
       args.stats = true;
+      continue;
+    }
+    if (token === '--json') {
+      args.json = true;
       continue;
     }
     if (token === '--model' || token === '-m') {
@@ -431,15 +438,26 @@ export function runBuilderCli(argv = process.argv, options = {}) {
     return 2;
   }
 
+  const indentation = args.pretty ? 2 : undefined;
+  if (args.stats && args.json) {
+    io.stdout(`${JSON.stringify(built.model.metadata, null, indentation)}\n`);
+    return 0;
+  }
   if (args.stats) {
     io.stderr(formatBuilderStats(built.model));
     return 0;
   }
 
-  const json = `${JSON.stringify(built.model, null, args.pretty ? 2 : undefined)}\n`;
+  const json = `${JSON.stringify(built.model, null, indentation)}\n`;
   if (args.output) {
-    fs.mkdirSync(path.dirname(args.output), { recursive: true });
-    fs.writeFileSync(args.output, json, 'utf8');
+    try {
+      fs.mkdirSync(path.dirname(args.output), { recursive: true });
+      fs.writeFileSync(args.output, json, 'utf8');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      io.stderr(`Model builder failed to write ${args.output}: ${message}`);
+      return 2;
+    }
     io.stderr(`Entities:  ${built.model.metadata.totalEntities}`);
     io.stderr(`Relations: ${built.model.metadata.totalRelations}`);
     io.stderr(`Written:   ${args.output}`);

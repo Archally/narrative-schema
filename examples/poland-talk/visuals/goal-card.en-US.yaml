@@ -1,0 +1,14 @@
+kind: card
+locale: en-US
+title: Goal G001, “Can Poland join Europe’s economic core?”
+description: Goal G001 from the intent file, as a card - what you can do after the talk, and how the talk checks that it worked.
+source: Kept in the model, in the intent file
+card:
+  file: ../intent/intent.yaml
+  record: G001
+  heading: Goal
+  fields:
+  - key: statement
+    label: What you can do after the talk
+  - key: success_signal
+    label: How we check that it worked

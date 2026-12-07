@@ -1,0 +1,16 @@
+kind: card
+locale: pl-PL
+title: Cel G001, „Czy Polska dołączy do centrum gospodarki Europy?”
+description: Cel G001 z pliku intencji jako karta - co umiecie zrobić po wystąpieniu i po czym poznamy, że się udało.
+source: Zapisane w modelu, w pliku intencji
+card:
+  file: ../intent/intent.yaml
+  record: G001
+  heading: Cel
+  fields:
+  - key: statement
+    label: Co umiecie zrobić po wystąpieniu
+    text: Wyjaśnić, czego potrzeba, żeby Polska dołączyła do gospodarczego centrum Europy.
+  - key: success_signal
+    label: Po czym poznamy, że się udało
+    text: Wymienicie trzy testy gospodarcze, jeden warunek i jeden dowód, który ogranicza tezę.

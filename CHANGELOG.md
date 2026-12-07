@@ -1,18 +1,47 @@
 # Changelog
 
-## [1.7.7]
+## [1.7.8]
 
-- Write a narrative as a screenplay with the new `orchestration/screenplay.yaml` (`schema/v1.7/orchestration/narrative.screenplay.schema.yaml`): each scene's setting, printed number and ordered blocks (action, speech, parenthetical, transition, decision), plus title pages. Each language's script words the blocks through `script.screenplay`, so one screenplay file serves every language. Name the places of the story in storyworld `locations`.
-- Describe an interactive story's choices: divide a long screenplay scene into `segments`, offer a choice after a segment with `from_segment` and enter one with `to_segment`, set what happens when the viewer gives no answer in the story graph's `decisions`, and name routes through the story in `paths` and `main_path`. A screenplay groups a branching story into `packets` and marks the paths to record with `record_path_refs`.
-- Give state values readable statements with `value_labels` in the story graph, and translate them and ending labels in each script with `state_labels` and `ending_labels`.
-- Deliver one named path of a branching story with a variant's `path_ref`, and place a slide change in a scene's spoken text with a `slide` cue and its `slide_ref`.
-- Deliver a narrative as a series of written posts: intent format `post_series`, a variant's `posts` with its `channel`, and each language's post copy in `script.posts`.
-- Describe the pictures of a narrative in the new `knowledge/infographics.yaml` (`schema/v1.7/knowledge/narrative.infographics.schema.yaml`): what each infographic shows as groups, nodes and connections, which scenes it illustrates, which renderer draws it and an optional signature `mark`. Each language's script words the pictures in `script.infographics`.
-- Record a page on which the party the narrative speaks for describes its own product as evidence with `kind: first_party_page`, and the day a linked source was read with `accessed_on`.
-- Scope a character's appearance to an arrival or departure with optional `on_transitions`, so readers can tell which choices bring the character into view.
-- Give a screenplay scene's closing passages their own settings with optional `route_settings`, so departing choices can take place in different locations within the same scene.
-- Name a story event's place with optional `location_ref`, so readers can locate the action in an outline without a screenplay.
-- Existing models need no data migration. Strict readers using earlier schemas reject the new fields. Readers that ignore them lose the screenplay, choice, post, picture, route-specific cast and place details. The standalone validator checks appearance scopes and does not read screenplay or infographics files; check those files against their schemas with a JSON Schema 2020-12 validator. See the [migration notes](docs/2026-12-07-narrative-1-7-7-migration.md).
+Each schema revision below is backward-compatible with existing models.
+The [migration notes](docs/2026-12-07-narrative-1-7-8-migration.md) show where to add each field and how to check the model.
+
+### Schema revisions
+
+- **1.7.4, screenplay foundation.** Declare a screenplay with `planes.orchestration.screenplay`.
+  Record scene `setting`, printed `number`, ordered `blocks` and `title_pages`.
+  Name places in storyworld `locations` and supply block text in `script.screenplay`.
+  Script titles can name characters and locations.
+- **1.7.5, interactive screenplays.** Add screenplay `segments`, `packets` and `record_path_refs`.
+  Anchor graph transitions with `from_segment` and `to_segment` and author choice points through `decisions`.
+  List named `paths`, select a `main_path` and select a variant's route with `path_ref`.
+  Scope closing blocks to choices with `story_transition_refs`.
+  Label state values with graph `value_labels` and translate state and ending labels with `script.state_labels` and `script.ending_labels`.
+  Script titles can name transitions, paths, packets and segments, and a spoken-text cue of kind `slide` uses `slide_ref`.
+- **1.7.6, post series and infographics.** Author one untimed post per scene with intent format `post_series`, variant `posts.channel` and language-specific `script.posts`.
+  Declare `planes.knowledge.infographics` and describe the pictures through `infographics` records with `picture_edition`, `scene_refs`, `groups`, `nodes`, `connections`, `renderer` and `theme`.
+  Add a shared signature with `mark` and supply language-specific text in `script.infographics`.
+  Evidence accepts `kind: first_party_page` and `accessed_on`.
+- **1.7.7, route-specific cast and places.** Scope an appearance with `on_transitions`, give a screenplay scene's departing choices their own `route_settings`, and place a story event with `location_ref`.
+- **1.7.8, arrival and decision pictures.** Name an arrival picture with `arrival_picture_ref` on a graph transition and a choice-point picture with `picture_ref` on a graph decision.
+  A decision can carry a picture and wait for the reader to choose.
+
+### Tools
+
+- The standalone validator checks declared screenplay and infographics files against their schemas.
+  It also checks appearance scopes, graph picture asset references and pictured decision anchors.
+- The [Markdown renderer](tools/renderer/README.md) runs conformance preflight and writes an outline with audience, goals, scenes, cast and evidence.
+  It can include a Mermaid story graph, use delivery-language labels or show a numbered scene list.
+- The semantic checker runs conformance preflight before evaluating rules on source models.
+  It also accepts built JSON snapshots and can skip preflight when source validation runs separately.
+- The model builder includes screenplay and infographic records in its authored graph and can emit JSON statistics.
+  The next-ID tool reads the schema's prefix inventory and can suggest a contiguous batch of IDs in JSON.
+
+### Examples with pictures
+
+- [Poland and the core of Europe’s economy](examples/poland-talk/narrative.yaml) includes charts, maps, story maps and cards for an English and Polish talk.
+- [Little Red Riding Hood](examples/little-red-riding-hood/narrative.yaml) includes illustrated scenes and cards for two tellings in one storyworld.
+- [Lighthouse Fork](examples/storyworld-branching/narrative.yaml) includes pictures for scenes, route-specific arrivals and an open choice.
+- [Lighthouse Fork talk](examples/lighthouse-fork-talk/narrative.yaml) includes English and Polish diagrams of the story's choices and endings.
 
 ## [1.7.3]
 

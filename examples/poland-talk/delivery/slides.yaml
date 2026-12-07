@@ -1,0 +1,217 @@
+version: 1.0.0
+slides:
+  - id: SL001
+    kind: title
+    title: Poland and the core of Europe’s economy
+    bullets:
+      - Reach the EU average in output per person
+      - Grow firms with European reach
+      - Become a market that matters to smaller neighbors
+    scene_id: SC001
+  - id: SL002
+    kind: diagram
+    title: "Reform in 1990, EU membership in 2004"
+    visual:
+      kind: image
+      uri: visuals/reforms-and-access.{language}.svg
+      alt: "Greece joined the European Communities on January 1, 1981, and Spain and Portugal on January 1, 1986. Poland began market reforms on January 1, 1990. Poland, Czechia, Slovakia and Hungary joined the EU on May 1, 2004, and Romania on January 1, 2007."
+    scene_id: SC002
+  - id: SL003
+    kind: diagram
+    title: "Poland rose from 44 to 81 on the EU scale"
+    visual:
+      kind: image
+      uri: visuals/gdp-catch-up.{language}.svg
+      alt: "Poland rose from 44 in 1995 to 52 in 2004, 63 in 2010, 70 in 2015, 78 in 2020 and 81 in 2025. Of the other Central European countries that joined in 2004, Czechia moved from 78 to 92, Slovakia from 49 to 75 and Hungary from 52 to 76. Romania, which joined in 2007, rose from 30 to 78. Germany fell from 133 to 115. The EU-27 average is 100 in every year. The 2025 values for Germany, Hungary and Romania are provisional."
+    scene_id: SC003
+  - id: SL021
+    kind: diagram
+    title: "Earlier entrants show catch-up can reverse"
+    visual:
+      kind: image
+      uri: visuals/gdp-since-entry.{language}.svg
+      alt: "GDP per person at purchasing power parity, relative to the EU, by years since each country joined. Twenty-one years after entry, in 2025, Poland stood at 85. Greece stood at 85 at the same point, Portugal at 80 and Spain at 98. Greece then fell from 95 at entry to 69 in 2025, Portugal from 88 thirteen years after entry to 77, and Spain from 101 to 88. The index is derived from IMF figures, which include estimates."
+    scene_id: SC021
+  - id: SL004
+    kind: diagram
+    title: "Italy and France are nearer the EU average"
+    visual:
+      kind: image
+      uri: visuals/gdp-map-2025.{language}.svg
+      alt: "Selected economies in 2025: Poland 81, Czechia 92, Italy 96, France 98 and Germany 115. Unlabeled countries are outside the comparison. France and Germany are provisional."
+    scene_id: SC004
+  - id: SL005
+    kind: diagram
+    title: "The EU average by 2035 needs a faster pace"
+    visual:
+      kind: image
+      uri: visuals/pace-to-parity.{language}.svg
+      alt: "Poland gained 1.47% per year against the EU in 2015–2025. To reach the same level by 2035, Poland would need to gain 1.71% a year on Italy, 1.92% on France and 2.13% on the EU average. These are required rates."
+    scene_id: SC005
+  - id: SL006
+    kind: diagram
+    title: "More firms based in Poland report units abroad"
+    visual:
+      kind: image
+      uri: visuals/firms-abroad.{language}.svg
+      alt: "Statistics Poland recorded 1,106 firms in 2008, 1,645 in 2014 and 2,094 in 2024. The survey includes companies controlled from abroad."
+    scene_id: SC006
+  - id: SL007
+    kind: diagram
+    title: "Poland invests little abroad for its size"
+    visual:
+      kind: image
+      uri: visuals/investment-abroad.{language}.svg
+      alt: "Poland’s outward stock was 4.5% of GDP, compared with 24.3% in Czechia, 50.1% in Germany and 55.9% in Austria."
+    scene_id: SC007
+  - id: SL022
+    kind: diagram
+    title: "Poland’s exports reached half of its GDP"
+    visual:
+      kind: image
+      uri: visuals/exports-peers.{language}.svg
+      alt: "Poland’s exports of goods and services rose from 34.1% of GDP in 2004 to 47.2% in 2015 and 50.0% in 2025, close to the EU-27 figure of 49.6%, which includes trade between EU countries. Slovakia (83.2%), Hungary (72.8%) and Czechia (66.8%) export more relative to their economies, Germany (40.1%) and Romania (35.2%) less. The 2025 values for Germany, Hungary and Romania are provisional."
+    scene_id: SC022
+  - id: SL008
+    kind: diagram
+    title: "Czech exports still lean toward Germany"
+    visual:
+      kind: image
+      uri: visuals/czech-goods-exports.{language}.svg
+      alt: "Germany bought 31.6% of Czechia’s partner-allocated goods exports in 2025. Poland bought 7.4%."
+    scene_id: SC008
+  - id: SL009
+    kind: diagram
+    title: "More Czech arrivals at Polish lodgings"
+    visual:
+      kind: image
+      uri: visuals/czech-guest-arrivals.{language}.svg
+      alt: "Surveyed establishments logged about 410,000 Czech guest arrivals in 2024 and 482,000 in 2025. A guest can be counted on more than one visit, and the count includes business trips."
+    scene_id: SC009
+  - id: SL010
+    kind: diagram
+    title: "Czech sympathy for Poland: 18% to 61%"
+    visual:
+      kind: image
+      uri: visuals/czech-sympathy.{language}.svg
+      alt: "In CVVM surveys, the share of Czechs with a favourable view of Poland rose from 18% in 1991 to 67% in 2001 and stood at 61% in autumn 2023, third of the 13 countries rated, after Slovakia (82%) and Austria (71%). Germany stood at 50%, Hungary at 41% and the United States at 32%. These are survey estimates. Until 2010 the question named the country and its people."
+    scene_id: SC010
+  - id: SL011
+    kind: concept
+    title: Faster catch-up depends on people, investment, energy and funding
+    bullets:
+      - 'People and skills: help more people use their skills at work'
+      - 'Productivity and investment: help firms adopt better equipment and methods'
+      - 'Energy and money: connect new power sources and sustain investment'
+    scene_id: SC011
+  - id: SL012
+    kind: recap
+    title: Poland has a path to Europe’s economic core
+    bullets:
+      - Watch the gap in output per person
+      - Look for deeper business ties across Europe
+      - Check what smaller neighbors sell to Poland
+    scene_id: SC012
+  - id: SL023
+    kind: concept
+    title: The talk is kept as linked notes in a few files
+    visual:
+      kind: image
+      uri: visuals/claim-excerpt.{language}.svg
+      alt: 'Claim CLM001, Poland moved closer to average EU output per person, as it is written in the claims file: its id, the goal it serves, its evidence records and the steps of the talk that show it.'
+      description: "This is how one note looks in the file: claim CLM001, the headline of slide 3"
+    scene_id: SC023
+  - id: SL013
+    kind: diagram
+    title: Part one kept to one promise for you
+    bullets:
+      - 'What you saw: Every slide in part one led to one point: what it would take for Poland to join the core.'
+      - 'How the model does it: The intent file names the listeners and the goals. Every scene points to one goal.'
+    visual:
+      kind: image
+      uri: visuals/goal-card.{language}.svg
+      alt: 'Goal G001, Can Poland join Europe’s economic core?, as a card: what the audience can do after the talk, and how the talk checks that it worked.'
+      description: Goal G001, “Can Poland join Europe’s economic core?”
+    scene_id: SC013
+  - id: SL014
+    kind: diagram
+    title: Slide 3’s headline is one claim you can check
+    bullets:
+      - 'What you saw: Slide 3 said one thing: Poland rose from 44 to 81 on the EU scale.'
+      - 'How the model does it: The talk keeps that sentence as a claim with the id CLM001. The claim lists the sources behind it and the steps that use it.'
+    visual:
+      kind: image
+      uri: visuals/claim-card.{language}.svg
+      alt: Claim CLM001, Poland moved closer to average EU output per person, as a card with the sources behind it and the steps of the talk that use it.
+      description: Claim CLM001, “Poland moved closer to average EU output per person”
+    scene_id: SC014
+  - id: SL015
+    kind: diagram
+    title: Every point on slide 3’s line has a source
+    bullets:
+      - 'What you saw: Poland’s line on slide 3 has a point for each of six years, 1995 to 2025, and its source under the chart.'
+      - 'How the model does it: Each point is an evidence record: the table, the day it was read and the number.'
+    visual:
+      kind: image
+      uri: visuals/evidence-card.{language}.svg
+      alt: Evidence record E006, Eurostat, Poland in 2025, as a card naming the Eurostat table, the day it was read, the number and the claims that rely on it.
+      description: Evidence E006, “Eurostat • Poland in 2025”, the last point on slide 3
+    scene_id: SC015
+  - id: SL016
+    kind: diagram
+    title: Each step of the talk had one job and a time
+    bullets:
+      - 'What you saw: The talk moved from a question to the proof, then to what still has to go right.'
+      - 'How the model does it: Each scene has a role, such as hook or proof, a time in minutes and the claim it covers.'
+    visual:
+      kind: image
+      uri: visuals/scene-card.{language}.svg
+      alt: Scene SC003, Poland moves closer to the EU average, as a card with its step number, its job (proof), its time on stage and the claims and sources it shows.
+      description: Scene SC003, “Poland moves closer to the EU average”, the step behind slide 3
+    scene_id: SC016
+  - id: SL017
+    kind: diagram
+    title: Slide 3’s chart was drawn from a short file
+    bullets:
+      - 'What you saw: A headline, a line chart and a source line on slide 3.'
+      - 'How the model does it: One chart spec holds all three. The deck tool draws the chart from it in each language.'
+    visual:
+      kind: image
+      uri: visuals/chart-spec-excerpt.{language}.svg
+      alt: The chart spec of slide 3 holds the headline, the source line and the points of the line.
+      description: "This is how it looks in the file: the chart spec behind slide 3"
+    scene_id: SC017
+  - id: SL018
+    kind: diagram
+    title: Find the step with slide 3’s chart on this map
+    visual:
+      kind: image
+      uri: visuals/story-map.part-1.{language}.svg
+      alt: 'Part one of the story map: its steps numbered in talk order, each row read from left to right.'
+      description: Note the step’s number, write its claim in one sentence and name the evidence record you would check first, with its source.
+    scene_id: SC018
+  - id: SL024
+    kind: diagram
+    title: Part two continues the same numbering
+    visual:
+      kind: image
+      uri: visuals/story-map.part-2.{language}.svg
+      alt: 'Part two of the story map: steps 15 to 23 in talk order, each row read from left to right.' # public-docs-scan:allow
+      description: The steps the cards named, such as 17, 18, 20 and 22, are here in part two.
+    scene_id: SC018
+  - id: SL019
+    kind: diagram
+    title: Follow slide 3 back to its Eurostat table
+    bullets:
+      - SL003
+    scene_id: SC019
+    visual:
+      kind: trace
+  - id: SL020
+    kind: recap
+    title: Use the same path to check your next presentation
+    bullets:
+      - Write the claim
+      - Keep the source beside it
+      - Check the slide and speaking notes when the source changes
+    scene_id: SC020

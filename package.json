@@ -1,6 +1,6 @@
 {
   "name": "@archally/narrative-schema",
-  "version": "1.7.7",
+  "version": "1.7.8",
   "description": "YAML format and conformance tools for narrative models",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Adam Walkowski",
@@ -37,8 +37,8 @@
     "check:semantic": "node tools/semantic-checker/cli.mjs",
     "check:semantic:example": "npm run check:semantic -- examples/public-deck --strict",
     "port:verify": "node tools/port/verify-ported.mjs",
-    "release:check": "node tools/port/release-check.mjs --expect 1.7.7",
-    "test": "node --test tools/port/*.test.mjs tools/validator/*.test.mjs tools/model-builder/*.test.mjs tools/next-id/*.test.mjs tools/semantic-checker/*.test.mjs"
+    "release:check": "node tools/port/release-check.mjs --expect 1.7.8",
+    "test": "node --test tools/port/*.test.mjs tools/validator/*.test.mjs tools/model-builder/*.test.mjs tools/next-id/*.test.mjs tools/semantic-checker/*.test.mjs tools/renderer/*.test.mjs"
   },
   "dependencies": {
     "@archally/semantic-checker": "git+https://github.com/archally/semantic-checker.git#v0.1.1",

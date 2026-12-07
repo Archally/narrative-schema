@@ -32,6 +32,16 @@ export const REQUIRED_NARRATIVE_SCHEMA_URNS = Object.freeze([
   'urn:narrative:film:1.0.0',
 ]);
 
+const OPTIONAL_PLANE_SCHEMA_URNS = [
+  'urn:narrative:infographics:1.0.0',
+  'urn:narrative:screenplay:1.0.0',
+];
+
+const SCREENPLAY_CONDITIONAL_PATHS = new Set([
+  '#/$defs/block/allOf/0/if',
+  '#/$defs/block/allOf/1/if',
+]);
+
 export class NarrativeSchemaRegistryError extends Error {
   /**
    * @param {string} message
@@ -79,7 +89,13 @@ export function formatAjvErrors(errors, resource) {
   if (!errors || errors.length === 0) {
     return [];
   }
-  return errors.filter((err) => !suppressConditionalWrapper(err, resource)).map((err) => {
+  const findings = errors.filter((error) => {
+    if (resource === 'urn:narrative:screenplay:1.0.0' && error.keyword === 'if') {
+      return !SCREENPLAY_CONDITIONAL_PATHS.has(error.schemaPath);
+    }
+    return !suppressConditionalWrapper(error, resource);
+  });
+  return findings.map((err) => {
     const instancePath = err.instancePath || '/';
     const message = err.message ?? 'schema error';
     return {
@@ -170,6 +186,12 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
       throw new NarrativeSchemaRegistryError(`Missing schema in registry: ${urn}`, schemaRoot);
     }
     validators.set(urn, validate);
+  }
+  for (const urn of OPTIONAL_PLANE_SCHEMA_URNS) {
+    const validate = ajv.getSchema(urn);
+    if (validate) {
+      validators.set(urn, validate);
+    }
   }
 
   const scenesSchemaV1 = /** @type {Record<string, unknown>} */ (validators.get('urn:narrative:scenes:1.0.0').schema);

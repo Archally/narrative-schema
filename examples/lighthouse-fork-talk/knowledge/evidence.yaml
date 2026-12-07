@@ -1,0 +1,8 @@
+version: 1.0.0
+evidence:
+  - id: E001
+    title: The cliff handover, lens condition and dark fallback
+    kind: internal
+    backs_claims:
+      - CLM001
+    citation: Sibling example storyworld-branching, orchestration/scenes.yaml (TR002–TR006) and knowledge/storyworld.yaml (EVT003 and EVT002).

@@ -1,0 +1,22 @@
+kind: excerpt
+locale: en-US
+title: "This is how one note looks in the file: claim CLM001, the headline of slide 3"
+description: Claim CLM001 as it is written in the claims file - its id, the goal it serves, its evidence records and the steps of the talk that show it.
+source: knowledge/claims.yaml
+excerpt:
+  file: ../knowledge/claims.yaml
+  record: CLM001
+  keys:
+  - id
+  - supports_goals
+  - evidence_refs
+  - scene_refs
+callouts:
+- key: id
+  label: 'id: the claim you can check'
+- key: supports_goals
+  label: 'supports_goals: what you learn'
+- key: evidence_refs
+  label: 'evidence_refs: each number’s source'
+- key: scene_refs
+  label: 'scene_refs: the steps and their slides'

@@ -1,0 +1,349 @@
+kind: line
+locale: en-US
+aspect: "21:9"
+title: "Earlier entrants show catch-up can reverse"
+subtitle: "GDP per person, EU = 100 • years since joining (0 = entry) • partly estimated"
+description: "GDP per person at purchasing power parity, relative to the EU, by years since each country joined. Twenty-one years after entry, in 2025, Poland stood at 85. Greece stood at 85 at the same point, Portugal at 80 and Spain at 98. Greece then fell from 95 at entry to 69 in 2025, Portugal from 88 thirteen years after entry to 77, and Spain from 101 to 88. The index is derived from IMF figures, which include estimates."
+source: "IMF (International Monetary Fund), 2026 • official EU figure: Eurostat’s 81, slide 3"
+reference: 100
+reference_label: "EU average"
+series:
+  - id: PL
+    label: "Poland"
+    highlight: true
+    points:
+      - year: -5
+        value: 46
+      - year: -4
+        value: 47
+      - year: -3
+        value: 47
+      - year: -2
+        value: 47
+      - year: -1
+        value: 48
+      - year: 0
+        value: 49
+      - year: 1
+        value: 50
+      - year: 2
+        value: 52
+      - year: 3
+        value: 53
+      - year: 4
+        value: 55
+      - year: 5
+        value: 60
+      - year: 6
+        value: 60
+      - year: 7
+        value: 63
+      - year: 8
+        value: 64
+      - year: 9
+        value: 65
+      - year: 10
+        value: 66
+      - year: 11
+        value: 67
+      - year: 12
+        value: 68
+      - year: 13
+        value: 70
+      - year: 14
+        value: 72
+      - year: 15
+        value: 74
+      - year: 16
+        value: 77
+      - year: 17
+        value: 79
+      - year: 18
+        value: 81
+      - year: 19
+        value: 81
+      - year: 20
+        value: 83
+      - year: 21
+        value: 85
+  - id: ES
+    label: "Spain"
+    points:
+      - year: -5
+        value: 85
+      - year: -4
+        value: 85
+      - year: -3
+        value: 85
+      - year: -2
+        value: 84
+      - year: -1
+        value: 84
+      - year: 0
+        value: 85
+      - year: 1
+        value: 87
+      - year: 2
+        value: 89
+      - year: 3
+        value: 90
+      - year: 4
+        value: 92
+      - year: 5
+        value: 93
+      - year: 6
+        value: 94
+      - year: 7
+        value: 94
+      - year: 8
+        value: 94
+      - year: 9
+        value: 96
+      - year: 10
+        value: 96
+      - year: 11
+        value: 97
+      - year: 12
+        value: 98
+      - year: 13
+        value: 100
+      - year: 14
+        value: 100
+      - year: 15
+        value: 101
+      - year: 16
+        value: 101
+      - year: 17
+        value: 101
+      - year: 18
+        value: 100
+      - year: 19
+        value: 100
+      - year: 20
+        value: 99
+      - year: 21
+        value: 98
+      - year: 22
+        value: 97
+      - year: 23
+        value: 97
+      - year: 24
+        value: 95
+      - year: 25
+        value: 92
+      - year: 26
+        value: 91
+      - year: 27
+        value: 90
+      - year: 28
+        value: 90
+      - year: 29
+        value: 92
+      - year: 30
+        value: 92
+      - year: 31
+        value: 92
+      - year: 32
+        value: 91
+      - year: 33
+        value: 90
+      - year: 34
+        value: 82
+      - year: 35
+        value: 83
+      - year: 36
+        value: 85
+      - year: 37
+        value: 86
+      - year: 38
+        value: 87
+      - year: 39
+        value: 88
+  - id: PT
+    label: "Portugal"
+    points:
+      - year: -5
+        value: 69
+      - year: -4
+        value: 70
+      - year: -3
+        value: 69
+      - year: -2
+        value: 67
+      - year: -1
+        value: 66
+      - year: 0
+        value: 67
+      - year: 1
+        value: 70
+      - year: 2
+        value: 72
+      - year: 3
+        value: 74
+      - year: 4
+        value: 79
+      - year: 5
+        value: 81
+      - year: 6
+        value: 84
+      - year: 7
+        value: 85
+      - year: 8
+        value: 84
+      - year: 9
+        value: 84
+      - year: 10
+        value: 85
+      - year: 11
+        value: 86
+      - year: 12
+        value: 87
+      - year: 13
+        value: 88
+      - year: 14
+        value: 87
+      - year: 15
+        value: 87
+      - year: 16
+        value: 86
+      - year: 17
+        value: 84
+      - year: 18
+        value: 83
+      - year: 19
+        value: 83
+      - year: 20
+        value: 81
+      - year: 21
+        value: 80
+      - year: 22
+        value: 80
+      - year: 23
+        value: 81
+      - year: 24
+        value: 81
+      - year: 25
+        value: 78
+      - year: 26
+        value: 76
+      - year: 27
+        value: 76
+      - year: 28
+        value: 76
+      - year: 29
+        value: 75
+      - year: 30
+        value: 76
+      - year: 31
+        value: 76
+      - year: 32
+        value: 77
+      - year: 33
+        value: 77
+      - year: 34
+        value: 75
+      - year: 35
+        value: 73
+      - year: 36
+        value: 75
+      - year: 37
+        value: 77
+      - year: 38
+        value: 77
+      - year: 39
+        value: 77
+  - id: EL
+    label: "Greece"
+    points:
+      - year: -1
+        value: 98
+      - year: 0
+        value: 95
+      - year: 1
+        value: 93
+      - year: 2
+        value: 90
+      - year: 3
+        value: 90
+      - year: 4
+        value: 90
+      - year: 5
+        value: 88
+      - year: 6
+        value: 83
+      - year: 7
+        value: 84
+      - year: 8
+        value: 84
+      - year: 9
+        value: 82
+      - year: 10
+        value: 82
+      - year: 11
+        value: 83
+      - year: 12
+        value: 82
+      - year: 13
+        value: 82
+      - year: 14
+        value: 82
+      - year: 15
+        value: 81
+      - year: 16
+        value: 81
+      - year: 17
+        value: 81
+      - year: 18
+        value: 81
+      - year: 19
+        value: 81
+      - year: 20
+        value: 82
+      - year: 21
+        value: 85
+      - year: 22
+        value: 89
+      - year: 23
+        value: 91
+      - year: 24
+        value: 91
+      - year: 25
+        value: 93
+      - year: 26
+        value: 93
+      - year: 27
+        value: 93
+      - year: 28
+        value: 93
+      - year: 29
+        value: 86
+      - year: 30
+        value: 76
+      - year: 31
+        value: 70
+      - year: 32
+        value: 69
+      - year: 33
+        value: 69
+      - year: 34
+        value: 68
+      - year: 35
+        value: 68
+      - year: 36
+        value: 67
+      - year: 37
+        value: 66
+      - year: 38
+        value: 66
+      - year: 39
+        value: 62
+      - year: 40
+        value: 64
+      - year: 41
+        value: 66
+      - year: 42
+        value: 67
+      - year: 43
+        value: 68
+      - year: 44
+        value: 69

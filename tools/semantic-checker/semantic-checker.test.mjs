@@ -39,6 +39,10 @@ function baseCleanFiles() {
   return {
     intent: {
       version: '1.0.0',
+      topic_statement: 'How semantic checks work.',
+      audience: { level: 'beginner' },
+      constraints: { duration_minutes: 2, language: 'en-US', format: 'lecture' },
+      north_star: { statement: 'Recognize what a semantic rule checks.' },
       goals: [{ id: 'G001', statement: 'Understand semantic checking', priority: 'must' }],
     },
     concepts: {
@@ -65,6 +69,7 @@ function baseCleanFiles() {
           id: 'E001',
           title: 'Parity benchmark',
           kind: 'benchmark',
+          citation: 'Synthetic benchmark for this fixture.',
           backs_claims: ['CLM001'],
         },
       ],
@@ -75,19 +80,20 @@ function baseCleanFiles() {
         {
           id: 'A001',
           title: 'Architecture diagram',
-          kind: 'diagram',
+          kind: 'example',
           illustrates: { claims: ['CLM001'] },
         },
         {
           id: 'A002',
           title: 'Compact diagram',
-          kind: 'diagram',
+          kind: 'example',
           illustrates: { claims: ['CLM001'] },
         },
       ],
     },
     scenes: {
       version: '1.0.0',
+      narrative_arc: 'problem_solution',
       scenes: [
         {
           id: 'SC001',
@@ -106,6 +112,7 @@ function baseCleanFiles() {
         {
           id: 'AQ001',
           question: 'Why declarative rules?',
+          category: 'clarification',
           short_answer: 'One shared engine across schemas.',
         },
       ],
@@ -122,7 +129,13 @@ function createFixture(context, files) {
   context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   /** @type {Record<string, Record<string, string>>} */
-  const planes = {};
+  const planes = {
+    intent: { folder: 'intent' },
+    knowledge: { folder: 'knowledge' },
+    orchestration: { folder: 'orchestration' },
+    delivery: { folder: 'delivery' },
+    assurance: { folder: 'assurance' },
+  };
   /**
    * @param {string} plane
    * @param {string} key
@@ -134,7 +147,6 @@ function createFixture(context, files) {
       return;
     }
     put(dir, relPath, YAML.stringify(doc));
-    planes[plane] = planes[plane] ?? {};
     planes[plane][key] = relPath;
   };
 
@@ -450,11 +462,13 @@ test('honors .narrative-lint.yaml/.yml auto-discovery, explicit --config, strict
 
   // Default non-strict -> exit 0 with 2 warnings.
   const nonStrict = runCli([dir, '--json']);
-  assert.equal(nonStrict.status, 0, nonStrict.stderr);
+  assert.equal(nonStrict.status, 0, nonStrict.stdout + nonStrict.stderr);
   const nonStrictReport = JSON.parse(nonStrict.stdout);
   assert.equal(nonStrictReport.status, 'checked');
   assert.equal(nonStrictReport.passed, true);
   assert.equal(nonStrictReport.counts.warn, 2);
+  assert.equal(nonStrictReport.input_mode, 'source');
+  assert.equal(nonStrictReport.validation.exit_code, 0);
 
   // Strict -> exit 1.
   const strict = runCli([dir, '--strict', '--json']);
@@ -494,7 +508,10 @@ test('honors .narrative-lint.yaml/.yml auto-discovery, explicit --config, strict
   fs.writeFileSync(builtPath, JSON.stringify(model), 'utf8');
   const fromJson = runCli([builtPath, '--config', explicitCfg, '--json']);
   assert.equal(fromJson.status, 1);
-  assert.deepEqual(JSON.parse(fromJson.stdout).issues, explicitReport.issues);
+  const snapshotReport = JSON.parse(fromJson.stdout);
+  assert.equal(snapshotReport.input_mode, 'snapshot');
+  assert.equal(snapshotReport.validation, null);
+  assert.deepEqual(snapshotReport.issues, explicitReport.issues);
 
   // Engine / operational errors return exit 2 and status: 'engine_error' (distinct from findings).
   const badRulesPath = path.join(dir, 'bad-rules.yaml');
@@ -523,4 +540,180 @@ test('checks deployed examples/public-deck cleanly in strict mode when present',
   assert.equal(report.passed, true);
   assert.equal(report.rules_loaded, 8);
   assert.deepEqual(report.counts, { error: 0, warn: 0, info: 0 });
+});
+
+
+for (const [plane, role, document] of [
+  ['orchestration', 'screenplay', {
+    version: '1.0.0',
+    scenes: [{ scene_ref: 'SC001', blocks: [{ id: 'SB001', kind: 'action' }] }],
+  }],
+  ['knowledge', 'infographics', {
+    version: '1.0.0',
+    infographics: [{ id: 'IG001', picture_edition: 1, nodes: [{ id: 'first', kind: 'step' }] }],
+  }],
+]) {
+  test(`strict source checks read the declared ${role} file`, (context) => {
+    const directory = createFixture(context, baseCleanFiles());
+    const args = [directory, '--strict', '--json'];
+    const baseline = runCli(args);
+    assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
+    const baselineCount = JSON.parse(baseline.stdout).entities;
+
+    const manifestPath = path.join(directory, 'narrative.yaml');
+    const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const file = `${plane}/declared-${role}.yaml`;
+    manifest.planes[plane][role] = file;
+    put(directory, 'narrative.yaml', YAML.stringify(manifest));
+
+    put(directory, file, YAML.stringify(document));
+    const valid = runCli(args);
+    assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+    assert.equal(JSON.parse(valid.stdout).entities, baselineCount + 1);
+
+    /** @type {Array<[number, string, () => void]>} */
+    const brokenFiles = [
+      [1, 'missing_model_file', () => fs.unlinkSync(path.join(directory, file))],
+      [2, 'plane_read_error', () => fs.mkdirSync(path.join(directory, file))],
+      [2, 'plane_parse_error', () => {
+        fs.rmdirSync(path.join(directory, file));
+        put(directory, file, 'version: [unclosed');
+      }],
+    ];
+    for (const [exitCode, findingCode, prepare] of brokenFiles) {
+      prepare();
+      const result = runCli(args);
+      assert.equal(result.status, exitCode, result.stdout + result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.status, 'preflight_failed');
+      assert.equal(report.rules_evaluated, false);
+      const finding = report.validation.findings.find((entry) => entry.code === findingCode);
+      assert.ok(finding, result.stdout);
+      assert.ok(finding.message.includes(`${plane}.${role}`));
+      assert.ok(finding.message.includes(file));
+    }
+  });
+}
+
+
+test('strict checking rejects a missing read-only slides file', (context) => {
+  const directory = createFixture(context, baseCleanFiles());
+  const manifestPath = path.join(directory, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.delivery ??= {};
+  manifest.planes.delivery.slides = 'delivery/slides.yaml';
+  put(directory, 'narrative.yaml', YAML.stringify(manifest));
+  const result = runCli([directory, '--strict', '--json']);
+  assert.equal(result.status, 1);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.rules_evaluated, false);
+  assert.ok(report.validation.findings.some((finding) =>
+    finding.code === 'missing_model_file' && /delivery\.slides.*delivery\/slides\.yaml/.test(finding.message)));
+});
+
+test('rejects an unexpected manifest property before evaluating semantic rules', (context) => {
+  const files = baseCleanFiles();
+  files.manifest = { unexpected: true };
+  const directory = createFixture(context, files);
+  const manifestPath = path.join(directory, 'narrative.yaml');
+
+  const result = runCli([manifestPath, '--strict', '--json']);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, 'preflight_failed');
+  assert.equal(report.passed, false);
+  assert.equal(report.exit_code, 1);
+  assert.equal(report.input_mode, 'source');
+  assert.equal(report.rules_evaluated, false);
+  assert.equal(report.validation.findings[0].code, 'schema_violation');
+  assert.match(report.validation.findings[0].message, /must NOT have additional properties/);
+  assert.equal(report.issues, undefined);
+
+  const text = runCli([directory, '--rules', path.join(directory, 'missing-pack')]);
+  assert.equal(text.status, 1, text.stdout + text.stderr);
+  assert.match(text.stdout, /Schema Errors:[\s\S]*must NOT have additional properties[\s\S]*Semantic rules were not evaluated\./);
+
+  const skipped = runCli([directory, '--skip-preflight', '--strict', '--json']);
+  assert.equal(skipped.status, 0, skipped.stdout + skipped.stderr);
+  const skippedReport = JSON.parse(skipped.stdout);
+  assert.equal(skippedReport.status, 'checked');
+  assert.equal(skippedReport.input_mode, 'source');
+  assert.equal(skippedReport.validation, null);
+  assert.equal(skippedReport.strict, true);
+
+  put(directory, 'narrative.yaml', fs.readFileSync(manifestPath, 'utf8').replace('unexpected: true\n', ''));
+  const valid = runCli([manifestPath, '--strict']);
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+  assert.match(valid.stdout, /Schema Errors: none[\s\S]*PASSED with[\s\S]*Rules:\s+8[\s\S]*PASSED: no issues found/);
+});
+
+test('reports a source load failure before rule evaluation', (context) => {
+  const directory = createFixture(context, baseCleanFiles());
+  put(directory, 'narrative.yaml', 'version: [unclosed');
+
+  const result = runCli([directory, '--json']);
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, 'preflight_failed');
+  assert.equal(report.passed, false);
+  assert.equal(report.exit_code, 2);
+  assert.equal(report.input_mode, 'source');
+  assert.equal(report.rules_evaluated, false);
+  assert.equal(report.validation.load_status, 'load_error');
+  assert.equal(report.validation.findings[0].layer, 'load');
+
+  const text = runCli([directory]);
+  assert.equal(text.status, 2);
+  assert.equal(text.stdout, '');
+  assert.match(text.stderr, /Validation runner failed:[\s\S]*narrative\.yaml[\s\S]*Semantic rules were not evaluated\./);
+
+  const skipped = runCli([directory, '--skip-preflight', '--json']);
+  assert.equal(skipped.status, 2);
+  assert.equal(JSON.parse(skipped.stdout).status, 'engine_error');
+});
+
+test('checks a standalone snapshot and rejects malformed graph data and provenance', (context) => {
+  const directory = createFixture(context, baseCleanFiles());
+  const { model } = loadAndBuildNarrativeModel(directory);
+  const snapshotPath = path.join(directory, 'model.json');
+  put(directory, 'model.json', JSON.stringify(model));
+  fs.unlinkSync(path.join(directory, 'narrative.yaml'));
+
+  const valid = runCli([snapshotPath, '--strict', '--json']);
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+  const report = JSON.parse(valid.stdout);
+  assert.equal(report.status, 'checked');
+  assert.equal(report.input_mode, 'snapshot');
+  assert.equal(report.validation, null);
+  assert.equal(report.entities, model.entities.length);
+
+  const invalidCases = [
+    { change: (snapshot) => { delete snapshot.metadata.manifestFile; }, field: 'metadata.manifestFile' },
+    { change: (snapshot) => { snapshot.metadata.schemaVersion = '9.0'; }, field: 'metadata.schemaVersion' },
+    { change: (snapshot) => { snapshot.entities[0].location = null; }, field: 'entities[0].location' },
+    { change: (snapshot) => { snapshot.entities[0].data = []; }, field: 'entities[0].data' },
+    { change: (snapshot) => { snapshot.relations[0].source = 'absent'; }, field: 'relations[0].source' },
+  ];
+  for (const { change, field } of invalidCases) {
+    const snapshot = structuredClone(model);
+    change(snapshot);
+    put(directory, 'model.json', JSON.stringify(snapshot));
+    const result = runCli([snapshotPath, '--skip-preflight', '--rules', 'missing-pack', '--json']);
+    assert.equal(result.status, 2, result.stdout + result.stderr);
+    const failure = JSON.parse(result.stdout);
+    assert.equal(failure.status, 'engine_error');
+    assert.equal(failure.exit_code, 2);
+    assert.ok(failure.error.message.includes(field), failure.error.message);
+  }
+
+  model.diagnostics.push({ code: 'missing_file', role: 'qa', message: 'Missing assurance/qa.yaml' });
+  put(directory, 'model.json', JSON.stringify(model));
+  const incomplete = runCli([snapshotPath, '--json']);
+  assert.equal(incomplete.status, 2);
+  assert.match(JSON.parse(incomplete.stdout).error.message, /broken plane pointer.*assurance\/qa\.yaml/);
+
+  put(directory, 'model.json', '{');
+  const malformed = runCli([snapshotPath, '--json']);
+  assert.equal(malformed.status, 2);
+  assert.match(JSON.parse(malformed.stdout).error.message, /Cannot read built model JSON/);
 });

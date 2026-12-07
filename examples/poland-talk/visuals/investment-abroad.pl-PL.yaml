@@ -1,0 +1,17 @@
+kind: bar
+locale: pl-PL
+aspect: "21:9"
+title: "Polskie inwestycje za granicą są wciąż małe"
+subtitle: Inwestycje bezpośrednie za granicą na koniec 2025 r. • % PKB danego kraju
+description: Na koniec 2025 r. inwestycje bezpośrednie za granicą odpowiadały 4,5% PKB Polski,
+  24,3% PKB Czech, 50,1% PKB Niemiec i 55,9% PKB Austrii.
+source: "UNCTAD (agenda ONZ ds. handlu i rozwoju), 2026 • PKB: Bank Światowy"
+bars:
+  - label: Polska
+    value: 4.5
+  - label: Czechy
+    value: 24.3
+  - label: Niemcy
+    value: 50.1
+  - label: Austria
+    value: 55.9

@@ -10,6 +10,11 @@ import YAML from 'yaml';
 
 const NEXT_ID_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PREFIX_KEY_RE = /^[A-Z]{1,5}$/;
+const ID_WIDTH = 3;
+const MAX_SUFFIX = 10 ** ID_WIDTH - 1;
+const ALLOCATION_USAGE = 'Usage: narrative-next-id <model.json> <PREFIX> [--metamodel PATH] [--count N] [--json]';
+
+class AllocationExhaustedError extends Error {}
 
 /**
  * @param {string} left
@@ -123,6 +128,16 @@ export function loadAllowedPrefixes(metamodelPath = resolveDefaultMetamodelPath(
  * @returns {string}
  */
 export function suggestNextId(model, prefix, allowedPrefixes) {
+  return suggestIds(model, prefix, allowedPrefixes, 1).ids[0];
+}
+
+/**
+ * @param {unknown} model
+ * @param {string} prefix
+ * @param {ReadonlyMap<string, unknown>} allowedPrefixes
+ * @param {number} count
+ */
+function suggestIds(model, prefix, allowedPrefixes, count) {
   if (typeof prefix !== 'string' || !allowedPrefixes.has(prefix)) {
     const known = [...allowedPrefixes.keys()].join(', ');
     throw new Error(`Unknown Narrative prefix: ${String(prefix)}. Known prefixes: ${known}`);
@@ -135,7 +150,8 @@ export function suggestNextId(model, prefix, allowedPrefixes) {
     throw new Error('Expected a built model with an entities array');
   }
 
-  const pattern = new RegExp(`^${escapeRegExp(prefix)}(\\d{3})$`);
+  const pattern = new RegExp(`^${escapeRegExp(prefix)}(\\d{${ID_WIDTH}})$`);
+  const occupiedIds = new Set();
   let maximum = 0;
 
   for (const entity of entities) {
@@ -148,15 +164,18 @@ export function suggestNextId(model, prefix, allowedPrefixes) {
     }
     const match = pattern.exec(id);
     if (match) {
+      occupiedIds.add(id);
       maximum = Math.max(maximum, Number(match[1]));
     }
   }
 
-  if (maximum >= 999) {
-    throw new Error(`Three-digit prefix range exhausted for ${prefix}`);
+  if (count > MAX_SUFFIX - maximum) {
+    throw new AllocationExhaustedError(`Three-digit prefix range exhausted for ${prefix}`);
   }
 
-  return `${prefix}${String(maximum + 1).padStart(3, '0')}`;
+  const ids = Array.from({ length: count }, (_, offset) =>
+    `${prefix}${String(maximum + 1 + offset).padStart(ID_WIDTH, '0')}`);
+  return { ids, occupiedCount: occupiedIds.size, entitiesScanned: entities.length };
 }
 
 /**
@@ -166,19 +185,24 @@ export function suggestNextId(model, prefix, allowedPrefixes) {
  */
 export function getNextIdHelpText() {
   return [
-    'Usage: narrative-next-id <model.json> <PREFIX> [--metamodel PATH] [--list] [--help]',
+    ALLOCATION_USAGE,
+    '       narrative-next-id --list [--metamodel PATH]',
+    '       narrative-next-id --help',
     '',
     'Suggests the next available 3-digit Narrative entity ID from a built model.json snapshot.',
     'Each call reads the snapshot only; rebuild model.json before allocating again after concurrent edits.',
     '',
     'Options:',
     '  --metamodel, -s  Path to narrative.metamodel.schema.yaml (auto-detected by default)',
+    '  --count N        Suggest N contiguous IDs (default: 1)',
+    '  --json           Print the allocation result as JSON',
     '  --list           List all schema-backed Narrative ID prefixes and exit',
     '  --help, -h       Show this help message',
     '',
     'Exit codes:',
-    '  0  Suggested ID printed to stdout (or prefix list printed)',
-    '  2  Usage error, unknown prefix, malformed model.json, or range exhausted at 999',
+    '  0  Suggestions, prefix list, or help printed to stdout',
+    '  1  The requested number of IDs does not fit in the remaining range',
+    '  2  Usage, prefix, metamodel, or snapshot error',
   ].join('\n');
 }
 
@@ -193,6 +217,8 @@ export function parseNextIdCliArgs(argv, defaultMetamodelPath) {
     modelFile: /** @type {string | null} */ (null),
     prefix: /** @type {string | null} */ (null),
     metamodel: defaultMetamodelPath ? path.resolve(defaultMetamodelPath) : resolveDefaultMetamodelPath(),
+    count: /** @type {number | null} */ (null),
+    json: false,
     list: false,
     help: false,
   };
@@ -208,6 +234,20 @@ export function parseNextIdCliArgs(argv, defaultMetamodelPath) {
     }
     if (token === '--list') {
       args.list = true;
+      continue;
+    }
+    if (token === '--json') {
+      args.json = true;
+      continue;
+    }
+    if (token === '--count') {
+      const value = argv[i + 1];
+      const count = Number(value);
+      if (!/^[0-9]+$/.test(value ?? '') || !Number.isSafeInteger(count) || count < 1) {
+        throw new Error('--count must be a positive safe integer');
+      }
+      args.count = count;
+      i += 1;
       continue;
     }
     if (token === '--metamodel' || token === '-s') {
@@ -229,11 +269,14 @@ export function parseNextIdCliArgs(argv, defaultMetamodelPath) {
     if (positional.length > 0) {
       throw new Error(`Unexpected positional argument: ${positional[0]}`);
     }
+    if (args.list && (args.json || args.count !== null)) {
+      throw new Error('--list cannot be combined with --count or --json');
+    }
     return args;
   }
 
   if (positional.length !== 2) {
-    throw new Error('Usage: narrative-next-id <model.json> <PREFIX> [--metamodel PATH]');
+    throw new Error(ALLOCATION_USAGE);
   }
 
   args.modelFile = path.resolve(positional[0]);
@@ -242,11 +285,11 @@ export function parseNextIdCliArgs(argv, defaultMetamodelPath) {
 }
 
 /**
- * Execute the next-id CLI, returning exit code 0 or 2.
+ * Execute the next-id CLI.
  *
  * @param {readonly string[]} [argv]
  * @param {{ defaultMetamodelPath?: string, io?: { stdout: (text: string) => void, stderr: (text: string) => void } }} [options]
- * @returns {0 | 2}
+ * @returns {0 | 1 | 2}
  */
 export function runNextIdCli(argv = process.argv, options = {}) {
   const io = options.io ?? {
@@ -285,7 +328,7 @@ export function runNextIdCli(argv = process.argv, options = {}) {
   }
 
   if (!args.modelFile || !args.prefix) {
-    io.stderr('Usage: narrative-next-id <model.json> <PREFIX> [--metamodel PATH]');
+    io.stderr(ALLOCATION_USAGE);
     return 2;
   }
 
@@ -304,12 +347,26 @@ export function runNextIdCli(argv = process.argv, options = {}) {
   }
 
   try {
-    const next = suggestNextId(parsedModel, args.prefix, allowedPrefixes);
-    io.stdout(next);
+    const { ids, occupiedCount, entitiesScanned } = suggestIds(
+      parsedModel, args.prefix, allowedPrefixes, args.count ?? 1,
+    );
+    if (args.json) {
+      const suggestion = ids.length === 1 ? { id: ids[0] } : { ids };
+      io.stdout(JSON.stringify({
+        prefix: args.prefix,
+        ...suggestion,
+        width: ID_WIDTH,
+        occupiedCount,
+        scope: null,
+        entitiesScanned,
+      }));
+    } else {
+      io.stdout(ids.join('\n'));
+    }
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     io.stderr(message);
-    return 2;
+    return error instanceof AllocationExhaustedError ? 1 : 2;
   }
 }

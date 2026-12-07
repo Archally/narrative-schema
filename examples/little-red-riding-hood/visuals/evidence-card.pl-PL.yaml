@@ -1,0 +1,17 @@
+kind: card
+locale: pl-PL
+title: Źródło E003
+description: Opis źródła pozwala znaleźć scenę ratunku w pierwszym wydaniu Grimmów.
+card:
+  file: ../knowledge/evidence.yaml
+  record: E003
+  heading: Źródło
+  fields:
+    - key: kind
+      label: Rodzaj źródła
+      values:
+        book: Książka
+    - key: citation
+      label: Wydanie i strony
+      text: Grimm, Kinder- und Haus-Märchen (1812), t. 1, baśń nr 26, s. 113–117.
+source: Zapis w modelu baśni

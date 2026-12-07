@@ -1,0 +1,17 @@
+kind: card
+locale: en-US
+title: Evidence E006, “Eurostat • Poland in 2025”, the last point on slide 3
+description: Evidence E006 as a card - where the number comes from and when it was read, the number itself and the claims that rely on it.
+source: Kept in the model, in the evidence file
+card:
+  file: ../knowledge/evidence.yaml
+  record: E006
+  heading: Evidence
+  fields:
+  - key: citation
+    label: Where the number comes from
+  - key: excerpt
+    label: The number
+  - key: backs_claims
+    label: Claims that rely on it
+    value: "{count} claims, slide 3’s headline among them"

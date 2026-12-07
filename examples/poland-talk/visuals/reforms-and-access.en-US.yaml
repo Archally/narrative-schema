@@ -1,0 +1,20 @@
+kind: timeline
+locale: en-US
+aspect: "21:9"
+title: "Reform in 1990, EU membership in 2004"
+subtitle: Poland’s reforms and when each compared country joined the EU
+description: Greece joined the European Communities on January 1, 1981, and Spain and Portugal on January 1, 1986.
+  Poland began market reforms on January 1, 1990. Poland, Czechia, Slovakia and Hungary joined the EU on May 1,
+  2004, and Romania on January 1, 2007.
+source: "IMF (International Monetary Fund) • EU country profiles"
+events:
+  - date: '1981-01-01'
+    label: Greece joins
+  - date: '1986-01-01'
+    label: Spain and Portugal join
+  - date: '1990-01-01'
+    label: Poland’s market reforms begin
+  - date: '2004-05-01'
+    label: Poland, Czechia, Slovakia, Hungary join
+  - date: '2007-01-01'
+    label: Romania joins

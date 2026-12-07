@@ -1,0 +1,46 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Mara
+    summary: The lighthouse keeper.
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC003, presence: on_screen }
+      - { scene: SC004, presence: on_screen }
+  - id: CHR002
+    name: Tomas
+    summary: The harbour mechanic. He waits on the cliff with the spare lens.
+    appearances:
+      - { scene: SC001, presence: mentioned, note: Mara says only Tomas has a spare lens. }
+      - { scene: SC002, presence: heard, note: "His voice on the radio." }
+      - { scene: SC002, presence: on_screen, on_transitions: [TR003], note: "Seen only on the cliff route, where he hands Mara the spare lens." }
+      - { scene: SC004, presence: on_screen, note: He follows Mara down from the cliff. }
+story_events:
+  - id: EVT001
+    title: The lamp's lens cracks
+    occurs_in: SC002
+    required_characters: [CHR001]
+  - id: EVT003
+    title: Tomas hands over the spare lens
+    summary: On the cliff, the longer way to the lighthouse, Tomas gives Mara the spare lens and follows her down.
+    occurs_in: SC002
+    location_ref: LOC003
+    on_transitions: [TR003]
+    recorded_by: [has_lens]
+  - id: EVT002
+    title: The lamp is relit with the spare lens
+    occurs_in: SC004
+    required_characters: [CHR001, CHR002]
+    requires_events: [EVT003]
+locations:
+  - id: LOC001
+    name: Harbour
+  - id: LOC002
+    name: Lighthouse
+  - id: LOC003
+    name: Cliff
+    summary: The cliff above the harbour, the longer way round to the lighthouse. Tomas waits there with the spare lens.
+  - id: LOC004
+    name: Lighthouse Pier
+    summary: The long pier that runs from the harbour straight to the lighthouse.

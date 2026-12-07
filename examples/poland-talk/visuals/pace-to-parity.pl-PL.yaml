@@ -1,0 +1,18 @@
+kind: bar
+locale: pl-PL
+aspect: "21:9"
+title: "Średnia UE w 2035 wymaga szybszego tempa"
+subtitle: "O ile szybciej Polska rośnie niż gospodarka, z którą ją porównujemy, % rocznie"
+description: W latach 2015–2025 wynik Polski względem średniej UE poprawiał się o 1,47% rocznie.
+  Żeby osiągnąć ten sam poziom w 2035 r., wynik Polski musiałby się poprawiać co roku
+  o 1,71% względem Włoch, o 1,92% względem Francji lub o 2,13% względem średniej UE.
+source: "Obliczenia na podstawie danych Eurostatu, 2026"
+bars:
+  - label: "Polska dotąd (2015–2025)"
+    value: 1.47
+  - label: "Potrzebne dla Włoch"
+    value: 1.71
+  - label: "Potrzebne dla Francji"
+    value: 1.92
+  - label: "Potrzebne dla średniej UE"
+    value: 2.13

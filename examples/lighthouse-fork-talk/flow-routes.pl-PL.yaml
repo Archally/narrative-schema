@@ -1,0 +1,2 @@
+locale: pl-PL
+description: W opowieści TR002 i TR003 prowadzą z portu w SC002 do latarni w SC003. Droga prosto pomostem TR002 zostawia has_lens z wartością false. Droga przez klif TR003 ustawia true, gdy Tomasz przekazuje zapasową soczewkę.

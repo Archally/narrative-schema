@@ -1,0 +1,2 @@
+locale: pl-PL
+description: Przy latarni, w scenie SC003, TR004 prowadzi do zapalenia lampy w SC004 tylko wtedy, gdy has_lens ma wartość true. Domyślne przejście TR005 prowadzi do czekania i ciemnego zakończenia w SC005.

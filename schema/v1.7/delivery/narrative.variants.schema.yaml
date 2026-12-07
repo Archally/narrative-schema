@@ -163,7 +163,7 @@ properties:
           type: object
           additionalProperties: false
           description: >
-            How this occasion is delivered as a series of written posts: one post per selected scene, in selection order (CQ-PS1). Present only on variants delivered as posts. The variant's language selects the script that words each post and its infographic. Not allowed together with film, duration_minutes or scene overrides.
+            How this occasion is delivered as a series of written posts: one post per selected scene, in selection order. Present only on variants delivered as posts. The variant's language selects the script that words each post and its infographic. Not allowed together with film, duration_minutes or scene overrides.
           properties:
             channel:
               type: string

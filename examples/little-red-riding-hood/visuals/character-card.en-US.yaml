@@ -1,0 +1,15 @@
+kind: card
+locale: en-US
+title: Character CHR004
+description: The wolf’s appearances distinguish being seen from being heard.
+card:
+  file: ../knowledge/storyworld.yaml
+  record: CHR004
+  heading: Character
+  fields:
+    - key: name
+      label: Name
+    - key: appearances
+      label: Presence in two scenes
+      text: Heard snoring in “Snoring reaches the path”, seen in “Both victims escape”.
+source: From the story model

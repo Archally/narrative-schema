@@ -1,0 +1,16 @@
+version: 1.0.0
+# Each later slide that explains an earlier one shows that whole slide beside it, by slide id.
+# A trace slide names its slide in its own selector and is not listed here.
+thumbnails:
+  - slide: SL009
+    shows: [SL002, SL003]
+  - slide: SL010
+    shows: [SL002, SL004, SL005, SL007, SL008]
+  - slide: SL011
+    shows: [SL004, SL005]
+  - slide: SL012
+    shows: [SL006, SL007, SL008]
+  - slide: SL013
+    shows: [SL004, SL007]
+  - slide: SL015
+    shows: [SL004, SL006]

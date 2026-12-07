@@ -121,11 +121,13 @@ Use `before` for a directed story-time relation, and `requires_events` when the 
 
 For possession, start at `initial_holder`, or leave it absent if nobody holds the object. Follow the effects in story time and read each event's effects in list order. `acquire` gives an unheld object to `to`, `transfer` passes it from `from` to `to`, and `lose` leaves it lost after `from` loses it. `regain` returns a lost object to its last holder, named by `to`. `use` records the character in `by` and leaves possession as it was.
 
-Check the copy with the standalone validator and semantic checker.
+Validate the copy with the installed schema, then build a snapshot for strict semantic checking and ID allocation.
 
 ```sh
-node tools/validator/cli.mjs --schemas schema/v1.7 --model "$MODEL_DIR"
-node tools/semantic-checker/cli.mjs "$MODEL_DIR" --strict
+node tools/validator/cli.mjs "$MODEL_DIR"
+node tools/model-builder/cli.mjs "$MODEL_DIR" --output "$MODEL_DIR/model.json"
+node tools/semantic-checker/cli.mjs "$MODEL_DIR/model.json" --strict
+node tools/next-id/cli.mjs "$MODEL_DIR/model.json" EVT
 ```
 
-Use the table to answer the story questions from the checked YAML. The validator checks conformance and references. The semantic checker reports authored-graph rule findings.
+Use the table to answer the story questions from the checked YAML. The validator checks conformance and references. The semantic checker reports authored-graph rule findings. The allocator suggests `EVT006` from the snapshot. See the [quickstart](../README.md#quickstart) for each command's exit codes.

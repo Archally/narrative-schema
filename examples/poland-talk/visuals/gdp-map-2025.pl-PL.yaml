@@ -1,0 +1,42 @@
+kind: choropleth
+locale: pl-PL
+title: "Włochy i Francja są bliżej średniej UE"
+subtitle: PKB na mieszkańca po uwzględnieniu różnic cen • UE-27 = 100 • 2025
+description: 'Wybrane gospodarki w 2025 r.: Polska 81, Czechy 92, Włochy 96, Francja 98, Niemcy 115. Porównanie obejmuje tylko
+  podpisane kraje. Dane dla Francji i Niemiec są wstępne.'
+source: "Eurostat, 2026 • Francja i Niemcy: dane wstępne • mapa: Natural Earth"
+thresholds:
+  - 90
+  - 100
+  - 110
+values:
+  - code: PL
+    label: Polska
+    coordinates:
+      - 19.4
+      - 52
+    value: 81
+  - code: DE
+    label: Niemcy
+    coordinates:
+      - 9.0
+      - 51.4
+    value: 115
+  - code: FR
+    label: Francja
+    coordinates:
+      - 2.2
+      - 46.5
+    value: 98
+  - code: IT
+    label: Włochy
+    coordinates:
+      - 12.6
+      - 42.7
+    value: 96
+  - code: CZ
+    label: Czechy
+    coordinates:
+      - 17.0
+      - 49.4
+    value: 92

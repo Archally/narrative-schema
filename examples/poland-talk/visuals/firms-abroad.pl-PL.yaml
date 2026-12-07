@@ -1,0 +1,15 @@
+kind: bar
+locale: pl-PL
+aspect: "21:9"
+title: "Więcej firm z Polski ma jednostki za granicą"
+subtitle: Liczba firm z jednostkami za granicą • Wybrane lata 2008–2024
+description: GUS odnotował 1 106 firm w 2008 r., 1 645 w 2014 r. i 2 094 w 2024 r.
+  Badanie obejmuje także firmy kontrolowane z zagranicy.
+source: "GUS (Główny Urząd Statystyczny), badania 2008–2024"
+bars:
+  - label: '2008'
+    value: 1106
+  - label: '2014'
+    value: 1645
+  - label: '2024'
+    value: 2094

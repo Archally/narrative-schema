@@ -1,0 +1,63 @@
+version: "1.0.0"
+assets:
+  - id: A001
+    title: The lighthouse beam over the harbour
+    kind: example
+    illustrates: {}
+    used_in_scenes: [SC001]
+    media:
+      source: { file: media/sc001.png }
+      alt: Mara stands on the harbour pier as the lighthouse beam sweeps over the boats.
+  - id: A002
+    title: The storm over the pier
+    kind: example
+    illustrates: {}
+    used_in_scenes: [SC002]
+    media:
+      source: { file: media/sc002.png }
+      alt: Mara holds her radio beside the cracked lens as rain lashes the pier.
+  - id: A003
+    title: Mara at the dark lighthouse
+    kind: example
+    illustrates: {}
+    used_in_scenes: [SC003]
+    media:
+      source: { file: media/sc003.png }
+      alt: Mara stands at the lighthouse with its lamp dark.
+  - id: A004
+    title: The lighthouse beam returns
+    kind: example
+    illustrates: {}
+    used_in_scenes: [SC004]
+    media:
+      source: { file: media/sc004.png }
+      alt: The relit lighthouse casts a wide beam across the waves.
+  - id: A005
+    title: The harbour without the beam
+    kind: example
+    illustrates: {}
+    used_in_scenes: [SC005]
+    media:
+      source: { file: media/sc005.png }
+      alt: Beyond the moored boats, the lighthouse stays dark.
+  - id: A006
+    title: Direct pier approach
+    kind: example
+    illustrates: {}
+    media:
+      source: { file: media/sc003-tr002.png }
+      alt: Mara runs along the pier toward the unlit lighthouse.
+  - id: A007
+    title: Cliff detour with the spare lens
+    kind: example
+    illustrates: {}
+    media:
+      source: { file: media/sc003-tr003.png }
+      alt: On the cliff, Tomas hands Mara the spare lens. The lighthouse is in the distance.
+  - id: A008
+    title: The fork before the choice
+    kind: example
+    illustrates: {}
+    media:
+      source: { file: media/sc002-choice.png }
+      alt: Mara stands where the cliff path and the pier to the lighthouse diverge.

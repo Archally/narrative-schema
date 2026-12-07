@@ -1,0 +1,28 @@
+version: "1.0.0"
+narrative_id: N001
+generation: { status: draft }
+voice: { language: en-US }
+script:
+  title: Lighthouse Fork
+  screenplay:
+    - { block_ref: SB003, text: "Rain drives across the pier. The radio crackles." }
+    - { block_ref: SB004, text: "Mara, are you there?" }
+    - { block_ref: SB005, text: "The lens is cracked." }
+    - { block_ref: SB006, text: "Mara sets the cracked lens on the table." }
+    - { block_ref: SB007, text: "Do you still have the spare?" }
+    - { block_ref: SB008, text: "Up on the cliff." }
+    - { block_ref: SB009, text: "whispers" }
+    - { block_ref: SB010, text: "It's the long way round. Hurry." }
+    - { block_ref: SB021, text: "The lighthouse beam sweeps over the moored boats. Mara clips a radio to her coat as the first drops darken the boards." }
+    - { block_ref: SB022, text: "Tomas, you still have the only spare lens, right?" }
+    - { block_ref: SB023, text: "Mara reaches the foot of the tower. An iron ring rattles against the door as a wave breaks over the rock." }
+    - { block_ref: SB024, text: "Mara presses into the doorway, out of the wind. The next sweep of the beam never comes. She looks up at the dark glass." }
+    - { block_ref: SB025, text: "Tomas holds the frame steady while Mara locks the spare lens in place." }
+    - { block_ref: SB026, text: "Mara flips the switch. The beam turns out to sea, catching the white caps one by one." }
+    - { block_ref: SB027, text: "The rain eases. A loose mooring line taps the pier. Above the harbour, the lighthouse glass stays dark." }
+    - { block_ref: SB028, text: "What does Mara do?" }
+    - { block_ref: SB031, text: "On the cliff Tomas puts the spare lens in Mara's hands, then follows her down toward the lighthouse." }
+    - { block_ref: SB032, text: "Mara runs along the pier, straight for the lighthouse. Her hands are empty." }
+  record_titles:
+    - { target_ref: SEG001, title: At the tower }
+    - { target_ref: SEG002, title: The wait }

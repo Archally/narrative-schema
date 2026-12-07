@@ -1,0 +1,103 @@
+version: 1.0.0
+variants:
+- id: DLV001
+  name: Perrault's version (1697)
+  confidentiality: public
+  language: en-US
+  duration_minutes: 8
+  scene_selection:
+    scene_ids:
+    - SC001
+    - SC002
+    - SC004
+    - SC005
+    - SC006
+    - SC007
+    - SC008
+    - SC016
+  notes: Welsh reading edition for the tale. SC016 states the French edition’s moral (CLM003) after
+    the action ends.
+- id: DLV002
+  name: Brothers Grimm version (1812), the rescue
+  confidentiality: public
+  language: en-US
+  duration_minutes: 10
+  scene_selection:
+    scene_ids:
+    - SC001
+    - SC003
+    - SC004
+    - SC009
+    - SC010
+    - SC011
+    - SC012
+    - SC013
+    - SC014
+    - SC015
+  notes: First episode of tale 26 through the girl’s resolution on p. 117.
+- id: DLV003
+  name: Little Red Riding Hood
+  confidentiality: public
+  language: en-US
+  duration_minutes: 9
+  scene_selection:
+    scene_ids:
+      - SC017
+      - SC018
+      - SC019
+      - SC020
+      - SC021
+      - SC022
+      - SC023
+      - SC024
+      - SC025
+      - SC026
+      - SC027
+      - SC028
+      - SC029
+      - SC030
+      - SC031
+      - SC032
+      - SC033
+      - SC034
+  notes: Two-part talk. Retellings followed by a walkthrough of the model.
+- id: DLV004
+  name: Czerwony Kapturek
+  confidentiality: public
+  language: pl-PL
+  duration_minutes: 9
+  scene_selection:
+    scene_ids:
+      - SC017
+      - SC018
+      - SC019
+      - SC020
+      - SC021
+      - SC022
+      - SC023
+      - SC024
+      - SC025
+      - SC026
+      - SC027
+      - SC028
+      - SC029
+      - SC030
+      - SC031
+      - SC032
+      - SC033
+      - SC034
+  notes: Two-part talk. Retellings followed by a walkthrough of the model.
+- id: DLV005
+  name: Wersja Perraulta (1697)
+  confidentiality: public
+  language: pl-PL
+  scene_selection:
+    scene_ids: [SC001, SC002, SC004, SC005, SC006, SC007, SC008, SC016]
+  notes: Polish screenplay of the Perrault edition, through the closing moral.
+- id: DLV006
+  name: Wersja braci Grimm (1812), ocalenie
+  confidentiality: public
+  language: pl-PL
+  scene_selection:
+    scene_ids: [SC001, SC003, SC004, SC009, SC010, SC011, SC012, SC013, SC014, SC015]
+  notes: Polish screenplay of the first episode, through the girl's resolution.

@@ -1,0 +1,161 @@
+version: 1.0.0
+title_pages:
+  - variant_refs: [DLV001, DLV005]
+    based_on:
+      title: Le Petit Chaperon rouge (1697)
+      author: Charles Perrault
+  - variant_refs: [DLV002, DLV006]
+    based_on:
+      title: Rothkäppchen (1812)
+      author: Jacob and Wilhelm Grimm
+scenes:
+  - scene_ref: SC001
+    number: "1"
+    setting: { place: interior, location_ref: LOC001, time: morning }
+    blocks:
+      - { id: SB001, kind: action }
+      - { id: SB002, kind: speech, speaker_ref: CHR007, delivery: voice_over }
+  - scene_ref: SC002
+    number: "2"
+    setting: { place: interior, location_ref: LOC001, time: morning }
+    blocks:
+      - { id: SB003, kind: action }
+      - { id: SB004, kind: speech, speaker_ref: CHR003 }
+      - { id: SB005, kind: action }
+  - scene_ref: SC003
+    number: "3"
+    setting: { place: interior, location_ref: LOC001, time: morning }
+    blocks:
+      - { id: SB006, kind: action }
+      - { id: SB007, kind: speech, speaker_ref: CHR003 }
+      - { id: SB008, kind: action }
+      - { id: SB009, kind: speech, speaker_ref: CHR003 }
+      - { id: SB010, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC004
+    number: "4"
+    setting: { place: exterior, location_ref: LOC002, time: day }
+    blocks:
+      - { id: SB011, kind: action }
+      - { id: SB012, kind: speech, speaker_ref: CHR004 }
+      - { id: SB013, kind: speech, speaker_ref: CHR001 }
+      - { id: SB014, kind: action }
+      - { id: SB015, kind: speech, speaker_ref: CHR004 }
+  - scene_ref: SC005
+    number: "5"
+    setting: { place: exterior, location_ref: LOC002, time: continuous }
+    blocks:
+      - { id: SB016, kind: action }
+      - { id: SB017, kind: speech, speaker_ref: CHR001 }
+      - { id: SB018, kind: action }
+      - { id: SB019, kind: speech, speaker_ref: CHR004 }
+      - { id: SB020, kind: action }
+      - { id: SB021, kind: transition, transition: cut_to }
+  - scene_ref: SC006
+    number: "6"
+    setting: { place: interior, location_ref: LOC003, time: day }
+    blocks:
+      - { id: SB022, kind: action }
+      - { id: SB023, kind: speech, speaker_ref: CHR002 }
+      - { id: SB024, kind: speech, speaker_ref: CHR004, delivery: off_screen }
+      - { id: SB025, kind: action }
+      - { id: SB026, kind: speech, speaker_ref: CHR002 }
+      - { id: SB027, kind: action }
+  - scene_ref: SC007
+    number: "7"
+    setting: { place: exterior, location_ref: LOC003, time: day }
+    blocks:
+      - { id: SB028, kind: action }
+      - { id: SB029, kind: speech, speaker_ref: CHR004, delivery: off_screen }
+      - { id: SB030, kind: action }
+      - { id: SB031, kind: speech, speaker_ref: CHR001 }
+      - { id: SB032, kind: speech, speaker_ref: CHR004, delivery: off_screen }
+      - { id: SB033, kind: parenthetical }
+      - { id: SB034, kind: speech, speaker_ref: CHR004, delivery: off_screen }
+      - { id: SB035, kind: action }
+  - scene_ref: SC008
+    number: "8"
+    setting: { place: interior, location_ref: LOC003, time: continuous }
+    blocks:
+      - { id: SB036, kind: action }
+      - { id: SB037, kind: speech, speaker_ref: CHR004 }
+      - { id: SB038, kind: action }
+      - { id: SB039, kind: speech, speaker_ref: CHR001 }
+      - { id: SB040, kind: speech, speaker_ref: CHR004 }
+      - { id: SB041, kind: action }
+      - { id: SB042, kind: speech, speaker_ref: CHR001 }
+      - { id: SB043, kind: speech, speaker_ref: CHR004 }
+      - { id: SB044, kind: speech, speaker_ref: CHR001 }
+      - { id: SB045, kind: speech, speaker_ref: CHR004 }
+      - { id: SB046, kind: action }
+      - { id: SB047, kind: transition, transition: smash_cut_to }
+  - scene_ref: SC009
+    number: "9"
+    setting: { place: exterior, location_ref: LOC002, time: continuous }
+    blocks:
+      - { id: SB048, kind: speech, speaker_ref: CHR001 }
+      - { id: SB049, kind: action }
+      - { id: SB050, kind: speech, speaker_ref: CHR004 }
+      - { id: SB051, kind: action }
+      - { id: SB052, kind: action }
+  - scene_ref: SC010
+    number: "10"
+    setting: { place: interior, location_ref: LOC004, time: day }
+    blocks:
+      - { id: SB053, kind: action }
+      - { id: SB054, kind: speech, speaker_ref: CHR002 }
+      - { id: SB055, kind: speech, speaker_ref: CHR004, delivery: off_screen }
+      - { id: SB056, kind: speech, speaker_ref: CHR002 }
+      - { id: SB057, kind: action }
+      - { id: SB058, kind: action }
+  - scene_ref: SC011
+    number: "11"
+    setting: { place: interior, location_ref: LOC004, time: day }
+    blocks:
+      - { id: SB059, kind: action }
+      - { id: SB060, kind: speech, speaker_ref: CHR001 }
+      - { id: SB061, kind: action }
+      - { id: SB062, kind: speech, speaker_ref: CHR001 }
+      - { id: SB063, kind: speech, speaker_ref: CHR004 }
+      - { id: SB064, kind: speech, speaker_ref: CHR001 }
+      - { id: SB065, kind: speech, speaker_ref: CHR004 }
+      - { id: SB066, kind: action }
+      - { id: SB067, kind: speech, speaker_ref: CHR001 }
+      - { id: SB068, kind: speech, speaker_ref: CHR004 }
+      - { id: SB069, kind: action }
+  - scene_ref: SC012
+    number: "12"
+    setting: { place: exterior, location_ref: LOC004, time: day }
+    blocks:
+      - { id: SB070, kind: action }
+      - { id: SB071, kind: speech, speaker_ref: CHR005 }
+      - { id: SB072, kind: action }
+  - scene_ref: SC013
+    number: "13"
+    setting: { place: interior, location_ref: LOC004, time: continuous }
+    blocks:
+      - { id: SB073, kind: action }
+      - { id: SB074, kind: action }
+      - { id: SB075, kind: action }
+      - { id: SB076, kind: speech, speaker_ref: CHR001 }
+      - { id: SB077, kind: action }
+  - scene_ref: SC014
+    number: "14"
+    setting: { place: interior, location_ref: LOC004, time: later }
+    blocks:
+      - { id: SB078, kind: action }
+      - { id: SB079, kind: action }
+  - scene_ref: SC015
+    number: "15"
+    setting: { place: interior, location_ref: LOC004, time: later }
+    blocks:
+      - { id: SB080, kind: action }
+      - { id: SB081, kind: speech, speaker_ref: CHR002 }
+      - { id: SB082, kind: action }
+      - { id: SB083, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC016
+    number: "16"
+    setting: { place: exterior, location_ref: LOC002, time: dusk }
+    blocks:
+      - { id: SB084, kind: action }
+      - { id: SB085, kind: speech, speaker_ref: CHR007, delivery: voice_over }
+      - { id: SB086, kind: transition, transition: fade_out }

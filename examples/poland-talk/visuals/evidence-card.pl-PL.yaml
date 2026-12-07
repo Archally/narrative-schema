@@ -1,0 +1,19 @@
+kind: card
+locale: pl-PL
+title: Dowód E006, „Eurostat • Polska w 2025 r.”, ostatni punkt na slajdzie 3
+description: Dowód E006 jako karta - skąd pochodzi liczba i kiedy ją odczytano, sama liczba i tezy, które się na niej opierają.
+source: Zapisane w modelu, w pliku dowodów
+card:
+  file: ../knowledge/evidence.yaml
+  record: E006
+  heading: Dowód
+  fields:
+  - key: citation
+    label: Skąd pochodzi liczba
+    text: Tabela parytetów siły nabywczej prc_ppp_ind_1 (Eurostat), odczytana 28.11.2026.
+  - key: excerpt
+    label: Liczba
+    text: PKB Polski na mieszkańca, po uwzględnieniu różnic cen, wynosił 81 przy średniej UE-27 równej 100.
+  - key: backs_claims
+    label: Tezy, które się na nim opierają
+    value: "tezy oparte na tym źródle: {count}, w tym nagłówek slajdu 3"

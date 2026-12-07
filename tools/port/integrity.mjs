@@ -1,13 +1,17 @@
 // @ts-check
-// Shared LF-normalized SHA-256 integrity primitives for Narrative publication and public CI.
+// Shared SHA-256 integrity primitives for Narrative publication and public CI.
 // Depends only on Node built-ins so the public repository verifies itself with zero monorepo imports.
 
+import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const ROOT_IGNORED_ENTRIES = Object.freeze(new Set(['.git', 'node_modules']));
 const WALK_IGNORED_ENTRIES = Object.freeze(new Set(['node_modules', 'dist', 'PORTED.sha256']));
+const BINARY_EXTENSIONS = new Set([
+  '.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.woff2', '.ttf', '.otf',
+]);
 
 /**
  * SHA-256 hex digest over LF-normalized UTF-8 text.
@@ -21,12 +25,33 @@ export function hashContent(text) {
 }
 
 /**
- * SHA-256 hex digest over a UTF-8 file's LF-normalized content.
+ * Read a publication file as raw binary bytes or LF-normalized UTF-8 bytes.
+ * Apply the optional projection only to text files.
  * @param {string} filePath
+ * @param {(text: string) => string} [transform]
+ * @returns {Buffer}
+ */
+export function readPublicationBytes(filePath, transform) {
+  const bytes = readFileSync(filePath);
+  if (BINARY_EXTENSIONS.has(extname(filePath).toLowerCase())) {
+    return bytes;
+  }
+  if (!isUtf8(bytes)) {
+    throw new Error(`Invalid UTF-8 in publication file with an unlisted binary extension: ${filePath}`);
+  }
+  const text = bytes.toString('utf8');
+  const content = transform ? transform(text) : text;
+  return Buffer.from(content.replace(/\r\n/g, '\n'), 'utf8');
+}
+
+/**
+ * SHA-256 hex digest over the publication bytes of a file.
+ * @param {string} filePath
+ * @param {(text: string) => string} [transform]
  * @returns {string}
  */
-export function hashFile(filePath) {
-  return hashContent(readFileSync(filePath, 'utf8'));
+export function hashFile(filePath, transform) {
+  return createHash('sha256').update(readPublicationBytes(filePath, transform)).digest('hex');
 }
 
 /**
@@ -179,7 +204,7 @@ export function readIntegrity(text) {
 }
 
 /**
- * Collect LF-normalized SHA-256 hashes for declared jobs under `root`.
+ * Collect publication SHA-256 hashes for declared jobs under `root`.
  *
  * @param {string} root
  * @param {Array<{
@@ -195,6 +220,7 @@ export function collectHashes(root, jobs) {
   /** @type {Map<string, string>} */
   const hashes = new Map();
   for (const job of jobs) {
+    const transform = job.transform;
     const unitFullPath = safePath(root, job.path);
     if (job.kind === 'file') {
       if (!existsSync(unitFullPath)) {
@@ -204,18 +230,16 @@ export function collectHashes(root, jobs) {
         throw new Error(`Expected file for integrity unit ${job.name}: ${job.path}`);
       }
       const baseName = job.path.split('/').at(-1) ?? job.path;
-      const raw = readFileSync(unitFullPath, 'utf8');
-      const content = job.transform ? job.transform(raw, baseName) : raw;
-      hashes.set(`${job.name}/${baseName}`, hashContent(content));
+      const hash = hashFile(unitFullPath, transform && ((text) => transform(text, baseName)));
+      hashes.set(`${job.name}/${baseName}`, hash);
       continue;
     }
     const files = filesUnder(root, job.path, { filter: job.filter });
     for (const file of files) {
       const fullPath = join(root, file);
       const withinUnit = relative(unitFullPath, fullPath).replaceAll('\\', '/');
-      const raw = readFileSync(fullPath, 'utf8');
-      const content = job.transform ? job.transform(raw, withinUnit) : raw;
-      hashes.set(`${job.name}/${withinUnit}`, hashContent(content));
+      const hash = hashFile(fullPath, transform && ((text) => transform(text, withinUnit)));
+      hashes.set(`${job.name}/${withinUnit}`, hash);
     }
   }
   return hashes;
@@ -248,7 +272,7 @@ export function compareHashes(expected, actual, label = 'files') {
 
 /**
  * Verify a target directory against a parsed integrity manifest, enforcing:
- * - LF-normalized SHA-256 hashes for every declared unit
+ * - SHA-256 hashes over raw binary bytes or LF-normalized UTF-8 text
  * - Presence of every declared unit
  * - Absence of every private (`absent`) path
  * - Zero undeclared nested paths under `covered` roots or declared ancestors

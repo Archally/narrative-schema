@@ -1,0 +1,58 @@
+version: 1.0.0
+concepts:
+  - id: C001
+    term: Output per person adjusted for prices
+    definition: GDP is the value of goods and services produced. Divide by population, then adjust for differences
+      in prices to compare the amount produced per person across countries.
+    used_in_claims:
+      - CLM001
+      - CLM002
+      - CLM003
+    taught_in_scenes:
+      - SC003
+      - SC004
+      - SC005
+  - id: C002
+    term: Business presence abroad
+    definition: A firm can have a branch, a stake or another unit abroad. Direct investment stock tracks investment
+      held at a point in time.
+    used_in_claims:
+      - CLM005
+      - CLM006
+    taught_in_scenes:
+      - SC006
+      - SC007
+  - id: C003
+    term: A market's pull on its neighbors
+    definition: Nearby businesses can rely on a country both for supplies and as a place to sell goods. These
+      are separate directions of trade.
+    used_in_claims:
+      - CLM007
+      - CLM011
+    taught_in_scenes:
+      - SC008
+  - id: C004
+    term: Intent, claim and evidence
+    definition: Intent says who the talk is for and what they should take away. A claim is a sentence to assess.
+      Evidence helps people assess that sentence.
+    taught_in_scenes:
+      - SC013
+      - SC014
+      - SC015
+      - SC019
+      - SC020
+  - id: C005
+    term: Scene and story map
+    definition: A scene is one step in the talk. The story map shows how the steps fit together.
+    taught_in_scenes:
+      - SC016
+      - SC018
+      - SC019
+      - SC020
+  - id: C006
+    term: Narrative model
+    definition: The talk written down as linked notes in a few plain text files. Each note is a goal, a claim,
+      a piece of evidence, a scene or a slide, and has a short id so other notes can point to it. A tool reads
+      the files and draws the slides and charts.
+    taught_in_scenes:
+      - SC023

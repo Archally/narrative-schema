@@ -1,0 +1,12 @@
+version: 1.0.0
+concepts:
+  - id: C001
+    term: Rejoin
+    definition: Two paths arrive at the same scene.
+    taught_in_scenes:
+      - SC011
+  - id: C002
+    term: Conditional choice
+    definition: A choice opens when an earlier action meets its condition. At the lighthouse, fitting the spare lens is available only if has_lens is true.
+    taught_in_scenes:
+      - SC012

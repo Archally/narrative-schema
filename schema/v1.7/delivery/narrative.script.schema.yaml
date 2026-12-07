@@ -8,7 +8,7 @@ additionalProperties: false
 $defs:
   recordTitleTargetRef:
     title: "Record title target reference"
-    description: "A scene, claim, evidence or goal record whose title the script supplies (CQ-D2, CQ-D3), a character or location whose name a screenplay prints (CQ-SP1, CQ-SP2), or a choice, path, packet or scene segment of a branching story whose label, name or heading a screenplay prints (CQ-I1, CQ-I4, CQ-I6, CQ-SP7)."
+    description: "A scene, claim, evidence or goal record whose title the script supplies, a character or location whose name a screenplay prints, or a choice, path, packet or scene segment of a branching story whose label, name or heading a screenplay prints."
     type: string
     pattern: "^(SC|CLM|E|G|CHR|LOC|TR|PTH|PKT|SEG)[0-9]{3}$"
     examples: [ "SC003", "CLM001", "E001", "G002", "CHR002", "LOC001", "TR006", "PTH001", "PKT002", "SEG002" ]
@@ -383,7 +383,7 @@ properties:
       record_titles:
         title: "Record titles"
         description: >
-          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces (CQ-D2), and for goals that head a part of the deck (CQ-D3). A missing scene, claim or evidence entry uses the model title in the authoring language. A goal has no model title, so a part whose goal has no entry shows no title. An entry for a character or a location supplies the speaker cue or the place name a screenplay prints in this language; without one the screenplay prints the model name. An entry for a transition, a path or a packet supplies the choice label or the name printed in this language, and an entry for a scene segment supplies its heading; without one the label or name of the authoring language is printed, and a segment prints its address alone.
+          Complete display titles in this script's language for scene, claim and evidence records shown in deck traces, and for goals that head a part of the deck. A missing scene, claim or evidence entry uses the model title in the authoring language. A goal has no model title, so a part whose goal has no entry shows no title. An entry for a character or a location supplies the speaker cue or the place name a screenplay prints in this language; without one the screenplay prints the model name. An entry for a transition, a path or a packet supplies the choice label or the name printed in this language, and an entry for a scene segment supplies its heading; without one the label or name of the authoring language is printed, and a segment prints its address alone.
         type: array
         minItems: 1
         items:
@@ -394,7 +394,7 @@ properties:
               $ref: "#/$defs/recordTitleTargetRef"
             title:
               title: "Display title"
-              description: "The complete label in the script's language (CQ-D2, CQ-D3)."
+              description: "The complete label in the script's language."
               type: string
               pattern: '\S'
               examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
@@ -407,7 +407,7 @@ properties:
         title: "State label translations"
         type: array
         minItems: 1
-        description: "Translations into this script's language of the statements the story graph gives for state values (CQ-I10). A value without an entry prints the graph's statement in the authoring language."
+        description: "Translations into this script's language of the statements the story graph gives for state values. A value without an entry prints the graph's statement in the authoring language."
         items:
           type: object
           additionalProperties: false
@@ -434,7 +434,7 @@ properties:
         title: "Ending label translations"
         type: array
         minItems: 1
-        description: "Translations into this script's language of the labels of the story's endings (CQ-I10). An ending without an entry prints its label in the authoring language."
+        description: "Translations into this script's language of the labels of the story's endings. An ending without an entry prints its label in the authoring language."
         items:
           type: object
           additionalProperties: false
@@ -458,7 +458,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          This language's written copy for the posts of a post series, one entry per scene (CQ-PS2). A post's order and channel come from the variant and its picture from the infographics file; this list only words it. Written copy is authored here and is never taken from a scene's spoken text.
+          This language's written copy for the posts of a post series, one entry per scene. A post's order and channel come from the variant and its picture from the infographics file; this list only words it. Written copy is authored here and is never taken from a scene's spoken text.
         items:
           type: object
           additionalProperties: false
@@ -507,7 +507,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          This language's words for the narrative's infographics (CQ-IG4). What an infographic shows comes from the infographics file; this list only words it. A text may name a group, a node, or a connection marked as labeled, and nothing else.
+          This language's words for the narrative's infographics. What an infographic shows comes from the infographics file; this list only words it. A text may name a group, a node, or a connection marked as labeled, and nothing else.
         items:
           type: object
           additionalProperties: false

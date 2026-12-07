@@ -1,0 +1,17 @@
+kind: bar
+locale: en-US
+aspect: "21:9"
+title: "Poland invests little abroad for its size"
+subtitle: Total direct investment held abroad at end-2025 • Share of each country’s GDP (%)
+description: Poland’s outward stock was 4.5% of GDP, compared with 24.3% in Czechia, 50.1% in Germany and 55.9%
+  in Austria.
+source: "UNCTAD (UN trade and development agency), 2026 • GDP: World Bank"
+bars:
+  - label: Poland
+    value: 4.5
+  - label: Czechia
+    value: 24.3
+  - label: Germany
+    value: 50.1
+  - label: Austria
+    value: 55.9

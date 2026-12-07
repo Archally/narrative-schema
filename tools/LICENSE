@@ -16,6 +16,7 @@ Functional Source License 1.1, Apache 2.0 future licence (see ../LICENSE-FSL)
   model-builder/     builds a model's graph from its YAML files
   next-id/           suggests the next free identifier in a model
   semantic-checker/  model-quality rules and the adapter that feeds them
+  renderer/          Markdown outlines and Mermaid story graphs
 
   Free for any Permitted Purpose (internal use, non-commercial education and
   research, and professional services you provide to others). Not for a

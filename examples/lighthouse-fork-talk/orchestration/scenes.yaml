@@ -1,0 +1,217 @@
+version: 1.0.0
+narrative_arc: journey
+scenes:
+  - id: SC001
+    title: Lighthouse Fork
+    role: hook
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL001
+          kind: title
+          title: Lighthouse Fork
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC002
+    title: The harbour at dawn
+    role: setup
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL002
+          kind: concept
+          title: The harbour at dawn
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC003
+    title: The lens cracks
+    role: setup
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL003
+          kind: concept
+          title: The lens cracks
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC004
+    title: Which way to the lighthouse?
+    role: turn
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL004
+          kind: concept
+          title: Which way to the lighthouse?
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC005
+    title: The routes meet at the lighthouse
+    role: deepen
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL005
+          kind: concept
+          title: The routes meet at the lighthouse
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC006
+    title: What can Mara do now?
+    role: turn
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL006
+          kind: concept
+          title: What can Mara do now?
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC007
+    title: The beam returns
+    role: payoff
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL007
+          kind: concept
+          title: The beam returns
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC008
+    title: The harbour stays dark
+    role: close
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL008
+          kind: concept
+          title: The harbour stays dark
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC009
+    title: From dawn to the storm warning
+    role: hook
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL009
+          kind: diagram
+          title: From dawn to the storm warning
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC010
+    title: Five scenes, two endings
+    role: setup
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL010
+          kind: concept
+          title: Five scenes, two endings
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC011
+    title: At the lighthouse
+    role: deepen
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL011
+          kind: diagram
+          title: At the lighthouse
+    supports_goals:
+      - G002
+    covers:
+      concepts:
+        - C001
+  - id: SC012
+    title: What the spare lens unlocks
+    role: deepen
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL012
+          kind: diagram
+          title: What the spare lens unlocks
+    supports_goals:
+      - G002
+    covers:
+      concepts:
+        - C002
+      claims:
+        - CLM001
+  - id: SC013
+    title: The handover sets up the ending
+    role: payoff
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL013
+          kind: concept
+          title: The handover sets up the ending
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC014
+    title: The fork stays the same in both talks
+    role: deepen
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL014
+          kind: concept
+          title: The fork stays the same in both talks
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC015
+    title: Predict what changes after a reset
+    role: deepen
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL015
+          kind: concept
+          title: Predict what changes after a reset
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC016
+    title: Play Lighthouse Fork
+    role: close
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL016
+          kind: concept
+          title: Play Lighthouse Fork
+    supports_goals:
+      - G002
+    covers: {}

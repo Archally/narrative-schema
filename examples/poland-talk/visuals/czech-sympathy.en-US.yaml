@@ -1,0 +1,121 @@
+kind: line
+locale: en-US
+aspect: "21:9"
+title: "Czech sympathy for Poland: 18% to 61%"
+subtitle: "Czechs with a favourable view of each country (%) • 1991–2023"
+description: "In CVVM surveys, the share of Czechs with a favourable view of Poland rose from 18% in 1991 to 67% in 2001 and stood at 61% in autumn 2023, third of the 13 countries rated, after Slovakia (82%) and Austria (71%). Germany stood at 50%, Hungary at 41% and the United States at 32%. These are survey estimates. Until 2010 the question named the country and its people."
+source: "CVVM (Czech public opinion research centre), 2023 • wording changed in 2010"
+series:
+  - id: PL
+    label: "Poland"
+    highlight: true
+    points:
+      - year: 1991
+        value: 18
+      - year: 1995
+        value: 44
+      - year: 2001
+        value: 67
+      - year: 2013
+        value: 50
+      - year: 2015
+        value: 60
+      - year: 2019
+        value: 55
+      - year: 2021
+        value: 65
+      - year: 2023
+        value: 61
+  - id: SK
+    label: "Slovakia"
+    points:
+      - year: 1995
+        value: 64
+      - year: 2001
+        value: 83
+      - year: 2013
+        value: 87
+      - year: 2015
+        value: 89
+      - year: 2019
+        value: 86
+      - year: 2021
+        value: 88
+      - year: 2023
+        value: 82
+  - id: AT
+    label: "Austria"
+    points:
+      - year: 1991
+        value: 68
+      - year: 1995
+        value: 82
+      - year: 2001
+        value: 62
+      - year: 2013
+        value: 73
+      - year: 2015
+        value: 74
+      - year: 2019
+        value: 74
+      - year: 2021
+        value: 80
+      - year: 2023
+        value: 71
+  - id: DE
+    label: "Germany"
+    points:
+      - year: 1991
+        value: 49
+      - year: 1995
+        value: 48
+      - year: 2001
+        value: 53
+      - year: 2013
+        value: 54
+      - year: 2015
+        value: 50
+      - year: 2019
+        value: 48
+      - year: 2021
+        value: 59
+      - year: 2023
+        value: 50
+  - id: HU
+    label: "Hungary"
+    points:
+      - year: 1991
+        value: 21
+      - year: 1995
+        value: 41
+      - year: 2001
+        value: 63
+      - year: 2013
+        value: 53
+      - year: 2015
+        value: 61
+      - year: 2019
+        value: 58
+      - year: 2021
+        value: 67
+      - year: 2023
+        value: 41
+  - id: US
+    label: "USA"
+    points:
+      - year: 1991
+        value: 67
+      - year: 1995
+        value: 75
+      - year: 2001
+        value: 54
+      - year: 2013
+        value: 60
+      - year: 2015
+        value: 50
+      - year: 2019
+        value: 48
+      - year: 2021
+        value: 52
+      - year: 2023
+        value: 32

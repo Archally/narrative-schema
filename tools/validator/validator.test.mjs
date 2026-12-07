@@ -16,6 +16,7 @@ import {
   parseStandaloneCliArgs,
   resolveDefaultSchemasDir,
   resolveScenesSchemaUrn,
+  readNarrativeSource,
   validateNarrative,
 } from './index.mjs';
 import { deckPartGoals } from './core/record-titles.mjs';
@@ -249,6 +250,105 @@ test('resolveScenesSchemaUrn dispatches strictly by own-property presence of gra
   assert.equal(resolveScenesSchemaUrn({ version: '1.0.0', scenes: [], graph: null }), 'urn:narrative:scenes:1.1.0');
   assert.equal(resolveScenesSchemaUrn({ version: '1.0.0', scenes: [], graph: {} }), 'urn:narrative:scenes:1.1.0');
   assert.equal(resolveScenesSchemaUrn(null), 'urn:narrative:scenes:1.0.0');
+});
+
+const schemaPointerCases = [
+  {
+    plane: 'orchestration',
+    role: 'screenplay',
+    document: {
+      version: '1.0.0',
+      scenes: [{
+        scene_ref: 'SC001',
+        blocks: [{ id: 'SB001', kind: 'action' }],
+      }],
+    },
+    breakDocument(document) {
+      document.unknown = true;
+      document.scenes[0].number = false;
+      document.scenes[0].blocks[0].kind = 'speech';
+    },
+    paths: ['/', '/scenes/0/blocks/0', '/scenes/0/number'],
+  },
+  {
+    plane: 'knowledge',
+    role: 'infographics',
+    document: {
+      version: '1.0.0',
+      infographics: [{ id: 'IG001', picture_edition: 1, nodes: [{ id: 'first', kind: 'step' }] }],
+    },
+    breakDocument(document) {
+      document.unknown = true;
+      document.version = false;
+    },
+    paths: ['/', '/version'],
+  },
+];
+
+for (const { plane, role, document, breakDocument, paths } of schemaPointerCases) {
+  test(`schema-checks a declared ${role} file`, (context) => {
+    const modelPath = createMinimalModel(context);
+    const options = { modelPath, schemasPath: SCHEMAS_DIR };
+    const file = `${plane}/custom-${role}.yaml`;
+    editYaml(modelPath, 'narrative.yaml', (manifest) => {
+      manifest.planes[plane][role] = file;
+    });
+    put(modelPath, file, YAML.stringify(document));
+    const valid = validateNarrative(options);
+    assert.equal(valid.exit_code, 0, JSON.stringify(valid.findings));
+
+    editYaml(modelPath, file, breakDocument);
+    const broken = validateNarrative(options);
+    assert.equal(broken.exit_code, 1, `Malformed ${role} must fail strict validation`);
+    assert.equal(broken.summary.files_checked, valid.summary.files_checked);
+    assert.equal(valid.summary.files_checked, 8);
+    assert.deepEqual(broken.findings.map(({ code, severity, pointerLabel, file: findingFile, path: pointer }) => ({
+      code, severity, pointerLabel, file: findingFile, path: pointer,
+    })).sort((first, second) => first.path.localeCompare(second.path)), paths.map((pointer) => ({
+      code: 'schema_violation',
+      severity: 'error',
+      pointerLabel: `${plane}.${role}`,
+      file,
+      path: pointer,
+    })));
+
+    const compat = validateNarrative({ ...options, compat: true });
+    assert.equal(compat.exit_code, 0);
+    assert.equal(compat.findings.filter(({ code }) => code === 'compat_schema_warning').length, paths.length);
+  });
+}
+
+test('requires the new schemas only when their plane files are loaded', (context) => {
+  const modelPath = createMinimalModel(context);
+  const schemasPath = path.join(modelPath, 'schemas');
+  fs.cpSync(SCHEMAS_DIR, schemasPath, {
+    recursive: true,
+    filter: (source) => !['narrative.screenplay.schema.yaml', 'narrative.infographics.schema.yaml']
+      .includes(path.basename(source)),
+  });
+  const options = { modelPath, schemasPath };
+  const withoutEither = validateNarrative(options);
+  assert.equal(withoutEither.exit_code, 0);
+  assert.equal(withoutEither.summary.files_checked, 7);
+  assert.deepEqual(withoutEither.findings, []);
+
+  const file = 'knowledge/infographics.yaml';
+  editYaml(modelPath, 'narrative.yaml', (manifest) => {
+    manifest.planes.knowledge.infographics = file;
+  });
+  put(modelPath, file, YAML.stringify(schemaPointerCases[1].document));
+  const declaredWithoutSchema = validateNarrative(options);
+  assert.equal(declaredWithoutSchema.exit_code, 2);
+  assert.equal(declaredWithoutSchema.findings[0].code, 'schemas_unavailable');
+  assert.match(declaredWithoutSchema.findings[0].message, /knowledge\.infographics/);
+});
+
+test('discovers the latest schema line in a public installation', (context) => {
+  const modelPath = createMinimalModel(context);
+  const validatorPath = path.join(modelPath, 'tools', 'validator');
+  put(modelPath, 'schema/v1.6/narrative.talk.schema.yaml', '{}');
+  put(modelPath, 'schema/v1.7/narrative.talk.schema.yaml', '{}');
+  assert.equal(resolveDefaultSchemasDir(validatorPath), path.join(modelPath, 'schema', 'v1.7'));
 });
 
 test('passes valid linear and branching 1.1.0 models via CLI positional path, --model, and --json', (context) => {
@@ -932,4 +1032,206 @@ test('deck part goals follow the shared part cases', () => {
   for (const { name, scenes, goals, parts } of cases) {
     assert.deepEqual(deckPartGoals(scenes, goals), parts, name);
   }
+});
+
+function createPictureModel(context, withGraph = true) {
+  const dir = createMinimalModel(context, { withGraph });
+  editYaml(dir, 'narrative.yaml', (doc) => {
+    doc.planes.knowledge.assets = 'knowledge/assets.yaml';
+  });
+  put(dir, 'knowledge/assets.yaml', YAML.stringify({
+    version: '1.0.0',
+    assets: [
+      { id: 'A001', title: 'Vector diagram', kind: 'example', illustrates: {},
+        media: { source: { file: 'media/example.svg' }, alt: 'A diagram.' } },
+      { id: 'A002', title: 'Photograph', kind: 'example', illustrates: {},
+        media: { source: { file: 'media/example.WeBP' }, alt: 'A photograph.' } },
+      { id: 'A003', title: 'Asset without media', kind: 'example', illustrates: {} },
+    ],
+  }));
+  return dir;
+}
+
+test('graph pictures require a local raster asset', (context) => {
+  const dir = createPictureModel(context);
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.graph.transitions[0].arrival_picture_ref = 'A001';
+    doc.graph.decisions = [{ scene_id: 'SC001', picture_ref: 'A003' }];
+  });
+  const validate = () => validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR });
+  const report = validate();
+  assert.equal(report.exit_code, 1);
+  assert.deepEqual(report.findings.map(({ code, path, severity }) => [code, path, severity]), [
+    ['graph_picture_asset_requires_local_raster', 'graph.transitions[0].arrival_picture_ref', 'error'],
+    ['graph_picture_asset_requires_local_raster', 'graph.decisions[0].picture_ref', 'error'],
+  ]);
+
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.graph.transitions[0].arrival_picture_ref = 'A002';
+    doc.graph.decisions[0].picture_ref = 'A002';
+  });
+  assert.deepEqual(validate().findings, []);
+});
+
+test('graph picture references resolve to a single asset', (context) => {
+  const dir = createPictureModel(context);
+  editYaml(dir, 'knowledge/concepts.yaml', (doc) => {
+    doc.concepts.push({ id: 'A098', term: 'Other kind', definition: 'A concept, even with an asset-shaped ID.' });
+  });
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.graph.transitions[0].arrival_picture_ref = 'A099';
+    doc.graph.decisions = [{ scene_id: 'SC001', picture_ref: 'A098' }];
+  });
+  const validate = () => validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR }).findings;
+  const references = () => validate()
+    .filter(({ layer }) => layer === 'reference')
+    .map(({ code, path }) => [code, path]);
+  assert.deepEqual(references(), [
+    ['missing_reference', 'graph.transitions[0].arrival_picture_ref'],
+    ['invalid_reference_kind', 'graph.decisions[0].picture_ref'],
+  ]);
+
+  editYaml(dir, 'knowledge/assets.yaml', (doc) => {
+    doc.assets.push({ ...doc.assets[1] });
+  });
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.graph.transitions[0].arrival_picture_ref = 'A002';
+    doc.graph.decisions[0].picture_ref = 'A002';
+  });
+  assert.deepEqual(references(), [
+    ['ambiguous_reference', 'graph.transitions[0].arrival_picture_ref'],
+    ['ambiguous_reference', 'graph.decisions[0].picture_ref'],
+  ]);
+});
+
+test('a picture decision requires the exact choice anchor and cannot repeat it', (context) => {
+  const dir = createPictureModel(context);
+  editYaml(dir, 'narrative.yaml', (doc) => {
+    doc.planes.orchestration.screenplay = 'orchestration/screenplay.yaml';
+  });
+  put(dir, 'orchestration/screenplay.yaml', YAML.stringify({
+    version: '1.0.0',
+    scenes: [
+      { scene_ref: 'SC001', segments: [{ id: 'SEG001' }, { id: 'SEG002' }] },
+      { scene_ref: 'SC002', segments: [{ id: 'SEG003' }] },
+    ],
+  }));
+  const file = 'orchestration/scenes.yaml';
+  editYaml(dir, file, (doc) => {
+    doc.graph.transitions[0].from_segment = 'SEG001';
+    doc.graph.decisions = [{ scene_id: 'SC001', after_segment: 'SEG001', picture_ref: 'A002' }];
+  });
+
+  const validate = () => validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR }).findings;
+  const graphFindings = () => validate()
+    .filter(({ layer }) => layer === 'graph')
+    .map(({ code, path }) => [code, path]);
+  assert.deepEqual(validate(), []);
+
+  editYaml(dir, file, (doc) => {
+    doc.graph.decisions.push(
+      { scene_id: 'SC001', after_segment: 'SEG001', time_limit_seconds: 8 },
+      { scene_id: 'SC001', after_segment: 'SEG002', picture_ref: 'A002' },
+      { scene_id: 'SC001', after_segment: 'SEG003', picture_ref: 'A002' },
+      { scene_id: 'SC001', picture_ref: 'A002' },
+    );
+  });
+  assert.deepEqual(graphFindings(), [
+    ['graph_duplicate_decision', 'graph.decisions[1]'],
+    ['graph_decision_without_choice', 'graph.decisions[2]'],
+    ['graph_segment_not_in_scene', 'graph.decisions[3].after_segment'],
+    ['graph_decision_without_choice', 'graph.decisions[4]'],
+  ]);
+
+  editYaml(dir, file, (doc) => {
+    doc.graph.decisions = [
+      { scene_id: 'SC001', after_segment: 'SEG001', picture_ref: 'A002', no_input_choice: 'TR099' },
+    ];
+    doc.graph.transitions.push({ ...doc.graph.transitions[0] });
+  });
+  assert.deepEqual(graphFindings(), [
+    ['graph_duplicate_transition_id', 'graph.transitions[1].id'],
+    ['graph_no_input_choice_not_offered', 'graph.decisions[0].no_input_choice'],
+  ]);
+});
+
+test('graphless scenes cannot name a graph picture', (context) => {
+  const dir = createPictureModel(context, false);
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.scenes[0].arrival_picture_ref = 'A002';
+  });
+  const { findings } = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR });
+  assert.ok(findings.some(({ code, path }) => code === 'schema_violation' && path === '/scenes/0'));
+});
+
+
+for (const [plane, role] of [
+  ['orchestration', 'screenplay'],
+  ['knowledge', 'infographics'],
+  ['delivery', 'slides'],
+]) {
+  test(`rejects missing and unreadable ${plane}.${role} files`, (context) => {
+    const modelPath = createMinimalModel(context);
+    const file = `${plane}/declared-${role}.yaml`;
+    const label = `${plane}.${role}`;
+    editYaml(modelPath, 'narrative.yaml', (manifest) => {
+      manifest.planes[plane][role] = file;
+    });
+
+    const options = { modelPath, schemasPath: SCHEMAS_DIR };
+    const missing = validateNarrative(options);
+    assert.equal(missing.exit_code, 1);
+    const finding = missing.findings.find(({ code }) => code === 'missing_model_file');
+    assert.equal(finding?.pointerLabel, label);
+    assert.equal(finding?.path, `planes.${label}`);
+    assert.ok(finding?.message.includes(file));
+    assert.equal(validateNarrative({ ...options, compat: true }).exit_code, 1);
+
+    fs.mkdirSync(path.join(modelPath, file), { recursive: true });
+    const unreadable = validateNarrative(options);
+    assert.equal(unreadable.exit_code, 2);
+    assert.equal(unreadable.load_error?.code, 'plane_read_error');
+    assert.ok(unreadable.load_error?.message.includes(label));
+    assert.ok(unreadable.load_error?.message.includes(file));
+
+    if (role !== 'slides') {
+      fs.rmdirSync(path.join(modelPath, file));
+      put(modelPath, file, 'version: [unclosed');
+      const malformed = validateNarrative(options);
+      assert.equal(malformed.exit_code, 2);
+      assert.equal(malformed.load_error?.code, 'plane_parse_error');
+      assert.ok(malformed.load_error?.message.includes(label));
+      assert.ok(malformed.load_error?.message.includes(file));
+    }
+  });
+}
+
+
+test('dispatches every pointer declared in the root schema', (context) => {
+  const modelPath = createMinimalModel(context);
+  const schema = YAML.parse(fs.readFileSync(path.join(SCHEMAS_DIR, 'narrative.talk.schema.yaml'), 'utf8'));
+  const roles = Object.entries(schema.properties.planes.properties).flatMap(([plane, section]) =>
+    Object.keys(section.properties).filter((role) => role !== 'folder').map((role) => [plane, role]));
+
+  editYaml(modelPath, 'narrative.yaml', (manifest) => {
+    for (const [plane, role] of roles) {
+      const file = `${plane}/pointer-${role}.yaml`;
+      manifest.planes[plane][role] = role === 'scripts' ? [file] : file;
+      put(modelPath, file, '{}');
+    }
+  });
+
+  const source = readNarrativeSource(modelPath);
+  assert.deepEqual(source.diagnostics, []);
+  const pointers = source.pointers.map(({ plane, role, status, schemaUrn }) => {
+    assert.equal(status, 'loaded');
+    if (role === 'slides') {
+      assert.equal(schemaUrn, null);
+    } else {
+      const schemaRole = role === 'scripts' ? 'script' : role;
+      assert.equal(schemaUrn, `urn:narrative:${schemaRole}:1.0.0`);
+    }
+    return `${plane}.${role}`;
+  });
+  assert.deepEqual(pointers.sort(), roles.map(([plane, role]) => `${plane}.${role}`).sort());
 });

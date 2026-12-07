@@ -4,17 +4,25 @@ Narrative is a YAML format for modeling talks, presentations, films, and reading
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies.
+With Node.js 22 or newer, clone the repository and install its dependencies. The checkout ships the `v1.7` schema line in `schema/v1.7`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
 cd narrative-schema
 npm ci
+SNAPSHOT_DIR="$(mktemp -d)"
 npm run validate:example
-npm run build:model -- examples/public-deck --pretty --output /tmp/public-deck.model.json
-npm run next-id -- /tmp/public-deck.model.json CLM
-npm run check:semantic:example
+npm run build:model -- examples/public-deck --pretty --output "$SNAPSHOT_DIR/model.json"
+npm run check:semantic -- "$SNAPSHOT_DIR/model.json" --strict
+npm run next-id -- "$SNAPSHOT_DIR/model.json" CLM
 ```
+
+| Command | What it tells you | Exit codes |
+| --- | --- | --- |
+| `validate` | Checks schema conformance, declared files, and cross-file references. Legacy slide pointers are checked for readability. | `0` passed, possibly with warnings. `1` validation findings. `2` usage or load failure. |
+| `build:model` | Builds the authored graph as JSON. With `--stats`, prints entity, plane, and relation counts to stderr and skips JSON output. | `0` built successfully. `2` usage, load, pointer, or write failure. |
+| `check:semantic` | Evaluates enabled semantic rules on the snapshot. Strict mode counts warnings as failures. Use the validator for schema conformance. | `0` rules passed. `1` failing findings. `2` usage or runner failure. |
+| `next-id` | Suggests an ID from the authored IDs in the snapshot without reserving it. Rebuild the snapshot after edits. | `0` suggestion printed. `1` ID range exhausted. `2` usage or input failure. |
 
 Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md).
 

@@ -1,0 +1,419 @@
+version: 1.0.0
+narrative_id: N001
+generation:
+  status: draft
+voice:
+  language: en-US
+  tone: mixed
+script:
+  title: Little Red Riding Hood
+  scenes:
+    - scene_id: SC017
+      spoken_text: Once there was a girl whose grandmother gave her something red to wear. She liked it so
+        much that everyone called her Little Red Riding Hood. One day her grandmother fell ill, and her
+        mother sent her to visit. In both tellings, that errand takes her into the woods.
+    - scene_id: SC018
+      spoken_text: First, listen to Perrault’s telling. Her mother packs custard and butter for Grandmother.
+        In the woods a wolf asks where she is going. She tells him about the house beyond the mill, in
+        the next village. Woodcutters are close by, so the wolf bides his time.
+    - scene_id: SC019
+      spoken_text: The wolf suggests that they go by different roads and see who gets there first. The girl
+        takes the longer road. She gathers nuts, chases butterflies and stops for flowers. The wolf
+        takes the shorter road and reaches Grandmother’s door first.
+    - scene_id: SC020
+      spoken_text: The wolf knocks and imitates the girl’s voice. From her bed, Grandmother tells him how to
+        open the latch. He goes in, eats her and gets into her bed. Now he can wait for the second
+        knock.
+    - scene_id: SC021
+      spoken_text: When the girl comes to the door, the voice sounds strange. She thinks Grandmother must have
+        a cold. She goes in and joins the wolf in bed. Why are your ears so big, Grandmother? And those
+        teeth? The wolf eats her. After the tale, Perrault warns that the most dangerous wolves can seem
+        charming.
+    - scene_id: SC022
+      spoken_text: Let’s go back to the beginning, this time with the Brothers Grimm. Her mother sends her
+        with cake and wine and asks her to stay on the path. The girl promises. In the woods she meets
+        the wolf and tells him where her grandmother lives.
+    - scene_id: SC023
+      spoken_text: Look at the flowers, the wolf suggests. Wouldn’t Grandmother like some? The girl leaves the
+        path. Each flower leads her a little farther into the woods. While she picks them, the wolf
+        heads straight to the house.
+    - scene_id: SC024
+      spoken_text: The wolf pretends to be the girl, lifts the latch, swallows Grandmother and puts on her
+        clothes. When the girl arrives, the door is open. She pulls aside the bed curtains and sees an
+        odd-looking grandmother. And what a large mouth you have! The wolf springs and swallows her too.
+    - scene_id: SC025
+      spoken_text: A huntsman passing the house hears such loud snoring that he goes inside to check on
+        Grandmother. He recognizes the wolf and suspects she may still be alive. He opens the wolf with
+        shears. Little Red Riding Hood emerges first, and Grandmother follows. Both are alive.
+    - scene_id: SC026
+      spoken_text: The girl fetches stones. When the wolf tries to run, the weight brings him down.
+        Grandmother has some cake and wine and gets her strength back. The girl remembers her promise
+        and decides to stay on the path when her mother tells her to. That is where the first Grimm
+        episode ends.
+    - scene_id: SC027
+      spoken_text: The model keeps a shared opening and forest meeting. Each telling has its own ordered scene
+        list. Perrault’s list ends with the warning and Grimm’s ends with the girl’s new resolve. This
+        talk takes scenes from both lists and gives them room to play out in sequence.
+    - scene_id: SC028
+      spoken_text: Look at the rescue scene. Its job is to pay off what we already saw. The wolf swallowed
+        Grandmother, then the girl. The huntsman heard the snoring. The scene points back to each of
+        those moments. Their order makes it clear how he gets there and whom he can save.
+    - scene_id: SC029
+      spoken_text: The scene shows the rescue. The claim says why it works in this telling. Both victims are
+        swallowed alive. Attach that explanation to the scene and link it to the editions that support
+        it. The same claim can then be used in the talk without writing a second explanation.
+    - scene_id: SC030
+      spoken_text: The wolf is heard snoring before the huntsman sees him. The model records how a character
+        is present in each scene. In the rescue scene, the wolf is in view. Those details also tell
+        someone adapting the tale what the audience needs to hear or see.
+    - scene_id: SC031
+      spoken_text: The evidence points to tale 26 in the 1812 first edition. The page range stops with the
+        first resolution. The English reading aid is listed separately on the claim. An editor can check
+        the original and find the scene without guessing which version of the story we used.
+    - scene_id: SC032
+      spoken_text: Take a moment to follow the rescue. Find its scene in the talk. What does it borrow from
+        the tale? What explains why the rescue is possible? Which edition would you open to check? The
+        next slide gives you a route to compare with yours.
+    - scene_id: SC033
+      spoken_text: Here’s the route. The rescue slide belongs to a scene in this talk. That scene points to
+        the original rescue scene and uses its claim. The claim connects to the first Grimm edition. The
+        same model lets us tell the audience what happened and gives an editor somewhere to check.
+    - scene_id: SC034
+      spoken_text: The Polish and English talks use the same running order and the same sources. Each has its
+        own slide text and speaking notes. To try the method on another tale, choose one turning point.
+        Write down what happens, who is there and where you would check it. Then build your slide from
+        those decisions.
+  on_slide:
+    - slide_ref: SL001
+      quote:
+        text: "a little red riding-hood"
+        evidence_ref: E001
+      title: Little Red Riding Hood
+      bullets:
+        - Grandmother gives the girl a red hood she wears everywhere
+        - When Grandmother falls ill, Mother sends the girl to visit
+        - In both tellings, the road takes her into the woods
+    - slide_ref: SL002
+      quote:
+        text: "beyond that mill"
+        evidence_ref: E001
+      title: Perrault sends her past the mill
+      bullets:
+        - Mother packs custard and butter for Grandmother
+        - The girl tells the wolf about the house beyond the mill
+        - Woodcutters are nearby, so the wolf waits
+    - slide_ref: SL003
+      quote:
+        text: "taking the shortest way"
+        evidence_ref: E001
+      title: The wolf takes the shortcut
+      bullets:
+        - The wolf suggests a race on two different roads
+        - The girl gathers nuts, chases butterflies and picks flowers
+        - He takes the shorter road and reaches the door first
+    - slide_ref: SL004
+      quote:
+        text: "Pull the bobbin, and the latch will go up."
+        evidence_ref: E001
+      title: A familiar voice opens the door
+      bullets:
+        - The wolf knocks and imitates the girl’s voice
+        - Grandmother calls from bed and tells him how to lift the latch
+        - He eats her and climbs into her bed
+    - slide_ref: SL005
+      quote:
+        text: "These honey-tongued wolves are the most dangerous of all."
+        evidence_ref: E002
+        translation_credit: our translation
+      title: Perrault ends with a warning
+      bullets:
+        - The girl mistakes the wolf’s voice for a cold
+        - She asks about his ears and teeth before he eats her too
+        - Perrault warns that the most dangerous wolves can seem charming
+    - slide_ref: SL006
+      quote:
+        text: "Walk properly and do not stray from the path."
+        evidence_ref: E003
+        translation_credit: our translation
+      title: Grimm returns to the forest
+      bullets:
+        - Mother sends cake and wine to Grandmother
+        - The girl promises to stay on the path
+        - In the woods she tells the wolf where Grandmother lives
+    - slide_ref: SL007
+      quote:
+        text: "She ran ever deeper into the woods."
+        evidence_ref: E003
+        translation_credit: our translation
+      title: Flowers draw her off the path
+      bullets:
+        - The wolf suggests a bouquet for Grandmother
+        - Each flower takes the girl farther from the path
+        - The wolf heads straight to Grandmother’s house
+    - slide_ref: SL008
+      quote:
+        text: "She went to the bed and drew back the curtains."
+        evidence_ref: E003
+        translation_credit: our translation
+      title: Someone is behind the bed curtains
+      bullets:
+        - The wolf swallows Grandmother and puts on her clothes
+        - The girl finds the door open and draws back the bed curtains
+        - She asks about his large mouth, and he swallows her too
+    - slide_ref: SL009
+      quote:
+        text: "Perhaps she can still be saved, thought the huntsman."
+        evidence_ref: E003
+        translation_credit: our translation
+      title: A huntsman hears the wolf
+      bullets:
+        - Loud snoring brings the huntsman into the house
+        - He suspects Grandmother is alive and opens the wolf with shears
+        - The girl comes out first and Grandmother follows
+    - slide_ref: SL010
+      quote:
+        text: "Never again will you stray into the woods alone."
+        evidence_ref: E003
+        translation_credit: our translation
+      title: The girl remembers the path
+      bullets:
+        - The girl fetches stones and their weight brings the wolf down
+        - Grandmother gets her strength back over cake and wine
+        - The girl decides to stay on the path when Mother asks
+    - slide_ref: SL011
+      title: Two tellings share a beginning
+      bullets:
+        - Keep the gift and the forest meeting in both
+        - Choose the scenes that belong to each ending
+    - slide_ref: SL012
+      title: A rescue scene pays off three earlier scenes
+    - slide_ref: SL013
+      title: The claim explains why rescue is possible
+    - slide_ref: SL014
+      title: A character can be heard before he is seen
+    - slide_ref: SL015
+      title: The source identifies which Grimm ending we mean
+    - slide_ref: SL016
+      title: Try tracing the rescue back to its source
+      bullets:
+        - Start at the slide where the huntsman arrives
+        - Find the scene, its claim and the edition behind it
+    - slide_ref: SL017
+      title: From the rescue slide to the Grimm edition
+      bullets:
+        - SL009
+    - slide_ref: SL018
+      title: One model, two languages
+      bullets:
+        - Keep the same scenes and sources
+        - Give each audience its own slides and speaking notes
+  record_titles:
+    - target_ref: E002
+      title: Perrault, French edition (1697)
+    - target_ref: E001
+      title: Perrault, Welsh edition (1901)
+    - target_ref: G006
+      title: Two tellings of Little Red Riding Hood
+    - target_ref: G007
+      title: How the story is modeled
+    - target_ref: SC013
+      title: Both victims escape
+    - target_ref: CLM002
+      title: The wolf swallows both victims alive
+    - target_ref: E003
+      title: Grimm, first edition (1812), tale 26
+    - target_ref: E004
+      title: Lucy Crane’s English translation
+    - target_ref: SC025
+      title: A huntsman hears the wolf
+    - target_ref: SC028
+      title: A rescue scene pays off three earlier scenes
+    - target_ref: SC029
+      title: The claim explains why rescue is possible
+    - target_ref: SC030
+      title: A character can be heard before he is seen
+    - target_ref: SC031
+      title: The source identifies which Grimm ending we mean
+  screenplay:
+    # SC001
+    - block_ref: SB001
+      text: "A girl in a red hood leans into the light at the kitchen window. She tugs the ties until the hood sits just right."
+    - block_ref: SB002
+      text: "Her grandmother gave her that hood. She wears it so often that the whole village calls her Little Red Riding Hood."
+    # SC002
+    - block_ref: SB003
+      text: "Mother wraps a small custard tart in a cloth and nestles a pot of butter beside it in a basket."
+    - block_ref: SB004
+      text: "I hear your grandmother's ill. Take her these and see how she's doing."
+    - block_ref: SB005
+      text: "The girl slips the basket over her arm and pushes the door open with her shoulder."
+    # SC003
+    - block_ref: SB006
+      text: "Mother packs a slice of cake and a bottle of wine. She wedges a folded cloth between the bottle and the side of the basket."
+    - block_ref: SB007
+      text: "Grandmother's weak. This will give her some strength."
+    - block_ref: SB008
+      text: "The girl lifts the basket. The bottle knocks against the wicker."
+    - block_ref: SB009
+      text: "Walk carefully and keep to the path. If you fall and break the bottle, she'll have nothing to drink."
+    - block_ref: SB010
+      text: "I'll stay on the path, Mama. I promise."
+    # SC004
+    - block_ref: SB011
+      text: "A wolf steps out from behind a trunk. The girl stops. She keeps both hands on the basket handle."
+    - block_ref: SB012
+      text: "Good morning. Where are you off to, with a basket that big?"
+    - block_ref: SB013
+      text: "To my grandmother's. She's sick. Mama packed her something to eat."
+    - block_ref: SB014
+      text: "The wolf sniffs once, then lowers his muzzle to her eye level."
+    - block_ref: SB015
+      text: "Does she live far from here?"
+    # SC005
+    - block_ref: SB016
+      text: "The girl points through a break in the trees. Beyond it, a mill wheel turns. An axe strikes close by. The wolf's ears twitch."
+    - block_ref: SB017
+      text: "Past the mill. It's the first house in the next village."
+    - block_ref: SB018
+      text: "At the bend, two woodcutters stack logs. The wolf takes a step back."
+    - block_ref: SB019
+      text: "I'll pay her a visit too. You go that way, I'll go this way. Let's see who gets there first."
+    - block_ref: SB020
+      text: "The wolf darts down the narrow track. On the wider road the girl stoops for a hazelnut, then leaves it to chase a white butterfly. She stops again to pick flowers."
+    # SC006
+    - block_ref: SB022
+      text: "Grandmother lies under a quilt. Three knocks shake the door."
+    - block_ref: SB023
+      text: "Who's knocking?"
+    - block_ref: SB024
+      text: "It's me, Grandma. I brought you a tart and some butter."
+    - block_ref: SB025
+      text: "Grandmother pushes against the mattress. Her arm gives way."
+    - block_ref: SB026
+      text: "Pull the cord. It'll lift the latch."
+    - block_ref: SB027
+      text: "The latch lifts. The wolf rushes in and devours her. He shuts the door and slips under the quilt."
+    # SC007
+    - block_ref: SB028
+      text: "The girl arrives with flowers tucked into the basket handle. She knocks."
+    - block_ref: SB029
+      text: "Who's there?"
+    - block_ref: SB030
+      text: "The girl draws back at the rough voice. She grips the basket against her chest."
+    - block_ref: SB031
+      text: "Is your throat sore, Grandma? It's me. Mama sent you a tart and some butter."
+    - block_ref: SB032
+      text: "Pull the cord, dear."
+    - block_ref: SB033
+      text: "softening his voice"
+    - block_ref: SB034
+      text: "Come in. It's warmer here."
+    - block_ref: SB035
+      text: "She pulls the cord. The door opens and she steps inside."
+    # SC008
+    - block_ref: SB036
+      text: "A low fire lights the edge of the quilt. The girl sets the basket on the table."
+    - block_ref: SB037
+      text: "Leave your basket there. Come lie beside me."
+    - block_ref: SB038
+      text: "She slips off her shoes and climbs in. A long hairy arm settles over the quilt."
+    - block_ref: SB039
+      text: "Your arms are so long, Grandma."
+    - block_ref: SB040
+      text: "I can hold you closer that way."
+    - block_ref: SB041
+      text: "The quilt slips. One pointed ear pricks up."
+    - block_ref: SB042
+      text: "And your ears. Why are they so big?"
+    - block_ref: SB043
+      text: "So I won't miss a word you say."
+    - block_ref: SB044
+      text: "Grandma. Those teeth."
+    - block_ref: SB045
+      text: "For eating you, my dear."
+    - block_ref: SB046
+      text: "The wolf snatches her under the quilt and devours her. On the table, one flower drops from the basket."
+    # SC009
+    - block_ref: SB048
+      text: "Under the three oaks. There are hazel bushes right by the house."
+    - block_ref: SB049
+      text: "The wolf brushes a spray of flowers with his paw. A thrush calls from deeper in the wood."
+    - block_ref: SB050
+      text: "Do you hear that? Stand still a moment. And look at those flowers. Wouldn't your grandmother like a few?"
+    - block_ref: SB051
+      text: "The girl sets one foot among the flowers. She picks one, then spots a brighter one beyond it."
+    - block_ref: SB052
+      text: "She wades into the ferns. Behind her, the wolf trots down the path toward the oaks."
+    # SC010
+    - block_ref: SB053
+      text: "Grandmother stirs at a knock."
+    - block_ref: SB054
+      text: "Who is it?"
+    - block_ref: SB055
+      text: "It's Little Red Riding Hood. I've got cake and wine for you."
+    - block_ref: SB056
+      text: "Lift the latch, child. I can't get out of bed."
+    - block_ref: SB057
+      text: "The wolf lifts the latch, goes straight to the bed and swallows Grandmother whole."
+    - block_ref: SB058
+      text: "He pulls on her nightgown and cap and climbs between the sheets. He draws the bed curtains shut."
+    # SC011
+    - block_ref: SB059
+      text: "The girl stops in the open doorway, the basket on one arm and flowers in the other."
+    - block_ref: SB060
+      text: "Good morning, Grandma."
+    - block_ref: SB061
+      text: "Silence. The girl sets the flowers and basket on the table and parts the bed curtains. A tuft of fur pokes from under the cap."
+    - block_ref: SB062
+      text: "Grandma, your ears stick out so far."
+    - block_ref: SB063
+      text: "I can hear a pin drop with these ears."
+    - block_ref: SB064
+      text: "And your eyes look enormous."
+    - block_ref: SB065
+      text: "I can see every petal on those flowers."
+    - block_ref: SB066
+      text: "The girl takes a step back. The wolf's snout comes into the light."
+    - block_ref: SB067
+      text: "Why is your mouth so wide?"
+    - block_ref: SB068
+      text: "So I can swallow you whole."
+    - block_ref: SB069
+      text: "He springs from the bed and gulps her down. Then he sinks back into the mattress and shuts his eyes."
+    # SC012
+    - block_ref: SB070
+      text: "A deep snore rattles the shutters. A huntsman on the path stops and listens. The next snore is louder."
+    - block_ref: SB071
+      text: "That doesn't sound like her."
+    - block_ref: SB072
+      text: "He takes the gun off his shoulder and goes inside."
+    # SC013
+    - block_ref: SB073
+      text: "The huntsman parts the curtains with the barrel. In the bed, the wolf snores in Grandmother's cap. Her slippers sit on the floor."
+    - block_ref: SB074
+      text: "He raises his gun, then lowers it. The wolf's belly moves under the nightgown. The huntsman takes the shears from a sewing basket."
+    - block_ref: SB075
+      text: "He cuts. A flash of red shows through. The girl wriggles free and blinks in the light."
+    - block_ref: SB076
+      text: "Grandma's in there too!"
+    - block_ref: SB077
+      text: "The huntsman reaches in. The girl grabs Grandmother's other hand. Together they pull her clear. She coughs and draws a breath."
+    # SC014
+    - block_ref: SB078
+      text: "The girl hurries in with her apron full of stones. They fill the wolf's belly with stones and close the opening."
+    - block_ref: SB079
+      text: "The wolf opens his eyes. He heaves himself up and lunges for the door. His legs buckle. He hits the floor and lies still."
+    # SC015
+    - block_ref: SB080
+      text: "Through the window, the girl watches the huntsman walk away with the wolf's pelt. At the table, Grandmother sips wine and breaks the cake in two."
+    - block_ref: SB081
+      text: "Come sit with me, child. There's enough for both of us."
+    - block_ref: SB082
+      text: "The girl sits down. She unties her hood and folds it in her lap."
+    - block_ref: SB083
+      text: "Next time Mama tells me to stay on the path, I'll stay on it all the way."
+    # SC016
+    - block_ref: SB084
+      text: "The fork in the road is empty. Wind bows the flowers at the edge of the path."
+    - block_ref: SB085
+      text: "Some wolves never bare their teeth in the woods. They speak kindly, wait for an invitation and follow you right to the door. Those are the wolves to watch for."

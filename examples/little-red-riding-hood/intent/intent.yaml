@@ -1,0 +1,32 @@
+version: 1.0.0
+topic_statement: Little Red Riding Hood as a scene-by-scene storyworld.
+audience:
+  level: beginner
+goals:
+- id: G001
+  statement: Identify the girl, her errand and the danger introduced by the wolf.
+  priority: must
+- id: G002
+  statement: Trace the deception that gives the wolf access to both victims in Perrault.
+  priority: must
+- id: G003
+  statement: Trace how the Grimm diversion and disguise lead to two people being swallowed.
+  priority: must
+- id: G004
+  statement: Explain why Perrault ends with the wolf victorious.
+  priority: must
+- id: G005
+  statement: Trace what makes the Grimm rescue possible and how it changes the girl’s conduct.
+  priority: must
+- id: G006
+  statement: Retell Perrault’s tale and the Grimms’ first episode, and identify what leads to each ending.
+  priority: must
+- id: G007
+  statement: Trace a slide to a scene, a character appearance, a claim and its source.
+  priority: must
+constraints:
+  duration_minutes: 10
+  language: en-US
+  format: mixed
+north_star:
+  statement: The reader can trace how the selected telling earns its ending.

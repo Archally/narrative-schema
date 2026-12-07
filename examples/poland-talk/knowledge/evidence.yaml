@@ -1,0 +1,668 @@
+version: 1.0.0
+evidence:
+  - id: E001
+    title: Eurostat • Poland in 1995
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 44, with the EU-27 average set to 100.
+    notes: Historical observation retrieved from a published copy of Eurostat's series. https://observe-europe.eu/statistics/eurostat.prc_ppp_ind_1.gdp_per_capita_pps_eu_index.json
+    backs_claims:
+      - CLM001
+      - CLM012
+    used_in_scenes:
+      - SC003
+      - SC015
+      - SC019
+  - id: E002
+    title: Eurostat • Poland in 2004
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 52, with the EU-27 average set to 100.
+    notes: Historical observation retrieved from a published copy of Eurostat's series. https://observe-europe.eu/statistics/eurostat.prc_ppp_ind_1.gdp_per_capita_pps_eu_index.json
+    backs_claims:
+      - CLM001
+    used_in_scenes:
+      - SC003
+      - SC015
+      - SC019
+  - id: E003
+    title: Eurostat • Poland in 2010
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 63, with the EU-27 average set to 100.
+    notes: Verified in Eurostat's published national-accounts table. https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/1136.pdf?v=7222114010111240
+    backs_claims:
+      - CLM001
+    used_in_scenes:
+      - SC003
+      - SC015
+      - SC019
+  - id: E004
+    title: Eurostat • Poland in 2015
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 70, with the EU-27 average set to 100.
+    notes: Verified in Eurostat's published national-accounts table. https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/1136.pdf?v=7222114010111240
+    backs_claims:
+      - CLM001
+    used_in_scenes:
+      - SC003
+      - SC015
+      - SC019
+  - id: E005
+    title: Eurostat • Poland in 2020
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 78, with the EU-27 average set to 100.
+    notes: Verified in Eurostat's published national-accounts table. https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/1136.pdf?v=7222114010111240
+    backs_claims:
+      - CLM001
+    used_in_scenes:
+      - SC003
+      - SC015
+      - SC019
+  - id: E006
+    title: Eurostat • Poland in 2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's GDP per person adjusted for price differences was 81, with the EU-27 average set to 100.
+    notes: Verified in Eurostat's published national-accounts table. https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/1136.pdf?v=7222114010111240
+    backs_claims:
+      - CLM001
+      - CLM002
+      - CLM012
+    used_in_scenes:
+      - SC003
+      - SC004
+      - SC015
+      - SC019
+  - id: E007
+    title: Eurostat • EU average
+    kind: dataset
+    author: Eurostat
+    citation: EU-27 reference in prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: The average of the same 27 EU countries is set to 100 in each year.
+    backs_claims:
+      - CLM001
+      - CLM002
+      - CLM012
+    used_in_scenes:
+      - SC003
+      - SC004
+      - SC015
+      - SC019
+  - id: E008
+    title: Eurostat • Germany in 2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: 'Germany: 115, with the EU-27 average set to 100, after adjusting for price differences.'
+    notes: Provisional 2025 figure.
+    backs_claims:
+      - CLM002
+    used_in_scenes:
+      - SC004
+  - id: E009
+    title: Eurostat • France in 2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: 'France: 98, with the EU-27 average set to 100, after adjusting for price differences.'
+    notes: Provisional 2025 figure.
+    backs_claims:
+      - CLM002
+    used_in_scenes:
+      - SC004
+  - id: E010
+    title: Eurostat • Italy in 2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: 'Italy: 96, with the EU-27 average set to 100, after adjusting for price differences.'
+    backs_claims:
+      - CLM002
+    used_in_scenes:
+      - SC004
+  - id: E011
+    title: Eurostat • Czechia in 2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: 'Czechia: 92, with the EU-27 average set to 100, after adjusting for price differences.'
+    backs_claims:
+      - CLM002
+    used_in_scenes:
+      - SC004
+  - id: E012
+    title: Recent pace against the EU
+    kind: dataset
+    author: Calculation from Eurostat
+    citation: Research calculation from prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: Poland's EU-relative index grew by 1.47% a year over 2015–2025.
+    notes: Compound change in the ratio 81/70.
+    backs_claims:
+      - CLM003
+    used_in_scenes:
+      - SC005
+  - id: E013
+    title: Pace needed to reach Italy
+    kind: dataset
+    author: Calculation from Eurostat
+    citation: Research calculation from prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: From 2025, the per-person ratio to Italy would have to rise 1.71% a year to reach parity in 2035.
+    notes: Compound annual change from 81/96 to parity over ten years.
+    backs_claims:
+      - CLM003
+    used_in_scenes:
+      - SC005
+  - id: E014
+    title: Pace needed to reach France
+    kind: dataset
+    author: Calculation from Eurostat
+    citation: Research calculation from prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: From 2025, the per-person ratio to France would have to rise 1.92% a year to reach parity in 2035.
+    notes: Compound annual change from 81/98 to parity over ten years.
+    backs_claims:
+      - CLM003
+    used_in_scenes:
+      - SC005
+  - id: E015
+    title: Pace needed to reach the EU average
+    kind: dataset
+    author: Calculation from Eurostat
+    citation: Research calculation from prc_ppp_ind_1. Read 2026-11-28.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: From 2025, the per-person ratio to the EU would have to rise 2.13% a year to reach parity in 2035.
+    notes: Compound annual change from 81/100 to parity over ten years.
+    backs_claims:
+      - CLM003
+      - CLM011
+    used_in_scenes:
+      - SC005
+  - id: E016
+    title: IMF • Market reforms begin
+    kind: paper
+    author: International Monetary Fund
+    citation: Poland’s Transformation. Read 2026-11-28.
+    url: https://www.elibrary.imf.org/view/journals/022/0037/003/article-A004-en.xml
+    excerpt: On January 1, 1990, Poland launched reforms that opened markets, freed prices and opened trade alongside
+      efforts to stabilize the economy.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002
+  - id: E017
+    title: World Bank • Early transition recession
+    kind: dataset
+    author: World Bank
+    citation: Early transition assessment. Read 2026-11-28.
+    url: https://documents1.worldbank.org/curated/en/545721468758948092/pdf/multi-page.pdf
+    excerpt: The early transition brought a recession and sharply rising unemployment.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002
+  - id: E018
+    title: EU • Poland joins the single market
+    kind: dataset
+    author: European Union
+    citation: Poland country profile. Read 2026-11-28.
+    url: https://european-union.europa.eu/principles-countries-history/eu-countries/poland_en
+    excerpt: Poland joined the European Union on May 1, 2004.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002
+  - id: E019
+    title: World Bank • Institutions, investment and skills
+    kind: dataset
+    author: World Bank
+    citation: Lessons from Poland. Read 2026-11-28.
+    url: https://www.worldbank.org/en/country/poland/publication/lessons-from-poland-insights-for-poland
+    excerpt: Market institutions, education reforms, European integration and EU funds helped create conditions
+      for growth.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002
+  - id: E020
+    title: OECD • Production and export links
+    kind: paper
+    author: OECD
+    citation: Sustaining Productivity Growth. Read 2026-11-28.
+    url: https://www.oecd.org/en/publications/oecd-economic-surveys-poland-2025_483d3bb9-en/full-report/sustaining-productivity-growth_90163012.html
+    excerpt: Foreign investment and participation in European supply chains helped Poland reach larger export
+      markets.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002
+  - id: E021
+    title: Statistics Poland • Firms with units abroad in 2008
+    kind: dataset
+    author: Statistics Poland
+    citation: Survey of enterprises with foreign units. Read 2026-11-28.
+    url: https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5502/5/7/1/dzialalnosc_podmiotow_posiadajacych_jednostki_zagraniczne_w_latach_2008-....pdf
+    excerpt: 1,106 firms based in Poland reported units abroad in 2008.
+    notes: The survey includes firms controlled from abroad. A unit can be a shareholding, branch or other establishment.
+      Survey coverage varies slightly across editions.
+    backs_claims:
+      - CLM005
+      - CLM011
+    used_in_scenes:
+      - SC006
+  - id: E022
+    title: Statistics Poland • Firms with units abroad in 2014
+    kind: dataset
+    author: Statistics Poland
+    citation: Survey of enterprises with foreign units. Read 2026-11-28.
+    url: https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5502/5/7/1/dzialalnosc_podmiotow_posiadajacych_jednostki_zagraniczne_w_latach_2008-....pdf
+    excerpt: 1,645 firms based in Poland reported units abroad in 2014.
+    notes: The survey includes firms controlled from abroad. A unit can be a shareholding, branch or other establishment.
+      Survey coverage varies slightly across editions.
+    backs_claims:
+      - CLM005
+    used_in_scenes:
+      - SC006
+  - id: E023
+    title: Statistics Poland • Firms with units abroad in 2024
+    kind: dataset
+    author: Statistics Poland
+    citation: Survey of enterprises with foreign units. Read 2026-11-28.
+    url: https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultaktualnosci/5502/27/15/1/dzialalnosc_przedsiebiorstw_posiadajacych_jednostki_zagraniczne_w_2024_r.pdf
+    excerpt: 2,094 firms based in Poland reported units abroad in 2024.
+    notes: The survey includes firms controlled from abroad. A unit can be a shareholding, branch or other establishment.
+      Survey coverage varies slightly across editions.
+    backs_claims:
+      - CLM005
+      - CLM011
+    used_in_scenes:
+      - SC006
+  - id: E024
+    title: LPP • Markets at FY2025 close
+    kind: dataset
+    author: LPP
+    citation: FY2025 fact sheet. Read 2026-11-28.
+    url: https://www.lpp.com/wp-content/uploads/2026/03/4Q25-LPP-Fact-sheet-EN.pdf
+    excerpt: LPP reported 46 markets at its FY2025 close, including online presence.
+    backs_claims:
+      - CLM005
+    used_in_scenes:
+      - SC006
+  - id: E025
+    title: LPP • European stores
+    kind: dataset
+    author: LPP
+    citation: Company history. Read 2026-11-28.
+    url: https://www.lpp.com/en/about-us/lpp-history/
+    excerpt: LPP opened foreign stores in European markets including Czechia, Estonia, Latvia and Hungary.
+    backs_claims:
+      - CLM005
+      - CLM011
+    used_in_scenes:
+      - SC006
+  - id: E026
+    title: UNCTAD • Poland's outward investment in 1995
+    kind: dataset
+    author: UNCTAD
+    citation: World Investment Report 2004, annex B.4. Read 2026-11-28.
+    url: https://unctad.org/system/files/official-document/wir2004_en.pdf
+    excerpt: Poland's end-year outward direct investment stock was about US$0.5 billion in 1995.
+    backs_claims:
+      - CLM006
+    used_in_scenes:
+      - SC007
+  - id: E027
+    title: UNCTAD • Poland's outward investment in 2025
+    kind: dataset
+    author: UNCTAD
+    citation: World Investment Report 2026, annex table 2. Read 2026-11-28.
+    url: https://digitallibrary.un.org/record/4129531/files/UNCTAD_WIR_2026-EN.pdf
+    excerpt: Poland's end-year outward direct investment stock was about US$46.1 billion in 2025.
+    notes: Current dollars. Historical reports use different vintages, and valuation and exchange rates affect
+      the comparison.
+    backs_claims:
+      - CLM006
+    used_in_scenes:
+      - SC007
+  - id: E028
+    title: Outward investment • Poland, percent of GDP
+    kind: dataset
+    author: UNCTAD and World Bank
+    citation: World Investment Report 2026, annex table 2 divided by World Bank WDI nominal GDP. Read 2026-11-28.
+    url: https://digitallibrary.un.org/record/4129531/files/UNCTAD_WIR_2026-EN.pdf
+    excerpt: Poland's end-2025 outward direct investment stock amounted to 4.5% of its GDP.
+    notes: 'GDP denominator: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=PL-CZ-AT-DE. Investors
+      are classified by country of residence.'
+    backs_claims:
+      - CLM006
+      - CLM011
+    used_in_scenes:
+      - SC007
+  - id: E029
+    title: Outward investment • Czechia, percent of GDP
+    kind: dataset
+    author: UNCTAD and World Bank
+    citation: World Investment Report 2026, annex table 2 divided by World Bank WDI nominal GDP. Read 2026-11-28.
+    url: https://digitallibrary.un.org/record/4129531/files/UNCTAD_WIR_2026-EN.pdf
+    excerpt: Czechia's end-2025 outward direct investment stock amounted to 24.3% of its GDP.
+    notes: 'GDP denominator: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=PL-CZ-AT-DE. Investors
+      are classified by country of residence.'
+    backs_claims:
+      - CLM006
+    used_in_scenes:
+      - SC007
+  - id: E030
+    title: Outward investment • Germany, percent of GDP
+    kind: dataset
+    author: UNCTAD and World Bank
+    citation: World Investment Report 2026, annex table 2 divided by World Bank WDI nominal GDP. Read 2026-11-28.
+    url: https://digitallibrary.un.org/record/4129531/files/UNCTAD_WIR_2026-EN.pdf
+    excerpt: Germany's end-2025 outward direct investment stock amounted to 50.1% of its GDP.
+    notes: 'GDP denominator: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=PL-CZ-AT-DE. Investors
+      are classified by country of residence.'
+    backs_claims:
+      - CLM006
+    used_in_scenes:
+      - SC007
+  - id: E031
+    title: Outward investment • Austria, percent of GDP
+    kind: dataset
+    author: UNCTAD and World Bank
+    citation: World Investment Report 2026, annex table 2 divided by World Bank WDI nominal GDP. Read 2026-11-28.
+    url: https://digitallibrary.un.org/record/4129531/files/UNCTAD_WIR_2026-EN.pdf
+    excerpt: Austria's end-2025 outward direct investment stock amounted to 55.9% of its GDP.
+    notes: 'GDP denominator: https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=PL-CZ-AT-DE. Investors
+      are classified by country of residence.'
+    backs_claims:
+      - CLM006
+    used_in_scenes:
+      - SC007
+  - id: E032
+    title: Czech exports • Germany share
+    kind: dataset
+    author: UN Comtrade, published by Corplox
+    citation: Czechia, export partner extract. Read 2026-11-28.
+    url: https://corplox.net/trade/cz
+    excerpt: Germany bought 31.6% of Czechia's partner-allocated goods exports in 2025.
+    backs_claims:
+      - CLM007
+      - CLM011
+    used_in_scenes:
+      - SC008
+  - id: E033
+    title: Czech exports • Poland share
+    kind: dataset
+    author: UN Comtrade, published by Corplox
+    citation: Czechia, export partner extract. Read 2026-11-28.
+    url: https://corplox.net/trade/cz
+    excerpt: Poland bought 7.4% of Czechia's partner-allocated goods exports in 2025.
+    backs_claims:
+      - CLM007
+      - CLM011
+    used_in_scenes:
+      - SC008
+  - id: E034
+    title: Lithuanian imports • Poland ranks first
+    kind: dataset
+    author: UN Comtrade, published by Corplox
+    citation: Lithuania, import partner extract. Read 2026-11-28.
+    url: https://corplox.net/trade/lt
+    excerpt: Poland was Lithuania's largest supplier of goods in 2025 in the partner extract.
+    backs_claims:
+      - CLM007
+      - CLM011
+    used_in_scenes:
+      - SC008
+  - id: E035
+    title: Ukrainian exports • Poland ranks first
+    kind: dataset
+    author: State Customs Service of Ukraine
+    citation: 2025 goods trade. Read 2026-11-28.
+    url: https://customs.gov.ua/en/news/novini-20/post/za-12-misiatsiv-2025-roku-tovaroobig-ukrayini-sklav-1251-mlrd-2598
+    excerpt: Poland was Ukraine's largest goods export market in 2025.
+    notes: Wartime changes in trade routes and demand affect the result.
+    backs_claims:
+      - CLM007
+      - CLM011
+    used_in_scenes:
+      - SC008
+  - id: E036
+    title: Statistics Poland • Czech guest arrivals in 2024
+    kind: dataset
+    author: Statistics Poland
+    citation: Occupancy of tourist accommodation establishments in 2024, p. 4. Read 2026-11-28.
+    url: https://stat.gov.pl/files/gfx/portalinformacyjny/en/defaultaktualnosci/3311/11/3/1/occupancy_of_tourist_accommodation_establishments_in_2024.pdf#page=4
+    excerpt: Czech residents made about 410,000 guest arrivals in surveyed Polish tourist accommodation in 2024.
+    notes: Round figure. A repeat guest can be counted again.
+    backs_claims:
+      - CLM008
+    used_in_scenes:
+      - SC009
+  - id: E037
+    title: GUS data extract • Czech guest arrivals in 2025
+    kind: dataset
+    author: Ciekawe Statystyki, from the Statistics Poland Local Data Bank
+    citation: Foreign tourists in Poland, Local Data Bank extract. Read 2026-11-28.
+    url: https://www.ciekawestatystyki.pl/turysci-zagraniczni-w-polsce/#skad-przyjezdza-najwiecej-zagranicznych-turystow-do-polski
+    excerpt: Czech residents made about 482,000 guest arrivals in surveyed Polish tourist accommodation in 2025.
+    notes: Round figure, secondary extraction. The data cover reported stays and include business trips and repeat
+      visits.
+    backs_claims:
+      - CLM008
+    used_in_scenes:
+      - SC009
+  - id: E038
+    title: Czech ally survey • Poland
+    kind: dataset
+    author: CVVM
+    citation: International relations survey, January 2026 wave, table 2. Read 2026-11-28.
+    url: https://cvvm.soc.cas.cz/images/articles/files/6212/pm260224.pdf#page=7
+    excerpt: 81% of Czech respondents called Poland an ally in international affairs.
+    notes: The question offered ally, necessary partner or adversary. It did not ask how a country would act in
+      a crisis.
+    backs_claims:
+      - CLM009
+    used_in_scenes:
+      - SC010
+  - id: E039
+    title: Czech ally survey • Germany
+    kind: dataset
+    author: CVVM
+    citation: International relations survey, January 2026 wave, table 2. Read 2026-11-28.
+    url: https://cvvm.soc.cas.cz/images/articles/files/6212/pm260224.pdf#page=7
+    excerpt: 66% of Czech respondents called Germany an ally in international affairs.
+    notes: The question offered ally, necessary partner or adversary. It did not ask how a country would act in
+      a crisis.
+    backs_claims:
+      - CLM009
+    used_in_scenes:
+      - SC010
+  - id: E040
+    title: Czech ally survey • the United States
+    kind: dataset
+    author: CVVM
+    citation: International relations survey, January 2026 wave, table 2. Read 2026-11-28.
+    url: https://cvvm.soc.cas.cz/images/articles/files/6212/pm260224.pdf#page=7
+    excerpt: 23% of Czech respondents called the United States an ally in international affairs.
+    notes: The question offered ally, necessary partner or adversary. It did not ask how a country would act in
+      a crisis.
+    backs_claims:
+      - CLM009
+    used_in_scenes:
+      - SC010
+  - id: E041
+    title: NATO • Polish defense spending
+    kind: dataset
+    author: NATO
+    citation: Secretary General's Annual Report 2025, table 3. Read 2026-11-28.
+    url: https://www.nato.int/content/dam/nato/webready/documents/publications-and-reports/annual-reports/sgar25-en.pdf
+    excerpt: NATO estimated Poland's 2025 defense spending at 4.30% of GDP.
+    backs_claims:
+      - CLM009
+    used_in_scenes:
+      - SC010
+  - id: E042
+    title: European Commission • Shared work with Lithuania
+    kind: paper
+    author: European Commission
+    citation: Lithuania and Poland strengthen cross-border resilience. Read 2026-11-28.
+    url: https://ec.europa.eu/regional_policy/whats-new/newsroom/20-05-2025-lithuania-and-poland-strengthen-cross-border-resilience-in-support-of-eu-security_en
+    excerpt: Poland and Lithuania are working on cross-border projects that combine civil security, transport
+      connections and regional development.
+    notes: The announcement provides no estimate of the impact on trade or investment.
+    backs_claims:
+      - CLM009
+    used_in_scenes:
+      - SC010
+  - id: E043
+    title: Statistics Poland • A smaller working-age population
+    kind: dataset
+    author: Statistics Poland
+    citation: Resident population projection, table 2. Read 2026-11-28.
+    url: https://publikacje.new.stat.gov.pl/en/file/136737/download?token=GOBzlyO5
+    excerpt: The projection shows a decline in Poland's working-age population over the decade.
+    backs_claims:
+      - CLM010
+    used_in_scenes:
+      - SC011
+  - id: E044
+    title: European Commission • Skills and participation
+    kind: paper
+    author: European Commission
+    citation: 2026 Country Report, annex 12. Read 2026-11-28.
+    url: https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A52026SC0221
+    excerpt: Better matching of skills to jobs, higher participation and integration of workers from abroad can
+      help ease labor constraints.
+    backs_claims:
+      - CLM010
+    used_in_scenes:
+      - SC011
+  - id: E045
+    title: European Commission • Productivity and company investment
+    kind: paper
+    author: European Commission
+    citation: 2026 Country Report, annexes 4–6. Read 2026-11-28.
+    url: https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A52026SC0221
+    excerpt: Output per hour and business investment relative to GDP were below EU levels. Technology adoption
+      and better access to funding could help firms grow.
+    backs_claims:
+      - CLM010
+    used_in_scenes:
+      - SC011
+  - id: E046
+    title: European Commission • Power grid constraints
+    kind: paper
+    author: European Commission
+    citation: 2026 Country Report, energy section. Read 2026-11-28.
+    url: https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A52026SC0221
+    excerpt: Grid connections and flexibility limit how much electricity from new renewable sources can be used.
+    backs_claims:
+      - CLM010
+    used_in_scenes:
+      - SC011
+  - id: E047
+    title: European Commission • Funding pressures
+    kind: paper
+    author: European Commission
+    citation: Autumn 2026 forecast for Poland. Read 2026-11-28.
+    url: https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages-including-country-reports/poland/economic-forecast-poland_en
+    excerpt: The Commission expects the EU-funded investment boost to fade. Defense spending and the cost of servicing
+      rising debt put pressure on public finances.
+    backs_claims:
+      - CLM010
+    used_in_scenes:
+      - SC011
+  - id: E048
+    title: Eurostat • The other 2004 entrants, Romania and Germany, 1995–2025
+    kind: dataset
+    author: Eurostat
+    citation: Purchasing power parities table prc_ppp_ind_1, GDP per inhabitant in PPS, EU-27 = 100. Read 2026-11-29.
+    url: https://doi.org/10.2908/PRC_PPP_IND_1
+    excerpt: 'Czechia 78 in 1995 and 92 in 2025, Slovakia 49 and 75, Hungary 52 and 76, Romania 30 and 78, Germany 133
+      and 115.'
+    notes: Annual observations from the Observe Europe extract of the Eurostat series, https://observe-europe.eu/statistics/eurostat.prc_ppp_ind_1.gdp_per_capita_pps_eu_index.json.
+      Eurostat back-estimated 1995–2021. The 2025 values for Germany, Hungary and Romania are flagged provisional.
+      Research record previews/2026-11-28-poland-talk-research/context-gdp-pps.csv.
+    backs_claims:
+      - CLM012
+    used_in_scenes:
+      - SC003
+  - id: E049
+    title: IMF • GDP per person at PPP relative to the EU, by years since entry
+    kind: dataset
+    author: International Monetary Fund
+    citation: World Economic Outlook, October 2026, indicator PPPPC, and its European Union group. Read 2026-11-29.
+    url: https://www.imf.org/external/datamapper/PPPPC@WEO
+    excerpt: 'Twenty-one years after entry: Poland 85 (2025), Greece 85 (2002), Portugal 80 (2007), Spain 98 (2007).
+      In 2025: Greece 69, Portugal 77, Spain 88.'
+    notes: Derived index, 100 times the country's PPPPC divided by the same-year PPPPC of the IMF European Union group
+      (present 27 members). The IMF series includes estimates. It differs from the Eurostat index by up to 11 points, so
+      the aligned chart uses this source alone. Year 0 is each country's EU or EEC entry year; Greece starts in 1980.
+      Research record previews/2026-11-28-poland-talk-research/context-gdp-pps-aligned.csv.
+    backs_claims:
+      - CLM013
+    used_in_scenes:
+      - SC021
+  - id: E050
+    title: Eurostat • Exports of goods and services as a share of GDP, 2004–2025
+    kind: dataset
+    author: Eurostat
+    citation: National accounts nama_10_gdp (P6, % of GDP) for 2004 and 2015, and tet00003 for 2025. Read 2026-11-29.
+    url: https://doi.org/10.2908/NAMA_10_GDP
+    excerpt: 'Poland 34.1% in 2004, 47.2% in 2015 and 50.0% in 2025; EU-27 49.6%, Czechia 66.8%, Slovakia 83.2%,
+      Hungary 72.8%, Germany 40.1% and Romania 35.2% in 2025.'
+    notes: tet00003 (https://doi.org/10.2908/TET00003) publishes the same national-accounts share. The 2025 values for
+      Germany, Hungary and Romania are provisional. The 1995 shares come from another source and are left out. The EU
+      figure includes trade between EU countries. Research record previews/2026-11-28-poland-talk-research/context-exports.csv.
+    backs_claims:
+      - CLM014
+    used_in_scenes:
+      - SC022
+  - id: E051
+    title: CVVM • How Czechs rate other countries, 1991–2023
+    kind: dataset
+    author: Public Opinion Research Centre (CVVM), Czech Academy of Sciences
+    citation: Report pm231221, table 2, autumn 2023 wave. Read 2026-11-29.
+    url: https://cvvm.soc.cas.cz/media/com_form2content/documents/c6/a5744/f77/pm231221.pdf#page=2
+    excerpt: 'Favourable view of Poland: 18% in 1991, 44% in 1995, 67% in 2001 and 61% in 2023. In 2023 Slovakia 82%,
+      Austria 71%, Germany 50%, Hungary 41% and the United States 32%.'
+    notes: Share choosing one of the two favourable answers on a five-point scale. The 2023 wave interviewed 913 residents
+      aged 15 or older in person. Until 2010 the question named the country and its people. The table has no 2003 wave.
+      Research record previews/2026-11-28-poland-talk-research/context-cz-sympathy.csv.
+    backs_claims:
+      - CLM015
+    used_in_scenes:
+      - SC010
+  - id: E052
+    title: EU • When the compared countries joined
+    kind: dataset
+    author: European Union
+    citation: EU country profiles and the history of enlargement. Read 2026-11-29.
+    url: https://european-union.europa.eu/principles-countries-history/eu-countries_en
+    excerpt: Greece joined in 1981, Spain and Portugal in 1986, Poland, Czechia, Slovakia and Hungary in 2004 and Romania
+      in 2007.
+    backs_claims:
+      - CLM004
+    used_in_scenes:
+      - SC002

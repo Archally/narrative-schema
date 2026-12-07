@@ -1,0 +1,23 @@
+kind: card
+locale: en-US
+title: Scene SC003, “Poland moves closer to the EU average”, the step behind slide 3
+description: Scene SC003 as a card - its number in the talk, its job (proof), its time on stage and the claims and sources it shows.
+source: Kept in the model, in the scenes file
+card:
+  file: ../orchestration/scenes.yaml
+  record: SC003
+  heading: Scene
+  fields:
+  - key: id
+    label: Step in the talk
+    value: "step {steps}"
+  - key: role
+    label: Its job
+    values:
+      proof: "proof: it shows the evidence"
+  - key: timebox.target
+    label: Time on stage
+    value: "{minutes}"
+  - key: covers
+    label: What it shows
+    value: "{count:covers.claims} claims, slide 3’s headline among them, and {count:covers.evidence} sources, every line and point of its chart"

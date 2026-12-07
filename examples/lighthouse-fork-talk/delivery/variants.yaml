@@ -1,0 +1,50 @@
+version: 1.0.0
+variants:
+  - id: DLV001
+    name: Lighthouse Fork
+    language: en-US
+    confidentiality: public
+    status: planned
+    duration_minutes: 8
+    scene_selection:
+      scene_ids:
+        - SC001
+        - SC002
+        - SC003
+        - SC004
+        - SC005
+        - SC006
+        - SC007
+        - SC008
+        - SC009
+        - SC010
+        - SC011
+        - SC012
+        - SC013
+        - SC014
+        - SC015
+        - SC016
+  - id: DLV002
+    name: Rozdroże przy latarni
+    language: pl-PL
+    confidentiality: public
+    status: planned
+    duration_minutes: 8
+    scene_selection:
+      scene_ids:
+        - SC001
+        - SC002
+        - SC003
+        - SC004
+        - SC005
+        - SC006
+        - SC007
+        - SC008
+        - SC009
+        - SC010
+        - SC011
+        - SC012
+        - SC013
+        - SC014
+        - SC015
+        - SC016

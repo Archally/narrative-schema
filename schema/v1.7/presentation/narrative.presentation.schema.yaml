@@ -209,7 +209,7 @@ properties:
       trace_titles:
         title: "Trace record titles"
         description: >
-          Resolved labels by model ID for the deck trace (CQ-D2) and for the goals that head the deck's parts (CQ-D3). When present, this lookup is the source of record labels. A goal appears only with source script.
+          Resolved labels by model ID for the deck trace and for the goals that head the deck's parts. When present, this lookup is the source of record labels. A goal appears only with source script.
         type: object
         patternProperties:
           "^(SC|CLM|E|G)[0-9]{3}$":

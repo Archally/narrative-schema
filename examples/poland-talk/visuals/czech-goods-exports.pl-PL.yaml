@@ -1,0 +1,13 @@
+kind: bar
+locale: pl-PL
+aspect: "21:9"
+title: "Czeski eksport wciąż ciąży ku Niemcom"
+subtitle: Udział w czeskim eksporcie towarów o znanym kraju docelowym • 2025 r. (%)
+description: W 2025 r. do Niemiec trafiło 31,6% czeskiego eksportu towarów o znanym kraju docelowym,
+  a do Polski 7,4%.
+source: "UN Comtrade (baza handlu ONZ), dane za 2025 r."
+bars:
+  - label: Niemcy
+    value: 31.6
+  - label: Polska
+    value: 7.4

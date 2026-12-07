@@ -1,0 +1,244 @@
+// @ts-check
+
+import { extname } from 'node:path';
+
+export const GRAPH_PICTURE_RELATION = 'shows_graph_picture';
+const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+
+/**
+ * @typedef {Record<string, unknown>} Row
+ * @typedef {{ from: string | undefined, kind: string | undefined, fromSegment: string | undefined }} TransitionFacts
+ * @typedef {(code: string, path: string, message: string) => void} GraphIssue
+ * @typedef {(segmentId: string | undefined, sceneId: string | undefined, path: string, role: string) => boolean} SegmentCheck
+ * @typedef {{ sourceId: string | null, target: string, field: string, path: string }} PictureBinding
+ * @typedef {{ targetId: string, relationType: string, location: { file: string, path: string }, pointerLabel: string }} PictureReference
+ * @typedef {{ id: string, entityType: string, data: Row }} Entity
+ * @typedef {{ layer: 'graph' | 'reference', code: string, severity: 'error', file: string, path: string, pointerLabel: string, section: 'cross', message: string }} PictureFinding
+ */
+
+/** @param {unknown} value @returns {Row | undefined} */
+function record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? /** @type {Row} */ (value) : undefined;
+}
+
+/** @param {unknown} value @returns {unknown[]} */
+function rows(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+/** @param {unknown} value */
+function text(value) {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/** @param {Row} graph */
+export function graphPictureBindings(graph) {
+  /** @type {PictureBinding[]} */
+  const bindings = [];
+  for (const [collection, field, ownerField] of [
+    ['transitions', 'arrival_picture_ref', 'id'],
+    ['decisions', 'picture_ref', 'scene_id'],
+  ]) {
+    rows(graph[collection]).forEach((value, index) => {
+      const row = record(value);
+      const target = text(row?.[field]);
+      if (row && target) {
+        bindings.push({
+          sourceId: text(row[ownerField]) ?? null,
+          target,
+          field: `graph.${collection}.${field}`,
+          path: `graph.${collection}[${index}].${field}`,
+        });
+      }
+    });
+  }
+  return bindings;
+}
+
+/** @param {{ references: readonly PictureReference[], entityOccurrences: readonly Entity[] }} occurrences */
+export function graphPictureFindings(occurrences) {
+  /** @type {PictureFinding[]} */
+  const findings = [];
+  const references = occurrences.references.filter((reference) =>
+    reference.relationType === GRAPH_PICTURE_RELATION && /^A[0-9]{3}$/.test(reference.targetId));
+  if (references.length === 0) {
+    return findings;
+  }
+  /** @type {Map<string, Entity[]>} */
+  const targets = new Map(references.map((reference) => [reference.targetId, []]));
+  for (const entity of occurrences.entityOccurrences) {
+    targets.get(entity.id)?.push(entity);
+  }
+  for (const reference of references) {
+    const { targetId, location, pointerLabel } = reference;
+    const matches = targets.get(targetId) ?? [];
+    const assets = matches.filter((entity) => entity.entityType === 'asset');
+    /** @param {'graph' | 'reference'} layer @param {string} code @param {string} message */
+    const report = (layer, code, message) => findings.push({
+      layer,
+      code,
+      severity: 'error',
+      file: location.file,
+      path: location.path,
+      pointerLabel,
+      section: 'cross',
+      message,
+    });
+    const field = `${pointerLabel}.${location.path}`;
+    if (matches.length === 0) {
+      report('reference', 'missing_reference', `Missing reference '${targetId}' at ${field}`);
+    } else if (assets.length === 0) {
+      const kinds = [...new Set(matches.map((entity) => entity.entityType))].sort().join(', ');
+      report('reference', 'invalid_reference_kind', `Invalid reference '${targetId}' at ${field}: expected asset, found ${kinds}`);
+    } else if (assets.length > 1) {
+      report('reference', 'ambiguous_reference', `Ambiguous reference '${targetId}' (asset) at ${field}`);
+    } else {
+      const file = record(record(assets[0].data.media)?.source)?.file;
+      if (typeof file !== 'string' || !RASTER_EXTENSIONS.has(extname(file).toLowerCase())) {
+        report('graph', 'graph_picture_asset_requires_local_raster', `Graph: picture asset '${targetId}' at ${field} requires a local PNG, JPEG, or WebP file`);
+      }
+    }
+  }
+  return findings;
+}
+
+/** @param {string} sceneId @param {string | undefined} segmentId */
+export function graphDecisionAnchorKey(sceneId, segmentId) {
+  return `${sceneId}\u0000${segmentId ?? ''}`;
+}
+
+/**
+ * @param {string | undefined} segmentId
+ * @param {string | undefined} sceneId
+ * @param {string} path
+ * @param {string} role
+ * @param {ReadonlyMap<string, string>} sceneOfSegment
+ * @param {GraphIssue} issue
+ */
+export function checkGraphSegmentAnchor(segmentId, sceneId, path, role, sceneOfSegment, issue) {
+  if (segmentId === undefined) {
+    return true;
+  }
+  const owner = sceneOfSegment.get(segmentId);
+  if (owner === undefined) {
+    issue('graph_segment_not_in_scene', path, `${role} names segment '${segmentId}', which no screenplay scene declares`);
+    return false;
+  }
+  if (sceneId !== undefined && owner !== sceneId) {
+    issue('graph_segment_not_in_scene', path, `${role} names segment '${segmentId}' of ${owner}; it must be a segment of ${sceneId}`);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * @param {unknown} decisions
+ * @param {ReadonlyMap<string, TransitionFacts>} transitions
+ * @param {ReadonlySet<string>} choiceAnchors
+ * @param {SegmentCheck} checkSegmentAnchor
+ * @param {GraphIssue} issue
+ */
+export function checkGraphDecisions(decisions, transitions, choiceAnchors, checkSegmentAnchor, issue, pictureEntriesOnly = false) {
+  /** @type {Map<string, { path: string, hasPicture: boolean }>} */
+  const seenDecisions = new Map();
+  rows(decisions).forEach((value, index) => {
+    const decision = record(value);
+    const sceneId = text(decision?.scene_id);
+    if (!decision || !sceneId) {
+      return;
+    }
+    const basePath = `graph.decisions[${index}]`;
+    const afterSegment = text(decision.after_segment);
+    const hasPicture = Object.hasOwn(decision, 'picture_ref');
+    const checkEntry = !pictureEntriesOnly || hasPicture;
+    if (checkEntry && !checkSegmentAnchor(afterSegment, sceneId, `${basePath}.after_segment`, `the decision of ${sceneId}`)) {
+      return;
+    }
+    const key = graphDecisionAnchorKey(sceneId, afterSegment);
+    const place = afterSegment ? `${sceneId} after ${afterSegment}` : `the end of ${sceneId}`;
+    const first = seenDecisions.get(key);
+    if (first) {
+      if (checkEntry || first.hasPicture) {
+        issue('graph_duplicate_decision', basePath, `a second decision entry for ${place}; ${first.path} already describes it`);
+      }
+      return;
+    }
+    seenDecisions.set(key, { path: basePath, hasPicture });
+    if (!checkEntry) {
+      return;
+    }
+    if (!choiceAnchors.has(key)) {
+      issue('graph_decision_without_choice', basePath, `no choice is offered at ${place}, so there is no decision to describe`);
+      return;
+    }
+    const noInputChoice = text(decision.no_input_choice);
+    if (noInputChoice === undefined) {
+      return;
+    }
+    const chosen = transitions.get(noInputChoice);
+    const choicePath = `${basePath}.no_input_choice`;
+    if (!chosen) {
+      issue('graph_no_input_choice_not_offered', choicePath, `'${noInputChoice}' is not a transition of the graph`);
+    } else if (chosen.from !== sceneId) {
+      issue('graph_no_input_choice_not_offered', choicePath, `${noInputChoice} leaves ${chosen.from ?? 'another scene'}; a no-input choice must be one of the choices offered at ${place}`);
+    } else if (chosen.kind !== 'choice') {
+      issue('graph_no_input_choice_not_offered', choicePath, `${noInputChoice} is the eligibility fallback of ${sceneId}; a no-input choice must be one of the scene's choices`);
+    } else if ((chosen.fromSegment ?? '') !== (afterSegment ?? '')) {
+      const offered = chosen.fromSegment ? `after ${chosen.fromSegment}` : 'at the end of the scene';
+      issue('graph_no_input_choice_not_offered', choicePath, `${noInputChoice} is offered ${offered}; a no-input choice must be one of the choices offered at ${place}`);
+    }
+  });
+}
+
+/**
+ * @param {Row} graph
+ * @param {unknown} screenplay
+ * @param {GraphIssue} issue
+ */
+export function checkPortablePictureDecisions(graph, screenplay, issue) {
+  if (!rows(graph.decisions).some((value) => {
+    const decision = record(value);
+    return decision && Object.hasOwn(decision, 'picture_ref');
+  })) {
+    return;
+  }
+
+  /** @type {Map<string, string>} */
+  const sceneOfSegment = new Map();
+  for (const value of rows(record(screenplay)?.scenes)) {
+    const scene = record(value);
+    const sceneId = text(scene?.scene_ref);
+    if (!scene || !sceneId) {
+      continue;
+    }
+    for (const segment of rows(scene.segments)) {
+      const segmentId = text(record(segment)?.id);
+      if (segmentId && !sceneOfSegment.has(segmentId)) {
+        sceneOfSegment.set(segmentId, sceneId);
+      }
+    }
+  }
+
+  /** @type {Map<string, TransitionFacts>} */
+  const transitions = new Map();
+  /** @type {Set<string>} */
+  const choiceAnchors = new Set();
+  for (const value of rows(graph.transitions)) {
+    const transition = record(value);
+    const id = text(transition?.id);
+    const from = text(transition?.from);
+    const kind = text(transition?.kind);
+    const fromSegment = text(transition?.from_segment);
+    if (id && !transitions.has(id)) {
+      transitions.set(id, { from, kind, fromSegment });
+    }
+    if (from && kind === 'choice' && (fromSegment === undefined || sceneOfSegment.get(fromSegment) === from)) {
+      choiceAnchors.add(graphDecisionAnchorKey(from, fromSegment));
+    }
+  }
+
+  /** @type {SegmentCheck} */
+  const checkSegment = (segmentId, sceneId, path, role) =>
+    checkGraphSegmentAnchor(segmentId, sceneId, path, role, sceneOfSegment, issue);
+  checkGraphDecisions(graph.decisions, transitions, choiceAnchors, checkSegment, issue, true);
+}

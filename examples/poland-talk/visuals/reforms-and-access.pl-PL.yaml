@@ -1,0 +1,20 @@
+kind: timeline
+locale: pl-PL
+aspect: "21:9"
+title: "Reformy w 1990, Unia Europejska w 2004"
+subtitle: Reformy w Polsce i wejście porównywanych krajów do UE
+description: Grecja weszła do Wspólnot Europejskich 1 stycznia 1981 r., a Hiszpania i Portugalia 1 stycznia 1986 r.
+  Polska rozpoczęła reformy rynkowe 1 stycznia 1990 r. Polska, Czechy, Słowacja i Węgry weszły do UE 1 maja 2004 r.,
+  a Rumunia 1 stycznia 2007 r.
+source: "MFW (Międzynarodowy Fundusz Walutowy) • UE, profile państw"
+events:
+  - date: '1981-01-01'
+    label: Wejście Grecji
+  - date: '1986-01-01'
+    label: Wejście Hiszpanii i Portugalii
+  - date: '1990-01-01'
+    label: Początek reform rynkowych w Polsce
+  - date: '2004-05-01'
+    label: Polska, Czechy, Słowacja, Węgry w UE
+  - date: '2007-01-01'
+    label: Wejście Rumunii

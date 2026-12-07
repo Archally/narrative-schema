@@ -1,0 +1,72 @@
+kind: line
+locale: en-US
+aspect: "21:9"
+title: "Poland’s exports reached half of its GDP"
+subtitle: "Exports of goods and services, % of GDP • 2004, 2015, 2025"
+description: "Poland’s exports of goods and services rose from 34.1% of GDP in 2004 to 47.2% in 2015 and 50.0% in 2025, close to the EU-27 figure of 49.6%, which includes trade between EU countries. Slovakia (83.2%), Hungary (72.8%) and Czechia (66.8%) export more relative to their economies, Germany (40.1%) and Romania (35.2%) less. The 2025 values for Germany, Hungary and Romania are provisional."
+source: "Eurostat, 2026 • 2025 provisional for Germany, Hungary and Romania"
+series:
+  - id: PL
+    label: "Poland"
+    highlight: true
+    points:
+      - year: 2004
+        value: 34.1
+      - year: 2015
+        value: 47.2
+      - year: 2025
+        value: 50
+  - id: CZ
+    label: "Czechia"
+    points:
+      - year: 2004
+        value: 56.9
+      - year: 2015
+        value: 80
+      - year: 2025
+        value: 66.8
+  - id: SK
+    label: "Slovakia"
+    points:
+      - year: 2004
+        value: 69.3
+      - year: 2015
+        value: 90.7
+      - year: 2025
+        value: 83.2
+  - id: HU
+    label: "Hungary"
+    points:
+      - year: 2004
+        value: 59.6
+      - year: 2015
+        value: 87.4
+      - year: 2025
+        value: 72.8
+  - id: RO
+    label: "Romania"
+    points:
+      - year: 2004
+        value: 25.7
+      - year: 2015
+        value: 41.3
+      - year: 2025
+        value: 35.2
+  - id: DE
+    label: "Germany"
+    points:
+      - year: 2004
+        value: 33.9
+      - year: 2015
+        value: 42.5
+      - year: 2025
+        value: 40.1
+  - id: EU
+    label: "EU-27"
+    points:
+      - year: 2004
+        value: 35.7
+      - year: 2015
+        value: 46.2
+      - year: 2025
+        value: 49.6

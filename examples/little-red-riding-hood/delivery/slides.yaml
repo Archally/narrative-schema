@@ -1,0 +1,193 @@
+version: 1.0.0
+slides:
+  - id: SL001
+    kind: title
+    title: Little Red Riding Hood
+    bullets:
+      - Grandmother gives the girl a red hood she wears everywhere
+      - When Grandmother falls ill, Mother sends the girl to visit
+      - In both tellings, the road takes her into the woods
+    scene_id: SC017
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc017.png
+  - id: SL002
+    kind: concept
+    title: Perrault sends her past the mill
+    bullets:
+      - Mother packs custard and butter for Grandmother
+      - The girl tells the wolf about the house beyond the mill
+      - Woodcutters are nearby, so the wolf waits
+    scene_id: SC018
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc018.png
+  - id: SL003
+    kind: concept
+    title: The wolf takes the shortcut
+    bullets:
+      - The wolf suggests a race on two different roads
+      - The girl gathers nuts, chases butterflies and picks flowers
+      - He takes the shorter road and reaches the door first
+    scene_id: SC019
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc019.png
+  - id: SL004
+    kind: concept
+    title: A familiar voice opens the door
+    bullets:
+      - The wolf knocks and imitates the girl’s voice
+      - Grandmother calls from bed and tells him how to lift the latch
+      - He eats her and climbs into her bed
+    scene_id: SC020
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc020.png
+  - id: SL005
+    kind: concept
+    title: Perrault ends with a warning
+    bullets:
+      - The girl mistakes the wolf’s voice for a cold
+      - She asks about his ears and teeth before he eats her too
+      - Perrault warns that the most dangerous wolves can seem charming
+    scene_id: SC021
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc021.png
+  - id: SL006
+    kind: concept
+    title: Grimm returns to the forest
+    bullets:
+      - Mother sends cake and wine to Grandmother
+      - The girl promises to stay on the path
+      - In the woods she tells the wolf where Grandmother lives
+    scene_id: SC022
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc022.png
+  - id: SL007
+    kind: concept
+    title: Flowers draw her off the path
+    bullets:
+      - The wolf suggests a bouquet for Grandmother
+      - Each flower takes the girl farther from the path
+      - The wolf heads straight to Grandmother’s house
+    scene_id: SC023
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc023.png
+  - id: SL008
+    kind: concept
+    title: Someone is behind the bed curtains
+    bullets:
+      - The wolf swallows Grandmother and puts on her clothes
+      - The girl finds the door open and draws back the bed curtains
+      - She asks about his large mouth, and he swallows her too
+    scene_id: SC024
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc024.png
+  - id: SL009
+    kind: concept
+    title: A huntsman hears the wolf
+    bullets:
+      - Loud snoring brings the huntsman into the house
+      - He suspects Grandmother is alive and opens the wolf with shears
+      - The girl comes out first and Grandmother follows
+    scene_id: SC025
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc025.png
+  - id: SL010
+    kind: concept
+    title: The girl remembers the path
+    bullets:
+      - The girl fetches stones and their weight brings the wolf down
+      - Grandmother gets her strength back over cake and wine
+      - The girl decides to stay on the path when Mother asks
+    scene_id: SC026
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc026.png
+  - id: SL011
+    kind: concept
+    title: Two tellings share a beginning
+    bullets:
+      - Keep the gift and the forest meeting in both
+      - Choose the scenes that belong to each ending
+    scene_id: SC027
+  - id: SL012
+    kind: diagram
+    title: A rescue scene pays off three earlier scenes
+    visual:
+      kind: image
+      uri: visuals/scene-card.{language}.svg
+      alt: The rescue scene points back to both attacks and the snoring.
+    scene_id: SC028
+  - id: SL013
+    kind: diagram
+    title: The claim explains why rescue is possible
+    visual:
+      kind: image
+      uri: visuals/claim-card.{language}.svg
+      alt: The rescue has a claim and links to the editions that support it.
+    scene_id: SC029
+  - id: SL014
+    kind: diagram
+    title: A character can be heard before he is seen
+    visual:
+      kind: image
+      uri: visuals/character-card.{language}.svg
+      alt: The wolf’s appearances distinguish being seen from being heard.
+    scene_id: SC030
+  - id: SL015
+    kind: diagram
+    title: The source identifies which Grimm ending we mean
+    visual:
+      kind: image
+      uri: visuals/evidence-card.{language}.svg
+      alt: The citation locates the rescue in the first Grimm edition.
+    scene_id: SC031
+  - id: SL016
+    kind: concept
+    title: Try tracing the rescue back to its source
+    bullets:
+      - Start at the slide where the huntsman arrives
+      - Find the scene, its claim and the edition behind it
+    scene_id: SC032
+  - id: SL017
+    kind: diagram
+    title: From the rescue slide to the Grimm edition
+    bullets:
+      - SL009
+    visual:
+      kind: trace
+    scene_id: SC033
+  - id: SL018
+    kind: recap
+    title: One model, two languages
+    bullets:
+      - Keep the same scenes and sources
+      - Give each audience its own slides and speaking notes
+    scene_id: SC034

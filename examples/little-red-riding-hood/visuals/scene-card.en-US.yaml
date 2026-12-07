@@ -1,0 +1,18 @@
+kind: card
+locale: en-US
+title: Scene SC013
+description: The rescue scene points back to both attacks and the snoring.
+card:
+  file: ../orchestration/scenes.yaml
+  record: SC013
+  heading: Scene
+  fields:
+    - key: role
+      label: Job in the story
+      values:
+        payoff: Resolves the danger
+    - key: pays_off
+      label: Earlier scenes
+    - key: covers.claims
+      label: Claim it illustrates
+source: From the story model

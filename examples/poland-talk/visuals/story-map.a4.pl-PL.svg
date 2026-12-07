@@ -1,0 +1,225 @@
+<svg aria-labelledby="story-map-title" fill="#000" font-family="Bricolage Grotesque, sans-serif" font-weight="400" height="210mm" role="img" viewBox="0 0 1920 1357.576" width="297mm" xml:lang="pl-PL" xmlns="http://www.w3.org/2000/svg"><title id="story-map-title">Mapa opowieści · Polska w centrum gospodarki Europy?</title>
+<rect fill="#fff" height="1357.576" width="1920"/>
+<text font-family="Newsreader, serif" font-size="36" font-weight="600" x="48" y="55">Mapa opowieści · Polska w centrum gospodarki Europy?</text>
+<defs><marker id="story-map-arrow-0" markerHeight="9" markerUnits="userSpaceOnUse" markerWidth="9" orient="auto" refX="8" refY="4.5"><path d="M0 0 L9 4.5 L0 9 Z" fill="#000"/></marker>
+<marker id="story-map-arrow-1" markerHeight="9" markerUnits="userSpaceOnUse" markerWidth="9" orient="auto" refX="8" refY="4.5"><path d="M0 0 L9 4.5 L0 9 Z" fill="#000"/></marker></defs>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="390.4" x2="418.4" y1="198" y2="198"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="760.8" x2="788.8" y1="198" y2="198"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="1131.2" x2="1159.2" y1="198" y2="198"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="1501.6" x2="1529.6" y1="198" y2="198"/>
+<path d="M1700.8 292V302H219.2V312" fill="none" marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="390.4" x2="418.4" y1="406" y2="406"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="760.8" x2="788.8" y1="406" y2="406"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="1131.2" x2="1159.2" y1="406" y2="406"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="1501.6" x2="1529.6" y1="406" y2="406"/>
+<path d="M1700.8 500V510H219.2V520" fill="none" marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="390.4" x2="418.4" y1="614" y2="614"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="760.8" x2="788.8" y1="614" y2="614"/>
+<line marker-end="url(#story-map-arrow-0)" stroke="#000" stroke-width="2" x1="1131.2" x2="1159.2" y1="614" y2="614"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="390.4" x2="418.4" y1="832" y2="832"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="760.8" x2="788.8" y1="832" y2="832"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="1131.2" x2="1159.2" y1="832" y2="832"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="1501.6" x2="1529.6" y1="832" y2="832"/>
+<path d="M1700.8 904V914H219.2V924" fill="none" marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="390.4" x2="418.4" y1="996" y2="996"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="760.8" x2="788.8" y1="996" y2="996"/>
+<line marker-end="url(#story-map-arrow-1)" stroke="#000" stroke-width="2" x1="1131.2" x2="1159.2" y1="996" y2="996"/>
+<text fill="#000" font-size="22" font-weight="700" x="48" y="91.8">Część 1</text>
+<g data-scene="SC001"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="48" y="104"/>
+<line stroke="#000" stroke-width="3" x1="56" x2="382.4" y1="106" y2="106"/>
+<text fill="#000" font-size="20" font-weight="700" x="62" y="126">1</text>
+<text fill="#000" font-size="18" text-anchor="end" x="376.4" y="123.8">SC001 · CLM011</text>
+<text font-size="21" font-weight="700" x="62" y="150">Co znaczy centrum</text>
+<text font-size="21" font-weight="700" x="62" y="173">gospodarki Europy?</text>
+<text font-size="19" x="62" y="199">Polska wejdzie do centrum</text>
+<text font-size="19" x="62" y="221">gospodarki Europy w dekadę,</text>
+<text font-size="19" x="62" y="243">jeśli utrzyma tempo i zacieśni</text>
+<text font-size="19" x="62" y="265">więzi</text></g>
+<g data-scene="SC002"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="418.4" y="104"/>
+<line stroke="#000" stroke-width="3" x1="426.4" x2="752.8" y1="106" y2="106"/>
+<text fill="#000" font-size="20" font-weight="700" x="432.4" y="126">2</text>
+<text fill="#000" font-size="18" text-anchor="end" x="746.8" y="123.8">SC002 · CLM004</text>
+<text font-size="21" font-weight="700" x="432.4" y="150">Od reform rynkowych do</text>
+<text font-size="21" font-weight="700" x="432.4" y="173">jednolitego rynku UE</text>
+<text font-size="19" x="432.4" y="199">Reformy rynkowe i integracja z</text>
+<text font-size="19" x="432.4" y="221">UE pomogły Polsce nadrobić</text>
+<text font-size="19" x="432.4" y="243">część dystansu</text></g>
+<g data-scene="SC003"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="788.8" y="104"/>
+<line stroke="#000" stroke-width="3" x1="796.8" x2="1123.2" y1="106" y2="106"/>
+<text fill="#000" font-size="20" font-weight="700" x="802.8" y="126">3</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1117.2" y="123.8">SC003 · CLM001</text>
+<text font-size="21" font-weight="700" x="802.8" y="150">Polska zbliża się do średniej</text>
+<text font-size="21" font-weight="700" x="802.8" y="173">UE</text>
+<text font-size="19" x="802.8" y="199">Polska bliżej średniej PKB na</text>
+<text font-size="19" x="802.8" y="221">osobę w UE</text></g>
+<g data-scene="SC021"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="1159.2" y="104"/>
+<line stroke="#000" stroke-width="3" x1="1167.2" x2="1493.6" y1="106" y2="106"/>
+<text fill="#000" font-size="20" font-weight="700" x="1173.2" y="126">4</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1487.6" y="123.8">SC021 · CLM013</text>
+<text font-size="21" font-weight="700" x="1173.2" y="150">Wcześniejsi członkowie UE</text>
+<text font-size="19" x="1173.2" y="176">Wcześniejsi członkowie UE</text>
+<text font-size="19" x="1173.2" y="198">pokazują, że nadrabianie może</text>
+<text font-size="19" x="1173.2" y="220">się odwrócić</text></g>
+<g data-scene="SC004"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="1529.6" y="104"/>
+<line stroke="#000" stroke-width="3" x1="1537.6" x2="1864" y1="106" y2="106"/>
+<text fill="#000" font-size="20" font-weight="700" x="1543.6" y="126">5</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1858" y="123.8">SC004 · CLM002</text>
+<text font-size="21" font-weight="700" x="1543.6" y="150">Polska na tle wybranych</text>
+<text font-size="21" font-weight="700" x="1543.6" y="173">gospodarek</text>
+<text font-size="19" x="1543.6" y="199">W 2025 r. PKB na mieszkańca w</text>
+<text font-size="19" x="1543.6" y="221">Polsce był niższy niż we</text>
+<text font-size="19" x="1543.6" y="243">Włoszech, we Francji i średnio</text>
+<text font-size="19" x="1543.6" y="265">w UE</text></g>
+<g data-scene="SC005"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="48" y="312"/>
+<line stroke="#000" stroke-width="3" x1="56" x2="382.4" y1="314" y2="314"/>
+<text fill="#000" font-size="20" font-weight="700" x="62" y="334">6</text>
+<text fill="#000" font-size="18" text-anchor="end" x="376.4" y="331.8">SC005 · CLM003</text>
+<text font-size="21" font-weight="700" x="62" y="358">Tempo potrzebne do 2035 r.</text>
+<text font-size="19" x="62" y="384">Żeby dojść do średniej UE do</text>
+<text font-size="19" x="62" y="406">2035 r., Polska musi szybciej</text>
+<text font-size="19" x="62" y="428">nadrabiać dystans</text></g>
+<g data-scene="SC006"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="418.4" y="312"/>
+<line stroke="#000" stroke-width="3" x1="426.4" x2="752.8" y1="314" y2="314"/>
+<text fill="#000" font-size="20" font-weight="700" x="432.4" y="334">7</text>
+<text fill="#000" font-size="18" text-anchor="end" x="746.8" y="331.8">SC006 · CLM005</text>
+<text font-size="21" font-weight="700" x="432.4" y="358">Jak firmy z Polski działają</text>
+<text font-size="21" font-weight="700" x="432.4" y="381">za granicą?</text>
+<text font-size="19" x="432.4" y="407">Więcej firm z siedzibą w Polsce</text>
+<text font-size="19" x="432.4" y="429">ma jednostki za granicą</text></g>
+<g data-scene="SC007"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="788.8" y="312"/>
+<line stroke="#000" stroke-width="3" x1="796.8" x2="1123.2" y1="314" y2="314"/>
+<text fill="#000" font-size="20" font-weight="700" x="802.8" y="334">8</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1117.2" y="331.8">SC007 · CLM006</text>
+<text font-size="21" font-weight="700" x="802.8" y="358">Ile kapitału firmy ulokowały</text>
+<text font-size="21" font-weight="700" x="802.8" y="381">za granicą?</text>
+<text font-size="19" x="802.8" y="407">Wartość polskich inwestycji</text>
+<text font-size="19" x="802.8" y="429">bezpośrednich za granicą jest</text>
+<text font-size="19" x="802.8" y="451">nadal niewielka w stosunku do</text>
+<text font-size="19" x="802.8" y="473">PKB</text></g>
+<g data-scene="SC022"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="1159.2" y="312"/>
+<line stroke="#000" stroke-width="3" x1="1167.2" x2="1493.6" y1="314" y2="314"/>
+<text fill="#000" font-size="20" font-weight="700" x="1173.2" y="334">9</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1487.6" y="331.8">SC022 · CLM014</text>
+<text font-size="21" font-weight="700" x="1173.2" y="358">Ile gospodarka sprzedaje za</text>
+<text font-size="21" font-weight="700" x="1173.2" y="381">granicę?</text>
+<text font-size="19" x="1173.2" y="407">Eksport Polski to połowa PKB,</text>
+<text font-size="19" x="1173.2" y="429">blisko poziomu UE</text></g>
+<g data-scene="SC008"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="1529.6" y="312"/>
+<line stroke="#000" stroke-width="3" x1="1537.6" x2="1864" y1="314" y2="314"/>
+<text fill="#000" font-size="20" font-weight="700" x="1543.6" y="334">10</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1858" y="331.8">SC008 · CLM007</text>
+<text font-size="21" font-weight="700" x="1543.6" y="358">Gdzie sąsiedzi kupują i</text>
+<text font-size="21" font-weight="700" x="1543.6" y="381">sprzedają?</text>
+<text font-size="19" x="1543.6" y="407">Polska jest ważnym partnerem</text>
+<text font-size="19" x="1543.6" y="429">sąsiadów, a Czechy wciąż dużo</text>
+<text font-size="19" x="1543.6" y="451">więcej eksportują do Niemiec</text>
+<text font-size="19" x="1543.6" y="473">niż do Polski</text></g>
+<g data-scene="SC009"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="48" y="520"/>
+<line stroke="#000" stroke-width="3" x1="56" x2="382.4" y1="522" y2="522"/>
+<text fill="#000" font-size="20" font-weight="700" x="62" y="542">11</text>
+<text fill="#000" font-size="18" text-anchor="end" x="376.4" y="539.8">SC009 · CLM008</text>
+<text font-size="21" font-weight="700" x="62" y="566">Co podróże mówią o</text>
+<text font-size="21" font-weight="700" x="62" y="589">kontaktach z Czechami?</text>
+<text font-size="19" x="62" y="615">W 2025 r. polskie obiekty</text>
+<text font-size="19" x="62" y="637">noclegowe odnotowały więcej</text>
+<text font-size="19" x="62" y="659">przyjazdów z Czech</text></g>
+<g data-scene="SC010"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="418.4" y="520"/>
+<line stroke="#000" stroke-width="3" x1="426.4" x2="752.8" y1="522" y2="522"/>
+<text fill="#000" font-size="20" font-weight="700" x="432.4" y="542">12</text>
+<text fill="#000" font-size="18" text-anchor="end" x="746.8" y="539.8">SC010 · CLM015</text>
+<text font-size="21" font-weight="700" x="432.4" y="566">Jak Czesi widzą Polskę?</text>
+<text font-size="19" x="432.4" y="592">Sympatia Czechów do Polski</text>
+<text font-size="19" x="432.4" y="614">wzrosła z 18% do 61%</text></g>
+<g data-scene="SC011"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="788.8" y="520"/>
+<line stroke="#000" stroke-width="3" x1="796.8" x2="1123.2" y1="522" y2="522"/>
+<text fill="#000" font-size="20" font-weight="700" x="802.8" y="542">13</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1117.2" y="539.8">SC011 · CLM010</text>
+<text font-size="21" font-weight="700" x="802.8" y="566">Od czego zależy tempo</text>
+<text font-size="21" font-weight="700" x="802.8" y="589">nadrabiania dystansu?</text>
+<text font-size="19" x="802.8" y="615">Tempo nadrabiania dystansu</text>
+<text font-size="19" x="802.8" y="637">zależy od ludzi i ich</text>
+<text font-size="19" x="802.8" y="659">umiejętności, inwestycji firm,</text>
+<text font-size="19" x="802.8" y="681">energii i finansowania</text></g>
+<g data-scene="SC012"><rect fill="#fff" height="188" rx="8" stroke="#000" width="342.4" x="1159.2" y="520"/>
+<line stroke="#000" stroke-width="3" x1="1167.2" x2="1493.6" y1="522" y2="522"/>
+<text fill="#000" font-size="20" font-weight="700" x="1173.2" y="542">14</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1487.6" y="539.8">SC012 · CLM011</text>
+<text font-size="21" font-weight="700" x="1173.2" y="566">Wróć do trzech pytań</text>
+<text font-size="19" x="1173.2" y="592">Polska wejdzie do centrum</text>
+<text font-size="19" x="1173.2" y="614">gospodarki Europy w dekadę,</text>
+<text font-size="19" x="1173.2" y="636">jeśli utrzyma tempo i zacieśni</text>
+<text font-size="19" x="1173.2" y="658">więzi</text></g>
+<text fill="#000" font-size="22" font-weight="700" x="48" y="747.8">Część 2</text>
+<g data-scene="SC023"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="48" y="760"/>
+<line stroke="#000" stroke-width="3" x1="56" x2="382.4" y1="762" y2="762"/>
+<text fill="#000" font-size="20" font-weight="700" x="62" y="782">15</text>
+<text fill="#000" font-size="18" text-anchor="end" x="376.4" y="779.8">SC023</text>
+<text font-size="21" font-weight="700" x="62" y="806">Czym jest model</text>
+<text font-size="19" x="62" y="832">Wystąpienie zapisane jako</text>
+<text font-size="19" x="62" y="854">powiązane notatki w kilku</text>
+<text font-size="19" x="62" y="876">plikach</text></g>
+<g data-scene="SC013"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="418.4" y="760"/>
+<line stroke="#000" stroke-width="3" x1="426.4" x2="752.8" y1="762" y2="762"/>
+<text fill="#000" font-size="20" font-weight="700" x="432.4" y="782">16</text>
+<text fill="#000" font-size="18" text-anchor="end" x="746.8" y="779.8">SC013</text>
+<text font-size="21" font-weight="700" x="432.4" y="806">Ustal, po co i do kogo mówisz</text>
+<text font-size="19" x="432.4" y="832">Część pierwsza dotrzymała</text>
+<text font-size="19" x="432.4" y="854">jednej obietnicy</text></g>
+<g data-scene="SC014"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="788.8" y="760"/>
+<line stroke="#000" stroke-width="3" x1="796.8" x2="1123.2" y1="762" y2="762"/>
+<text fill="#000" font-size="20" font-weight="700" x="802.8" y="782">17</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1117.2" y="779.8">SC014 · CLM001</text>
+<text font-size="21" font-weight="700" x="802.8" y="806">Zapisz tezę</text>
+<text font-size="19" x="802.8" y="832">Polska bliżej średniej PKB na</text>
+<text font-size="19" x="802.8" y="854">osobę w UE</text></g>
+<g data-scene="SC015"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="1159.2" y="760"/>
+<line stroke="#000" stroke-width="3" x1="1167.2" x2="1493.6" y1="762" y2="762"/>
+<text fill="#000" font-size="20" font-weight="700" x="1173.2" y="782">18</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1487.6" y="779.8">SC015 · CLM001</text>
+<text font-size="21" font-weight="700" x="1173.2" y="806">Zapisz dowód i jego źródło</text>
+<text font-size="19" x="1173.2" y="832">Polska bliżej średniej PKB na</text>
+<text font-size="19" x="1173.2" y="854">osobę w UE</text></g>
+<g data-scene="SC016"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="1529.6" y="760"/>
+<line stroke="#000" stroke-width="3" x1="1537.6" x2="1864" y1="762" y2="762"/>
+<text fill="#000" font-size="20" font-weight="700" x="1543.6" y="782">19</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1858" y="779.8">SC016</text>
+<text font-size="21" font-weight="700" x="1543.6" y="806">Ułóż wystąpienie krok po</text>
+<text font-size="21" font-weight="700" x="1543.6" y="829">kroku</text>
+<text font-size="19" x="1543.6" y="855">Każdy krok miał jedno zadanie i</text>
+<text font-size="19" x="1543.6" y="877">swój czas</text></g>
+<g data-scene="SC017"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="48" y="924"/>
+<line stroke="#000" stroke-width="3" x1="56" x2="382.4" y1="926" y2="926"/>
+<text fill="#000" font-size="20" font-weight="700" x="62" y="946">20</text>
+<text fill="#000" font-size="18" text-anchor="end" x="376.4" y="943.8">SC017 · CLM001</text>
+<text font-size="21" font-weight="700" x="62" y="970">Przygotuj slajd do jednego</text>
+<text font-size="21" font-weight="700" x="62" y="993">kroku wystąpienia</text>
+<text font-size="19" x="62" y="1019">Polska bliżej średniej PKB na</text>
+<text font-size="19" x="62" y="1041">osobę w UE</text></g>
+<g data-scene="SC018"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="418.4" y="924"/>
+<line stroke="#000" stroke-width="3" x1="426.4" x2="752.8" y1="926" y2="926"/>
+<text fill="#000" font-size="20" font-weight="700" x="432.4" y="946">21</text>
+<text fill="#000" font-size="18" text-anchor="end" x="746.8" y="943.8">SC018</text>
+<text font-size="21" font-weight="700" x="432.4" y="970">Znajdź wykres na mapie</text>
+<text font-size="21" font-weight="700" x="432.4" y="993">wystąpienia</text>
+<text font-size="19" x="432.4" y="1019">Znajdź na tej mapie krok z</text>
+<text font-size="19" x="432.4" y="1041">wykresem ze slajdu 3</text></g>
+<g data-scene="SC019"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="788.8" y="924"/>
+<line stroke="#000" stroke-width="3" x1="796.8" x2="1123.2" y1="926" y2="926"/>
+<text fill="#000" font-size="20" font-weight="700" x="802.8" y="946">22</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1117.2" y="943.8">SC019 · CLM001</text>
+<text font-size="21" font-weight="700" x="802.8" y="970">Sprawdź drogę od slajdu do</text>
+<text font-size="21" font-weight="700" x="802.8" y="993">źródła</text>
+<text font-size="19" x="802.8" y="1019">Polska bliżej średniej PKB na</text>
+<text font-size="19" x="802.8" y="1041">osobę w UE</text></g>
+<g data-scene="SC020"><rect fill="#fff" height="144" rx="8" stroke="#000" width="342.4" x="1159.2" y="924"/>
+<line stroke="#000" stroke-width="3" x1="1167.2" x2="1493.6" y1="926" y2="926"/>
+<text fill="#000" font-size="20" font-weight="700" x="1173.2" y="946">23</text>
+<text fill="#000" font-size="18" text-anchor="end" x="1487.6" y="943.8">SC020</text>
+<text font-size="21" font-weight="700" x="1173.2" y="970">Zastosuj tę metodę w</text>
+<text font-size="21" font-weight="700" x="1173.2" y="993">kolejnym wystąpieniu</text>
+<text font-size="19" x="1173.2" y="1019">Sprawdź tak samo swoją</text>
+<text font-size="19" x="1173.2" y="1041">następną prezentację</text></g>
+<text font-size="25" font-weight="700" x="48" y="1125">Notatki</text>
+<line stroke="#888" stroke-width="1" x1="48" x2="1872" y1="1183.859" y2="1183.859"/>
+<line stroke="#888" stroke-width="1" x1="48" x2="1872" y1="1237.717" y2="1237.717"/>
+<line stroke="#888" stroke-width="1" x1="48" x2="1872" y1="1291.576" y2="1291.576"/></svg>

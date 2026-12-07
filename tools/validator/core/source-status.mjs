@@ -1,7 +1,7 @@
 // @ts-check
 // Source-loading and schema-availability classification for Narrative validation.
 // Separates hard load failures (exit 2) from loaded-source validation findings (exit 1).
-// Read-only authored slides (`delivery.slides`) never trigger a load error or baseline finding.
+// Read-only slides are checked for readability. They have no schema binding.
 
 import path from 'node:path';
 import { NarrativeReadError, readNarrativeSource } from './reader.mjs';
@@ -92,7 +92,10 @@ export function loadValidationInputs(modelInputPath, schemasInputDir) {
     (pointer) => !pointer.readOnly && pointer.schemaUrn !== null,
   );
 
-  for (const pointer of schemaBackedPointers) {
+  for (const pointer of source.pointers) {
+    if (pointer.readOnly && pointer.status === 'parse_error') {
+      continue;
+    }
     if (pointer.status === 'unreadable' || pointer.status === 'parse_error') {
       const diag = source.diagnostics.find(
         (d) =>
@@ -111,6 +114,21 @@ export function loadValidationInputs(modelInputPath, schemasInputDir) {
           message:
             diag?.message ??
             `Failed to load ${pointer.label} (${pointer.declaredFile ?? 'unknown file'})`,
+        },
+        attemptedModelPath: source.manifestPath,
+        attemptedSchemasPath,
+      };
+    }
+    if (pointer.status === 'loaded' && pointer.schemaUrn && !registry.getValidator(pointer.schemaUrn)) {
+      return {
+        status: /** @type {const} */ ('load_error'),
+        source,
+        registry,
+        schemaBackedPointers,
+        loadError: {
+          code: 'schemas_unavailable',
+          path: registry.schemaRoot,
+          message: `Missing schema in registry for ${pointer.label}: ${pointer.schemaUrn}`,
         },
         attemptedModelPath: source.manifestPath,
         attemptedSchemasPath,

@@ -1,0 +1,25 @@
+version: 1.0.0
+topic_statement: Under what conditions will Poland enter the core of the European economy within a decade, and
+  how can an audience check the argument?
+audience:
+  level: beginner
+  roles:
+    - people who make presentations
+  prior_knowledge:
+    - Everyday knowledge of Europe. No economics or storytelling experience is needed.
+goals:
+  - id: G001
+    statement: Explain what it would take for Poland to join the economic core of Europe.
+    success_signal: Name the three economic tests, one condition and one piece of evidence that limits the thesis.
+    priority: must
+  - id: G002
+    statement: Build a presentation around claims the audience can check.
+    success_signal: Use a printed story map to connect a slide to its scene, claim and source.
+    priority: must
+constraints:
+  duration_minutes: 22
+  language: en-US
+  tone: pragmatic
+  format: lecture
+north_star:
+  statement: Make a case for Poland’s place in Europe with claims anyone can check.

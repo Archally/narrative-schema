@@ -1,0 +1,87 @@
+version: "1.1.0"
+narrative_arc: journey
+scenes:
+  - id: SC001
+    title: Harbour at dawn
+    role: hook
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+  - id: SC002
+    title: The storm warning
+    role: setup
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: { concepts: [C002] }
+  - id: SC003
+    title: At the lighthouse
+    role: turn
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+  - id: SC004
+    title: The lamp is relit
+    role: payoff
+    timebox: { target: 1 }
+    covers: { concepts: [C003], claims: [CLM001] }
+  - id: SC005
+    title: Dark harbour fallback
+    role: close
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+graph:
+  entry: SC001
+  endings:
+    - { scene_id: SC004, code: relit, label: Beam restored }
+    - { scene_id: SC005, code: dark, label: Harbour dark }
+  state:
+    has_lens:
+      type: boolean
+      initial: false
+      value_labels:
+        - { value: true, label: Mara has the spare lens }
+        - { value: false, label: Mara has no spare lens }
+  transitions:
+    - id: TR001
+      from: SC001
+      to: SC002
+      kind: default
+      label: Storm arrives
+    - id: TR002
+      from: SC002
+      to: SC003
+      kind: choice
+      label: Go straight along the pier
+      arrival_picture_ref: A006
+    - id: TR003
+      from: SC002
+      to: SC003
+      kind: choice
+      label: Meet Tomas on the cliff
+      arrival_picture_ref: A007
+      effects: { has_lens: true }
+    - id: TR004
+      from: SC003
+      from_segment: SEG001
+      to: SC004
+      kind: choice
+      label: Fit the spare lens
+      when: { has_lens: true }
+    - id: TR005
+      from: SC003
+      to: SC005
+      kind: default
+      label: Wait out the storm
+    - id: TR006
+      from: SC002
+      to: SC005
+      kind: choice
+      label: Stay in the harbour
+  decisions:
+    - { scene_id: SC002, no_input_choice: TR006, time_limit_seconds: 8, picture_ref: A008 }
+    - { scene_id: SC003, after_segment: SEG001, time_limit_seconds: 8 }
+  paths:
+    - { id: PTH001, name: Direct Pier, transitions: [TR001, TR002, TR005] }
+    - { id: PTH002, name: Cliff Detour, transitions: [TR001, TR003, TR004] }
+  main_path: PTH002

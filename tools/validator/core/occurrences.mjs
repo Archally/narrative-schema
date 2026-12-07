@@ -3,7 +3,20 @@
 // Extracts schema-defined authored entities, typed local references, duplicate definitions,
 // and external model links with exact file and YAML path provenance.
 
+import { GRAPH_PICTURE_RELATION, graphPictureBindings } from './graph-pictures.mjs';
 import { recordTitleKind } from './record-titles.mjs';
+
+const CHARACTER_RELATION_KINDS = new Set([
+  'opposes',
+  'depends_on',
+  'trusts',
+  'distrusts',
+  'hides_from',
+  'allies_with',
+  'mentors',
+  'blames',
+  'reports_to',
+]);
 
 /** @type {readonly (readonly [string, string])[]} */
 const REFS_CATEGORY_RELATION = [
@@ -546,6 +559,67 @@ function extractStoryworld(collector, pointer) {
     );
   });
 
+  asArray(pointer.content.character_relations).forEach((rawRelation, index) => {
+    if (!isRecord(rawRelation)) {
+      return;
+    }
+    const id = asNonEmptyString(rawRelation.id);
+    if (!id) {
+      return;
+    }
+    const basePath = `character_relations[${index}]`;
+    const fromRef = asNonEmptyString(rawRelation.from_character_ref);
+    const toRef = asNonEmptyString(rawRelation.to_character_ref);
+    const kind = asNonEmptyString(rawRelation.kind);
+    const name = fromRef && kind && toRef ? `${fromRef} ${kind} ${toRef}` : id;
+    addEntity(collector, {
+      id,
+      entityType: 'character_relation',
+      plane: 'knowledge',
+      pointerLabel: pointer.label,
+      name,
+      location: { file, path: basePath },
+      data: rawRelation,
+    });
+    if (fromRef) {
+      addRef(
+        collector,
+        fromRef,
+        id,
+        'has_character_relation',
+        'from_character_ref',
+        'knowledge',
+        pointer.label,
+        file,
+        `${basePath}.from_character_ref`,
+      );
+    }
+    if (toRef && kind && CHARACTER_RELATION_KINDS.has(kind)) {
+      addRef(
+        collector,
+        id,
+        toRef,
+        `character_relation_${kind}`,
+        'to_character_ref',
+        'knowledge',
+        pointer.label,
+        file,
+        `${basePath}.to_character_ref`,
+      );
+    }
+    addRef(
+      collector,
+      id,
+      rawRelation.shifts_in_scene_ref,
+      'shifts_in_scene',
+      'shifts_in_scene_ref',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.shifts_in_scene_ref`,
+    );
+  });
+
   asArray(pointer.content.story_objects).forEach((object, index) => {
     if (!isRecord(object)) return;
     const id = asNonEmptyString(object.id);
@@ -558,6 +632,25 @@ function extractStoryworld(collector, pointer) {
       name: asNonEmptyString(object.name) ?? id,
       location: { file, path: `story_objects[${index}]` },
       data: object,
+    });
+  });
+
+  asArray(pointer.content.locations).forEach((location, index) => {
+    if (!isRecord(location)) {
+      return;
+    }
+    const id = asNonEmptyString(location.id);
+    if (!id) {
+      return;
+    }
+    addEntity(collector, {
+      id,
+      entityType: 'location',
+      plane: 'knowledge',
+      pointerLabel: pointer.label,
+      name: asNonEmptyString(location.name) ?? id,
+      location: { file, path: `locations[${index}]` },
+      data: location,
     });
   });
 
@@ -693,6 +786,19 @@ function extractScenes(collector, pointer) {
   if (Object.prototype.hasOwnProperty.call(pointer.content, 'graph')) {
     const graph = pointer.content.graph;
     if (isRecord(graph)) {
+      for (const binding of graphPictureBindings(graph)) {
+        addRef(
+          collector,
+          binding.sourceId,
+          binding.target,
+          GRAPH_PICTURE_RELATION,
+          binding.field,
+          'orchestration',
+          pointer.label,
+          file,
+          binding.path,
+        );
+      }
       addRef(
         collector,
         null,
@@ -759,6 +865,26 @@ function extractScenes(collector, pointer) {
           file,
           `${trPath}.to`,
         );
+      });
+      asArray(graph.paths).forEach((rawPath, index) => {
+        if (!isRecord(rawPath)) {
+          return;
+        }
+        const pathId = asNonEmptyString(rawPath.id);
+        if (!pathId) {
+          return;
+        }
+        const basePath = `graph.paths[${index}]`;
+        addEntity(collector, {
+          id: pathId,
+          entityType: 'story_path',
+          plane: 'orchestration',
+          pointerLabel: pointer.label,
+          name: asNonEmptyString(rawPath.name) ?? pathId,
+          location: { file, path: basePath },
+          data: rawPath,
+        });
+        addRefArray(collector, pathId, rawPath.transitions, 'path_takes_transition', 'graph.paths.transitions', 'orchestration', pointer.label, file, `${basePath}.transitions`);
       });
     }
   }
@@ -899,6 +1025,181 @@ function extractFilm(collector, pointer) {
       addRefArray(collector, id, rawWindow.variant_refs, 'applies_to_variant', 'variant_refs', 'orchestration', pointer.label, file, `${basePath}.variant_refs`);
     });
   }
+}
+
+/**
+ * Screenplay blocks are entities owned by the scene their entry names. A scene entry has no
+ * identity of its own, so its setting reference is owned by the scene.
+ *
+ * @param {any} collector
+ * @param {any} pointer
+ */
+function extractScreenplay(collector, pointer) {
+  if (!isRecord(pointer.content)) {
+    return;
+  }
+  const file = pointer.location.file;
+  const label = pointer.label;
+
+  asArray(pointer.content.scenes).forEach((rawEntry, sceneIndex) => {
+    if (!isRecord(rawEntry)) {
+      return;
+    }
+    const entryPath = `scenes[${sceneIndex}]`;
+    const sceneId = asNonEmptyString(rawEntry.scene_ref) ?? null;
+    addRef(collector, null, rawEntry.scene_ref, 'screenplay_prints_scene', 'scene_ref', 'orchestration', label, file, `${entryPath}.scene_ref`);
+    const setting = rawEntry.setting;
+    if (isRecord(setting)) {
+      addRef(collector, sceneId, setting.location_ref, 'set_in_location', 'location_ref', 'orchestration', label, file, `${entryPath}.setting.location_ref`);
+    }
+    asArray(rawEntry.route_settings).forEach((rawRoute, routeIndex) => {
+      if (!isRecord(rawRoute)) {
+        return;
+      }
+      const routePath = `${entryPath}.route_settings[${routeIndex}]`;
+      addRefArray(
+        collector, sceneId, rawRoute.story_transition_refs, 'route_setting_for_transition', 'story_transition_refs',
+        'orchestration', label, file, `${routePath}.story_transition_refs`,
+      );
+      const routeSetting = rawRoute.setting;
+      if (isRecord(routeSetting)) {
+        addRef(collector, sceneId, routeSetting.location_ref, 'set_in_location', 'location_ref', 'orchestration', label, file, `${routePath}.setting.location_ref`);
+      }
+    });
+
+    /**
+     * @param {unknown} blocks
+     * @param {string} listPath
+     * @param {string | null} parentId
+     */
+    const addBlocks = (blocks, listPath, parentId) => {
+      asArray(blocks).forEach((rawBlock, blockIndex) => {
+        if (!isRecord(rawBlock)) {
+          return;
+        }
+        const id = asNonEmptyString(rawBlock.id);
+        if (!id) {
+          return;
+        }
+        const basePath = `${listPath}[${blockIndex}]`;
+        addEntity(collector, {
+          id,
+          entityType: 'screenplay_block',
+          plane: 'orchestration',
+          pointerLabel: label,
+          name: id,
+          ...(parentId ? { parentId } : {}),
+          location: { file, path: basePath },
+          data: rawBlock,
+        });
+        addRef(collector, id, rawBlock.speaker_ref, 'spoken_by_character', 'speaker_ref', 'orchestration', label, file, `${basePath}.speaker_ref`);
+        addRef(collector, id, rawBlock.line_ref, 'prints_line', 'line_ref', 'orchestration', label, file, `${basePath}.line_ref`);
+        addRefArray(
+          collector, id, rawBlock.story_transition_refs, 'closes_scene_for_transition', 'story_transition_refs',
+          'orchestration', label, file, `${basePath}.story_transition_refs`,
+        );
+      });
+    };
+    addBlocks(rawEntry.blocks, `${entryPath}.blocks`, sceneId);
+
+    // A segment is owned by its scene and owns its blocks.
+    asArray(rawEntry.segments).forEach((rawSegment, segmentIndex) => {
+      if (!isRecord(rawSegment)) {
+        return;
+      }
+      const segmentPath = `${entryPath}.segments[${segmentIndex}]`;
+      const segmentId = asNonEmptyString(rawSegment.id) ?? null;
+      if (segmentId) {
+        addEntity(collector, {
+          id: segmentId,
+          entityType: 'scene_segment',
+          plane: 'orchestration',
+          pointerLabel: label,
+          name: segmentId,
+          ...(sceneId ? { parentId: sceneId } : {}),
+          location: { file, path: segmentPath },
+          data: rawSegment,
+        });
+      }
+      addBlocks(rawSegment.blocks, `${segmentPath}.blocks`, segmentId ?? sceneId);
+    });
+  });
+
+  asArray(pointer.content.packets).forEach((rawPacket, packetIndex) => {
+    if (!isRecord(rawPacket)) {
+      return;
+    }
+    const packetId = asNonEmptyString(rawPacket.id);
+    if (!packetId) {
+      return;
+    }
+    const basePath = `packets[${packetIndex}]`;
+    addEntity(collector, {
+      id: packetId,
+      entityType: 'packet',
+      plane: 'orchestration',
+      pointerLabel: label,
+      name: asNonEmptyString(rawPacket.name) ?? packetId,
+      location: { file, path: basePath },
+      data: rawPacket,
+    });
+    addRefArray(collector, packetId, rawPacket.path_refs, 'packet_prints_path', 'path_refs', 'orchestration', label, file, `${basePath}.path_refs`);
+    addRef(collector, packetId, rawPacket.from_scene, 'packet_starts_at_scene', 'packets.from_scene', 'orchestration', label, file, `${basePath}.from_scene`);
+    addRef(collector, packetId, rawPacket.to_scene, 'packet_ends_at_scene', 'packets.to_scene', 'orchestration', label, file, `${basePath}.to_scene`);
+  });
+  addRefArray(collector, null, pointer.content.record_path_refs, 'records_path', 'record_path_refs', 'orchestration', label, file, 'record_path_refs');
+
+  asArray(pointer.content.title_pages).forEach((rawPage, pageIndex) => {
+    if (!isRecord(rawPage)) {
+      return;
+    }
+    addRefArray(collector, null, rawPage.variant_refs, 'title_page_for_variant', 'variant_refs', 'orchestration', label, file, `title_pages[${pageIndex}].variant_refs`);
+  });
+}
+
+/**
+ * Groups, nodes and connections have local IDs. Only the picture is a graph entity.
+ *
+ * @param {any} collector
+ * @param {any} pointer
+ */
+function extractInfographics(collector, pointer) {
+  if (!isRecord(pointer.content)) {
+    return;
+  }
+  const file = pointer.location.file;
+  const label = pointer.label;
+  const plane = 'knowledge';
+
+  asArray(pointer.content.infographics).forEach((infographic, index) => {
+    if (!isRecord(infographic)) {
+      return;
+    }
+    const id = asNonEmptyString(infographic.id);
+    if (!id) {
+      return;
+    }
+    const basePath = `infographics[${index}]`;
+    addEntity(collector, {
+      id,
+      entityType: 'infographic',
+      plane,
+      pointerLabel: label,
+      name: id,
+      location: { file, path: basePath },
+      data: infographic,
+    });
+    addRefArray(collector, id, infographic.scene_refs, 'illustrates_scene', 'scene_refs', plane, label, file, `${basePath}.scene_refs`);
+    asArray(infographic.nodes).forEach((node, nodeIndex) => {
+      if (!isRecord(node)) {
+        return;
+      }
+      addRef(
+        collector, id, node.detail_infographic_ref, 'details_infographic', 'detail_infographic_ref',
+        plane, label, file, `${basePath}.nodes[${nodeIndex}].detail_infographic_ref`,
+      );
+    });
+  });
 }
 
 /**
@@ -1371,6 +1672,9 @@ export function extractNarrativeOccurrences(source) {
       case 'assets':
         extractAssets(collector, pointer);
         break;
+      case 'infographics':
+        extractInfographics(collector, pointer);
+        break;
       case 'storyworld':
         extractStoryworld(collector, pointer);
         break;
@@ -1379,6 +1683,9 @@ export function extractNarrativeOccurrences(source) {
         break;
       case 'film':
         extractFilm(collector, pointer);
+        break;
+      case 'screenplay':
+        extractScreenplay(collector, pointer);
         break;
       case 'script':
       case 'scripts':

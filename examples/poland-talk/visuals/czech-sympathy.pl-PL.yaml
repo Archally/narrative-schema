@@ -1,0 +1,121 @@
+kind: line
+locale: pl-PL
+aspect: "21:9"
+title: "Sympatia Czechów do Polski: z 18% do 61%"
+subtitle: "Czesi przychylni danemu krajowi (%) • 1991–2023"
+description: "W badaniach CVVM odsetek Czechów przychylnych Polsce wzrósł z 18% w 1991 r. do 67% w 2001 r. i jesienią 2023 r. wynosił 61%. To trzecie miejsce wśród 13 ocenianych krajów, po Słowacji (82%) i Austrii (71%). Niemcy miały 50%, Węgry 41%, a Stany Zjednoczone 32%. To szacunki z badania. Do 2010 r. pytanie wymieniało kraj i jego mieszkańców."
+source: "CVVM (czeski ośrodek badania opinii), 2023 • pytanie zmienione w 2010 r."
+series:
+  - id: PL
+    label: "Polska"
+    highlight: true
+    points:
+      - year: 1991
+        value: 18
+      - year: 1995
+        value: 44
+      - year: 2001
+        value: 67
+      - year: 2013
+        value: 50
+      - year: 2015
+        value: 60
+      - year: 2019
+        value: 55
+      - year: 2021
+        value: 65
+      - year: 2023
+        value: 61
+  - id: SK
+    label: "Słowacja"
+    points:
+      - year: 1995
+        value: 64
+      - year: 2001
+        value: 83
+      - year: 2013
+        value: 87
+      - year: 2015
+        value: 89
+      - year: 2019
+        value: 86
+      - year: 2021
+        value: 88
+      - year: 2023
+        value: 82
+  - id: AT
+    label: "Austria"
+    points:
+      - year: 1991
+        value: 68
+      - year: 1995
+        value: 82
+      - year: 2001
+        value: 62
+      - year: 2013
+        value: 73
+      - year: 2015
+        value: 74
+      - year: 2019
+        value: 74
+      - year: 2021
+        value: 80
+      - year: 2023
+        value: 71
+  - id: DE
+    label: "Niemcy"
+    points:
+      - year: 1991
+        value: 49
+      - year: 1995
+        value: 48
+      - year: 2001
+        value: 53
+      - year: 2013
+        value: 54
+      - year: 2015
+        value: 50
+      - year: 2019
+        value: 48
+      - year: 2021
+        value: 59
+      - year: 2023
+        value: 50
+  - id: HU
+    label: "Węgry"
+    points:
+      - year: 1991
+        value: 21
+      - year: 1995
+        value: 41
+      - year: 2001
+        value: 63
+      - year: 2013
+        value: 53
+      - year: 2015
+        value: 61
+      - year: 2019
+        value: 58
+      - year: 2021
+        value: 67
+      - year: 2023
+        value: 41
+  - id: US
+    label: "USA"
+    points:
+      - year: 1991
+        value: 67
+      - year: 1995
+        value: 75
+      - year: 2001
+        value: 54
+      - year: 2013
+        value: 60
+      - year: 2015
+        value: 50
+      - year: 2019
+        value: 48
+      - year: 2021
+        value: 52
+      - year: 2023
+        value: 32

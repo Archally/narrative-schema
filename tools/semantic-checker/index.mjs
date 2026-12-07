@@ -16,6 +16,11 @@ import {
   getBlockingPointerDiagnostics,
   loadAndBuildNarrativeModel,
 } from '../model-builder/index.mjs';
+import {
+  formatValidationReportText,
+  resolveDefaultSchemasDir,
+  validateNarrative,
+} from '../validator/index.mjs';
 import { toNarrativeCheckableModel } from './adapter.mjs';
 
 export const DEFAULT_NARRATIVE_RULES_DIR = fileURLToPath(
@@ -194,35 +199,132 @@ export async function runNarrativeSemanticCheck(builtModel, options = {}) {
 }
 
 /**
+ * @param {unknown} value
+ */
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/**
+ * Validate the graph fields consumed by the checker and their source provenance.
+ *
+ * @param {any} model
+ * @param {string} filename
+ */
+function validateBuiltSnapshot(model, filename) {
+  /**
+   * @param {boolean} condition
+   * @param {string} field
+   * @param {string} expectation
+   */
+  function requireField(condition, field, expectation) {
+    if (!condition) {
+      throw new Error(`Invalid built model JSON (${filename}): ${field} must be ${expectation}`);
+    }
+  }
+
+  /**
+   * @param {any} entry
+   * @param {string} field
+   * @param {string[]} keys
+   */
+  function requireStrings(entry, field, keys) {
+    requireField(isRecord(entry), field, 'an object');
+    for (const key of keys) {
+      requireField(isNonEmptyString(entry[key]), `${field}.${key}`, 'a nonempty string');
+    }
+  }
+
+  /**
+   * @param {any} entry
+   * @param {string} field
+   */
+  function requireLocations(entry, field) {
+    requireStrings(entry.location, `${field}.location`, ['file', 'path']);
+    requireField(Array.isArray(entry.occurrences) && entry.occurrences.length > 0,
+      `${field}.occurrences`, 'a nonempty array');
+    for (const [index, location] of entry.occurrences.entries()) {
+      requireStrings(location, `${field}.occurrences[${index}]`, ['file', 'path']);
+    }
+  }
+
+  requireField(isRecord(model), 'snapshot', 'an object');
+  requireField(model.schema === 'narrative', 'schema', '"narrative"');
+  requireField(model.schemaVersion === '1.0', 'schemaVersion', '"1.0"');
+  requireStrings(model.metadata, 'metadata', ['manifestFile']);
+  requireField(model.metadata.schemaVersion === model.schemaVersion, 'metadata.schemaVersion', 'equal to schemaVersion');
+  for (const key of ['id', 'name', 'version']) {
+    const value = model.metadata[key];
+    requireField(value === null || typeof value === 'string', `metadata.${key}`, 'a string or null');
+  }
+  for (const key of ['entityTypeCounts', 'planeCounts', 'relationTypeCounts']) {
+    const counts = model.metadata[key];
+    const validCounts = isRecord(counts) && Object.values(counts).every((count) =>
+      typeof count === 'number' && Number.isSafeInteger(count) && count >= 0);
+    requireField(validCounts,
+      `metadata.${key}`, 'an object with nonnegative integer counts');
+  }
+  requireField(Array.isArray(model.entities), 'entities', 'an array');
+  requireField(Array.isArray(model.relations), 'relations', 'an array');
+  requireField(isRecord(model.occurrences?.byIdCount), 'occurrences.byIdCount', 'an object');
+  requireField(Array.isArray(model.diagnostics), 'diagnostics', 'an array');
+
+  const entityIds = new Set();
+  for (const [index, entity] of model.entities.entries()) {
+    const field = `entities[${index}]`;
+    requireStrings(entity, field, ['id', 'type', 'plane', 'name']);
+    requireField(!entityIds.has(entity.id), `${field}.id`, 'unique among entities');
+    entityIds.add(entity.id);
+    requireField(isRecord(entity.data), `${field}.data`, 'an object');
+    requireLocations(entity, field);
+    const occurrenceCounts = model.occurrences.byIdCount;
+    const validCount = Object.hasOwn(occurrenceCounts, entity.id)
+      && occurrenceCounts[entity.id] === entity.occurrences.length;
+    requireField(validCount, `occurrences.byIdCount[${entity.id}]`, 'equal to the number of entity occurrences');
+  }
+  const relationIds = new Set();
+  for (const [index, relation] of model.relations.entries()) {
+    const field = `relations[${index}]`;
+    requireStrings(relation, field, ['id', 'source', 'target', 'type', 'predicate']);
+    requireField(!relationIds.has(relation.id), `${field}.id`, 'unique among relations');
+    relationIds.add(relation.id);
+    requireField(entityIds.has(relation.source), `${field}.source`, 'an entity ID in the snapshot');
+    requireField(entityIds.has(relation.target), `${field}.target`, 'an entity ID in the snapshot');
+    requireLocations(relation, field);
+  }
+  for (const [index, diagnostic] of model.diagnostics.entries()) {
+    requireStrings(diagnostic, `diagnostics[${index}]`, ['role', 'code', 'message']);
+  }
+}
+
+/**
  * Load either a built model JSON file or an authored Narrative directory/manifest.
  *
  * @param {string} inputPath
+ * @param {'source' | 'snapshot'} inputMode
  */
-function loadSemanticInput(inputPath) {
-  const resolved = path.resolve(inputPath);
-  if (!fs.existsSync(resolved)) {
-    throw new Error(`Narrative model path not found: ${resolved}`);
-  }
-  const stats = fs.statSync(resolved);
-  if (stats.isFile() && resolved.endsWith('.json')) {
+function loadSemanticInput(inputPath, inputMode) {
+  if (inputMode === 'snapshot') {
     let parsed;
     try {
-      parsed = JSON.parse(fs.readFileSync(resolved, 'utf8'));
+      parsed = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      throw new Error(`Invalid built model JSON (${resolved}): ${detail}`);
+      throw new Error(`Cannot read built model JSON (${inputPath}): ${detail}`);
     }
-    if (!isRecord(parsed) || !Array.isArray(parsed.entities) || !Array.isArray(parsed.relations)) {
-      throw new Error(`Expected a built model JSON with entities and relations: ${resolved}`);
+    validateBuiltSnapshot(parsed, inputPath);
+    const blocking = getBlockingPointerDiagnostics(parsed);
+    if (blocking.length > 0) {
+      throw new Error(`Built model has broken plane pointer(s): ${blocking.map((diagnostic) => diagnostic.message).join('; ')}`);
     }
     return {
       model: parsed,
-      modelRootDir: path.dirname(resolved),
-      displayTarget: resolved,
+      modelRootDir: path.dirname(inputPath),
+      displayTarget: inputPath,
     };
   }
 
-  const built = loadAndBuildNarrativeModel(resolved);
+  const built = loadAndBuildNarrativeModel(inputPath);
   const blocking = getBlockingPointerDiagnostics(built.model);
   if (blocking.length > 0) {
     const details = blocking.map((diag) => diag.message).join('; ');
@@ -242,17 +344,19 @@ function loadSemanticInput(inputPath) {
  */
 export function getSemanticHelpText() {
   return [
-    'Usage: narrative-check [PATH] [--model PATH] [--config PATH] [--rules PATH] [--strict] [--json] [--list] [--help]',
+    'Usage: narrative-check [PATH] [--model PATH] [--config PATH] [--rules PATH] [--skip-preflight] [--strict] [--json] [--list] [--help]',
     '',
     'Runs Narrative semantic checks (5 declarative YAML rules + 3 custom extensions) via @archally/semantic-checker.',
+    'Validates source directories and manifests before evaluating rules. Built JSON checks cover the supplied graph.',
     '',
     'Arguments:',
     '  PATH           Narrative directory, narrative.yaml manifest, or built model.json (default: .narrative/v1)',
     '',
     'Options:',
     '  --model, -m    Path to Narrative directory, manifest, or model.json',
-    '  --config, -c   Path to .narrative-lint.yaml override config (auto-discovers in model root)',
+    '  --config, -c   Override config (auto-discovers in the model root or beside the snapshot)',
     '  --rules, -r    Override rule pack file or directory',
+    '  --skip-preflight  Skip source conformance validation when you validate separately',
     '  --strict       Treat warnings as failing (exit 1)',
     '  --json         Emit structured JSON output',
     '  --list         List all loaded rules and default severities',
@@ -260,8 +364,8 @@ export function getSemanticHelpText() {
     '',
     'Exit codes:',
     '  0  Passed (warnings/info allowed unless --strict)',
-    '  1  Check completed with failing findings',
-    '  2  Usage, config, model load, rule pack, or engine error',
+    '  1  Source conformance failed or semantic rules produced failing findings',
+    '  2  Usage, config, input load, snapshot format, rule pack, or engine error',
   ].join('\n');
 }
 
@@ -276,6 +380,7 @@ export function parseSemanticCliArgs(argv) {
     config: /** @type {string | undefined} */ (undefined),
     rules: /** @type {string | undefined} */ (undefined),
     strict: false,
+    skipPreflight: false,
     json: false,
     list: false,
     help: false,
@@ -295,6 +400,10 @@ export function parseSemanticCliArgs(argv) {
     }
     if (token === '--strict') {
       args.strict = true;
+      continue;
+    }
+    if (token === '--skip-preflight') {
+      args.skipPreflight = true;
       continue;
     }
     if (token === '--json') {
@@ -455,7 +564,34 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
       return 0;
     }
 
-    const input = loadSemanticInput(args.model);
+    const inputMode = args.model.endsWith('.json') && !fs.statSync(args.model, { throwIfNoEntry: false })?.isDirectory()
+      ? 'snapshot'
+      : 'source';
+    const validation = inputMode === 'source' && !args.skipPreflight
+      ? validateNarrative({ modelPath: args.model, schemasPath: resolveDefaultSchemasDir() })
+      : null;
+    if (validation) {
+      if (!args.json) {
+        const output = validation.load_status === 'load_error' ? io.stderr : io.stdout;
+        const text = formatValidationReportText(validation);
+        output(validation.exit_code === 0 ? text : `${text}\nSemantic rules were not evaluated.`);
+      }
+      if (validation.exit_code !== 0) {
+        if (args.json) {
+          io.stdout(JSON.stringify({
+            status: 'preflight_failed',
+            passed: false,
+            exit_code: validation.exit_code,
+            input_mode: inputMode,
+            rules_evaluated: false,
+            validation,
+          }, null, 2));
+        }
+        return validation.exit_code;
+      }
+    }
+
+    const input = loadSemanticInput(args.model, inputMode);
     const loadedConfig = loadNarrativeSemanticConfig(input.modelRootDir, args.config);
     const result = await runNarrativeSemanticCheck(input.model, {
       rulesPath: args.rules ?? DEFAULT_NARRATIVE_RULES_DIR,
@@ -465,7 +601,7 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
     });
 
     if (args.json) {
-      io.stdout(JSON.stringify(result, null, 2));
+      io.stdout(JSON.stringify({ ...result, input_mode: inputMode, validation }, null, 2));
       return result.exit_code;
     }
 

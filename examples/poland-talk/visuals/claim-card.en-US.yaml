@@ -1,0 +1,18 @@
+kind: card
+locale: en-US
+title: Claim CLM001, “Poland moved closer to average EU output per person”
+description: Claim CLM001 as a card - the finding slide 3 states, the sources behind it and the steps of the talk that use it.
+source: Kept in the model, in the claims file
+card:
+  file: ../knowledge/claims.yaml
+  record: CLM001
+  heading: Claim
+  fields:
+  - key: title
+    label: What the talk says is true
+  - key: evidence_refs
+    label: Sources
+    value: "{count}: each point of Poland’s line and the EU average"
+  - key: scene_refs
+    label: Steps of the talk that use it
+    value: "steps {steps}"

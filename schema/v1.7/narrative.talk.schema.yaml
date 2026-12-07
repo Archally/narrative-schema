@@ -76,7 +76,7 @@ properties:
           slides:
             type: string
             description: >
-              Optional path to a read-only slide file. The reader can inspect the file and report read errors. Baseline validation checks whether the file can be read. Make current slide corrections in authored sources and rebuild the deck.
+              Optional path to an authored slide file used for deck generation. Public validation checks whether the declared file can be read. The slide file has no content schema.
           variants: { type: string, description: "Path to variants.yaml, one entry per occasion this narrative is delivered on (optional)" }
           scripts:
             type: array

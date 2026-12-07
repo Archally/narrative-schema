@@ -188,24 +188,28 @@ test('suggests max+1 with gaps, 001 when unused, handles duplicates, ignores ref
 
   const okGap = runCli([modelPath, 'SC']);
   assert.equal(okGap.status, 0, okGap.stderr);
-  assert.equal(okGap.stdout.trim(), 'SC006');
+  assert.equal(okGap.stdout, 'SC006\n');
+  assert.equal(okGap.stderr, '');
 
   const okUnused = runCli([modelPath, 'E']);
   assert.equal(okUnused.status, 0, okUnused.stderr);
   assert.equal(okUnused.stdout.trim(), 'E001');
 
   const exhausted = runCli([modelPath, 'A']);
-  assert.equal(exhausted.status, 2);
+  assert.equal(exhausted.status, 1);
+  assert.equal(exhausted.stdout, '');
   assert.match(exhausted.stderr, /exhausted/i);
 
   const unknown = runCli([modelPath, 'MU']);
   assert.equal(unknown.status, 2);
+  assert.equal(unknown.stdout, '');
   assert.match(unknown.stderr, /Unknown Narrative prefix/);
 
   const badJsonPath = path.join(dir, 'bad.json');
   fs.writeFileSync(badJsonPath, '{not json', 'utf8');
   const badJson = runCli([badJsonPath, 'SC']);
   assert.equal(badJson.status, 2);
+  assert.equal(badJson.stdout, '');
   assert.match(badJson.stderr, /Invalid model JSON/);
 
   const missingFile = runCli([path.join(dir, 'missing.json'), 'SC']);
@@ -219,4 +223,162 @@ test('suggests max+1 with gaps, 001 when unused, handles duplicates, ignores ref
   const helpRun = runCli(['--help']);
   assert.equal(helpRun.status, 0);
   assert.match(helpRun.stdout, /Usage: narrative-next-id/);
+});
+
+
+test('allocates graph IDs from a freshly built Narrative source', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-source-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const builder = path.resolve(NEXT_ID_DIR, '../model-builder/cli.mjs');
+  const snapshot = path.join(directory, 'model.json');
+  const manifestPath = path.join(directory, 'narrative.yaml');
+  const manifest = {
+    version: '1.0.0',
+    name: 'ID allocation fixture',
+    planes: {
+      intent: { intent: 'intent.yaml' },
+      knowledge: { concepts: 'concepts.yaml', claims: 'claims.yaml' },
+      orchestration: { scenes: 'scenes.yaml' },
+    },
+  };
+  const writeDocument = (file, document) => {
+    fs.writeFileSync(path.join(directory, file), YAML.stringify(document), 'utf8');
+  };
+  writeDocument('intent.yaml', { version: '1.0.0', goals: [] });
+  writeDocument('concepts.yaml', { version: '1.0.0', concepts: [] });
+  writeDocument('claims.yaml', { version: '1.0.0', claims: [] });
+  writeDocument('scenes.yaml', { version: '1.0.0', scenes: [{ id: 'SC001' }] });
+  const build = () => {
+    fs.writeFileSync(manifestPath, YAML.stringify(manifest), 'utf8');
+    const result = spawnSync(process.execPath, [builder, directory, '--output', snapshot], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  const assertSuggestions = (number) => {
+    for (const prefix of ['IG', 'PKT', 'SB', 'SEG', 'CRL', 'LOC', 'PTH']) {
+      const result = runCli([snapshot, prefix]);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout.trim(), `${prefix}${number}`);
+    }
+  };
+
+  build();
+  assertSuggestions('001');
+
+  Object.assign(manifest.planes.knowledge, { infographics: 'infographics.yaml', storyworld: 'storyworld.yaml' });
+  Object.assign(manifest.planes.orchestration, { screenplay: 'screenplay.yaml' });
+  writeDocument('infographics.yaml', {
+    version: '1.0.0',
+    infographics: [{ id: 'IG001', picture_edition: 1, nodes: [{ id: 'first', kind: 'step' }] }],
+  });
+  writeDocument('screenplay.yaml', {
+    version: '1.0.0',
+    scenes: [{ scene_ref: 'SC001', segments: [{ id: 'SEG001', blocks: [{ id: 'SB001', kind: 'action' }] }] }],
+    packets: [{ id: 'PKT001', name: 'Opening', path_refs: ['PTH001'] }],
+  });
+  writeDocument('storyworld.yaml', {
+    version: '1.0.0',
+    locations: [{ id: 'LOC001', name: 'Harbour' }],
+    character_relations: [{ id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'trusts' }],
+  });
+  writeDocument('scenes.yaml', {
+    version: '1.1.0',
+    scenes: [{ id: 'SC001' }],
+    graph: { paths: [{ id: 'PTH001' }] },
+  });
+  build();
+  assertSuggestions('002');
+});
+
+test('prints a snapshot allocation as JSON', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-json-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({
+    entities: [{ id: 'SC001' }, { id: 'SC004' }, { id: 'SC004' }, { id: 'CLM999' }],
+    relations: [{ target: 'SC099' }],
+  }), 'utf8');
+
+  const result = runCli([snapshot, 'SC', '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.deepEqual(JSON.parse(result.stdout), {
+    prefix: 'SC',
+    id: 'SC005',
+    width: 3,
+    occupiedCount: 2,
+    scope: null,
+    entitiesScanned: 4,
+  });
+});
+
+test('suggests a contiguous batch through 999 in text and JSON', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-batch-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({ entities: [{ id: 'SC997' }] }), 'utf8');
+
+  const text = runCli([snapshot, 'SC', '--count', '2']);
+  assert.equal(text.status, 0, text.stderr);
+  assert.equal(text.stdout, 'SC998\nSC999\n');
+  assert.equal(text.stderr, '');
+
+  const json = runCli([snapshot, 'SC', '--count', '2', '--json']);
+  assert.equal(json.status, 0, json.stderr);
+  assert.equal(json.stderr, '');
+  assert.deepEqual(JSON.parse(json.stdout), {
+    prefix: 'SC',
+    ids: ['SC998', 'SC999'],
+    width: 3,
+    occupiedCount: 1,
+    scope: null,
+    entitiesScanned: 1,
+  });
+
+  const exhausted = runCli([snapshot, 'SC', '--count', '3', '--json']);
+  assert.equal(exhausted.status, 1);
+  assert.equal(exhausted.stdout, '');
+  assert.match(exhausted.stderr, /exhausted for SC/);
+});
+
+test('suggests the first ID in an empty snapshot with an explicit count of one', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-empty-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({ entities: [] }), 'utf8');
+
+  const result = runCli([snapshot, 'CLM', '--count', '1', '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    prefix: 'CLM',
+    id: 'CLM001',
+    width: 3,
+    occupiedCount: 0,
+    scope: null,
+    entitiesScanned: 0,
+  });
+});
+
+test('reports malformed requests as usage or input errors without allocation output', (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-bad-input-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({ entities: [{ id: 'SC999' }, {}] }), 'utf8');
+
+  for (const value of ['0', '-1', '1.5', 'many', '9007199254740992', undefined]) {
+    const countArguments = value === undefined ? [] : [value];
+    const result = runCli([snapshot, 'SC', '--json', '--count', ...countArguments]);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /--count must be a positive safe integer/);
+  }
+
+  const malformed = runCli([snapshot, 'SC', '--json']);
+  assert.equal(malformed.status, 2);
+  assert.equal(malformed.stdout, '');
+  assert.match(malformed.stderr, /every entity must carry a string id/);
+
+  const list = runCli(['--list', '--json']);
+  assert.equal(list.status, 2);
+  assert.equal(list.stdout, '');
+  assert.match(list.stderr, /--list cannot be combined/);
 });

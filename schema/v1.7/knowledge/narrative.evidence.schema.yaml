@@ -37,7 +37,7 @@ properties:
         accessed_on:
           type: string
           format: date
-          description: "The day the linked source was read. A page can change after it (CQ-E1)."
+          description: "The day the linked source was read. A page can change after it."
           examples: [ "2026-12-06" ]
 
         excerpt:

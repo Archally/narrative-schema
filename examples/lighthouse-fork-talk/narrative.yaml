@@ -1,0 +1,24 @@
+version: 1.0.0
+id: N004
+name: Lighthouse Fork
+planes:
+  intent:
+    folder: intent
+    intent: intent/intent.yaml
+  knowledge:
+    folder: knowledge
+    concepts: knowledge/concepts.yaml
+    claims: knowledge/claims.yaml
+    evidence: knowledge/evidence.yaml
+  orchestration:
+    folder: orchestration
+    scenes: orchestration/scenes.yaml
+  delivery:
+    folder: delivery
+    script: delivery/script.en-US.yaml
+    scripts:
+      - delivery/script.pl-PL.yaml
+    variants: delivery/variants.yaml
+    slides: delivery/slides.yaml
+  assurance:
+    folder: assurance

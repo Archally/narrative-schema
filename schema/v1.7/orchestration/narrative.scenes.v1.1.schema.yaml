@@ -17,6 +17,12 @@ $defs:
     description: "Stable scene identifier referencing a declared scene in the root scenes array."
     examples: [ "SC001" ]
 
+  graph_picture_asset_id:
+    type: string
+    pattern: "^A[0-9]{3}$"
+    description: "Identifier of a Narrative asset with a local PNG, JPEG, or WebP picture."
+    examples: [ "A006" ]
+
   graph_code:
     type: string
     pattern: "^[a-z][a-z0-9_]*$"
@@ -100,7 +106,7 @@ $defs:
       decisions:
         type: array
         minItems: 1
-        description: "What happens at a decision when the viewer gives no answer. A decision is the point where a scene, or one segment of it, offers choices. List only the decisions that name a no-input choice or a time limit; every other decision waits for a choice."
+        description: "Entries describe the picture or no-input behaviour of a point where a scene or segment offers choices."
         examples:
           - - scene_id: SC002
               no_input_choice: TR006
@@ -124,7 +130,7 @@ $defs:
   graph_decision:
     type: object
     additionalProperties: false
-    description: "The no-input behaviour of one decision: the choice taken when the viewer gives no answer, the time the viewer has, or both. The scene is required because it locates the decision. An entry states at least one of the two behaviours, since a decision without either simply waits and needs no entry."
+    description: "A decision entry locates a choice point and specifies its picture, its no-input choice, its time limit, or any combination of the three."
     examples:
       - scene_id: SC002
         no_input_choice: TR006
@@ -136,6 +142,7 @@ $defs:
     anyOf:
       - required: [ no_input_choice ]
       - required: [ time_limit_seconds ]
+      - required: [ picture_ref ]
     properties:
       scene_id:
         $ref: "#/$defs/graph_scene_id"
@@ -146,6 +153,11 @@ $defs:
         pattern: "^SEG[0-9]{3}$"
         description: "The segment of the scene after which the choices are offered. Omit it for the decision at the end of the scene. A scene has at most one entry per segment and one for its end."
         examples: [ "SEG001" ]
+      picture_ref:
+        $ref: "#/$defs/graph_picture_asset_id"
+        title: "Decision picture"
+        description: "Asset shown while this decision offers choices. Without it, the reader keeps the current picture."
+        examples: [ "A008" ]
       no_input_choice:
         type: string
         pattern: "^TR[0-9]{3}$"
@@ -251,7 +263,7 @@ $defs:
         type: array
         minItems: 1
         maxItems: 16
-        description: "Statements in the authoring language for values of this variable (CQ-I10). A screenplay prints a statement wherever it shows the condition of a choice or the state a path arrives with; a value without one prints as the variable key and the value. A script can translate a statement and cannot add one."
+        description: "Statements in the authoring language for values of this variable. A screenplay prints a statement wherever it shows the condition of a choice or the state a path arrives with; a value without one prints as the variable key and the value. A script can translate a statement and cannot add one."
         examples:
           - - value: true
               label: "Mara has the spare lens"
@@ -354,6 +366,11 @@ $defs:
         description: "Optional typed state variable assignments applied atomically once when this transition is accepted."
         examples:
           - checked_logs: true
+      arrival_picture_ref:
+        $ref: "#/$defs/graph_picture_asset_id"
+        title: "Arrival picture"
+        description: "Asset shown on entering the destination through this transition. Without it, the reader uses the destination scene's picture."
+        examples: [ "A006" ]
       from_segment:
         type: string
         pattern: "^SEG[0-9]{3}$"
@@ -543,11 +560,11 @@ else:
         required: [ timebox ]
 
 x-gdsm:
-  version: "1.1.3"
+  version: "1.1.4"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
-    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Keeps `urn:narrative:scenes:1.0.0` byte-for-byte unchanged for graph-absent decks and films while preserving linear `scenes`, `sequence`, source-order `pays_off`, and variant selection. A decision has no record of its own: it is the scene or segment that offers choices, and an entry exists only to state what silence does there. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it.
+    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Graph-absent decks and films use `urn:narrative:scenes:1.0.0`. A decision belongs to the scene or segment that offers choices. Its optional entry states the picture shown there, what silence does there, or both. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it.
   non_goals:
     - "Shots and lines, which belong to the film file"
     - "Unbounded runtime expressions or arbitrary scripting inside transitions"

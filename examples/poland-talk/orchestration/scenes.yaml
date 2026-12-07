@@ -1,0 +1,666 @@
+version: 1.0.0
+narrative_arc: problem_solution
+structure_framework: abt
+scenes:
+  - id: SC001
+    title: What would count as joining the core?
+    idea: Poland and the core of Europe’s economy
+    role: hook
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL001
+          kind: title
+          title: Poland and the core of Europe’s economy
+          bullets:
+            - Reach the EU average in output per person
+            - Firms with European reach
+            - A market that matters to smaller neighbors
+          refs:
+            claims: &id001
+              - CLM011
+    covers:
+      claims: *id001
+    sequence:
+      next: SC002
+    beat: and
+  - id: SC002
+    title: From market reform to the single market
+    idea: Reform in 1990, EU membership in 2004
+    role: setup
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL002
+          kind: diagram
+          title: Reform in 1990, EU membership in 2004
+          refs:
+            claims: &id002
+              - CLM004
+            evidence: &id003
+              - E016
+              - E017
+              - E018
+              - E019
+              - E020
+              - E052
+    covers:
+      claims: *id002
+      evidence: *id003
+    sequence:
+      prev: SC001
+      next: SC003
+    beat: and
+  - id: SC003
+    title: Poland moves closer to the EU average
+    idea: Poland rose from 44 to 81 on the EU scale
+    role: proof
+    timebox:
+      target: 1.25
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL003
+          kind: diagram
+          title: Poland rose from 44 to 81 on the EU scale
+          refs:
+            claims: &id004
+              - CLM001
+              - CLM012
+            evidence: &id005
+              - E001
+              - E002
+              - E003
+              - E004
+              - E005
+              - E006
+              - E007
+              - E048
+    covers:
+      claims: *id004
+      evidence: *id005
+      concepts:
+        - C001
+    sequence:
+      prev: SC002
+      next: SC021
+    beat: and
+  - id: SC021
+    title: Compare with earlier entrants
+    idea: Earlier entrants show catch-up can reverse
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL021
+          kind: diagram
+          title: Earlier entrants show catch-up can reverse
+          refs:
+            claims: &id101
+              - CLM013
+            evidence: &id102
+              - E049
+    covers:
+      claims: *id101
+      evidence: *id102
+      concepts:
+        - C001
+    sequence:
+      prev: SC003
+      next: SC004
+    beat: but
+  - id: SC004
+    title: See where Poland stands among selected economies
+    idea: Italy and France are nearer the EU average
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL004
+          kind: diagram
+          title: Italy and France are nearer the EU average
+          refs:
+            claims: &id006
+              - CLM002
+            evidence: &id007
+              - E006
+              - E008
+              - E009
+              - E010
+              - E011
+              - E007
+    covers:
+      claims: *id006
+      evidence: *id007
+      concepts:
+        - C001
+    sequence:
+      prev: SC021
+      next: SC005
+    beat: and
+  - id: SC005
+    title: Check the pace required by 2035
+    idea: Parity by 2035 needs faster catch-up
+    role: deepen
+    timebox:
+      target: 1.25
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL005
+          kind: diagram
+          title: The EU average by 2035 needs a faster pace
+          refs:
+            claims: &id008
+              - CLM003
+            evidence: &id009
+              - E012
+              - E013
+              - E014
+              - E015
+    covers:
+      claims: *id008
+      evidence: *id009
+      concepts:
+        - C001
+    sequence:
+      prev: SC004
+      next: SC006
+    beat: but
+  - id: SC006
+    title: Check what company reach looks like
+    idea: More firms based in Poland report units abroad
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL006
+          kind: diagram
+          title: More firms based in Poland report units abroad
+          refs:
+            claims: &id010
+              - CLM005
+            evidence: &id011
+              - E021
+              - E022
+              - E023
+              - E024
+              - E025
+    covers:
+      claims: *id010
+      evidence: *id011
+      concepts:
+        - C002
+    sequence:
+      prev: SC005
+      next: SC007
+    beat: but
+  - id: SC007
+    title: Compare how much capital firms hold abroad
+    idea: Poland invests little abroad for its size
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL007
+          kind: diagram
+          title: Poland invests little abroad for its size
+          refs:
+            claims: &id012
+              - CLM006
+            evidence: &id013
+              - E026
+              - E027
+              - E028
+              - E029
+              - E030
+              - E031
+    covers:
+      claims: *id012
+      evidence: *id013
+      concepts:
+        - C002
+    sequence:
+      prev: SC006
+      next: SC022
+    beat: but
+  - id: SC022
+    title: Compare how much the economy sells abroad
+    idea: Poland’s exports reached half of its GDP
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL022
+          kind: diagram
+          title: Poland’s exports reached half of its GDP
+          refs:
+            claims: &id103
+              - CLM014
+            evidence: &id104
+              - E050
+    covers:
+      claims: *id103
+      evidence: *id104
+      concepts:
+        - C003
+    sequence:
+      prev: SC007
+      next: SC008
+    beat: but
+  - id: SC008
+    title: Compare where nearby economies buy and sell
+    idea: Czech exports still lean toward Germany
+    role: deepen
+    timebox:
+      target: 1.25
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL008
+          kind: diagram
+          title: Czech exports still lean toward Germany
+          refs:
+            claims: &id014
+              - CLM007
+            evidence: &id015
+              - E032
+              - E033
+              - E034
+              - E035
+    covers:
+      claims: *id014
+      evidence: *id015
+      concepts:
+        - C003
+    sequence:
+      prev: SC022
+      next: SC009
+    beat: but
+  - id: SC009
+    title: Use travel as a limited sign of closer contact
+    idea: More Czech arrivals at Polish lodgings
+    role: deepen
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL009
+          kind: diagram
+          title: More Czech arrivals at Polish lodgings
+          refs:
+            claims: &id016
+              - CLM008
+            evidence: &id017
+              - E036
+              - E037
+    covers:
+      claims: *id016
+      evidence: *id017
+    sequence:
+      prev: SC008
+      next: SC010
+    beat: but
+  - id: SC010
+    title: See how Czechs view Poland
+    idea: 'Czech sympathy for Poland: 18% to 61%'
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL010
+          kind: diagram
+          title: 'Czech sympathy for Poland: 18% to 61%'
+          refs:
+            claims: &id018
+              - CLM015
+              - CLM009
+            evidence: &id019
+              - E038
+              - E039
+              - E040
+              - E041
+              - E042
+              - E051
+    covers:
+      claims: *id018
+      evidence: *id019
+    sequence:
+      prev: SC009
+      next: SC011
+    beat: but
+  - id: SC011
+    title: Name what has to go right
+    idea: Faster catch-up depends on people, investment, energy and funding
+    role: deepen
+    timebox:
+      target: 1.25
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL011
+          kind: concept
+          title: Faster catch-up depends on people, investment, energy and funding
+          bullets:
+            - 'People and skills: help more people use their skills at work'
+            - 'Productivity and investment: help firms adopt better equipment and methods'
+            - 'Energy and money: connect new power sources and sustain investment'
+          refs:
+            claims: &id020
+              - CLM010
+            evidence: &id021
+              - E043
+              - E044
+              - E045
+              - E046
+              - E047
+    covers:
+      claims: *id020
+      evidence: *id021
+    sequence:
+      prev: SC010
+      next: SC012
+    beat: but
+  - id: SC012
+    title: Return to the three tests
+    idea: Poland has a path to Europe’s economic core
+    role: payoff
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G001
+    slide_hooks:
+      suggested_slides:
+        - id: SL012
+          kind: recap
+          title: Poland has a path to Europe’s economic core
+          bullets:
+            - Watch the gap in output per person
+            - Look for deeper business ties across Europe
+            - Check what smaller neighbors sell to Poland
+          refs:
+            claims: &id022
+              - CLM011
+              - CLM010
+    covers:
+      claims: *id022
+    sequence:
+      prev: SC011
+      next: SC023
+    beat: therefore
+    pays_off:
+      - SC001
+      - SC003
+      - SC005
+      - SC008
+      - SC011
+  - id: SC023
+    title: See what the model is
+    idea: Say in plain words what the model is before showing any of it
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL023
+          kind: concept
+          title: The talk is kept as linked notes in a few files
+    covers:
+      concepts:
+        - C006
+    sequence:
+      prev: SC012
+      next: SC013
+    beat: and
+  - id: SC013
+    title: Set the intent
+    idea: Start with what your audience should take away
+    role: teach
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL013
+          kind: concept
+          title: Start with what your audience should take away
+          bullets:
+            - 'Who listens: People who make presentations. Everyday knowledge of Europe is enough.'
+            - 'What they can explain: What it would take for Poland to join Europe’s economic core.'
+            - 'What they can do: Use a story map to follow a slide back to its claim and source.'
+    covers:
+      concepts:
+        - C004
+    sequence:
+      prev: SC023
+      next: SC014
+    beat: and
+  - id: SC014
+    title: Write a claim
+    idea: Write one claim the slide can show
+    role: teach
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL014
+          kind: diagram
+          title: Write one claim the slide can show
+          bullets:
+            - 'Claim: Poland moved closer to the EU average in output per person.'
+          refs:
+            claims: &id023
+              - CLM001
+    covers:
+      claims: *id023
+      concepts:
+        - C004
+    sequence:
+      prev: SC013
+      next: SC015
+    beat: and
+  - id: SC015
+    title: Record the evidence
+    idea: Save a source card for one point on the chart
+    role: teach
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL015
+          kind: concept
+          title: Save a source card for one point on the chart
+          bullets:
+            - 'Source: Eurostat, purchasing power table prc_ppp_ind_1.'
+            - 'Measures: Poland’s output per person in 2025, adjusted for prices. Poland scored 81. The EU average is 100.'
+            - 'Limit: A national average tells us little about what a household can spend.'
+            - 'Read on: November 28, 2026.'
+          refs:
+            claims: &id024
+              - CLM001
+            evidence: &id025
+              - E001
+              - E002
+              - E003
+              - E004
+              - E005
+              - E006
+              - E007
+    covers:
+      claims: *id024
+      evidence: *id025
+      concepts:
+        - C004
+    sequence:
+      prev: SC014
+      next: SC016
+    beat: and
+  - id: SC016
+    title: Arrange the scenes
+    idea: Give each step in the talk a job
+    role: teach
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL016
+          kind: diagram
+          title: Give each step in the talk a job
+    covers:
+      concepts:
+        - C005
+    sequence:
+      prev: SC015
+      next: SC017
+    beat: and
+  - id: SC017
+    title: Turn a scene into a slide
+    idea: Put the finding and the picture together
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL017
+          kind: diagram
+          title: Put the finding and the picture together
+          bullets:
+            - 'Headline: say what changed'
+            - 'Chart: show how it changed'
+            - 'Source: show where to check'
+          refs:
+            claims: &id026
+              - CLM001
+    covers:
+      claims: *id026
+    sequence:
+      prev: SC016
+      next: SC018
+    beat: therefore
+  - id: SC018
+    title: Find a path on the story map
+    idea: Use the A4 worksheet to find the chart
+    role: teach
+    timebox:
+      target: 1.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL018
+          kind: diagram
+          title: Use the A4 worksheet to find the chart
+        - id: SL024
+          kind: diagram
+          title: Part two continues the same numbering
+    covers:
+      concepts:
+        - C005
+    sequence:
+      prev: SC017
+      next: SC019
+    beat: but
+  - id: SC019
+    title: Check the worked path from slide to source
+    idea: Follow the catch-up slide back to Eurostat
+    role: teach
+    timebox:
+      target: 1.0
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL019
+          kind: diagram
+          title: Follow the catch-up slide back to Eurostat
+          bullets:
+            - 'Slide SL003: Poland rose from 44 to 81 on the EU scale'
+            - 'Scene: Poland moves closer to the EU average'
+            - 'Claim: Poland moved closer to average EU output per person'
+            - 'Evidence: Eurostat purchasing power table and the EU reference'
+          refs:
+            claims: &id027
+              - CLM001
+            evidence: &id028
+              - E001
+              - E002
+              - E003
+              - E004
+              - E005
+              - E006
+              - E007
+    covers:
+      claims: *id027
+      evidence: *id028
+      concepts:
+        - C004
+        - C005
+    sequence:
+      prev: SC018
+      next: SC020
+    beat: therefore
+  - id: SC020
+    title: Take the method into another talk
+    idea: Use the same path to check your next presentation
+    role: close
+    timebox:
+      target: 0.75
+    supports_goals:
+      - G002
+    slide_hooks:
+      suggested_slides:
+        - id: SL020
+          kind: recap
+          title: Use the same path to check your next presentation
+          bullets:
+            - Write the claim
+            - Keep the source beside it
+            - Check the slide and speaking notes when the source changes
+    covers:
+      concepts:
+        - C004
+        - C005
+    sequence:
+      prev: SC019
+    beat: therefore

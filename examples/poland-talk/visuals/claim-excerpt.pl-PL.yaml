@@ -1,0 +1,22 @@
+kind: excerpt
+locale: pl-PL
+title: "Tak wygląda jedna notatka w pliku: teza CLM001, nagłówek slajdu 3"
+description: Teza CLM001 tak, jak zapisano ją w pliku tez - jej numer, cel, któremu służy, zapisy dowodów i kroki wystąpienia, które ją pokazują.
+source: knowledge/claims.yaml
+excerpt:
+  file: ../knowledge/claims.yaml
+  record: CLM001
+  keys:
+  - id
+  - supports_goals
+  - evidence_refs
+  - scene_refs
+callouts:
+- key: id
+  label: 'id: teza do sprawdzenia'
+- key: supports_goals
+  label: 'supports_goals: cel wystąpienia'
+- key: evidence_refs
+  label: 'evidence_refs: dowody, źródła liczb'
+- key: scene_refs
+  label: 'scene_refs: kroki i ich slajdy'

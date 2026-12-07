@@ -1,0 +1,208 @@
+version: 1.0.0
+narrative_id: N004
+generation:
+  status: draft
+voice:
+  language: pl-PL
+  tone: pragmatic
+script:
+  title: Rozdroże przy latarni
+  scenes:
+    - scene_id: SC001
+      spoken_text: >-
+        Jesteście z Marą, latarniczką. Którędy pójdziecie i czy lampa znów zaświeci?
+
+    - scene_id: SC002
+      spoken_text: O świcie Mara dogląda światła, a łodzie wciąż są na wodzie. Wie, że Tomasz, portowy
+        mechanik, ma zapasową soczewkę.
+    - scene_id: SC003
+      spoken_text: >-
+        Pogoda się zmienia. Soczewka pęka i światło gaśnie. W porcie Mara słyszy przez radio głos
+        Tomasza. Czeka na nią na klifie.
+
+    - scene_id: SC004
+      spoken_text: >-
+        Poproś publiczność o wybór między drogą prosto pomostem a dłuższą drogą przez klif. Przeczytaj
+        opis wybranej drogi ze scenariusza. „Mara biegnie pomostem prosto do latarni. Ręce ma puste.”
+        „Na klifie Tomasz podaje Marze zapasową soczewkę i schodzi za nią w stronę latarni.” Jeśli czas
+        minie, opcja Zostań w porcie prowadzi od razu do zakończenia, w którym latarnia pozostaje
+        ciemna.
+
+    - scene_id: SC005
+      spoken_text: >-
+        Zatrzymajcie się przy latarni. Mara dociera tu obiema drogami. Zapasową soczewkę przynosi tylko
+        po przejściu przez klif.
+
+    - scene_id: SC006
+      spoken_text: >-
+        Zapytaj, co Mara może zrobić przy latarni. Po przejściu pomostem może tylko czekać. Po przejściu
+        przez klif może też zamontować zapasową soczewkę.
+
+    - scene_id: SC007
+      spoken_text: >-
+        Idźcie przez klif i wybierzcie montaż zapasowej soczewki. Światło latarni znów oświetla port.
+
+    - scene_id: SC008
+      spoken_text: >-
+        Idźcie prosto pomostem i przeczekajcie sztorm przy latarni. Gdy sztorm słabnie, port wciąż tonie
+        w ciemności.
+
+    - scene_id: SC009
+      spoken_text: Ta strzałka pochodzi z wygenerowanej mapy. Sztorm prowadzi Marę z SC001 do SC002. Za chwilę zobaczymy
+        obie drogi. Pełna mapa z angielskimi podpisami jest w dołączonym pliku Play.
+    - scene_id: SC010
+      spoken_text: >-
+        Pokaż publiczności pięć identyfikatorów scen opowieści. Historia zaczyna się w SC001. Od
+        ostrzeżenia w porcie w SC002 obie drogi prowadzą do latarni w SC003. SC004 i SC005 to dwa
+        zakończenia.
+
+    - scene_id: SC011
+      spoken_text: >-
+        W opowieści obie strzałki prowadzą do SC003 przy latarni. Na drodze przez klif TR003 zapisuje
+        przekazanie soczewki, ustawiając has_lens na true. Na drodze prosto pomostem TR002 zostawia
+        początkową wartość has_lens, czyli false.
+
+    - scene_id: SC012
+      spoken_text: >-
+        Przy latarni TR004 udostępnia opcję Zamontuj zapasową soczewkę tylko wtedy, gdy has_lens ma
+        wartość true. Przeczekaj sztorm to domyślna opcja tego wyboru, dostępna po obu drogach.
+
+    - scene_id: SC013
+      spoken_text: >-
+        Na mapie opowieści EVT003 oznacza przekazanie soczewki na klifie podczas TR003. EVT002, czyli
+        ponowne zapalenie lampy w latarni, wymaga tego przekazania.
+
+    - scene_id: SC014
+      spoken_text: Obie wersje przechodzą przez tę samą mapę opowieści. Każda ma własne teksty na slajdach i
+        notatki dla prelegenta. Diagram pochodzi z modelu historii.
+    - scene_id: SC015
+      spoken_text: >-
+        Zapytaj, po którym wyborze Mara dostaje soczewkę i dlaczego po przejściu pomostem może tylko
+        czekać. Potem zapytaj, co się stanie, jeśli czas na pierwszy wybór minie, zanim Mara opuści
+        port.
+
+    - scene_id: SC016
+      spoken_text: >-
+        Otwórz plik flow.html obok prezentacji i uruchom Play. Idź przez klif, odbierz soczewkę i zapal
+        lampę. Zacznij od nowa, idź prosto pomostem i przeczekaj sztorm. Zacznij od nowa jeszcze raz i
+        pozwól, by czas na pierwszy wybór minął.
+  on_slide:
+    - slide_ref: SL001
+      title: Rozdroże przy latarni
+      bullets:
+        - Jeden sztorm. Dwie drogi do latarni.
+    - slide_ref: SL002
+      title: Port o świcie
+      bullets:
+        - Świta, a łodzie wciąż są na wodzie.
+        - Mara pilnuje światła, które wskazuje im drogę do portu.
+        - Tomasz, portowy mechanik, ma zapasową soczewkę.
+    - slide_ref: SL003
+      title: Soczewka pęka
+      bullets:
+        - Nad port nadciąga sztorm.
+        - Soczewka pęka i światło gaśnie.
+        - W porcie Mara słyszy przez radio głos Tomasza.
+    - slide_ref: SL004
+      title: Którędy do latarni?
+      bullets:
+        - Idź prosto pomostem.
+        - Spotkaj się z Tomaszem na klifie.
+        - "Brak wyboru: Zostań w porcie."
+    - slide_ref: SL005
+      title: Drogi schodzą się przy latarni
+      bullets:
+        - Obie drogi prowadzą do latarni.
+        - Jeśli Mara poszła przez klif, ma zapasową soczewkę.
+        - Jeśli poszła prosto pomostem, dociera z pustymi rękami.
+    - slide_ref: SL006
+      title: Co Mara może teraz zrobić?
+      bullets:
+        - Mara może zamontować zapasową soczewkę, by zapalić lampę.
+        - Bez soczewki pozostaje jej przeczekać sztorm.
+    - slide_ref: SL007
+      title: Światło wraca
+      bullets:
+        - Mara wybrała dłuższą drogę przez klif.
+        - W latarni montuje zapasową soczewkę.
+        - Lampa znów oświetla port.
+    - slide_ref: SL008
+      title: Port pozostaje w ciemności
+      bullets:
+        - Mara poszła prosto pomostem i dotarła bez zapasowej soczewki.
+        - Przy latarni przeczekuje sztorm.
+        - Światło nie wraca do końca opowieści.
+    - slide_ref: SL009
+      title: Od świtu do ostrzeżenia
+    - slide_ref: SL010
+      title: Pięć scen, dwa zakończenia
+      bullets:
+        - Port o świcie `SC001`
+        - Ostrzeżenie `SC002` → Przy latarni `SC003`
+        - Światło wraca `SC004` / Port pozostaje w ciemności `SC005`
+    - slide_ref: SL011
+      title: Przy latarni `SC003`
+    - slide_ref: SL012
+      title: Co umożliwia zapasowa soczewka
+    - slide_ref: SL013
+      title: Spotkanie przygotowuje zakończenie
+      bullets:
+        - Na klifie Tomasz przekazuje soczewkę `TR003`.
+        - Zapalenie lampy `EVT002` wymaga przekazania soczewki `EVT003`.
+    - slide_ref: SL014
+      title: Ten sam wybór w obu wersjach
+      bullets:
+        - Oba wystąpienia pokazują tę samą historię i wybory.
+        - Każda publiczność poznaje je w swoim języku.
+    - slide_ref: SL015
+      title: Przewidź, co się zmieni po resecie
+      bullets:
+        - Idź przez klif. Co pozwala zamontować soczewkę?
+        - Zacznij od nowa i idź prosto pomostem. Dlaczego możesz tylko czekać?
+        - Zacznij od nowa i pozwól, by czas na pierwszy wybór minął. Jak kończy się historia?
+    - slide_ref: SL016
+      title: Rozegraj „Rozdroże przy latarni”
+      bullets:
+        - Otwórz dołączony plik Play.
+        - Idź przez klif i zapal lampę. Zacznij od nowa, idź pomostem i przeczekaj sztorm.
+  record_titles:
+    - target_ref: G001
+      title: Przejdź z Marą przez sztorm
+    - target_ref: G002
+      title: Zobacz, jak działają wybory
+    - target_ref: SC001
+      title: Rozdroże przy latarni
+    - target_ref: SC002
+      title: Port o świcie
+    - target_ref: SC003
+      title: Soczewka pęka
+    - target_ref: SC004
+      title: Którędy do latarni?
+    - target_ref: SC005
+      title: Drogi schodzą się przy latarni
+    - target_ref: SC006
+      title: Co Mara może teraz zrobić?
+    - target_ref: SC007
+      title: Światło wraca
+    - target_ref: SC008
+      title: Port pozostaje w ciemności
+    - target_ref: SC009
+      title: Od świtu do ostrzeżenia
+    - target_ref: SC010
+      title: Pięć scen, dwa zakończenia
+    - target_ref: SC011
+      title: Przy latarni
+    - target_ref: SC012
+      title: Co umożliwia zapasowa soczewka
+    - target_ref: SC013
+      title: Spotkanie przygotowuje zakończenie
+    - target_ref: SC014
+      title: Ten sam wybór w obu wersjach
+    - target_ref: SC015
+      title: Przewidź, co się zmieni po resecie
+    - target_ref: SC016
+      title: Rozegraj „Rozdroże przy latarni”
+    - target_ref: CLM001
+      title: Przekazanie soczewki na klifie pozwala ponownie zapalić lampę w latarni
+    - target_ref: E001
+      title: Przekazanie soczewki na klifie, warunek jej montażu i domyślne ciemne zakończenie

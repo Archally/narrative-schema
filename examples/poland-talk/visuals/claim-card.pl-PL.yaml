@@ -1,0 +1,19 @@
+kind: card
+locale: pl-PL
+title: "Teza CLM001, „Polska bliżej średniej PKB na osobę w UE”"
+description: "Teza CLM001 jako karta - wniosek ze slajdu 3, jego źródła i kroki wystąpienia, które z niej korzystają."
+source: Zapisane w modelu, w pliku tez
+card:
+  file: ../knowledge/claims.yaml
+  record: CLM001
+  heading: Teza
+  fields:
+  - key: title
+    label: Co wystąpienie uznaje za prawdziwe
+    text: Polska bliżej średniej PKB na osobę w UE
+  - key: evidence_refs
+    label: Dowody
+    value: "{count}: każdy punkt linii Polski i średnia UE"
+  - key: scene_refs
+    label: Kroki wystąpienia, które z niej korzystają
+    value: "kroki {steps}"

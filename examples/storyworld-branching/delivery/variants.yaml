@@ -1,0 +1,33 @@
+version: "1.0.0"
+variants:
+  - id: DLV001
+    name: Main route
+    language: en-US
+    confidentiality: internal
+    duration_minutes: 4
+    path_ref: PTH002
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC004] }
+  - id: DLV002
+    name: Lighthouse Fork - The Cliff Detour
+    language: en-US
+    confidentiality: public
+    path_ref: PTH002
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC004] }
+  - id: DLV003
+    name: Rozdroże przy latarni - Droga przez klif
+    language: pl-PL
+    confidentiality: public
+    path_ref: PTH002
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC004] }
+  - id: DLV004
+    name: Lighthouse Fork - The Direct Pier
+    language: en-US
+    confidentiality: public
+    path_ref: PTH001
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC005] }
+  - id: DLV005
+    name: Rozdroże przy latarni - Prosto pomostem
+    language: pl-PL
+    confidentiality: public
+    path_ref: PTH001
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC005] }

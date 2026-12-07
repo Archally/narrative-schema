@@ -9,6 +9,6 @@ The [schema directory](../schema/v1.7/) contains the JSON Schema 2020-12 definit
 - [Word slides and deck traces in each script's language](2026-11-28-narrative-1-7-1-migration.md), new in Narrative 1.7.1.
 - [Title goals in each script's language](2026-11-29-narrative-1-7-2-migration.md), new in Narrative 1.7.2.
 - [Give characters dramatic profiles and typed relations](2026-11-30-narrative-1-7-3-migration.md), new in Narrative 1.7.3.
-- [Write screenplays, interactive choices, post series and infographics](2026-12-07-narrative-1-7-7-migration.md), new in Narrative 1.7.7.
+- [Upgrade from Narrative 1.7.3 to 1.7.8 and use screenplays, posts, infographics and choice pictures](2026-12-07-narrative-1-7-8-migration.md).
 
 See the [tool commands](../tools/README.md) to check a model locally.

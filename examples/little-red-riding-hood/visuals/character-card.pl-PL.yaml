@@ -1,0 +1,17 @@
+kind: card
+locale: pl-PL
+title: Postać CHR004
+description: Przy każdym pojawieniu się wilka zapisano, czy go widać lub słychać.
+card:
+  file: ../knowledge/storyworld.yaml
+  record: CHR004
+  heading: Postać
+  fields:
+    - key: name
+      label: Nazwa
+      values:
+        Wolf: Wilk
+    - key: appearances
+      label: Jak pojawia się w dwóch scenach
+      text: Słychać go w scenie „Chrapanie dociera na ścieżkę”, a widać w scenie „Dziewczynka i babcia się wydostają”.
+source: Zapis w modelu baśni

@@ -1,0 +1,72 @@
+kind: line
+locale: pl-PL
+aspect: "21:9"
+title: "Eksport Polski sięgnął połowy PKB"
+subtitle: "Eksport towarów i usług, % PKB • 2004, 2015, 2025"
+description: "Eksport towarów i usług Polski wzrósł z 34,1% PKB w 2004 r. do 47,2% w 2015 r. i 50,0% w 2025 r., blisko wyniku UE-27 (49,6%), który obejmuje handel między krajami UE. Słowacja (83,2%), Węgry (72,8%) i Czechy (66,8%) eksportują więcej w stosunku do swoich gospodarek, Niemcy (40,1%) i Rumunia (35,2%) mniej. Wartości za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne."
+source: "Eurostat, 2026 • dane za 2025 r. wstępne dla Niemiec, Węgier i Rumunii"
+series:
+  - id: PL
+    label: "Polska"
+    highlight: true
+    points:
+      - year: 2004
+        value: 34.1
+      - year: 2015
+        value: 47.2
+      - year: 2025
+        value: 50
+  - id: CZ
+    label: "Czechy"
+    points:
+      - year: 2004
+        value: 56.9
+      - year: 2015
+        value: 80
+      - year: 2025
+        value: 66.8
+  - id: SK
+    label: "Słowacja"
+    points:
+      - year: 2004
+        value: 69.3
+      - year: 2015
+        value: 90.7
+      - year: 2025
+        value: 83.2
+  - id: HU
+    label: "Węgry"
+    points:
+      - year: 2004
+        value: 59.6
+      - year: 2015
+        value: 87.4
+      - year: 2025
+        value: 72.8
+  - id: RO
+    label: "Rumunia"
+    points:
+      - year: 2004
+        value: 25.7
+      - year: 2015
+        value: 41.3
+      - year: 2025
+        value: 35.2
+  - id: DE
+    label: "Niemcy"
+    points:
+      - year: 2004
+        value: 33.9
+      - year: 2015
+        value: 42.5
+      - year: 2025
+        value: 40.1
+  - id: EU
+    label: "UE-27"
+    points:
+      - year: 2004
+        value: 35.7
+      - year: 2015
+        value: 46.2
+      - year: 2025
+        value: 49.6

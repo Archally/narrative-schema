@@ -1,0 +1,226 @@
+version: 1.0.0
+claims:
+  - id: CLM001
+    title: Poland moved closer to average EU output per person
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E001
+      - E002
+      - E003
+      - E004
+      - E005
+      - E006
+      - E007
+    key_terms:
+      - C001
+    scene_refs:
+      - SC003
+      - SC014
+      - SC015
+      - SC017
+      - SC019
+  - id: CLM002
+    title: Poland was below Italy, France and the EU average in 2025
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E006
+      - E008
+      - E009
+      - E010
+      - E011
+      - E007
+    key_terms:
+      - C001
+    scene_refs:
+      - SC004
+  - id: CLM003
+    title: EU parity by 2035 would take faster catch-up than Poland's recent pace
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E012
+      - E013
+      - E014
+      - E015
+    key_terms:
+      - C001
+    scene_refs:
+      - SC005
+  - id: CLM004
+    title: Market reforms and integration helped Poland catch up
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E016
+      - E017
+      - E018
+      - E019
+      - E020
+      - E052
+    scene_refs:
+      - SC002
+  - id: CLM005
+    title: More firms based in Poland have units abroad
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E021
+      - E022
+      - E023
+      - E024
+      - E025
+    key_terms:
+      - C002
+    summary: The survey measures presence abroad. LPP illustrates European reach separately.
+    scene_refs:
+      - SC006
+  - id: CLM006
+    title: Poland's stock of direct investment abroad remains small relative to its economy
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E026
+      - E027
+      - E028
+      - E029
+      - E030
+      - E031
+    key_terms:
+      - C002
+    scene_refs:
+      - SC007
+  - id: CLM007
+    title: Poland matters in nearby markets, and Czech goods exports still lean toward Germany
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E032
+      - E033
+      - E034
+      - E035
+    key_terms:
+      - C003
+    scene_refs:
+      - SC008
+  - id: CLM008
+    title: Polish accommodation recorded more arrivals from Czechia in 2025
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E036
+      - E037
+    scene_refs:
+      - SC009
+  - id: CLM009
+    title: Czech respondents often called Poland an ally, and Poland works with Lithuania on shared infrastructure
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E038
+      - E039
+      - E040
+      - E041
+      - E042
+    scene_refs:
+      - SC010
+  - id: CLM010
+    title: Faster catch-up depends on people and skills, business investment, and energy and funding
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E043
+      - E044
+      - E045
+      - E046
+      - E047
+    scene_refs:
+      - SC011
+      - SC012
+  - id: CLM011
+    title: Poland will enter Europe’s economic core within a decade if it sustains faster catch-up and deepens
+      its economic ties
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E015
+      - E021
+      - E023
+      - E025
+      - E028
+      - E032
+      - E033
+      - E034
+      - E035
+    key_terms:
+      - C003
+    summary: A conditional thesis. EU-average output per person is a measurable threshold. Firms with European
+      reach and stronger trading ties are qualitative tests of the economic role. Culture and security are supporting
+      context.
+    scene_refs:
+      - SC001
+      - SC012
+  - id: CLM012
+    title: Of the four Central European countries that joined the EU in 2004, Poland gained the most ground on the EU average since 1995
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E048
+      - E001
+      - E006
+      - E007
+    key_terms:
+      - C001
+    summary: Poland gained 37 points, Slovakia 26, Hungary 24 and Czechia 14. The Baltic states, which also joined in 2004, are not compared here. Romania, which joined in 2007, gained 48
+      from a lower start. Czechia still stands above Poland.
+    scene_refs:
+      - SC003
+  - id: CLM013
+    title: Earlier entrants show that catching up to the EU average can stall or reverse
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E049
+    key_terms:
+      - C001
+    summary: Aligned by years since entry, Poland at 21 years stands where Greece stood. Greece, Portugal and Spain later
+      lost ground. The chart describes positions, not the causes of the reversal or the effect of accession.
+    scene_refs:
+      - SC021
+  - id: CLM014
+    title: Poland's exports rose to half of its GDP, about the EU level
+    strength: strong
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E050
+    key_terms:
+      - C003
+    summary: Export intensity, not scale. Gross exports include imported inputs, and the EU figure includes trade between
+      EU countries.
+    scene_refs:
+      - SC022
+  - id: CLM015
+    title: Czech sympathy for Poland rose from 18% in 1991 to 61% in 2023
+    strength: moderate
+    supports_goals:
+      - G001
+    evidence_refs:
+      - E051
+    summary: Survey estimates. Until 2010 the question named both the country and its people.
+    scene_refs:
+      - SC010

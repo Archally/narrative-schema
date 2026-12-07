@@ -1,0 +1,15 @@
+kind: card
+locale: pl-PL
+title: Twierdzenie CLM002
+description: Twierdzenie o ratunku wskazuje wydania, które je potwierdzają.
+card:
+  file: ../knowledge/claims.yaml
+  record: CLM002
+  heading: Twierdzenie
+  fields:
+    - key: title
+      label: Co umożliwia ratunek
+      text: Wilk połknął obie bohaterki żywcem.
+    - key: evidence_refs
+      label: Źródła
+source: Zapis w modelu baśni

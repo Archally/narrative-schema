@@ -1,0 +1,15 @@
+kind: card
+locale: en-US
+title: Claim CLM002
+description: The rescue has a claim and links to the editions that support it.
+card:
+  file: ../knowledge/claims.yaml
+  record: CLM002
+  heading: Claim
+  fields:
+    - key: title
+      label: Why the rescue works
+      text: The wolf swallowed both victims alive.
+    - key: evidence_refs
+      label: Sources
+source: From the story model

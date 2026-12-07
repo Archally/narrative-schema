@@ -1,0 +1,450 @@
+version: 1.0.0
+narrative_id: N001
+generation:
+  status: draft
+voice:
+  language: pl-PL
+  tone: mixed
+script:
+  title: Czerwony Kapturek
+  scenes:
+    - scene_id: SC017
+      spoken_text: Dawno temu żyła dziewczynka, której babcia podarowała czerwone nakrycie głowy. Tak je
+        polubiła, że wszyscy nazywali ją Czerwonym Kapturkiem. Pewnego dnia babcia zachorowała i mama
+        posłała dziewczynkę w odwiedziny. W obu wersjach droga prowadzi przez las.
+    - scene_id: SC018
+      spoken_text: Najpierw posłuchajmy wersji Perraulta. Mama daje dziewczynce dla babci krem i masło. W
+        lesie wilk pyta ją, dokąd idzie. Dziewczynka opowiada mu o domu za młynem, w następnej wiosce. W
+        pobliżu pracują drwale, więc wilk czeka na lepszą okazję.
+    - scene_id: SC019
+      spoken_text: Wilk proponuje, by poszli różnymi drogami i sprawdzili, kto dotrze pierwszy. Dziewczynka
+        wybiera dłuższą drogę. Zbiera orzechy, goni motyle i zatrzymuje się przy kwiatach. Wilk idzie na
+        skróty i pierwszy dociera do drzwi babci.
+    - scene_id: SC020
+      spoken_text: Wilk puka i naśladuje głos dziewczynki. Babcia z łóżka podpowiada mu, jak otworzyć zasuwkę.
+        Wilk wchodzi, zjada ją i kładzie się w jej łóżku. Teraz czeka na kolejne pukanie.
+    - scene_id: SC021
+      spoken_text: Kiedy dziewczynka staje przed drzwiami, słyszy dziwny głos. Myśli, że babcia pewnie się
+        przeziębiła. Wchodzi i kładzie się obok wilka. Babciu, dlaczego masz takie wielkie uszy? A te
+        zęby? Wilk ją zjada. Po zakończeniu baśni Perrault ostrzega, że najgroźniejszy wilk może wydawać
+        się ujmujący.
+    - scene_id: SC022
+      spoken_text: Wróćmy do początku, tym razem w wersji braci Grimm. Mama daje dziewczynce ciasto i wino i
+        prosi, żeby trzymała się ścieżki. Dziewczynka obiecuje. W lesie spotyka wilka i mówi mu, gdzie
+        mieszka babcia.
+    - scene_id: SC023
+      spoken_text: Popatrz na kwiaty, podpowiada wilk. Czy babcia by się z nich nie ucieszyła? Dziewczynka
+        schodzi ze ścieżki. Każdy kolejny kwiat prowadzi ją trochę głębiej w las. Kiedy zbiera bukiet,
+        wilk idzie prosto do domu babci.
+    - scene_id: SC024
+      spoken_text: Wilk udaje dziewczynkę, podnosi zasuwkę, połyka babcię i zakłada jej ubranie. Gdy
+        dziewczynka dociera na miejsce, drzwi są otwarte. Odsuwa zasłonę łóżka i widzi babcię o dziwnym
+        wyglądzie. A jaki masz wielki pysk! Wilk rzuca się na dziewczynkę i ją też połyka.
+    - scene_id: SC025
+      spoken_text: Myśliwy przechodzi obok domu i słyszy tak głośne chrapanie, że wchodzi sprawdzić, co się
+        dzieje z babcią. Rozpoznaje wilka i podejrzewa, że babcia może jeszcze żyć. Rozcina wilka
+        nożycami. Najpierw wydostaje się Czerwony Kapturek, a potem babcia. Obie żyją.
+    - scene_id: SC026
+      spoken_text: Dziewczynka przynosi kamienie. Gdy wilk próbuje uciec, ciężar go powala. Babcia zjada
+        trochę ciasta, pije wino i odzyskuje siły. Dziewczynka przypomina sobie obietnicę i postanawia
+        trzymać się ścieżki, kiedy mama ją o to prosi. Tu kończy się pierwszy epizod u braci Grimm.
+    - scene_id: SC027
+      spoken_text: W modelu obie wersje mają wspólny początek i spotkanie w lesie. Każda ma własną listę scen
+        w ustalonej kolejności. Lista Perraulta kończy się ostrzeżeniem, a lista Grimmów postanowieniem
+        dziewczynki. W tym wystąpieniu sięgamy po sceny z obu list i opowiadamy je po kolei.
+    - scene_id: SC028
+      spoken_text: Spójrzmy na scenę ratunku. Domyka ona to, co już widzieliśmy. Wilk połknął babcię, potem
+        dziewczynkę. Myśliwy usłyszał chrapanie. Scena wskazuje każdy z tych momentów. Ich kolejność
+        wyjaśnia, skąd się wziął myśliwy i kogo może uratować.
+    - scene_id: SC029
+      spoken_text: Scena pokazuje ratunek. Twierdzenie mówi, co go umożliwia w tej wersji. Wilk połyka obie
+        bohaterki żywcem. Scena odsyła do tego wyjaśnienia, a ono do wydań, które je potwierdzają.
+        Wystąpienie może sięgnąć po to samo twierdzenie.
+    - scene_id: SC030
+      spoken_text: Myśliwy najpierw słyszy chrapanie wilka. Model zapisuje, w jaki sposób postać pojawia się w
+        każdej scenie. W scenie ratunku wilka już widać. Osoba przygotowująca adaptację wie dzięki temu,
+        co odbiorcy powinni usłyszeć i zobaczyć.
+    - scene_id: SC031
+      spoken_text: Źródło wskazuje baśń numer 26 z pierwszego wydania z 1812 roku. Zakres stron obejmuje tekst
+        do końca pierwszego epizodu. Twierdzenie wskazuje osobno przekład angielski. Redaktor może
+        sięgnąć do oryginału i znaleźć scenę w tej samej wersji baśni.
+    - scene_id: SC032
+      spoken_text: Poświęć chwilę na prześledzenie sceny ratunku. Znajdź ją w wystąpieniu. Z którego momentu
+        baśni korzysta? Co wyjaśnia, dlaczego ratunek jest możliwy? Do którego wydania zajrzysz, żeby to
+        sprawdzić? Na następnym slajdzie zobaczysz rozwiązanie.
+    - scene_id: SC033
+      spoken_text: Oto rozwiązanie. Slajd z ratunkiem należy do sceny tego wystąpienia. Scena odsyła do sceny
+        ratunku w baśni i korzysta z jej twierdzenia. Twierdzenie prowadzi do pierwszego wydania
+        Grimmów. Ten sam model pozwala opowiedzieć, co się stało, i wskazuje redaktorowi, gdzie to
+        sprawdzić.
+    - scene_id: SC034
+      spoken_text: Polska i angielska wersja mają tę samą kolejność scen i te same źródła. Każda ma tekst
+        slajdów i tekst do wygłoszenia w swoim języku. Spróbuj tego z inną baśnią. Wybierz punkt zwrotny
+        i zapisz, co się dzieje, kto bierze w tym udział i gdzie można to sprawdzić. Z tych decyzji
+        zbuduj slajd.
+  on_slide:
+    - slide_ref: SL001
+      quote:
+        text: "mały czerwony kapturek"
+        evidence_ref: E001
+        translation_credit: tłum. własne
+      title: Czerwony Kapturek
+      bullets:
+        - Babcia daje dziewczynce czerwone nakrycie, które ta nosi wszędzie
+        - Gdy babcia choruje, mama posyła dziewczynkę w odwiedziny
+        - W obu wersjach droga do babci prowadzi przez las
+    - slide_ref: SL002
+      quote:
+        text: "za tamtym młynem"
+        evidence_ref: E001
+        translation_credit: tłum. własne
+      title: U Perraulta droga wiedzie za młyn
+      bullets:
+        - Mama pakuje krem i masło dla babci
+        - Dziewczynka mówi wilkowi o domu za młynem
+        - W pobliżu pracują drwale, więc wilk zwleka
+    - slide_ref: SL003
+      quote:
+        text: "wybierając najkrótszą drogę"
+        evidence_ref: E001
+        translation_credit: tłum. własne
+      title: Wilk wybiera krótszą drogę
+      bullets:
+        - Wilk proponuje wyścig dwiema różnymi drogami
+        - Dziewczynka zbiera orzechy i kwiaty oraz goni motyle
+        - On wybiera krótszą drogę i dociera pierwszy
+    - slide_ref: SL004
+      quote:
+        text: "Pociągnij za sznurek, a zasuwka się podniesie."
+        evidence_ref: E001
+        translation_credit: tłum. własne
+      title: Znajomy głos otwiera drzwi
+      bullets:
+        - Wilk puka i naśladuje głos dziewczynki
+        - Babcia mówi z łóżka, jak otworzyć zasuwkę
+        - Wilk ją zjada i kładzie się w jej łóżku
+    - slide_ref: SL005
+      quote:
+        text: "Te słodkomówne wilki są najgroźniejsze ze wszystkich."
+        evidence_ref: E002
+        translation_credit: tłum. własne
+      title: Perrault kończy ostrzeżeniem
+      bullets:
+        - Dziewczynka bierze głos wilka za oznakę przeziębienia
+        - Pyta o uszy i zęby, a wilk ją zjada
+        - Perrault ostrzega, że najgroźniejszy wilk potrafi być ujmujący
+    - slide_ref: SL006
+      quote:
+        text: "Idź ostrożnie i nie zbaczaj ze ścieżki."
+        evidence_ref: E003
+        translation_credit: tłum. własne
+      title: U Grimmów wracamy do lasu
+      bullets:
+        - Mama posyła babci ciasto i wino
+        - Dziewczynka obiecuje trzymać się ścieżki
+        - W lesie zdradza wilkowi, gdzie mieszka babcia
+    - slide_ref: SL007
+      quote:
+        text: "Biegła coraz głębiej w las."
+        evidence_ref: E003
+        translation_credit: tłum. własne
+      title: Kwiaty odciągają ją od ścieżki
+      bullets:
+        - Wilk podsuwa pomysł na bukiet dla babci
+        - Każdy kolejny kwiat oddala dziewczynkę od ścieżki
+        - Wilk idzie prosto do domu babci
+    - slide_ref: SL008
+      quote:
+        text: "Podeszła do łóżka i odsunęła zasłony."
+        evidence_ref: E003
+        translation_credit: tłum. własne
+      title: Ktoś jest za zasłoną łóżka
+      bullets:
+        - Wilk połyka babcię i wkłada jej ubranie
+        - Dziewczynka zastaje otwarte drzwi i odsuwa zasłonę łóżka
+        - Pyta o wielką paszczę, a wilk połyka również ją
+    - slide_ref: SL009
+      quote:
+        text: "Może jeszcze da się ją uratować, pomyślał myśliwy."
+        evidence_ref: E003
+        translation_credit: tłum. własne
+      title: Myśliwy słyszy wilka
+      bullets:
+        - Głośne chrapanie sprowadza myśliwego do domu
+        - Podejrzewa, że babcia żyje, i rozcina wilka nożycami
+        - Pierwsza wychodzi dziewczynka, za nią babcia
+    - slide_ref: SL010
+      quote:
+        text: "Już nigdy sama nie zejdziesz ze ścieżki w las."
+        evidence_ref: E003
+        translation_credit: tłum. własne
+      title: Dziewczynka pamięta o ścieżce
+      bullets:
+        - Dziewczynka przynosi kamienie, a ich ciężar powala wilka
+        - Ciasto i wino dodają babci sił
+        - Dziewczynka postanawia trzymać się ścieżki, gdy mama ją o to prosi
+    - slide_ref: SL011
+      title: Dwie wersje mają wspólny początek
+      bullets:
+        - Podarunek i spotkanie w lesie są w obu wersjach
+        - Każde zakończenie ma własny ciąg scen
+    - slide_ref: SL012
+      title: Ratunek wynika z trzech wcześniejszych scen
+    - slide_ref: SL013
+      title: Twierdzenie wyjaśnia, dlaczego ratunek jest możliwy
+    - slide_ref: SL014
+      title: Postać można usłyszeć, zanim się ją zobaczy
+    - slide_ref: SL015
+      title: Źródło wskazuje konkretne zakończenie u Grimmów
+    - slide_ref: SL016
+      title: Prześledź ratunek aż do źródła
+      bullets:
+        - Zacznij od slajdu, na którym zjawia się myśliwy
+        - Odszukaj scenę, twierdzenie i wydanie baśni
+    - slide_ref: SL017
+      title: Od slajdu z ratunkiem do wydania Grimmów
+      bullets:
+        - SL009
+    - slide_ref: SL018
+      title: Jeden model, dwa języki
+      bullets:
+        - Zachowaj te same sceny i źródła
+        - Przygotuj slajdy i tekst wystąpienia w każdym języku
+  record_titles:
+    - target_ref: CHR001
+      title: Czerwony Kapturek
+    - target_ref: E002
+      title: Perrault, wydanie francuskie (1697)
+    - target_ref: E001
+      title: Perrault, wydanie Welsha (1901)
+    - target_ref: G006
+      title: Dwie wersje Czerwonego Kapturka
+    - target_ref: G007
+      title: Jak powstał model baśni
+    - target_ref: SC010
+      title: Ubranie babci
+    - target_ref: SC011
+      title: Za zasłoną łóżka
+    - target_ref: SC012
+      title: Chrapanie dociera na ścieżkę
+    - target_ref: SC013
+      title: Dziewczynka i babcia się wydostają
+    - target_ref: CLM002
+      title: Wilk połyka obie bohaterki żywcem
+    - target_ref: E003
+      title: Grimm, pierwsze wydanie (1812), baśń 26
+    - target_ref: E004
+      title: Angielski przekład Lucy Crane
+    - target_ref: SC025
+      title: Myśliwy słyszy wilka
+    - target_ref: SC028
+      title: Ratunek wynika z trzech wcześniejszych scen
+    - target_ref: SC029
+      title: Twierdzenie wyjaśnia, dlaczego ratunek jest możliwy
+    - target_ref: SC030
+      title: Postać można usłyszeć, zanim się ją zobaczy
+    - target_ref: SC031
+      title: Źródło wskazuje konkretne zakończenie u Grimmów
+    - target_ref: CHR002
+      title: Babcia
+    - target_ref: CHR003
+      title: Mama
+    - target_ref: CHR004
+      title: Wilk
+    - target_ref: CHR005
+      title: Myśliwy
+    - target_ref: CHR006
+      title: Drwale
+    - target_ref: CHR007
+      title: Narrator
+    - target_ref: LOC001
+      title: Kuchnia w domu dziewczynki
+    - target_ref: LOC002
+      title: Leśna ścieżka
+    - target_ref: LOC003
+      title: Dom babci za młynem
+    - target_ref: LOC004
+      title: Dom babci pod dębami
+  screenplay:
+    # SC001
+    - block_ref: SB001
+      text: "Dziewczynka w czerwonym kapturku wychyla się ku światłu w kuchennym oknie. Ściąga troczki, aż kapturek układa się jak trzeba."
+    - block_ref: SB002
+      text: "Kapturek dostała od babci. Nosi go tak często, że cała wieś mówi na nią Czerwony Kapturek."
+    # SC002
+    - block_ref: SB003
+      text: "Mama zawija placek z kremem w ściereczkę i wkłada go do koszyka. Obok stawia garnuszek masła."
+    - block_ref: SB004
+      text: "Słyszałam, że babcia choruje. Zanieś jej to i zobacz, jak się czuje."
+    - block_ref: SB005
+      text: "Dziewczynka wsuwa rękę pod ucho koszyka i barkiem otwiera drzwi."
+    # SC003
+    - block_ref: SB006
+      text: "Mama wkłada do koszyka kawałek ciasta i butelkę wina. Między butelkę a ściankę wsuwa złożoną ścierkę."
+    - block_ref: SB007
+      text: "Babcia jest osłabiona. To ją trochę pokrzepi."
+    - block_ref: SB008
+      text: "Dziewczynka podnosi koszyk. Butelka stuka o wiklinę."
+    - block_ref: SB009
+      text: "Idź ostrożnie i trzymaj się ścieżki. Jak upadniesz i stłuczesz butelkę, babcia nie będzie miała czego wypić."
+    - block_ref: SB010
+      text: "Będę szła ścieżką, mamo. Obiecuję."
+    # SC004
+    - block_ref: SB011
+      text: "Wilk wyłania się zza pnia. Dziewczynka staje i obiema rękami ściska ucho koszyka."
+    - block_ref: SB012
+      text: "Dzień dobry. Dokąd to z takim wielkim koszykiem?"
+    - block_ref: SB013
+      text: "Do babci. Jest chora. Mama dała jej coś do jedzenia."
+    - block_ref: SB014
+      text: "Wilk wciąga nosem powietrze i opuszcza pysk, aż ich oczy znajdą się na jednej wysokości."
+    - block_ref: SB015
+      text: "Daleko stąd mieszka?"
+    # SC005
+    - block_ref: SB016
+      text: "Dziewczynka wskazuje prześwit między drzewami. Za nim obraca się koło młyńskie. Gdzieś blisko uderza siekiera. Wilk strzyże uszami."
+    - block_ref: SB017
+      text: "Za młynem. Pierwszy dom w następnej wsi."
+    - block_ref: SB018
+      text: "Na zakręcie dwaj drwale układają polana. Wilk cofa się o krok."
+    - block_ref: SB019
+      text: "Ja też ją odwiedzę. Ty idź tamtędy, ja pójdę tędy. Zobaczymy, kto będzie pierwszy."
+    - block_ref: SB020
+      text: "Wilk daje susa w wąską dróżkę. Na szerszej drodze dziewczynka schyla się po orzech, ale zaraz rusza za białym motylem. Przystaje jeszcze, żeby zerwać kwiaty."
+    # SC006
+    - block_ref: SB022
+      text: "Babcia leży pod pierzyną. Trzy uderzenia wstrząsają drzwiami."
+    - block_ref: SB023
+      text: "Kto tam?"
+    - block_ref: SB024
+      text: "To ja, babciu. Przyniosłam ci placek i masło."
+    - block_ref: SB025
+      text: "Babcia próbuje się podnieść. Ręka się pod nią ugina."
+    - block_ref: SB026
+      text: "Pociągnij za sznurek. Zasuwka sama się podniesie."
+    - block_ref: SB027
+      text: "Zasuwka idzie w górę. Wilk wpada do izby i pożera babcię. Zamyka drzwi i wsuwa się pod pierzynę."
+    # SC007
+    - block_ref: SB028
+      text: "Dziewczynka przychodzi z kwiatami wetkniętymi za ucho koszyka. Puka."
+    - block_ref: SB029
+      text: "Kto tam?"
+    - block_ref: SB030
+      text: "Na dźwięk chrapliwego głosu dziewczynka się cofa. Przyciska koszyk do piersi."
+    - block_ref: SB031
+      text: "Gardło cię boli, babciu? To ja. Mama przysyła ci placek i masło."
+    - block_ref: SB032
+      text: "Pociągnij za sznurek, kochanie."
+    - block_ref: SB033
+      text: "łagodniejszym głosem"
+    - block_ref: SB034
+      text: "Wejdź. Tu jest cieplej."
+    - block_ref: SB035
+      text: "Ciągnie za sznurek. Drzwi się otwierają i dziewczynka wchodzi do izby."
+    # SC008
+    - block_ref: SB036
+      text: "Dogasający ogień oświetla skraj pierzyny. Dziewczynka stawia koszyk na stole."
+    - block_ref: SB037
+      text: "Zostaw koszyk. Chodź się przy mnie położyć."
+    - block_ref: SB038
+      text: "Zsuwa buciki i wspina się na łóżko. Na pierzynie spoczywa długie, włochate ramię."
+    - block_ref: SB039
+      text: "Babciu, jakie ty masz długie ręce."
+    - block_ref: SB040
+      text: "Mogę cię mocniej przytulić."
+    - block_ref: SB041
+      text: "Pierzyna się zsuwa. Spod niej sterczy spiczaste ucho."
+    - block_ref: SB042
+      text: "A uszy? Dlaczego masz takie wielkie uszy?"
+    - block_ref: SB043
+      text: "Żeby nie umknęło mi ani jedno twoje słowo."
+    - block_ref: SB044
+      text: "Babciu. Te zęby."
+    - block_ref: SB045
+      text: "Żeby cię zjeść, kochanie."
+    - block_ref: SB046
+      text: "Wilk wciąga dziewczynkę pod pierzynę i ją pożera. Z koszyka wypada kwiat."
+    # SC009
+    - block_ref: SB048
+      text: "Pod trzema dębami. Tuż przy domu rosną leszczyny."
+    - block_ref: SB049
+      text: "Wilk trąca łapą kwiaty. W głębi lasu odzywa się drozd."
+    - block_ref: SB050
+      text: "Słyszysz? Przystań na chwilę. Spójrz na te kwiaty. Babcia chyba ucieszyłaby się z bukietu?"
+    - block_ref: SB051
+      text: "Dziewczynka robi krok wśród kwiatów. Zrywa jeden i zaraz dostrzega dalej drugi, jeszcze piękniejszy."
+    - block_ref: SB052
+      text: "Brnie w paprocie. Za jej plecami wilk rusza ścieżką prosto ku dębom."
+    # SC010
+    - block_ref: SB053
+      text: "Pukanie budzi babcię."
+    - block_ref: SB054
+      text: "Kto tam?"
+    - block_ref: SB055
+      text: "To ja, Czerwony Kapturek. Mam dla ciebie ciasto i wino."
+    - block_ref: SB056
+      text: "Podnieś zasuwkę, dziecko. Nie mam siły wstać."
+    - block_ref: SB057
+      text: "Wilk podnosi zasuwkę, podbiega do łóżka i połyka babcię w całości."
+    - block_ref: SB058
+      text: "Wkłada jej koszulę nocną i czepek, wsuwa się pod kołdrę i zaciąga zasłony."
+    # SC011
+    - block_ref: SB059
+      text: "Dziewczynka staje w otwartych drzwiach z koszykiem na ramieniu i kwiatami w ręku."
+    - block_ref: SB060
+      text: "Dzień dobry, babciu."
+    - block_ref: SB061
+      text: "Cisza. Dziewczynka odkłada kwiaty i koszyk na stół i rozsuwa zasłony łóżka. Spod czepka wystaje kępka sierści."
+    - block_ref: SB062
+      text: "Babciu, jak ci uszy odstają."
+    - block_ref: SB063
+      text: "Takimi uszami słyszę, jak spada szpilka."
+    - block_ref: SB064
+      text: "I jakie masz ogromne oczy."
+    - block_ref: SB065
+      text: "Widzę każdy płatek na twoich kwiatach."
+    - block_ref: SB066
+      text: "Dziewczynka cofa się o krok. Na pysk wilka pada światło."
+    - block_ref: SB067
+      text: "Dlaczego masz taki wielki pysk?"
+    - block_ref: SB068
+      text: "Żeby cię połknąć w całości."
+    - block_ref: SB069
+      text: "Wyskakuje z łóżka i połyka dziewczynkę. Potem zapada się w materac i zamyka oczy."
+    # SC012
+    - block_ref: SB070
+      text: "Od głębokiego chrapnięcia klekoczą okiennice. Myśliwy przystaje na ścieżce i nasłuchuje. Drugie chrapnięcie jest jeszcze głośniejsze."
+    - block_ref: SB071
+      text: "To chyba nie babcia."
+    - block_ref: SB072
+      text: "Zdejmuje strzelbę z ramienia i wchodzi do środka."
+    # SC013
+    - block_ref: SB073
+      text: "Myśliwy odsuwa zasłony lufą. W łóżku chrapie wilk w babcinym czepku. Na podłodze stoją jej pantofle."
+    - block_ref: SB074
+      text: "Unosi strzelbę, ale zaraz ją opuszcza. Pod koszulą nocną porusza się brzuch wilka. Myśliwy wyjmuje nożyce z koszyka do szycia."
+    - block_ref: SB075
+      text: "Rozcina brzuch. W szczelinie błyska czerwień. Dziewczynka wydostaje się na zewnątrz i mruży oczy w świetle."
+    - block_ref: SB076
+      text: "Babcia też tam jest!"
+    - block_ref: SB077
+      text: "Myśliwy sięga do środka. Dziewczynka chwyta babcię za drugą rękę. Razem ją wyciągają. Babcia kaszle i nabiera tchu."
+    # SC014
+    - block_ref: SB078
+      text: "Dziewczynka wbiega z kamieniami w fartuszku. Wkładają kamienie do brzucha wilka i zaszywają rozcięcie."
+    - block_ref: SB079
+      text: "Wilk otwiera oczy. Dźwiga się i rzuca ku drzwiom. Łapy się pod nim uginają. Pada na podłogę i zamiera."
+    # SC015
+    - block_ref: SB080
+      text: "Dziewczynka patrzy przez okno, jak myśliwy odchodzi z wilczą skórą. Przy stole babcia popija wino i przełamuje ciasto na pół."
+    - block_ref: SB081
+      text: "Siądź przy mnie, dziecko. Dla obu starczy."
+    - block_ref: SB082
+      text: "Dziewczynka siada. Rozwiązuje troczki kapturka i składa go na kolanach."
+    - block_ref: SB083
+      text: "Kiedy mama znów każe mi trzymać się ścieżki, ani razu z niej nie zejdę."
+    # SC016
+    - block_ref: SB084
+      text: "Na rozstajach nie ma nikogo. Wiatr przygina kwiaty na skraju ścieżki."
+    - block_ref: SB085
+      text: "Niektóre wilki w lesie wcale nie szczerzą kłów. Mówią łagodnie, czekają, aż je zaprosisz, i odprowadzają cię pod same drzwi. Takich wilków strzeż się najbardziej."

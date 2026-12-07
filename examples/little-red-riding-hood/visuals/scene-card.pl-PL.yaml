@@ -1,0 +1,18 @@
+kind: card
+locale: pl-PL
+title: Scena SC013
+description: Scena ratunku odsyła do ataków wilka i do chrapania.
+card:
+  file: ../orchestration/scenes.yaml
+  record: SC013
+  heading: Scena
+  fields:
+    - key: role
+      label: Rola w opowieści
+      values:
+        payoff: Domyka wątek zagrożenia
+    - key: pays_off
+      label: Wcześniejsze sceny
+    - key: covers.claims
+      label: Twierdzenie, które pokazuje
+source: Zapis w modelu baśni

@@ -1,0 +1,13 @@
+kind: bar
+locale: pl-PL
+aspect: "21:9"
+title: "Polskie noclegi: więcej gości z Czech"
+subtitle: Przyjazdy mieszkańców Czech do obiektów noclegowych
+description: Badane obiekty odnotowały około 410 tys. przyjazdów mieszkańców Czech w 2024 r.
+  i około 482 tys. w 2025 r. Zestawienie obejmuje ponowne wizyty i podróże służbowe.
+source: "GUS (Główny Urząd Statystyczny), dane za 2024 i 2025 r."
+bars:
+  - label: '2024'
+    value: 410000
+  - label: '2025'
+    value: 482000

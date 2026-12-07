@@ -1,0 +1,66 @@
+version: 1.0.0
+variants:
+  - id: DLV001
+    name: Poland and the core of Europe’s economy
+    language: en-US
+    confidentiality: public
+    duration_minutes: 22
+    scene_selection:
+      scene_ids:
+        - SC001
+        - SC002
+        - SC003
+        - SC021
+        - SC004
+        - SC005
+        - SC006
+        - SC007
+        - SC022
+        - SC008
+        - SC009
+        - SC010
+        - SC011
+        - SC012
+        - SC023
+        - SC013
+        - SC014
+        - SC015
+        - SC016
+        - SC017
+        - SC018
+        - SC019
+        - SC020
+    status: planned
+    notes: Part 1 has fourteen slides. Part 2 has ten, including ninety seconds for a paper exercise.
+  - id: DLV002
+    name: Polska w centrum gospodarki Europy?
+    language: pl-PL
+    confidentiality: public
+    duration_minutes: 22
+    scene_selection:
+      scene_ids:
+        - SC001
+        - SC002
+        - SC003
+        - SC021
+        - SC004
+        - SC005
+        - SC006
+        - SC007
+        - SC022
+        - SC008
+        - SC009
+        - SC010
+        - SC011
+        - SC012
+        - SC023
+        - SC013
+        - SC014
+        - SC015
+        - SC016
+        - SC017
+        - SC018
+        - SC019
+        - SC020
+    status: planned
+    notes: Część pierwsza ma 14 slajdów. Druga ma 10, w tym ćwiczenie z mapą opowieści na 90 sekund.

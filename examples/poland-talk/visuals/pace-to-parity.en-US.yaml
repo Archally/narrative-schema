@@ -1,0 +1,17 @@
+kind: bar
+locale: en-US
+aspect: "21:9"
+title: "The EU average by 2035 needs a faster pace"
+subtitle: "How much faster Poland grows than the economy it is compared with, % a year"
+description: Poland gained 1.47% a year on the EU average in 2015–2025. To reach the same level by 2035, Poland
+  would need to gain 1.71% a year on Italy, 1.92% on France and 2.13% on the EU average. These are required rates.
+source: "Calculated from Eurostat data, 2026"
+bars:
+  - label: "Poland so far (2015–2025)"
+    value: 1.47
+  - label: "Needed for Italy"
+    value: 1.71
+  - label: "Needed for France"
+    value: 1.92
+  - label: "Needed for the EU average"
+    value: 2.13

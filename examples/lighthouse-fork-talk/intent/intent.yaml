@@ -1,0 +1,19 @@
+version: 1.0.0
+topic_statement: Follow Lighthouse Fork and explain how the cliff detour changes what Mara can do at the lighthouse.
+audience:
+  level: beginner
+  roles:
+    - curious reader
+goals:
+  - id: G001
+    statement: Follow Mara through the storm
+    priority: must
+  - id: G002
+    statement: See how the choices work
+    priority: must
+constraints:
+  duration_minutes: 8
+  language: en-US
+  format: lecture
+north_star:
+  statement: The audience can replay both routes and explain why relighting is available on just one.

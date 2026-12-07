@@ -1,0 +1,12 @@
+kind: bar
+locale: en-US
+aspect: "21:9"
+title: "Czech exports still lean toward Germany"
+subtitle: Share of Czech goods exports with an identified trading partner • 2025 (%)
+description: Germany bought 31.6% of Czechia’s partner-allocated goods exports in 2025. Poland bought 7.4%.
+source: "UN Comtrade (the United Nations trade database), data for 2025"
+bars:
+  - label: Germany
+    value: 31.6
+  - label: Poland
+    value: 7.4

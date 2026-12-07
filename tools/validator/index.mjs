@@ -48,7 +48,7 @@ function compareVersionLinesDesc(left, right) {
 
 /**
  * Auto-detect the default Narrative schema folder relative to this validator module.
- * Checks deployed `../../schema/v1.6` (and highest `v<major>.<minor>` under `../../schema`),
+ * Checks the highest deployed `v<major>.<minor>` under `../../schema`,
  * then falls back to `../../v1/schema` and `./schema/v1.6`.
  *
  * @param {string} [baseDir]
@@ -56,10 +56,6 @@ function compareVersionLinesDesc(left, right) {
  */
 export function resolveDefaultSchemasDir(baseDir = VALIDATOR_DIR) {
   const deployedSchemaParent = path.resolve(baseDir, '..', '..', 'schema');
-  const pinnedLine = path.join(deployedSchemaParent, 'v1.6');
-  if (fs.existsSync(path.join(pinnedLine, 'narrative.talk.schema.yaml'))) {
-    return pinnedLine;
-  }
   if (fs.existsSync(deployedSchemaParent) && fs.statSync(deployedSchemaParent).isDirectory()) {
     const versionLines = fs.readdirSync(deployedSchemaParent, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && /^v\d+\.\d+$/.test(entry.name))
@@ -85,13 +81,18 @@ export function resolveDefaultSchemasDir(baseDir = VALIDATOR_DIR) {
  * @returns {string}
  */
 export function getStandaloneHelpText() {
+  const schemaPath = path.relative(path.resolve(VALIDATOR_DIR, '..', '..'), resolveDefaultSchemasDir());
+  const deployedLine = schemaPath.split(path.sep).join('/');
+  const schemaDefault = /^schema\/v\d+\.\d+$/.test(deployedLine)
+    ? `Latest installed schema line (${deployedLine})`
+    : 'Latest installed schema line (auto-detected relative to the validator)';
   return [
     'Usage: narrative-validate [PATH] [--model PATH] [--schemas PATH] [--compat] [--json] [--help]',
     '',
     'Defaults:',
     '  --model, -m    .narrative/v1 (or positional PATH)',
-    '  --schemas, -s  schema/v1.6 (auto-detected relative to the validator)',
-    '  --compat, -c   relax strict schema failures into warnings (cross-schema and graph errors remain fatal)',
+    `  --schemas, -s  ${schemaDefault}`,
+    '  --compat, -c   relax schema violations into warnings (missing files and cross-file errors remain fatal)',
     '  --json         emit the structured validation report as JSON',
     '  --help, -h     show this help message',
     '',
@@ -104,8 +105,16 @@ export function getStandaloneHelpText() {
     '',
     'Exit codes:',
     '  0  Passed (warnings or info lines may be present)',
-    '  1  Validation failed (schema, cross-reference, structure, graph, storyworld, variant, film, picture, or link errors)',
+    '  1  Validation failed (missing files, schema, cross-reference, structure, graph, storyworld, variant, film, picture, or link errors)',
     '  2  Runner or usage error (invalid flags, missing root/manifest, YAML parse error, unavailable schemas)',
+    '',
+    'After validation, run these from the tool checkout:',
+    '  npm run build:model -- PATH --output model.json',
+    '    0 graph built, 2 usage, load, pointer or write failure. --stats prints counts to stderr without JSON.',
+    '  npm run check:semantic -- model.json --strict',
+    '    0 enabled rules pass, 1 failing findings (including warnings in strict mode), 2 runner or usage failure.',
+    '  npm run next-id -- model.json PREFIX',
+    '    0 ID suggested from the snapshot, 1 ID range exhausted, 2 usage or input failure.',
   ].join('\n');
 }
 

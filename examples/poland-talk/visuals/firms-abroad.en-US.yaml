@@ -1,0 +1,15 @@
+kind: bar
+locale: en-US
+aspect: "21:9"
+title: "More firms based in Poland report units abroad"
+subtitle: Firms based in Poland with units abroad • Selected survey years, 2008–2024
+description: Statistics Poland recorded 1,106 firms in 2008, 1,645 in 2014 and 2,094 in 2024. The survey includes
+  companies controlled from abroad.
+source: "Statistics Poland surveys, 2008–2024"
+bars:
+  - label: '2008'
+    value: 1106
+  - label: '2014'
+    value: 1645
+  - label: '2024'
+    value: 2094

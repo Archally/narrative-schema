@@ -1,0 +1,42 @@
+kind: choropleth
+locale: en-US
+title: "Italy and France are nearer the EU average"
+subtitle: GDP per person, adjusted for price differences • EU-27 = 100 • 2025
+description: 'Selected economies in 2025: Poland 81, Czechia 92, Italy 96, France 98 and Germany 115. Unlabeled
+  countries are outside the comparison. France and Germany are provisional.'
+source: "Eurostat, 2026 • France and Germany provisional • map: Natural Earth"
+thresholds:
+  - 90
+  - 100
+  - 110
+values:
+  - code: PL
+    label: Poland
+    coordinates:
+      - 19.4
+      - 52
+    value: 81
+  - code: DE
+    label: Germany
+    coordinates:
+      - 9.0
+      - 51.4
+    value: 115
+  - code: FR
+    label: France
+    coordinates:
+      - 2.2
+      - 46.5
+    value: 98
+  - code: IT
+    label: Italy
+    coordinates:
+      - 12.6
+      - 42.7
+    value: 96
+  - code: CZ
+    label: Czechia
+    coordinates:
+      - 17.0
+      - 49.4
+    value: 92

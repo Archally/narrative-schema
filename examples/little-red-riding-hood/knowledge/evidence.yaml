@@ -1,0 +1,26 @@
+version: 1.0.0
+evidence:
+- id: E001
+  title: Perrault’s tale in the Welsh edition
+  kind: book
+  citation: 'Charles Perrault, translated by Charles Welsh, The Tales of Mother Goose (1901), Little
+    Red Riding-Hood, pp. 80–84; Gutenberg #17208.'
+  url: https://www.gutenberg.org/ebooks/17208
+- id: E002
+  title: Perrault’s tale and moral
+  kind: book
+  citation: Charles Perrault, Histoires ou contes du temps passé (1697), Le Petit Chaperon rouge
+    and Moralité, pp. 47–56.
+  url: https://fr.wikisource.org/w/index.php?title=Histoires_ou_Contes_du_temps_pass%C3%A9_(1697)/Original/Le_petit_chaperon_rouge&oldid=12442005
+- id: E003
+  title: Grimm first edition
+  kind: book
+  citation: Jacob and Wilhelm Grimm, Kinder- und Haus-Märchen (1812), vol. 1, tale 26, pp. 113–117
+    through the first resolution.
+  url: https://de.wikisource.org/w/index.php?title=Rothk%C3%A4ppchen_(1812)&oldid=2921807
+- id: E004
+  title: Crane English reading aid
+  kind: book
+  citation: 'Jacob and Wilhelm Grimm, translated by Lucy Crane, Household Stories by the Brothers
+    Grimm, Little Red-Cap, pp. 132–135 in the contents; 1963 reprint, Gutenberg #19068.'
+  url: https://www.gutenberg.org/ebooks/19068

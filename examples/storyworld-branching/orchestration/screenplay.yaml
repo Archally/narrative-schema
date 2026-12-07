@@ -1,0 +1,58 @@
+version: "1.0.0"
+title_pages:
+  - written_by: ["A. Example"]
+    contact: "a.example@example.com"
+scenes:
+  - scene_ref: SC002
+    number: "2"
+    setting: { place: exterior, location_ref: LOC001, time: dawn }
+    route_settings:
+      - { story_transition_refs: [TR002], setting: { place: exterior, location_ref: LOC004, time: continuous } }
+      - { story_transition_refs: [TR003], setting: { place: exterior, location_ref: LOC003, time: continuous } }
+    blocks:
+      - { id: SB003, kind: action }
+      - { id: SB004, kind: speech, speaker_ref: CHR002, delivery: voice_over }
+      - { id: SB005, kind: speech, speaker_ref: CHR001 }
+      - { id: SB006, kind: action }
+      - { id: SB007, kind: speech, speaker_ref: CHR001 }
+      - { id: SB008, kind: speech, speaker_ref: CHR002, delivery: off_screen }
+      - { id: SB009, kind: parenthetical }
+      - { id: SB010, kind: speech, speaker_ref: CHR002, delivery: off_screen }
+      - { id: SB028, kind: decision }
+      - { id: SB032, kind: action, story_transition_refs: [TR002] }
+      - { id: SB011, kind: transition, transition: match_cut_to, story_transition_refs: [TR002] }
+      - { id: SB031, kind: action, story_transition_refs: [TR003] }
+      - { id: SB029, kind: transition, transition: cut_to, story_transition_refs: [TR003] }
+      - { id: SB030, kind: transition, transition: fade_out, story_transition_refs: [TR006] }
+  - scene_ref: SC001
+    number: "1"
+    setting: { place: exterior, location_ref: LOC001, time: dawn }
+    blocks:
+      - { id: SB021, kind: action }
+      - { id: SB022, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC003
+    number: "3"
+    setting: { place: exterior, location_ref: LOC002, time: continuous }
+    segments:
+      - id: SEG001
+        blocks:
+          - { id: SB023, kind: action }
+      - id: SEG002
+        blocks:
+          - { id: SB024, kind: action }
+  - scene_ref: SC004
+    number: "4"
+    setting: { place: interior, location_ref: LOC002, time: continuous }
+    blocks:
+      - { id: SB025, kind: action }
+      - { id: SB026, kind: action }
+  - scene_ref: SC005
+    number: "5"
+    setting: { place: exterior, location_ref: LOC001, time: later }
+    blocks:
+      - { id: SB027, kind: action }
+packets:
+  - { id: PKT001, name: Opening, path_refs: [PTH002], to_scene: SC002 }
+  - { id: PKT002, name: Cliff to the lamp, path_refs: [PTH002], from_scene: SC002, to_scene: SC004 }
+  - { id: PKT003, name: Both ways out, path_refs: [PTH002, PTH001], from_scene: SC002 }
+record_path_refs: [PTH002, PTH001]

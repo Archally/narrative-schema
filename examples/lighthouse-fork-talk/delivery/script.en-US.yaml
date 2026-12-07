@@ -1,0 +1,208 @@
+version: 1.0.0
+narrative_id: N004
+generation:
+  status: draft
+voice:
+  language: en-US
+  tone: pragmatic
+script:
+  title: Lighthouse Fork
+  scenes:
+    - scene_id: SC001
+      spoken_text: >-
+        You are with Mara, the lighthouse keeper. Which route will you take, and will the lamp shine
+        again?
+
+    - scene_id: SC002
+      spoken_text: At dawn, Mara tends the lamp while boats are still out. She knows Tomas, the harbour
+        mechanic, has a spare lens.
+    - scene_id: SC003
+      spoken_text: >-
+        The weather turns. The lens cracks and the harbour loses its beam. In the harbour, Mara hears
+        Tomas on the radio. He is waiting on the cliff.
+
+    - scene_id: SC004
+      spoken_text: >-
+        Ask the audience to choose between the direct pier and the longer cliff route. Read the matching
+        action from the screenplay. “Mara runs along the pier, straight for the lighthouse. Her hands
+        are empty.” “On the cliff Tomas puts the spare lens in Mara's hands, then follows her down
+        toward the lighthouse.” If time runs out, Stay in the harbour takes Mara straight to the dark
+        ending.
+
+    - scene_id: SC005
+      spoken_text: >-
+        Pause at the lighthouse. Both routes bring Mara here. Only the cliff route brings her here with
+        the spare lens.
+
+    - scene_id: SC006
+      spoken_text: >-
+        Ask what Mara can do at the lighthouse. On the direct pier route she can only wait. After the
+        cliff detour she can also fit the spare lens.
+
+    - scene_id: SC007
+      spoken_text: >-
+        Take the cliff detour and choose to fit the spare lens. The beam lights the harbour again.
+
+    - scene_id: SC008
+      spoken_text: >-
+        Take the direct pier and wait at the lighthouse. When the storm eases, the harbour is still
+        dark.
+
+    - scene_id: SC009
+      spoken_text: This arrow comes from the generated story graph. The storm takes Mara from SC001 to SC002. Next we will look
+        at both choices. The companion Play file has the complete graph.
+    - scene_id: SC010
+      spoken_text: >-
+        Use the five story scene IDs to orient the audience. The story starts at SC001. Both travel
+        routes leave the harbour warning at SC002 and reach the lighthouse at SC003. SC004 and SC005 are
+        the two endings.
+
+    - scene_id: SC011
+      spoken_text: >-
+        In the story, both arrows reach SC003 at the lighthouse. On the cliff detour, TR003 records the
+        handover by setting has_lens to true. On the direct pier, TR002 leaves has_lens at its starting
+        value, false.
+
+    - scene_id: SC012
+      spoken_text: >-
+        At the lighthouse, TR004 offers Fit the spare lens only if has_lens is true. Wait out the storm
+        is the default at this decision and is available on either route.
+
+    - scene_id: SC013
+      spoken_text: >-
+        In the story graph, EVT003 is the handover on the cliff during TR003. EVT002, the relighting at
+        the lighthouse, requires that handover.
+
+    - scene_id: SC014
+      spoken_text: The two talks walk through the same Lighthouse Fork graph. Each delivery has its own
+        visible text and speaker notes. The diagram comes from the source story.
+    - scene_id: SC015
+      spoken_text: >-
+        Ask which choice gave Mara the lens and why she can only wait after the direct pier. Then ask
+        what happens if the first timer runs out before she leaves the harbour.
+
+    - scene_id: SC016
+      spoken_text: >-
+        Open flow.html beside the deck and start Play. Take the cliff detour, collect the lens and
+        relight the lamp. Reset, take the direct pier and wait out the storm. Reset once more and let
+        the first timer run out.
+  on_slide:
+    - slide_ref: SL001
+      title: Lighthouse Fork
+      bullets:
+        - One storm. Two routes to the lighthouse.
+    - slide_ref: SL002
+      title: The harbour at dawn
+      bullets:
+        - Boats are still out as day breaks over the harbour.
+        - Mara keeps the lamp lit to guide them home.
+        - Tomas, the harbour mechanic, has a spare lens.
+    - slide_ref: SL003
+      title: The lens cracks
+      bullets:
+        - A storm rolls in over the harbour.
+        - The lens cracks and the beam goes out.
+        - In the harbour, Mara hears Tomas over the radio.
+    - slide_ref: SL004
+      title: Which way to the lighthouse?
+      bullets:
+        - Go straight along the pier.
+        - Meet Tomas on the cliff.
+        - "No input: Stay in the harbour."
+    - slide_ref: SL005
+      title: The routes meet at the lighthouse
+      bullets:
+        - Both routes reach the lighthouse.
+        - If Mara took the cliff detour, she has the spare lens.
+        - If she took the direct pier, she arrives empty-handed.
+    - slide_ref: SL006
+      title: What can Mara do now?
+      bullets:
+        - Mara can fit the spare lens to relight the lamp.
+        - Without it, her only option is to wait out the storm.
+    - slide_ref: SL007
+      title: The beam returns
+      bullets:
+        - Mara took the longer route via the cliff.
+        - Inside the lighthouse, she fits the spare lens.
+        - The lamp shines across the harbour again.
+    - slide_ref: SL008
+      title: The harbour stays dark
+      bullets:
+        - Mara took the direct route along the pier and arrived without a lens.
+        - At the lighthouse, she waits out the storm.
+        - The light stays out through the end of the story.
+    - slide_ref: SL009
+      title: From dawn to the storm warning
+    - slide_ref: SL010
+      title: Five scenes, two endings
+      bullets:
+        - Harbour at dawn `SC001`
+        - Storm warning `SC002` → At the lighthouse `SC003`
+        - The lamp is relit `SC004` / Dark harbour fallback `SC005`
+    - slide_ref: SL011
+      title: At the lighthouse `SC003`
+    - slide_ref: SL012
+      title: What the spare lens unlocks
+    - slide_ref: SL013
+      title: The handover sets up the ending
+      bullets:
+        - Tomas hands over the lens on the cliff `TR003`.
+        - Relighting `EVT002` requires the handover `EVT003`.
+    - slide_ref: SL014
+      title: The fork stays the same in both talks
+      bullets:
+        - Both talks use the same story and choice points.
+        - Each audience hears and reads them in its own language.
+    - slide_ref: SL015
+      title: Predict what changes after a reset
+      bullets:
+        - Take the cliff detour. What lets you fit the lens?
+        - Reset and go straight along the pier. Why can you only wait?
+        - Reset and let the first timer run out. Where do you end up?
+    - slide_ref: SL016
+      title: Play Lighthouse Fork
+      bullets:
+        - Open the companion Play file.
+        - Relight the lamp via the cliff. Reset and wait via the pier.
+  record_titles:
+    - target_ref: G001
+      title: Follow Mara through the storm
+    - target_ref: G002
+      title: See how the choices work
+    - target_ref: SC001
+      title: Lighthouse Fork
+    - target_ref: SC002
+      title: The harbour at dawn
+    - target_ref: SC003
+      title: The lens cracks
+    - target_ref: SC004
+      title: Which way to the lighthouse?
+    - target_ref: SC005
+      title: The routes meet at the lighthouse
+    - target_ref: SC006
+      title: What can Mara do now?
+    - target_ref: SC007
+      title: The beam returns
+    - target_ref: SC008
+      title: The harbour stays dark
+    - target_ref: SC009
+      title: From dawn to the storm warning
+    - target_ref: SC010
+      title: Five scenes, two endings
+    - target_ref: SC011
+      title: At the lighthouse
+    - target_ref: SC012
+      title: What the spare lens unlocks
+    - target_ref: SC013
+      title: The handover sets up the ending
+    - target_ref: SC014
+      title: The fork stays the same in both talks
+    - target_ref: SC015
+      title: Predict what changes after a reset
+    - target_ref: SC016
+      title: Play Lighthouse Fork
+    - target_ref: CLM001
+      title: The cliff handover makes relighting available at the lighthouse
+    - target_ref: E001
+      title: The cliff handover, lens condition and dark fallback
