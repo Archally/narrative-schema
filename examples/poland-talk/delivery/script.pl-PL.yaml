@@ -10,140 +10,46 @@ script:
   scenes:
     - scene_id: SC001
       spoken_text: >-
-        Po czym poznacie, że Polska znalazła się w gospodarczym centrum Europy?
-        Proponuję sprawdzić trzy rzeczy. Po pierwsze, czy średnio na mieszkańca
-        wytwarzamy tyle, ile w całej Unii Europejskiej. Po drugie, jak szeroko
-        firmy z Polski działają w Europie. Po trzecie, ile dla mniejszych sąsiadów
-        znaczy polski rynek. Moja teza jest taka: Polska może dołączyć do tego centrum
-        w ciągu dekady, jeśli utrzyma szybsze tempo nadrabiania dystansu i zacieśni
-        więzi gospodarcze w regionie. Zobaczmy, co już się zmieniło i czego jeszcze potrzeba.
+        Po czym poznacie, że Polska znalazła się w gospodarczym centrum Europy? Proponuję sprawdzić trzy rzeczy. Po pierwsze, czy średnio na mieszkańca wytwarzamy tyle, ile w całej Unii Europejskiej. Po drugie, jak szeroko firmy z Polski działają w Europie. Po trzecie, ile dla mniejszych sąsiadów znaczy polski rynek. Moja teza jest taka: Polska może dołączyć do tego centrum w ciągu dekady, jeśli utrzyma szybsze tempo nadrabiania dystansu i zacieśni więzi gospodarcze w regionie. Zobaczmy, co już się zmieniło i czego jeszcze potrzeba.
     - scene_id: SC002
       spoken_text: >-
-        Cofnijmy się do przemian 1989 roku. Pierwszego stycznia 1990 roku Polska otworzyła rynek i handel z
-        zagranicą. Zmieniły się zasady działania firm. Pierwsze lata przyniosły recesję i utratę miejsc pracy.
-        Na osi czasu są też kraje, z którymi będziemy się porównywać. Grecja weszła do Wspólnot Europejskich w
-        1981 roku, Hiszpania i Portugalia w 1986. Polska weszła w 2004 roku, tego samego dnia co Czechy,
-        Słowacja i Węgry, a Rumunia w 2007. Dostęp do jednolitego rynku pozwolił polskim producentom
-        sprzedawać na większą skalę. Inwestycje z zagranicy połączyły fabryki z odbiorcami w całej Europie.
-        Pomogły też fundusze unijne, sprawniejsze instytucje i lepsze wykształcenie.
+        Cofnijmy się do przemian 1989 roku. Pierwszego stycznia 1990 roku Polska otworzyła rynek i handel z zagranicą. Zmieniły się zasady działania firm. Pierwsze lata przyniosły recesję i utratę miejsc pracy. Na osi czasu są też kraje, z którymi będziemy się porównywać. Grecja weszła do Wspólnot Europejskich w 1981 roku, Hiszpania i Portugalia w 1986. Polska weszła w 2004 roku, tego samego dnia co Czechy, Słowacja i Węgry, a Rumunia w 2007. Dostęp do jednolitego rynku pozwolił polskim producentom sprzedawać na większą skalę. Inwestycje z zagranicy połączyły fabryki z odbiorcami w całej Europie. Pomogły też fundusze unijne, sprawniejsze instytucje i lepsze wykształcenie.
     - scene_id: SC003
       spoken_text: >-
-        Spójrzcie na przerywaną linię. W każdym roku średnia unijna to 100. Wykres pokazuje PKB na mieszkańca,
-        czyli wartość tego, co wytwarza gospodarka, w przeliczeniu na jedną osobę, z uwzględnieniem różnic
-        cen. Polska to jasna linia. W 1995 roku była na poziomie 44, przy wejściu do Unii 52, a w 2025 roku
-        już 81. Szare linie to Czechy, Słowacja i Węgry, które weszły do UE razem z Polską, a także Rumunia i Niemcy. Czechy
-        startowały wysoko i nadal są przed nami, na poziomie 92. Słowacja i Węgry też poszły w górę, ale mniej
-        niż Polska. Z tych czterech krajów Europy Środkowej Polska najbardziej zbliżyła się do średniej. Rumunia jeszcze
-        bardziej, ale z niższego poziomu. Niemcy są nad średnią, ale ich przewaga zmalała. Zapamiętajcie ten
-        wykres. Wrócimy do niego, gdy pokażę, jak przygotowałem wystąpienie. [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1, PKB na mieszkańca w PPS, UE-27 = 100. Dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
+        Spójrzcie na przerywaną linię. W każdym roku średnia unijna to 100. Wykres pokazuje PKB na mieszkańca, czyli wartość tego, co wytwarza gospodarka, w przeliczeniu na jedną osobę, z uwzględnieniem różnic cen. Polska to jasna linia. W 1995 roku była na poziomie 44, przy wejściu do Unii 52, a w 2025 roku już 81. Szare linie to Czechy, Słowacja i Węgry, które weszły do UE razem z Polską, a także Rumunia i Niemcy. Czechy startowały wysoko i nadal są przed nami, na poziomie 92. Słowacja i Węgry też poszły w górę, ale mniej niż Polska. Z tych czterech krajów Europy Środkowej Polska najbardziej zbliżyła się do średniej. Rumunia jeszcze bardziej, ale z niższego poziomu. Niemcy są nad średnią, ale ich przewaga zmalała. Zapamiętajcie ten wykres. Wrócimy do niego, gdy pokażę, jak przygotowałem wystąpienie. [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1, PKB na mieszkańca w PPS, UE-27 = 100. Dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
     - scene_id: SC021
       spoken_text: >-
-        Czy ktoś przeszedł już tę drogę? Grecja, Hiszpania i Portugalia weszły do Unii dużo wcześniej i z
-        innej sytuacji, dlatego pokazuję je na osobnym wykresie. Każda linia zaczyna się pięć lat przed
-        wejściem kraju, a lata liczymy od jego własnego wejścia. Porównujemy więc ten sam etap członkostwa.
-        Ten wykres korzysta z danych MFW, więc liczby różnią się trochę od poprzednich. Dwadzieścia jeden lat
-        po wejściu, czyli dziś, Polska ma 85. Grecja w tym samym momencie miała też 85. Później Grecja straciła, najwięcej w czasie kryzysu zadłużenia, i dziś ma 69. Portugalia i Hiszpania też straciły po swoich najlepszych latach.
-        Nadrabianie dystansu nie dzieje się samo. Może stanąć i może się odwrócić. [Pełne źródło slajdu to MFW, World Economic Outlook, październik 2026, wskaźnik PPPPC względem grupy Unia Europejska MFW, wyliczone. Polska ma tu 85, a na slajdzie 3 81, bo to dwa różne źródła.]
+        Czy ktoś przeszedł już tę drogę? Grecja, Hiszpania i Portugalia weszły do Unii dużo wcześniej i z innej sytuacji, dlatego pokazuję je na osobnym wykresie. Każda linia zaczyna się pięć lat przed wejściem kraju, a lata liczymy od jego własnego wejścia. Porównujemy więc ten sam etap członkostwa. Ten wykres korzysta z danych MFW, więc liczby różnią się trochę od poprzednich. Dwadzieścia jeden lat po wejściu, czyli dziś, Polska ma 85. Grecja w tym samym momencie miała też 85. Później Grecja straciła, najwięcej w czasie kryzysu zadłużenia, i dziś ma 69. Portugalia i Hiszpania też straciły po swoich najlepszych latach. Nadrabianie dystansu nie dzieje się samo. Może stanąć i może się odwrócić. [Pełne źródło slajdu to MFW, World Economic Outlook, październik 2026, wskaźnik PPPPC względem grupy Unia Europejska MFW, wyliczone. Polska ma tu 85, a na slajdzie 3 81, bo to dwa różne źródła.]
     - scene_id: SC004
       spoken_text: >-
-        Teraz spójrzcie na mapę. To porównanie z jednego roku.
-        Polska ma 81, Czechy 92, Włochy 96, a Francja 98. Niemcy są powyżej średniej
-        unijnej, na poziomie 115. Dane dla Francji i Niemiec są wstępne.
-        Skala jest ta sama co na poprzednim wykresie. Polsce jest bliżej do Włoch
-        i Francji niż do średniej UE. To punkt wyjścia, bo gospodarki tych krajów
-        też się zmieniają. Jak szybko Polska musiałaby odrabiać dystans,
-        żeby się z nimi zrównać? [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1; granice na mapie z Natural Earth, 1:50m.]
+        Teraz spójrzcie na mapę. To porównanie z jednego roku. Polska ma 81, Czechy 92, Włochy 96, a Francja 98. Niemcy są powyżej średniej unijnej, na poziomie 115. Dane dla Francji i Niemiec są wstępne. Skala jest ta sama co na poprzednim wykresie. Polsce jest bliżej do Włoch i Francji niż do średniej UE. To punkt wyjścia, bo gospodarki tych krajów też się zmieniają. Jak szybko Polska musiałaby odrabiać dystans, żeby się z nimi zrównać? [Pełne źródło slajdu to Eurostat, 2026, tabela prc_ppp_ind_1; granice na mapie z Natural Earth, 1:50m.]
     - scene_id: SC005
       spoken_text: >-
-        Na tym wykresie ważne jest, o ile szybciej rośnie PKB na mieszkańca w Polsce
-        niż w gospodarce, z którą się porównujemy. Gdy Polska rośnie szybciej,
-        jej wynik w stosunku do drugiego kraju się poprawia. Pierwszy słupek pokazuje,
-        co wynika z danych za lata 2015–2025: względem średniej UE ten wynik poprawiał się
-        o 1,47% rocznie. Kolejne słupki odpowiadają na pytanie, w jakim tempie musiałby
-        się poprawiać, żeby Polska do 2035 roku dogoniła Włochy, Francję albo średnią UE.
-        Dla Włoch wystarczy 1,71% rocznie, dla Francji potrzeba 1,92%, a dla średniej UE 2,13%.
-        To warunki wyliczone dla trzech scenariuszy. Żeby dojść do średniej UE w tym terminie,
-        Polska musi przez dekadę nadrabiać dystans szybciej niż dotąd. [Pełne źródło slajdu to obliczenia na podstawie tabeli Eurostatu prc_ppp_ind_1.]
+        Na tym wykresie ważne jest, o ile szybciej rośnie PKB na mieszkańca w Polsce niż w gospodarce, z którą się porównujemy. Gdy Polska rośnie szybciej, jej wynik w stosunku do drugiego kraju się poprawia. Pierwszy słupek pokazuje, co wynika z danych za lata 2015–2025: względem średniej UE ten wynik poprawiał się o 1,47% rocznie. Kolejne słupki odpowiadają na pytanie, w jakim tempie musiałby się poprawiać, żeby Polska do 2035 roku dogoniła Włochy, Francję albo średnią UE. Dla Włoch wystarczy 1,71% rocznie, dla Francji potrzeba 1,92%, a dla średniej UE 2,13%. To warunki wyliczone dla trzech scenariuszy. Żeby dojść do średniej UE w tym terminie, Polska musi przez dekadę nadrabiać dystans szybciej niż dotąd. [Pełne źródło slajdu to obliczenia na podstawie tabeli Eurostatu prc_ppp_ind_1.]
     - scene_id: SC006
       spoken_text: >-
-        Przejdźmy do firm. GUS liczy firmy z siedzibą w Polsce, które mają oddział,
-        udziały w innym przedsiębiorstwie lub inną jednostkę za granicą.
-        W 2008 roku było ich 1 106, a w 2024 już 2 094.
-        W zestawieniu są też firmy kontrolowane z zagranicy. Wystarczy jedna jednostka,
-        żeby trafić do badania. Jak może wyglądać działalność na większą skalę?
-        Weźmy grupę odzieżową LPP. Otwierała sklepy między innymi w pobliskich krajach
-        Europy. Na koniec roku obrotowego 2025 podawała, że jest obecna na 46 rynkach,
-        w tym przez internet. LPP to przykład jednej firmy. Zestawienie GUS pokazuje,
-        jak zmieniła się liczba firm z jednostkami za granicą.
+        Przejdźmy do firm. GUS liczy firmy z siedzibą w Polsce, które mają oddział, udziały w innym przedsiębiorstwie lub inną jednostkę za granicą. W 2008 roku było ich 1 106, a w 2024 już 2 094. W zestawieniu są też firmy kontrolowane z zagranicy. Wystarczy jedna jednostka, żeby trafić do badania. Jak może wyglądać działalność na większą skalę? Weźmy grupę odzieżową LPP. Otwierała sklepy między innymi w pobliskich krajach Europy. Na koniec roku obrotowego 2025 podawała, że jest obecna na 46 rynkach, w tym przez internet. LPP to przykład jednej firmy. Zestawienie GUS pokazuje, jak zmieniła się liczba firm z jednostkami za granicą.
     - scene_id: SC007
       spoken_text: >-
-        Spójrzmy, ile kapitału firmy ulokowały za granicą. Według UNCTAD wartość polskich
-        inwestycji bezpośrednich za granicą wzrosła z około 0,5 mld dolarów USA w 1995 roku
-        do około 46 mld w 2025 roku. To kwoty w cenach i po kursach z tamtych lat.
-        Żeby porównać kraje w 2025 roku, odnieśmy ich inwestycje do wielkości własnej
-        gospodarki. W Polsce było to 4,5% PKB. W Czechach 24,3%, a w Niemczech i Austrii
-        jeszcze więcej. Skala polskich inwestycji wzrosła, ale na tle tych krajów
-        nadal jest niewielka w stosunku do PKB.
+        Spójrzmy, ile kapitału firmy ulokowały za granicą. Według UNCTAD wartość polskich inwestycji bezpośrednich za granicą wzrosła z około 0,5 mld dolarów USA w 1995 roku do około 46 mld w 2025 roku. To kwoty w cenach i po kursach z tamtych lat. Żeby porównać kraje w 2025 roku, odnieśmy ich inwestycje do wielkości własnej gospodarki. W Polsce było to 4,5% PKB. W Czechach 24,3%, a w Niemczech i Austrii jeszcze więcej. Skala polskich inwestycji wzrosła, ale na tle tych krajów nadal jest niewielka w stosunku do PKB.
     - scene_id: SC022
       spoken_text: >-
-        Ile gospodarka sprzedaje za granicę? Wykres pokazuje eksport towarów i usług jako część wszystkiego,
-        co wytwarza gospodarka. Gdy Polska wchodziła do UE, eksport stanowił około jednej trzeciej PKB. Dziś
-        to połowa, mniej więcej tyle co w całej Unii. Wynik UE obejmuje handel między krajami Unii. Mniejsi
-        sąsiedzi, Słowacja, Węgry i Czechy, eksportują większą część PKB, co jest typowe dla mniejszych
-        gospodarek. Niemcy i Rumunia mniejszą. Eksport liczy pełną wartość towarów, także części kupionych za
-        granicą. Wykres pokazuje więc, jak otwarta jest gospodarka, a nie ile wartości powstaje w Polsce. [Pełne źródło slajdu to Eurostat, 2026, tabele nama_10_gdp i tet00003; dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
+        Ile gospodarka sprzedaje za granicę? Wykres pokazuje eksport towarów i usług jako część wszystkiego, co wytwarza gospodarka. Gdy Polska wchodziła do UE, eksport stanowił około jednej trzeciej PKB. Dziś to połowa, mniej więcej tyle co w całej Unii. Wynik UE obejmuje handel między krajami Unii. Mniejsi sąsiedzi, Słowacja, Węgry i Czechy, eksportują większą część PKB, co jest typowe dla mniejszych gospodarek. Niemcy i Rumunia mniejszą. Eksport liczy pełną wartość towarów, także części kupionych za granicą. Wykres pokazuje więc, jak otwarta jest gospodarka, a nie ile wartości powstaje w Polsce. [Pełne źródło slajdu to Eurostat, 2026, tabele nama_10_gdp i tet00003; dane za 2025 r. dla Niemiec, Węgier i Rumunii są wstępne.]
     - scene_id: SC008
       spoken_text: >-
-        Odwróćmy perspektywę. Jak ważna jest Polska dla firm z sąsiednich krajów?
-        W 2025 roku była największym odbiorcą towarów z Ukrainy według ukraińskich
-        danych celnych. Wojna wpływa na to, gdzie ukraińskie firmy mogą sprzedawać
-        i którędy przewożą towary. W przypadku Litwy handel warto pokazać z drugiej
-        strony: Polska była jej największym dostawcą towarów w tym zestawieniu.
-        Spójrzcie jeszcze na Czechy. Z czeskiego eksportu towarów, dla którego
-        znamy kraj docelowy, 31,6% trafiło do Niemiec, a 7,4% do Polski.
-        Polska odgrywa w każdym z tych przykładów inną rolę. Żeby ocenić,
-        ile polski rynek znaczy dla sąsiadów, sprawdzajmy też, kto i ile u nas sprzedaje.
+        Odwróćmy perspektywę. Jak ważna jest Polska dla firm z sąsiednich krajów? W 2025 roku była największym odbiorcą towarów z Ukrainy według ukraińskich danych celnych. Wojna wpływa na to, gdzie ukraińskie firmy mogą sprzedawać i którędy przewożą towary. W przypadku Litwy handel warto pokazać z drugiej strony: Polska była jej największym dostawcą towarów w tym zestawieniu. Spójrzcie jeszcze na Czechy. Z czeskiego eksportu towarów, dla którego znamy kraj docelowy, 31,6% trafiło do Niemiec, a 7,4% do Polski. Polska odgrywa w każdym z tych przykładów inną rolę. Żeby ocenić, ile polski rynek znaczy dla sąsiadów, sprawdzajmy też, kto i ile u nas sprzedaje.
     - scene_id: SC009
       spoken_text: >-
-        Poza handlem są też bezpośrednie kontakty między ludźmi. Spójrzmy na podróże.
-        Badane obiekty noclegowe w Polsce odnotowały około 410 tys. przyjazdów
-        mieszkańców Czech w 2024 roku i 482 tys. rok później. W tych liczbach
-        mieszczą się podróże służbowe i kolejne wizyty tych samych osób.
-        Przyjazdów było więcej. O powodach wizyt, wrażeniach gości i trwałości
-        tej zmiany dowiedzielibyśmy się więcej z innych źródeł.
+        Poza handlem są też bezpośrednie kontakty między ludźmi. Spójrzmy na podróże. Badane obiekty noclegowe w Polsce odnotowały około 410 tys. przyjazdów mieszkańców Czech w 2024 roku i 482 tys. rok później. W tych liczbach mieszczą się podróże służbowe i kolejne wizyty tych samych osób. Przyjazdów było więcej. O powodach wizyt, wrażeniach gości i trwałości tej zmiany dowiedzielibyśmy się więcej z innych źródeł.
     - scene_id: SC010
       spoken_text: >-
-        Teraz kultura. Od ponad trzydziestu lat czeskie badanie CVVM pyta, jak ludzie odnoszą się do innych
-        krajów. W 1991 roku przychylnie o Polsce myślało tylko 18% Czechów. W 2023 roku już 61%. Wśród
-        trzynastu krajów w badaniu wyżej były tylko Słowacja i Austria. Niemcy, Węgry i Stany Zjednoczone
-        wypadły niżej. Do 2010 roku pytanie wymieniało kraj i jego mieszkańców, więc wczesne lata czytajmy
-        ostrożnie. W osobnym pytaniu CVVM ze stycznia 2026 roku 81% Czechów uznało Polskę za sojusznika. Według szacunku NATO wydatki
-        Polski na obronność wyniosły 4,3% PKB w 2025 roku. Polska i Litwa pracują nad projektami, które łączą
-        bezpieczeństwo cywilne i połączenia transportowe. Ich wpływ na gospodarkę pozostaje do zmierzenia. [Pełne źródło slajdu to raport CVVM pm231221, tabela 2, jesień 2023.]
+        Teraz kultura. Od ponad trzydziestu lat czeskie badanie CVVM pyta, jak ludzie odnoszą się do innych krajów. W 1991 roku przychylnie o Polsce myślało tylko 18% Czechów. W 2023 roku już 61%. Wśród trzynastu krajów w badaniu wyżej były tylko Słowacja i Austria. Niemcy, Węgry i Stany Zjednoczone wypadły niżej. Do 2010 roku pytanie wymieniało kraj i jego mieszkańców, więc wczesne lata czytajmy ostrożnie. W osobnym pytaniu CVVM ze stycznia 2026 roku 81% Czechów uznało Polskę za sojusznika. Według szacunku NATO wydatki Polski na obronność wyniosły 4,3% PKB w 2025 roku. Polska i Litwa pracują nad projektami, które łączą bezpieczeństwo cywilne i połączenia transportowe. Ich wpływ na gospodarkę pozostaje do zmierzenia. [Pełne źródło slajdu to raport CVVM pm231221, tabela 2, jesień 2023.]
     - scene_id: SC011
       spoken_text: >-
-        Co może spowolnić nadrabianie dystansu? Zacznijmy od ludzi. Według prognozy GUS
-        w Polsce będzie mniej osób w wieku produkcyjnym. Tym ważniejsze jest, żeby więcej osób mogło znaleźć pracę,
-        w której wykorzysta swoje umiejętności.
-        Druga sprawa to wydajność. Żeby w godzinę pracy wytwarzać więcej, firmy
-        potrzebują lepszego sprzętu, technologii i sposobów organizacji pracy.
-        To wymaga ludzi z odpowiednimi umiejętnościami i pieniędzy na inwestycje.
-        Dochodzi energia. Sieć musi móc przyjąć prąd z nowych źródeł.
-        Z czasem impuls z inwestycji finansowanych przez UE ma osłabnąć,
-        a obronność i obsługa długu też obciążają budżet. Jeśli firmom trudno
-        będzie inwestować lub sieć opóźni nowe projekty, trudniej będzie utrzymać
-        tempo potrzebne do dogonienia średniej UE.
+        Co może spowolnić nadrabianie dystansu? Zacznijmy od ludzi. Według prognozy GUS w Polsce będzie mniej osób w wieku produkcyjnym. Tym ważniejsze jest, żeby więcej osób mogło znaleźć pracę, w której wykorzysta swoje umiejętności. Druga sprawa to wydajność. Żeby w godzinę pracy wytwarzać więcej, firmy potrzebują lepszego sprzętu, technologii i sposobów organizacji pracy. To wymaga ludzi z odpowiednimi umiejętnościami i pieniędzy na inwestycje. Dochodzi energia. Sieć musi móc przyjąć prąd z nowych źródeł. Z czasem impuls z inwestycji finansowanych przez UE ma osłabnąć, a obronność i obsługa długu też obciążają budżet. Jeśli firmom trudno będzie inwestować lub sieć opóźni nowe projekty, trudniej będzie utrzymać tempo potrzebne do dogonienia średniej UE.
     - scene_id: SC012
       spoken_text: >-
-        Wróćmy do trzech spraw z początku. Za dekadę Polska może znaleźć się
-        w gospodarczym centrum Europy, jeśli będzie szybciej nadrabiać dystans
-        w PKB na mieszkańca, więcej jej firm rozwinie działalność w Europie,
-        a mniejsi sąsiedzi znajdą w Polsce więcej klientów.
-        Włochy i Francja są dobrymi punktami odniesienia po drodze do średniej UE.
-        Firmy częściej działają za granicą, a dane o inwestycjach i czeskim handlu
-        pokazują, ile jeszcze zostało do zrobienia. Gdy wrócicie do tego tematu za kilka lat,
-        zapytajcie: czy dystans maleje dość szybko, czy firmy rozwijają działalność
-        za granicą i czy sąsiedzi więcej nam sprzedają?
+        Wróćmy do trzech spraw z początku. Za dekadę Polska może znaleźć się w gospodarczym centrum Europy, jeśli będzie szybciej nadrabiać dystans w PKB na mieszkańca, więcej jej firm rozwinie działalność w Europie, a mniejsi sąsiedzi znajdą w Polsce więcej klientów. Włochy i Francja są dobrymi punktami odniesienia po drodze do średniej UE. Firmy częściej działają za granicą, a dane o inwestycjach i czeskim handlu pokazują, ile jeszcze zostało do zrobienia. Gdy wrócicie do tego tematu za kilka lat, zapytajcie: czy dystans maleje dość szybko, czy firmy rozwijają działalność za granicą i czy sąsiedzi więcej nam sprzedają?
     - scene_id: SC023
       spoken_text: 'Zanim rozłożymy wystąpienie na części, jedno słowo: model. Nie zacząłem od slajdów. Zapisałem wystąpienie jako krótkie, powiązane notatki w kilku plikach tekstowych. Cel mówi, co umiecie wyjaśnić po wystąpieniu. Teza to jedno zdanie, które wystąpienie uznaje za prawdziwe. Dowód mówi, skąd pochodzi liczba i kiedy ją odczytałem. Scena to jeden krok wystąpienia, z zadaniem i czasem, a każdy slajd wskazuje swoją scenę. Każda notatka ma krótki numer, na przykład CLM001 dla tezy, żeby inne notatki mogły się do niej odwołać. Pliki są po angielsku, więc obok polskich nazw widzicie angielskie. Narzędzie czyta te pliki i rysuje slajdy oraz wykresy. Ten zbiór notatek nazywam modelem.'
     - scene_id: SC013
@@ -168,22 +74,10 @@ script:
         - { kind: slide, slide_ref: SL024, at: "[Odczekaj 90 sekund" }
     - scene_id: SC019
       spoken_text: >-
-        Sprawdźmy odpowiedź. Zaczynamy od slajdu 3, na którym polski wynik rośnie
-        z 44 do 81 przy średniej UE równej 100. To krok o zbliżaniu się Polski
-        do średniej UE. Teza mówi, że Polska zmniejszyła dystans w PKB na mieszkańca.
-        Prowadzi nas do tabeli Eurostatu o sile nabywczej. Spójrzcie na źródła
-        pierwszego i ostatniego punktu. Czy oba odnoszą się do średniej UE na tej
-        samej skali? Tak. Pozostałe punkty pokazują, co działo się po drodze.
-        Na stronie można zacząć od samego wykresu i tą samą drogą dojść do tezy i danych.
+        Sprawdźmy odpowiedź. Zaczynamy od slajdu 3, na którym polski wynik rośnie z 44 do 81 przy średniej UE równej 100. To krok o zbliżaniu się Polski do średniej UE. Teza mówi, że Polska zmniejszyła dystans w PKB na mieszkańca. Prowadzi nas do tabeli Eurostatu o sile nabywczej. Spójrzcie na źródła pierwszego i ostatniego punktu. Czy oba odnoszą się do średniej UE na tej samej skali? Tak. Pozostałe punkty pokazują, co działo się po drodze. Na stronie można zacząć od samego wykresu i tą samą drogą dojść do tezy i danych.
     - scene_id: SC020
       spoken_text: >-
-        Weźcie jeden slajd z prezentacji, nad którą pracujecie. Zapiszcie,
-        do kogo mówicie i jakie jedno zdanie ci ludzie mają uznać za prawdziwe.
-        Połóżcie obok źródło. Zastanówcie się, co pokazać tuż przed tym slajdem,
-        żeby odbiorcy wiedzieli, jak go czytać. Gdy jakaś liczba się zmieni,
-        przejdźcie tę drogę w drugą stronę: od źródła przez tezę do slajdu
-        i notatek do wystąpienia. Sprawdźcie na koniec, czy ktoś inny potrafi
-        wskazać tezę i pokazać, gdzie ją zweryfikować.
+        Weźcie jeden slajd z prezentacji, nad którą pracujecie. Zapiszcie, do kogo mówicie i jakie jedno zdanie ci ludzie mają uznać za prawdziwe. Połóżcie obok źródło. Zastanówcie się, co pokazać tuż przed tym slajdem, żeby odbiorcy wiedzieli, jak go czytać. Gdy jakaś liczba się zmieni, przejdźcie tę drogę w drugą stronę: od źródła przez tezę do slajdu i notatek do wystąpienia. Sprawdźcie na koniec, czy ktoś inny potrafi wskazać tezę i pokazać, gdzie ją zweryfikować.
   on_slide:
     - slide_ref: SL001
       title: Polska w centrum gospodarki Europy?
@@ -258,8 +152,6 @@ script:
       title: Część druga ciągnie tę samą numerację
     - slide_ref: SL019
       title: Od slajdu 3 do tabeli Eurostatu, krok po kroku
-      bullets:
-        - SL003
     - slide_ref: SL020
       title: Sprawdź tak samo swoją następną prezentację
       bullets:

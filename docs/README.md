@@ -2,7 +2,7 @@
 
 Start with [the worked deck example](../examples/README.md). Its `narrative.yaml` manifest names the model's plane files. Follow those paths to see how the model records audience intent, claims and evidence, scene order, and delivery.
 
-The [schema directory](../schema/v1.7/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.7/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.7/narrative.metamodel.schema.yaml) for shared definitions.
+The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.8/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.8/narrative.metamodel.schema.yaml) for shared definitions.
 
 - [Author and read an untimed outline](2026-11-27-author-a-reading-outline.md) using the Lighthouse Ladder example. Follow event chronology, telling order, entrances, and object possession.
 - [Check compatibility with Narrative 1.7](2026-11-27-narrative-1-7-migration.md) for an existing timed model or an untimed outline.
@@ -10,5 +10,6 @@ The [schema directory](../schema/v1.7/) contains the JSON Schema 2020-12 definit
 - [Title goals in each script's language](2026-11-29-narrative-1-7-2-migration.md), new in Narrative 1.7.2.
 - [Give characters dramatic profiles and typed relations](2026-11-30-narrative-1-7-3-migration.md), new in Narrative 1.7.3.
 - [Upgrade from Narrative 1.7.3 to 1.7.8 and use screenplays, posts, infographics and choice pictures](2026-12-07-narrative-1-7-8-migration.md).
+- [Author model-derived decks and update 1.7 decks to 1.8.0](2026-12-08-narrative-1-8-0-migration.md).
 
 See the [tool commands](../tools/README.md) to check a model locally.

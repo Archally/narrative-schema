@@ -294,6 +294,31 @@ properties:
             - source: { render: { project: "ecommerce", target: "arch-map", scope: "checkout", view: "context", format: "svg" } }
               alt: "The checkout context and the three contexts it depends on"
 
+        deck_picture:
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          description: >
+            The picture a deck shows for this asset, with its alternative description and caption in the narrative's authoring language. A slide names the asset as its dominant visual or in a block. Use it for a picture file of its own, a file per language or deck wording. Without `uri` the deck shows the asset's media file.
+          examples:
+            - uri: "visuals/gdp-catch-up.{language}.svg"
+              alt: "Two lines that meet in 2025."
+          properties:
+            uri:
+              type: string
+              minLength: 1
+              description: >
+                Picture path relative to the narrative root. `{language}` in the path is replaced by the delivery's language, so each language can have its own file.
+              examples: [ "visuals/gdp-catch-up.{language}.svg" ]
+            alt:
+              type: string
+              description: "What the picture shows, for a reader who cannot see it, in the narrative's authoring language (intent constraints.language)."
+              examples: [ "Two lines that meet in 2025." ]
+            caption:
+              type: string
+              description: "Caption shown with the picture, in the narrative's authoring language (intent constraints.language). A picture without a caption is shown without one."
+              examples: [ "Source: Eurostat" ]
+
         x-sources:
           type: array
           description: "External URLs for further reading or preparation."
@@ -304,11 +329,11 @@ properties:
 required: [ version, assets ]
 
 x-gdsm:
-  version: "1.2.0"
+  version: "1.3.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >
-    A picture asset says where its picture comes from: a file in the narrative's media folder or an output of a model projection addressed by what it is. The picture is resolved at generation and never copied in. An analogy shown as a picture names its claim through `illustrates.claims`. What a picture shows is data under `media.shows`: its subjects, each a model element, a relation, a file range, a screen, a control, a result or a text, with the state, tool and project they are shown in. How a picture was recorded or cut is not part of this model.
+    A picture asset says where its picture comes from: a file in the narrative's media folder or an output of a model projection addressed by what it is. The picture is resolved at generation and never copied in. An analogy shown as a picture names its claim through `illustrates.claims`. What a picture shows is data under `media.shows`: its subjects, each a model element, a relation, a file range, a screen, a control, a result or a text, with the state, tool and project they are shown in. How a picture was recorded or cut is not part of this model. A deck picture gives the file a deck uses for the asset, per language where the files differ, and its words in the authoring language, so a slide names the asset and repeats neither.
   non_goals:
     - "A review or approval state per picture"
     - "Clip and recorded-model sources, which arrive with their producers"

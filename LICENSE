@@ -48,6 +48,7 @@ Functional Source License 1.1 with Apache 2.0 future licence
   tools/next-id/              suggests the next free identifier in a model
   tools/semantic-checker/     model-quality rules and the adapter that feeds them
   tools/renderer/             Markdown outlines and Mermaid story graphs
+  tools/schema-update/        converts a legacy 1.7 deck to a model-derived 1.8 deck
   LICENSE-FSL                 licence text (FSL-1.1-ALv2)
 
 You may use, modify and redistribute these tools for any Permitted Purpose,
@@ -56,11 +57,10 @@ professional services you provide to others. You may not use them for a
 Competing Use. Each version converts to Apache-2.0 two years after its release.
 
 Apache-2.0 covers the format and what establishes conformance with it: the
-schema, the validator and the integrity tools. The FSL covers the tools that
-read a model for another purpose: building its graph, suggesting its
-identifiers, judging its quality or rendering it. The rule engine itself is the
-separate Apache-2.0 package @archally/semantic-checker; what the FSL covers here
-is the Narrative rule set and its adapter.
+schema, the validator and the integrity tools. The FSL covers tools for building
+a model's graph, suggesting identifiers, evaluating model quality, rendering
+models and converting decks. The Narrative rule set and adapter are under the
+FSL. The separate @archally/semantic-checker rule engine is Apache-2.0.
 
 Models you author carry their own licence terms. Archally Pro is offered under
 separate terms.

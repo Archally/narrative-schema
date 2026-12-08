@@ -9,122 +9,38 @@ script:
   title: Poland and the core of Europe’s economy
   scenes:
     - scene_id: SC001
-      spoken_text: When you hear the phrase “the core of Europe’s economy,” what would you look for? A country
-        can produce more per person and still matter very little to a company deciding where to sell or invest.
-        So I’ll use three tests. The first is average European Union output per person. The next two concern what
-        firms based in Poland can do across Europe and how much partners nearby look to the Polish market. My
-        thesis is that Poland will be in that core within ten years if it can keep catching up faster and turn
-        its growing links into a deeper regional role. Let’s look at what has changed, and at what would have
-        to change next.
+      spoken_text: When you hear the phrase “the core of Europe’s economy,” what would you look for? A country can produce more per person and still matter very little to a company deciding where to sell or invest. So I’ll use three tests. The first is average European Union output per person. The next two concern what firms based in Poland can do across Europe and how much partners nearby look to the Polish market. My thesis is that Poland will be in that core within ten years if it can keep catching up faster and turn its growing links into a deeper regional role. Let’s look at what has changed, and at what would have to change next.
     - scene_id: SC002
       spoken_text: >-
-        Think back to the political transformation of 1989. On the first of January 1990 Poland opened markets
-        and trade and began to change the rules under which firms worked. The early transition came with
-        recession and job losses. The timeline also shows the countries we will compare with. Greece joined
-        the European Communities in 1981, Spain and Portugal in 1986. Poland joined in 2004, on the same day
-        as Czechia, Slovakia and Hungary, and Romania followed in 2007. Access to the single market gave
-        Polish producers a wider place to sell. Investment from abroad connected factories to production
-        networks across Europe. EU funds, stronger institutions and better education helped people and firms
-        use that access.
+        Think back to the political transformation of 1989. On the first of January 1990 Poland opened markets and trade and began to change the rules under which firms worked. The early transition came with recession and job losses. The timeline also shows the countries we will compare with. Greece joined the European Communities in 1981, Spain and Portugal in 1986. Poland joined in 2004, on the same day as Czechia, Slovakia and Hungary, and Romania followed in 2007. Access to the single market gave Polish producers a wider place to sell. Investment from abroad connected factories to production networks across Europe. EU funds, stronger institutions and better education helped people and firms use that access.
     - scene_id: SC003
       spoken_text: >-
-        Start with the dashed line. It sets the EU average at one hundred in each year. The chart shows how
-        much each economy produces for each resident, adjusted so we can compare countries with different
-        prices. Poland is the bright line. It starts at forty-four in the mid-nineties, is fifty-two at EU
-        entry and reaches eighty-one in the last year. The grey lines are Czechia, Slovakia and Hungary, which joined with Poland, plus Romania and Germany. Czechia started far ahead and is still ahead, at ninety-two.
-        Slovakia and Hungary rose too, but less than Poland. Of these four Central European countries, Poland gained the most ground. Romania gained even more, from a lower start. Germany is still above the
-        average, but its lead narrowed. Hold on to this chart. We’ll come back to it when we look at how the
-        talk was built. [Behind the source line, Eurostat, 2026, table prc_ppp_ind_1, GDP per inhabitant in PPS, EU-27 = 100. The 2025 values for Germany, Hungary and Romania are provisional.]
+        Start with the dashed line. It sets the EU average at one hundred in each year. The chart shows how much each economy produces for each resident, adjusted so we can compare countries with different prices. Poland is the bright line. It starts at forty-four in the mid-nineties, is fifty-two at EU entry and reaches eighty-one in the last year. The grey lines are Czechia, Slovakia and Hungary, which joined with Poland, plus Romania and Germany. Czechia started far ahead and is still ahead, at ninety-two. Slovakia and Hungary rose too, but less than Poland. Of these four Central European countries, Poland gained the most ground. Romania gained even more, from a lower start. Germany is still above the average, but its lead narrowed. Hold on to this chart. We’ll come back to it when we look at how the talk was built. [Behind the source line, Eurostat, 2026, table prc_ppp_ind_1, GDP per inhabitant in PPS, EU-27 = 100. The 2025 values for Germany, Hungary and Romania are provisional.]
     - scene_id: SC021
       spoken_text: >-
-        Has anyone made this journey before? Greece, Spain and Portugal joined much earlier, from a different
-        starting point, so this chart is separate. Each line starts five years before the country joined, and
-        the years run from its own entry. That way we compare the same stage of membership. This chart uses
-        IMF figures, so the numbers differ a little from the previous one. Twenty-one years after entry, where
-        Poland is now, Poland stands at eighty-five. Greece stood at eighty-five at the same point. Later Greece lost ground, most of it around its debt crisis, and it now stands at sixty-nine. Portugal and Spain also lost ground after their best
-        years. Catching up is not automatic. It can stall, and it can reverse. [Behind the source line, IMF World Economic Outlook, October 2026, indicator PPPPC relative to the IMF European Union group, derived. Poland reads 85 here and 81 on slide 3 because the two sources differ.]
+        Has anyone made this journey before? Greece, Spain and Portugal joined much earlier, from a different starting point, so this chart is separate. Each line starts five years before the country joined, and the years run from its own entry. That way we compare the same stage of membership. This chart uses IMF figures, so the numbers differ a little from the previous one. Twenty-one years after entry, where Poland is now, Poland stands at eighty-five. Greece stood at eighty-five at the same point. Later Greece lost ground, most of it around its debt crisis, and it now stands at sixty-nine. Portugal and Spain also lost ground after their best years. Catching up is not automatic. It can stall, and it can reverse. [Behind the source line, IMF World Economic Outlook, October 2026, indicator PPPPC relative to the IMF European Union group, derived. Poland reads 85 here and 81 on slide 3 because the two sources differ.]
     - scene_id: SC004
-      spoken_text: 'Read the map as a snapshot. Poland is at eighty-one. Czechia is at ninety-two, Italy at ninety-six
-        and France at ninety-eight. Germany is above the EU average at one hundred and fifteen. The French and
-        German figures are provisional. Each label is on the same scale, so we can compare it directly with the
-        line we just saw. Italy and France are useful intermediate comparisons: both are closer to Poland’s starting
-        point than the EU average is. Their economies are moving too. The map shows where the countries stood
-        at the start of the calculation. Now let’s ask how quickly the relative positions would have to change. [Behind the source line, Eurostat, 2026, table prc_ppp_ind_1; map boundaries from Natural Earth, 1:50m.]'
+      spoken_text: 'Read the map as a snapshot. Poland is at eighty-one. Czechia is at ninety-two, Italy at ninety-six and France at ninety-eight. Germany is above the EU average at one hundred and fifteen. The French and German figures are provisional. Each label is on the same scale, so we can compare it directly with the line we just saw. Italy and France are useful intermediate comparisons: both are closer to Poland’s starting point than the EU average is. Their economies are moving too. The map shows where the countries stood at the start of the calculation. Now let’s ask how quickly the relative positions would have to change. [Behind the source line, Eurostat, 2026, table prc_ppp_ind_1; map boundaries from Natural Earth, 1:50m.]'
     - scene_id: SC005
-      spoken_text: Here the bars describe changes in a ratio. When Poland’s output per person rises faster than
-        the benchmark’s, the ratio rises. The first bar is what happened relative to the EU average over the last
-        decade in the data, about one and a half percent a year. The other bars show what it would take from the
-        same starting year to draw level by 2035. The rate needed against Italy is smaller than the one against
-        France. The EU threshold needs just over two percent a year. Picture an economy that grows faster than
-        its benchmark year after year. Each year closes a little more of the remaining gap. France and Italy are
-        within reach under the faster catch-up case. Reaching the EU average by that date takes a sustained improvement
-        on the recent pace. These bars are the rates required by the arithmetic. [Behind the source line, calculated from Eurostat table prc_ppp_ind_1.]
+      spoken_text: Here the bars describe changes in a ratio. When Poland’s output per person rises faster than the benchmark’s, the ratio rises. The first bar is what happened relative to the EU average over the last decade in the data, about one and a half percent a year. The other bars show what it would take from the same starting year to draw level by 2035. The rate needed against Italy is smaller than the one against France. The EU threshold needs just over two percent a year. Picture an economy that grows faster than its benchmark year after year. Each year closes a little more of the remaining gap. France and Italy are within reach under the faster catch-up case. Reaching the EU average by that date takes a sustained improvement on the recent pace. These bars are the rates required by the arithmetic. [Behind the source line, calculated from Eurostat table prc_ppp_ind_1.]
     - scene_id: SC006
-      spoken_text: Now look at the firms. Statistics Poland counts firms based in Poland with units abroad. A
-        unit can be a branch or a stake in another business. At the start of the survey in 2008, there were just
-        over eleven hundred firms in this count. By 2024 there were just over two thousand. The survey includes
-        foreign-controlled companies, and a single unit abroad qualifies. To see what European reach means for
-        one business, take the clothing group LPP. It opened stores in several nearby European markets and now
-        reports a presence in forty-six markets at the end of its 2025 financial year, including online. The survey
-        shows the broader rise in activity abroad. The company history gives that rise a concrete example.
+      spoken_text: Now look at the firms. Statistics Poland counts firms based in Poland with units abroad. A unit can be a branch or a stake in another business. At the start of the survey in 2008, there were just over eleven hundred firms in this count. By 2024 there were just over two thousand. The survey includes foreign-controlled companies, and a single unit abroad qualifies. To see what European reach means for one business, take the clothing group LPP. It opened stores in several nearby European markets and now reports a presence in forty-six markets at the end of its 2025 financial year, including online. The survey shows the broader rise in activity abroad. The company history gives that rise a concrete example.
     - scene_id: SC007
-      spoken_text: 'Another way to look at firms’ ties abroad is the direct investment they build up over time.
-        For Poland, the reported amount rose from about half a billion US dollars in 1995 to about forty-six billion
-        in 2025. Those are amounts measured at the prices and exchange rates of their day. For a comparison now,
-        divide each country’s total by the size of its own economy. Poland’s holding comes to about four and a
-        half percent of GDP. Czechia’s share is much larger. Germany and Austria are higher still. Both views
-        matter: the amount abroad grew, and the current position remains modest relative to these peers.'
+      spoken_text: 'Another way to look at firms’ ties abroad is the direct investment they build up over time. For Poland, the reported amount rose from about half a billion US dollars in 1995 to about forty-six billion in 2025. Those are amounts measured at the prices and exchange rates of their day. For a comparison now, divide each country’s total by the size of its own economy. Poland’s holding comes to about four and a half percent of GDP. Czechia’s share is much larger. Germany and Austria are higher still. Both views matter: the amount abroad grew, and the current position remains modest relative to these peers.'
     - scene_id: SC022
       spoken_text: >-
-        How much does the economy sell abroad? This chart shows exports of goods and services as a share of
-        everything the economy produces. When Poland joined the EU, exports were about a third of its output.
-        Now they are half, about the same as the EU as a whole. That EU figure includes trade between EU
-        countries. The smaller neighbors, Slovakia, Hungary and Czechia, export a larger share, which is
-        common for smaller economies. Germany and Romania export less relative to their size. Exports count
-        the full value of goods, including parts bought from abroad. So the chart shows how open the economy
-        is, not how much of the value is made in Poland. [Behind the source line, Eurostat, 2026, tables nama_10_gdp and tet00003; 2025 provisional for Germany, Hungary and Romania.]
+        How much does the economy sell abroad? This chart shows exports of goods and services as a share of everything the economy produces. When Poland joined the EU, exports were about a third of its output. Now they are half, about the same as the EU as a whole. That EU figure includes trade between EU countries. The smaller neighbors, Slovakia, Hungary and Czechia, export a larger share, which is common for smaller economies. Germany and Romania export less relative to their size. Exports count the full value of goods, including parts bought from abroad. So the chart shows how open the economy is, not how much of the value is made in Poland. [Behind the source line, Eurostat, 2026, tables nama_10_gdp and tet00003; 2025 provisional for Germany, Hungary and Romania.]
     - scene_id: SC008
-      spoken_text: 'Turn the question around. When a seller in a neighboring economy looks for customers, how
-        important is the Polish market? In the 2025 customs figures Poland was Ukraine’s largest goods export
-        market. War has affected where Ukrainian businesses can sell and how goods move. With Lithuania, the example
-        runs in the other direction: Poland was its largest supplier of goods in the trade extract. Now look at
-        Czechia. Of the exports on the chart, Germany took about thirty-two percent and Poland about seven. Poland
-        matters to all three examples in different ways. The Czech figures show how large a role Germany still
-        plays. To judge how much Poland pulls in its neighbors, watch customer demand as well as supply.'
+      spoken_text: 'Turn the question around. When a seller in a neighboring economy looks for customers, how important is the Polish market? In the 2025 customs figures Poland was Ukraine’s largest goods export market. War has affected where Ukrainian businesses can sell and how goods move. With Lithuania, the example runs in the other direction: Poland was its largest supplier of goods in the trade extract. Now look at Czechia. Of the exports on the chart, Germany took about thirty-two percent and Poland about seven. Poland matters to all three examples in different ways. The Czech figures show how large a role Germany still plays. To judge how much Poland pulls in its neighbors, watch customer demand as well as supply.'
     - scene_id: SC009
-      spoken_text: What do people do outside trade? A simple way into the culture question is travel. Surveyed
-        places to stay in Poland logged roughly four hundred and ten thousand arrivals by Czech residents in one
-        year, then four hundred and eighty-two thousand the next. An arrival could be a business trip or a repeat
-        visit. The figures show more recorded stays. They tell us little on their own about why people came, what
-        they thought of Poland, or whether the change will last. Travel gives us a concrete sign of contact between
-        people, alongside the economic links we have seen.
+      spoken_text: What do people do outside trade? A simple way into the culture question is travel. Surveyed places to stay in Poland logged roughly four hundred and ten thousand arrivals by Czech residents in one year, then four hundred and eighty-two thousand the next. An arrival could be a business trip or a repeat visit. The figures show more recorded stays. They tell us little on their own about why people came, what they thought of Poland, or whether the change will last. Travel gives us a concrete sign of contact between people, alongside the economic links we have seen.
     - scene_id: SC010
       spoken_text: >-
-        Now the culture question. For more than thirty years a Czech survey has asked how people feel about
-        other countries. In 1991 only eighteen percent of Czechs had a favorable view of Poland. In 2023 it
-        was sixty-one percent. Only Slovakia and Austria scored higher among the thirteen countries in the
-        survey. Germany, Hungary and the United States scored lower. Until 2010 the question named the people
-        as well as the country, so read the early years with care. In a separate CVVM question in January 2026, eighty-one percent of Czechs called Poland an ally. NATO also estimated that Poland spent
-        four point three percent of its economy on defense in 2025. Poland and Lithuania are working on
-        projects that combine civil security and better transport links. Their economic effect has yet to be
-        measured. [Behind the source line, CVVM survey report pm231221, table 2, autumn 2023.]
+        Now the culture question. For more than thirty years a Czech survey has asked how people feel about other countries. In 1991 only eighteen percent of Czechs had a favorable view of Poland. In 2023 it was sixty-one percent. Only Slovakia and Austria scored higher among the thirteen countries in the survey. Germany, Hungary and the United States scored lower. Until 2010 the question named the people as well as the country, so read the early years with care. In a separate CVVM question in January 2026, eighty-one percent of Czechs called Poland an ally. NATO also estimated that Poland spent four point three percent of its economy on defense in 2025. Poland and Lithuania are working on projects that combine civil security and better transport links. Their economic effect has yet to be measured. [Behind the source line, CVVM survey report pm231221, table 2, autumn 2023.]
     - scene_id: SC011
-      spoken_text: What could keep Poland from making the required gains? Start with people. The working-age population
-        is projected to shrink. Helping more people find work that uses their skills becomes more important. Next,
-        look at how much each hour of work produces. Firms need room to invest in better equipment, technology
-        and ways of working. That means access to funding as well as skills. Finally, consider energy and public
-        money. The power grid must be able to connect and use new sources of electricity. The support from EU-funded
-        investment is expected to ease, while defense and debt service compete for public funding. If firms struggle
-        to invest or the grid slows new projects, the economy has a harder time maintaining the lead the chart
-        calls for.
+      spoken_text: What could keep Poland from making the required gains? Start with people. The working-age population is projected to shrink. Helping more people find work that uses their skills becomes more important. Next, look at how much each hour of work produces. Firms need room to invest in better equipment, technology and ways of working. That means access to funding as well as skills. Finally, consider energy and public money. The power grid must be able to connect and use new sources of electricity. The support from EU-funded investment is expected to ease, while defense and debt service compete for public funding. If firms struggle to invest or the grid slows new projects, the economy has a harder time maintaining the lead the chart calls for.
     - scene_id: SC012
-      spoken_text: 'Here’s where I land. Poland will enter the core within a decade if it can sustain faster gains
-        in output per person, develop more firms with European reach and become a bigger market for its smaller
-        neighbors. France and Italy are useful comparisons along the way to the EU average. Cross-border business
-        is already more common, while Czech trade and outward investment show how much distance remains. Closer
-        contact and security cooperation add context. If you revisit the argument in a few years, ask three things:
-        Is the output gap closing fast enough? Are firms putting down deeper roots abroad? And are neighboring
-        businesses selling more into Poland? Those are the signs I would watch.'
+      spoken_text: 'Here’s where I land. Poland will enter the core within a decade if it can sustain faster gains in output per person, develop more firms with European reach and become a bigger market for its smaller neighbors. France and Italy are useful comparisons along the way to the EU average. Cross-border business is already more common, while Czech trade and outward investment show how much distance remains. Closer contact and security cooperation add context. If you revisit the argument in a few years, ask three things: Is the output gap closing fast enough? Are firms putting down deeper roots abroad? And are neighboring businesses selling more into Poland? Those are the signs I would watch.'
     - scene_id: SC023
       spoken_text: 'Before we take the talk apart, one word: the model. I did not start with slides. I wrote the talk down as short linked notes in a few plain text files. A goal says what you should be able to explain afterwards. A claim is one sentence the talk says is true. Evidence says where a number comes from and when I read it. A scene is one step of the talk, with its job and its time, and each slide points to its scene. Every note has a short id, like CLM001 for a claim, so other notes can point to it. A tool reads these files and draws the slides and the charts. That set of notes is what I call the model.'
     - scene_id: SC013
@@ -141,26 +57,15 @@ script:
       spoken_text: >-
         [Before the talk, print the A4 worksheet from visuals/story-map.a4.en-US.svg, one copy per person.]
 
-        On your printed map, or on the map on the screen, find the step for the catch-up chart and note its number. Write its claim in one sentence.
-        Then write what evidence you’d ask for. You have ninety seconds.
+        On your printed map, or on the map on the screen, find the step for the catch-up chart and note its number. Write its claim in one sentence. Then write what evidence you’d ask for. You have ninety seconds.
 
         [Pause for ninety seconds. Reveal the next slide after the pause.]
       cues:
         - { kind: slide, slide_ref: SL024, at: "[Pause for ninety seconds." }
     - scene_id: SC019
-      spoken_text: Let’s check the path together. Start with the chart headed “Poland rose from forty-four to
-        eighty-one on the EU scale.” It belongs to the step about Poland moving closer to the EU average. The
-        claim asks us to believe that Poland narrowed the gap in output per person. Follow that claim to Eurostat’s
-        purchasing power table. The records for the first and last points give us the first check. Did the source
-        use the same EU benchmark for both? It did, and the other points let us see what happened between them.
-        On the site, the chart can stand on its own as a starting point. You can follow the same path from it
-        to the claim and then to the data.
+      spoken_text: Let’s check the path together. Start with the chart headed “Poland rose from forty-four to eighty-one on the EU scale.” It belongs to the step about Poland moving closer to the EU average. The claim asks us to believe that Poland narrowed the gap in output per person. Follow that claim to Eurostat’s purchasing power table. The records for the first and last points give us the first check. Did the source use the same EU benchmark for both? It did, and the other points let us see what happened between them. On the site, the chart can stand on its own as a starting point. You can follow the same path from it to the claim and then to the data.
     - scene_id: SC020
-      spoken_text: Pick a slide from a presentation you are preparing. Write down who it is for and the one thing
-        you want those people to believe. Put the source next to the sentence. Then decide what should come just
-        before that slide so people will know how to read it. If a number changes, follow the path back the other
-        way. Compare it with the claim, then check the slide and your speaking notes. The job is done when someone
-        else can point to what you’re saying and show where they would check it.
+      spoken_text: Pick a slide from a presentation you are preparing. Write down who it is for and the one thing you want those people to believe. Put the source next to the sentence. Then decide what should come just before that slide so people will know how to read it. If a number changes, follow the path back the other way. Compare it with the claim, then check the slide and your speaking notes. The job is done when someone else can point to what you’re saying and show where they would check it.
   on_slide:
     - slide_ref: SL001
       title: Poland and the core of Europe’s economy
@@ -235,8 +140,6 @@ script:
       title: Part two continues the same numbering
     - slide_ref: SL019
       title: Follow slide 3 back to its Eurostat table
-      bullets:
-        - SL003
     - slide_ref: SL020
       title: Use the same path to check your next presentation
       bullets:
@@ -315,8 +218,7 @@ script:
     - target_ref: CLM010
       title: Faster catch-up depends on people and skills, business investment, and energy and funding
     - target_ref: CLM011
-      title: Poland will enter Europe’s economic core within a decade if it sustains faster catch-up and deepens
-        its economic ties
+      title: Poland will enter Europe’s economic core within a decade if it sustains faster catch-up and deepens its economic ties
     - target_ref: CLM012
       title: Poland gained most among its 2004 peers
     - target_ref: CLM013

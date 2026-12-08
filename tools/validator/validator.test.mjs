@@ -958,7 +958,8 @@ test('slide wording requires a title and exactly one target', (context) => {
 /**
  * @param {import('node:test').TestContext} context
  * @param {Record<string, unknown>[]} recordTitles
- * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean, parts?: boolean }} [options]
+ * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean,
+ *   parts?: boolean, derivedOrder?: string[] }} [options]
  */
 function validateRecordTitles(context, recordTitles, options = {}) {
   const dir = createMinimalModel(context);
@@ -981,6 +982,16 @@ function validateRecordTitles(context, recordTitles, options = {}) {
     const [subject, trace] = /** @type {any[]} */ (doc.scenes);
     subject.slide_hooks = { suggested_slides: [{ id: 'SL001', kind: 'concept', title: 'Subject' }] };
     trace.slide_hooks = { suggested_slides: [{ id: 'SL002', kind: options.trace === false ? 'concept' : 'diagram', title: 'Trace of SL001' }] };
+    if (options.derivedOrder) {
+      subject.slide_hooks.suggested_slides.push({
+        id: 'SL003', kind: 'concept', title: 'Supporting evidence', refs: { evidence: ['E001'] },
+      });
+      trace.slide_hooks.suggested_slides[0] = {
+        id: 'SL002', kind: 'diagram', title: 'Two paths', bullets: ['SL001'],
+        visual: { kind: 'trace', trace_refs: ['SL001', 'SL003'] },
+      };
+      doc.deck_projection = { slide_refs: options.derivedOrder };
+    }
   });
   editYaml(dir, 'delivery/variants.yaml', (doc) => {
     const [variant] = /** @type {any[]} */ (doc.variants);
@@ -996,7 +1007,7 @@ function validateRecordTitles(context, recordTitles, options = {}) {
   for (const language of options.authoringScript ? ['pl-PL', 'en-US'] : ['pl-PL']) {
     put(dir, `delivery/script.${language}.yaml`, YAML.stringify({
       version: '1.0.0', generation: { status: 'draft' }, voice: { language },
-      script: { scenes: [], record_titles: recordTitles },
+      script: { scenes: [], ...(recordTitles.length > 0 ? { record_titles: recordTitles } : {}) },
     }));
   }
   return validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR }).findings;
@@ -1038,6 +1049,25 @@ test('record title coverage follows the diagram subject and skips other provenan
   assert.equal(warnings(validateRecordTitles(context, [title], { language: 'en-US', authoringScript: true })).length, 0);
   assert.equal(warnings(validateRecordTitles(context, [title], { trace: false })).length, 0);
   assert.equal(warnings(validateRecordTitles(context, [title, { target_ref: 'CLM001', title: 'Teza' }])).length, 0);
+});
+
+test('derived trace title coverage follows the explicit subjects in the projected deck', (context) => {
+  const titles = [
+    { target_ref: 'SC001', title: 'Otwarcie' },
+    { target_ref: 'CLM001', title: 'Teza' },
+    { target_ref: 'E001', title: 'Dowód' },
+  ];
+  const warnings = (/** @type {typeof titles} */ localized, /** @type {string[]} */ derivedOrder) => {
+    const findings = validateRecordTitles(context, localized, { derivedOrder });
+    assert.deepEqual(findings.filter(({ severity }) => severity === 'error'), []);
+    return findings.filter(({ code }) => code === 'deck_trace_missing_title').map(({ message }) => message);
+  };
+  const order = ['SL002', 'SL003', 'SL001'];
+  assert.deepEqual(warnings(titles, order), []);
+  assert.deepEqual(warnings([], order), [
+    'Deck variant DLV001 has no pl-PL trace titles for CLM001 (en-US), E001 (en-US), SC001 (en-US).',
+  ]);
+  assert.deepEqual(warnings([], ['SL003', 'SL001']), []);
 });
 
 test('record titles require a supported target and a nonblank title', (context) => {
@@ -1427,4 +1457,277 @@ test('dispatches every pointer declared in the root schema', (context) => {
     return `${plane}.${role}`;
   });
   assert.deepEqual(pointers.sort(), roles.map(([plane, role]) => `${plane}.${role}`).sort());
+});
+
+function createDerivedDeckModel(context, withGraph = false) {
+  const directory = createPictureModel(context, withGraph);
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
+    planes.delivery.script = 'delivery/script.yaml';
+  });
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.deck_projection = {};
+    document.scenes[0].slide_hooks = { suggested_slides: [
+      { id: 'SL001', visual: { kind: 'trace', trace_refs: ['SL002'] } },
+    ] };
+    document.scenes[1].slide_hooks = { suggested_slides: [
+      { id: 'SL002', visual: { kind: 'image', asset_ref: 'A001' } },
+    ] };
+    const scenes = /** @type {Record<string, unknown>[]} */ (document.scenes);
+    scenes.push({ id: 'SC003', title: 'Afterword', role: 'close', timebox: { target: 0 }, covers: {} });
+  });
+  editYaml(directory, 'knowledge/assets.yaml', (document) => {
+    document.assets[0].deck_picture = { uri: 'media/example.{language}.svg', alt: 'A diagram.' };
+  });
+  editYaml(directory, 'delivery/variants.yaml', (document) => {
+    const variants = /** @type {Record<string, unknown>[]} */ (document.variants);
+    variants.push({
+      ...variants[0], id: 'DLV002', language: 'pl-PL', duration_minutes: 5,
+      scene_selection: { scene_ids: ['SC001', 'SC003'] },
+    });
+  });
+  put(directory, 'delivery/script.yaml', YAML.stringify({
+    version: '1.0.0', generation: { status: 'draft' }, voice: { language: 'pl-PL' },
+    script: { title: 'Próba', scenes: [], on_slide: [
+      { slide_ref: 'SL001', title: 'Wstęp' }, { scene_ref: 'SC003', title: 'Posłowie' },
+    ] },
+  }));
+  return directory;
+}
+
+const deckCodes = /^(slide_|deck_slide_id_exhausted$|legacy_slides_deprecated$)/u;
+
+function deckLocations(findings) {
+  return findings.filter(({ code }) => deckCodes.test(code)).map(({ code, severity, file, path }) =>
+    [code, severity, file, path]).sort();
+}
+
+function assertCoreDeckCorrespondence(directory, report, compat = false) {
+  if (!fs.existsSync(CORE_SHIM)) {
+    return;
+  }
+  const args = [CORE_SHIM, '--model', directory, '--json'];
+  if (compat) {
+    args.push('--compat');
+  }
+  const core = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  assert.equal(core.status, report.exit_code, core.stdout + core.stderr);
+  const normalize = (findings) => findings
+    .filter(({ code, path }) => deckCodes.test(code) || code === 'deck_variant_scene_unknown' ||
+      code.startsWith('script_slide_cue') || path.startsWith('script.on_slide'))
+    .map(({ code, severity, file, path, message }) => [code, severity, file, path, message])
+    .sort();
+  assert.deepEqual(normalize(report.findings), normalize(JSON.parse(core.stdout).findings));
+}
+
+for (const withGraph of [false, true]) {
+  const resource = withGraph ? 'branching' : 'linear';
+  test(`derived ${resource} sources report selected trace exclusions and missing picture files`, (context) => {
+    const directory = createDerivedDeckModel(context, withGraph);
+    const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
+    const report = validateNarrative(options);
+    assert.deepEqual(deckLocations(report.findings), [
+      ['slide_picture_file_missing', 'warning', 'knowledge/assets.yaml', 'assets[0].deck_picture.uri'],
+      ['slide_trace_ref_excluded', 'warning', 'orchestration/scenes.yaml', 'scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs[0]'],
+    ]);
+    assert.deepEqual(report.sections.schema, []);
+    assert.ok(!report.findings.some(({ code }) => code === 'deck_slide_missing_words'));
+    assertCoreDeckCorrespondence(directory, report);
+  });
+}
+
+test('invalid opted-in deck sources retain authored locations and fail in compat mode', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.deck_projection = { slide_refs: ['SL001', 'SL002', 'SL099'] };
+    document.scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs = ['SL001', 'SL098'];
+    document.scenes[1].slide_hooks.suggested_slides[0].body_blocks = [{ type: 'image_ref', asset_ref: 'A099' }];
+    document.scenes[1].slide_hooks.suggested_slides.push({ id: 'SL001' });
+  });
+  editYaml(directory, 'knowledge/assets.yaml', (document) => {
+    document.assets[0].deck_picture.uri = '../outside.svg';
+  });
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR, compat: true });
+  assert.equal(report.exit_code, 1);
+  assert.deepEqual(deckLocations(report.findings), [
+    ['slide_id_duplicate', 'error', 'orchestration/scenes.yaml', 'scenes[1].slide_hooks.suggested_slides[1].id'],
+    ['slide_order_ref_unknown', 'error', 'orchestration/scenes.yaml', 'deck_projection.slide_refs[2]'],
+    ['slide_picture_path_invalid', 'error', 'knowledge/assets.yaml', 'assets[0].deck_picture.uri'],
+    ['slide_picture_path_invalid', 'error', 'knowledge/assets.yaml', 'assets[0].deck_picture.uri'],
+    ['slide_picture_ref_invalid', 'error', 'orchestration/scenes.yaml', 'scenes[1].slide_hooks.suggested_slides[0].body_blocks[0].asset_ref'],
+    ['slide_trace_ref_invalid', 'error', 'orchestration/scenes.yaml', 'scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs[0]'],
+    ['slide_trace_ref_invalid', 'error', 'orchestration/scenes.yaml', 'scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs[1]'],
+  ]);
+  assertCoreDeckCorrespondence(directory, report, true);
+});
+
+test('derived deck conflict depends on the slides declaration while legacy tolerates malformed YAML', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
+    planes.delivery.slides = 'delivery/slides.yaml';
+  });
+  put(directory, 'delivery/slides.yaml', 'version: [unclosed');
+  const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
+  const report = validateNarrative(options);
+  assert.deepEqual(deckLocations(report.findings), [
+    ['legacy_slides_deprecated', 'warning', 'narrative.yaml', 'planes.delivery.slides'],
+    ['slide_source_conflict', 'error', 'orchestration/scenes.yaml', 'deck_projection'],
+  ]);
+  assertCoreDeckCorrespondence(directory, report);
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    delete document.deck_projection;
+    const scenes = /** @type {{ slide_hooks: { suggested_slides: Record<string, unknown>[] } }[]} */ (document.scenes);
+    for (const scene of scenes.slice(0, 2)) {
+      for (const slide of scene.slide_hooks.suggested_slides) {
+        delete slide.visual;
+        slide.kind = 'concept';
+        slide.title = 'Legacy slide';
+      }
+    }
+  });
+  assert.equal(validateNarrative(options).exit_code, 0);
+});
+
+for (const state of ['missing', 'unreadable']) {
+  test(`opted-in conflict reports the declaration when the legacy file is ${state}`, (context) => {
+    const directory = createDerivedDeckModel(context);
+    editYaml(directory, 'narrative.yaml', (document) => {
+      const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
+      planes.delivery.slides = 'delivery/slides.yaml';
+    });
+    if (state === 'unreadable') {
+      fs.mkdirSync(path.join(directory, 'delivery/slides.yaml'));
+    }
+    const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
+    const report = validateNarrative(options);
+    assert.equal(report.load_status, 'loaded');
+    assert.equal(report.exit_code, 1);
+    assert.ok(report.findings.some(({ code, path }) => code === 'slide_source_conflict' && path === 'deck_projection'));
+    assert.ok(!report.findings.some(({ code }) => code === 'missing_model_file'));
+    assertCoreDeckCorrespondence(directory, report);
+  });
+}
+
+test('derived deck picture paths reject unsupported files and symlinks outside the model', (context) => {
+  const directory = createDerivedDeckModel(context);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-picture-'));
+  context.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  fs.symlinkSync(outside, path.join(directory, 'media'), 'dir');
+  editYaml(directory, 'knowledge/assets.yaml', (document) => {
+    document.assets[1].deck_picture = { uri: 'media/example.pdf' };
+  });
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.scenes[1].slide_hooks.suggested_slides[0].body_blocks = [{ type: 'image_ref', asset_ref: 'A002' }];
+  });
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
+  const picturePaths = report.findings.filter(({ code }) => code === 'slide_picture_path_invalid')
+    .map(({ path, severity }) => [path, severity]);
+  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[0].deck_picture.uri' && severity === 'error'));
+  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[1].deck_picture.uri' && severity === 'error'));
+  assert.ok(!report.findings.some(({ code }) => code === 'slide_picture_file_missing'));
+  assertCoreDeckCorrespondence(directory, report);
+});
+
+test('extended scene hooks require opt-in in both scenes resources', (context) => {
+  for (const withGraph of [false, true]) {
+    const directory = createDerivedDeckModel(context, withGraph);
+    editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+      delete document.deck_projection;
+    });
+    const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
+    const strict = validateNarrative(options);
+    assert.ok(strict.findings.some(({ code, path }) => code === 'schema_violation' && path.includes('suggested_slides')));
+    assert.ok(!strict.findings.some(({ code, path, message }) =>
+      code === 'schema_violation' && path === '/' && message.includes('must match "else" schema')));
+    const compat = validateNarrative({ ...options, compat: true });
+    assert.equal(compat.exit_code, 1);
+    assert.ok(compat.findings.some(({ code, path }) =>
+      code === 'slide_projection_not_enabled' && path === 'scenes[0].slide_hooks.suggested_slides[0].visual'));
+  }
+});
+
+test('ordinary hook typos remain schema warnings in compat mode', (context) => {
+  const directory = createMinimalModel(context);
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    const [scene] = /** @type {Record<string, unknown>[]} */ (document.scenes);
+    scene.slide_hooks = { suggested_slides: [{ id: 'SL001', kind: 'concept', title: 'Title', bullet: ['Typo'] }] };
+  });
+
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR, compat: true });
+
+  assert.equal(report.exit_code, 0);
+  assert.ok(report.findings.some(({ code, severity, file, path, message }) =>
+    code === 'compat_schema_warning' && severity === 'warning' && file === 'orchestration/scenes.yaml' &&
+    path === '/scenes/0/slide_hooks/suggested_slides/0' && message.includes('must NOT have additional properties')));
+  assert.deepEqual(deckLocations(report.findings), []);
+  assertCoreDeckCorrespondence(directory, report, true);
+});
+
+test('derived deck fallback points to the selected script and cue checks use explicit order', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.deck_projection = { slide_refs: ['SL002', 'SL001'] };
+    document.scenes[0].slide_hooks.suggested_slides.push(document.scenes[1].slide_hooks.suggested_slides[0]);
+    delete document.scenes[1].slide_hooks;
+  });
+  editYaml(directory, 'delivery/script.yaml', (document) => {
+    const script = /** @type {Record<string, unknown>} */ (document.script);
+    script.scenes = [{
+      scene_id: 'SC001', spoken_text: 'First and second.',
+      cues: [
+        { kind: 'slide', slide_ref: 'SL001', at: 'First' },
+        { kind: 'slide', slide_ref: 'SL002', at: 'second' },
+        { kind: 'slide', slide_ref: 'SL003', at: 'absent' },
+      ],
+    }];
+  });
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
+  const { findings } = report;
+  assert.deepEqual(findings.filter(({ code }) => code === 'slide_words_missing').map(({ file, path }) => [file, path]), [
+    ['delivery/script.yaml', 'script.on_slide'],
+  ]);
+  assert.deepEqual(findings.filter(({ code }) => code.startsWith('script_slide_cue')).map(({ code, path }) => [code, path]), [
+    ['script_slide_cue_unknown_slide', 'script.scenes[0].cues[2].slide_ref'],
+    ['script_slide_cue_anchor_unmatched', 'script.scenes[0].cues[2].at'],
+    ['script_slide_cue_out_of_order', 'script.scenes[0].cues[1].at'],
+  ]);
+  assertCoreDeckCorrespondence(directory, report);
+});
+
+test('derived graph, semantic check and next-ID agree on authored slide IDs', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.scenes[1].slide_hooks.suggested_slides[0].body_blocks = [{ type: 'image_ref', asset_ref: 'A002' }];
+  });
+  const toolsDirectory = path.dirname(VALIDATOR_DIR);
+  const runTool = (tool, args) => spawnSync(process.execPath, [path.join(toolsDirectory, tool, 'cli.mjs'), ...args], { encoding: 'utf8' });
+  const snapshot = path.join(directory, 'model.json');
+  const builder = runTool('model-builder', [directory, '--output', snapshot]);
+  assert.equal(builder.status, 0, builder.stderr);
+  const model = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
+  assert.deepEqual(model.entities.filter(({ id }) => id.startsWith('SL')).map(({ id }) => id), ['SL001', 'SL002']);
+  assert.deepEqual(model.relations.filter(({ source, target }) => source.startsWith('SL') && /^(SL|A)/u.test(target))
+    .map(({ location }) => location.path).sort(), [
+    'scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs[0]',
+    'scenes[1].slide_hooks.suggested_slides[0].body_blocks[0].asset_ref',
+    'scenes[1].slide_hooks.suggested_slides[0].visual.asset_ref',
+  ]);
+  assert.equal(model.entities.find(({ id }) => id === 'A001').data.deck_picture.uri, 'media/example.{language}.svg');
+  assert.deepEqual(model.occurrences.resolvedReferencesWithoutSource.filter(({ relationType }) => relationType === 'script_words_slide')
+    .map(({ targetId }) => targetId), ['SL001', 'SC003']);
+  const nextId = runTool('next-id', [snapshot, 'SL']);
+  assert.equal(nextId.status, 0, nextId.stderr);
+  assert.equal(nextId.stdout.trim(), 'SL003');
+  const semantic = runTool('semantic-checker', [directory, '--json']);
+  assert.equal(semantic.status, 0, semantic.stdout + semantic.stderr);
+  assert.equal(JSON.parse(semantic.stdout).validation.valid, true);
+
+  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
+    document.deck_projection = { slide_refs: ['SL001', 'SL002'] };
+  });
+  const ordered = runTool('model-builder', [directory]);
+  assert.equal(ordered.status, 0, ordered.stderr);
+  assert.deepEqual(JSON.parse(ordered.stdout).occurrences.resolvedReferencesWithoutSource.filter(({ field }) => field === 'slide_refs')
+    .map(({ location }) => location.path), ['deck_projection.slide_refs[0]', 'deck_projection.slide_refs[1]']);
 });

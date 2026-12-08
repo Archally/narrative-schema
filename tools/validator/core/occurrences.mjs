@@ -5,6 +5,7 @@
 
 import { GRAPH_PICTURE_RELATION, graphPictureBindings } from './graph-pictures.mjs';
 import { recordTitleKind } from './record-titles.mjs';
+import { deckPictureBindings, hasDeckProjection } from './deck-bindings.mjs';
 
 const CHARACTER_RELATION_KINDS = new Set([
   'opposes',
@@ -739,6 +740,11 @@ function extractScenes(collector, pointer) {
     return;
   }
   const file = pointer.location.file;
+  const optedIn = hasDeckProjection(pointer.content);
+  if (optedIn) {
+    addRefArray(collector, null, pointer.content.deck_projection?.slide_refs, 'orders_deck_slide',
+      'slide_refs', 'orchestration', pointer.label, file, 'deck_projection.slide_refs');
+  }
   asArray(pointer.content.scenes).forEach((rawScene, index) => {
     if (!isRecord(rawScene)) {
       return;
@@ -790,6 +796,17 @@ function extractScenes(collector, pointer) {
         });
         addRef(collector, id, slideId, 'has_suggested_slide', 'suggested_slides', 'orchestration', pointer.label, file, slidePath);
         addRefObject(collector, slideId, rawSlide.refs, REFS_CATEGORY_RELATION, 'orchestration', pointer.label, file, `${slidePath}.refs`);
+        if (optedIn) {
+          const visual = rawSlide.visual;
+          if (isRecord(visual) && visual.kind === 'trace') {
+            addRefArray(collector, slideId, visual.trace_refs, 'traces_deck_slide',
+              'trace_refs', 'orchestration', pointer.label, file, `${slidePath}.visual.trace_refs`);
+          }
+          for (const binding of deckPictureBindings(rawSlide, slidePath)) {
+            addRef(collector, slideId, binding.assetId, 'shows_deck_picture',
+              'asset_ref', 'orchestration', pointer.label, file, binding.path);
+          }
+        }
       });
     }
   });
@@ -1216,8 +1233,9 @@ function extractInfographics(collector, pointer) {
 /**
  * @param {any} collector
  * @param {any} pointer
+ * @param {boolean} optedIn
  */
-function extractScript(collector, pointer) {
+function extractScript(collector, pointer, optedIn) {
   if (!isRecord(pointer.content)) {
     return;
   }
@@ -1310,6 +1328,15 @@ function extractScript(collector, pointer) {
       `${basePath}.refs`,
       language,
     );
+
+    if (optedIn) {
+      asArray(rawSceneEntry.cues).forEach((cue, index) => {
+        if (isRecord(cue) && cue.kind === 'slide') {
+          addRef(collector, sceneId, cue.slide_ref, 'cues_deck_slide', 'slide_ref', 'delivery',
+            pointer.label, file, `${basePath}.cues[${index}].slide_ref`, language);
+        }
+      });
+    }
 
     asArray(rawSceneEntry.interactive).forEach((rawInteraction, intIdx) => {
       if (!isRecord(rawInteraction)) {
@@ -1650,6 +1677,7 @@ export function extractNarrativeOccurrences(source) {
     rawReferences: /** @type {any[]} */ ([]),
     externalLinks: /** @type {any[]} */ ([]),
   };
+  const optedIn = hasDeckProjection(source.pointers.find((pointer) => pointer.role === 'scenes')?.content);
 
   if (typeof source.id === 'string' && source.id.length > 0) {
     addEntity(collector, {
@@ -1700,7 +1728,7 @@ export function extractNarrativeOccurrences(source) {
         break;
       case 'script':
       case 'scripts':
-        extractScript(collector, pointer);
+        extractScript(collector, pointer, optedIn);
         break;
       case 'slides':
         extractAuthoredSlides(collector, pointer);

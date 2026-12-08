@@ -11,6 +11,8 @@ import { checkEventLocations } from './route-places.mjs';
 import { extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
+import { DECK_REFERENCE_RELATIONS, hasDeckProjection } from './deck-bindings.mjs';
+import { collectDeckSourceFindings } from './deck-source.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
 
@@ -1307,6 +1309,7 @@ function collectVariantFindings(pointerMap, findings) {
  */
 function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, findings) {
   const scripts = loadedScripts(schemaBackedPointers);
+  const optedIn = hasDeckProjection(getDoc(pointerMap, 'orchestration.scenes'));
   /** @type {Map<string, string>} */
   const scriptLabelsByLanguage = new Map();
   for (const script of scripts) {
@@ -1396,6 +1399,10 @@ function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences
   findings.push(...checkRecordTitles(
     occurrences, scripts, authoringLanguage, variants, getFile(pointerMap, 'delivery.variants'),
   ));
+
+  if (optedIn) {
+    return;
+  }
 
   if (typeof authoringLanguage !== 'string') return;
 
@@ -2343,6 +2350,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   /** @type {any[]} */
   const otherFindings = [];
   let filesChecked = 1;
+  const pointerMap = getPointerMap(schemaBackedPointers);
+  const scenesPointer = pointerMap.get('orchestration.scenes');
+  const optedIn = hasDeckProjection(scenesPointer?.content);
 
   const validateRoot = registry.getValidator(source.rootSchemaUrn);
   if (validateRoot && !validateRoot(source.root)) {
@@ -2361,7 +2371,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   }
 
   for (const pointer of source.pointers) {
-    if (pointer.status === 'missing') {
+    if (pointer.status === 'missing' && !(optedIn && pointer.role === 'slides')) {
       otherFindings.push({
         layer: 'schema',
         code: 'missing_model_file',
@@ -2446,6 +2456,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     if (duplicate.occurrences.every((occ) => PLANE_SPECIFIC_DUPLICATE_TYPES.has(occ.entityType))) {
       continue;
     }
+    if (optedIn && duplicate.occurrences.every((occurrence) => occurrence.entityType === 'suggested_slide')) {
+      continue;
+    }
     const first = duplicate.occurrences[0];
     const locs = duplicate.occurrences.map(formatOccurrenceLocation);
     otherFindings.push({
@@ -2468,6 +2481,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
       ref.relationType === GRAPH_PICTURE_RELATION ||
       ref.relationType === 'script_words_slide' ||
       ref.relationType === 'script_titles_record' ||
+      DECK_REFERENCE_RELATIONS.has(ref.relationType) ||
       STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)
     ) {
       continue;
@@ -2488,8 +2502,6 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     });
   }
 
-  const pointerMap = getPointerMap(schemaBackedPointers);
-  const scenesPointer = pointerMap.get('orchestration.scenes');
   collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
   collectGraphFindings(pointerMap, otherFindings);
   for (const finding of graphPictureFindings(occurrences)) {
@@ -2513,6 +2525,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   );
   collectVariantFindings(pointerMap, otherFindings);
   collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings);
+  otherFindings.push(...collectDeckSourceFindings(source, loadedScripts(schemaBackedPointers)));
   collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings);
   collectPictureFindings(pointerMap, otherFindings);
   collectLinkFindings(pointerMap, otherFindings);

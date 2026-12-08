@@ -1,0 +1,81 @@
+version: 1.0.0
+assets:
+  - id: A001
+    title: sc001.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc001.png
+      alt: Mara holds a radio on the quay as the lighthouse beam lights the boats.
+  - id: A002
+    title: sc002.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc002.png
+      alt: Mara holds a radio beside a cracked lens as waves break below the lighthouse.
+  - id: A003
+    title: sc002-choice.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc002-choice.png
+      alt: Mara stands where the cliff path and the pier to the lighthouse diverge.
+  - id: A004
+    title: sc003-tr002.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc003-tr002.png
+      alt: Mara runs along the pier toward the unlit lighthouse.
+      caption: Direct pier
+  - id: A005
+    title: sc003-tr003.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc003-tr003.png
+      alt: On the cliff, Tomas hands Mara the spare lens. The lighthouse is in the distance.
+      caption: Cliff detour
+  - id: A006
+    title: sc003.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc003.png
+      alt: Mara stands in the lighthouse doorway as a wave breaks against the rocks.
+  - id: A007
+    title: sc004.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc004.png
+      alt: The lighthouse casts a golden beam across the waves, with two people beside the tower.
+  - id: A008
+    title: sc005.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc005.png
+      alt: A figure stands on the quay as boats sit on the water near the dark lighthouse.
+  - id: A009
+    title: flow-storm.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: flow-storm.{language}.svg
+      alt: TR001 is the default transition from dawn at SC001 to the storm warning at SC002.
+  - id: A010
+    title: flow-routes.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: flow-routes.{language}.svg
+      alt: In the story, TR002 and TR003 lead from the harbour at SC002 to the lighthouse at SC003. The direct pier TR002 leaves has_lens false. The cliff detour TR003 sets it to true when Tomas hands over the spare lens.
+  - id: A011
+    title: flow-endings.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: flow-endings.{language}.svg
+      alt: At the lighthouse in story scene SC003, TR004 leads to relighting in SC004 only if has_lens is true. The default TR005 leads to waiting and the dark ending at SC005.

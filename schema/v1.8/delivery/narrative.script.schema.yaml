@@ -312,7 +312,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          Complete slide wording in this script's language. Use a suggested slide ID or, for a scene without suggested slides, the scene ID. Without an entry the deck uses the authoring-language wording from the scenes file.
+          Complete slide wording in this script's language. Use the slide's ID for a suggested slide or, for a scene without suggested slides, the scene ID of its default slide. Without an entry the deck uses the authoring-language wording.
         items:
           type: object
           additionalProperties: false
@@ -320,12 +320,12 @@ properties:
             slide_ref:
               type: string
               pattern: "^SL[0-9]{3}$"
-              description: "The suggested slide being worded."
+              description: "ID of the suggested slide being worded."
               examples: [ "SL003" ]
             scene_ref:
               type: string
               pattern: "^SC[0-9]{3}$"
-              description: "The scene whose default slide is being worded. The scene declares no suggested slides."
+              description: "ID of the scene whose default slide is being worded. The scene declares no suggested slides."
               examples: [ "SC003" ]
             title:
               type: string
@@ -559,7 +559,7 @@ properties:
 required: [ version, generation, voice, script ]
 
 x-gdsm:
-  version: "1.5.0"
+  version: "1.5.1"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >

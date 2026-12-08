@@ -22,6 +22,8 @@ node tools/next-id/cli.mjs --list [--metamodel PATH]
 
 Each call is read-only and starts at `max + 1` (or `001` when unused) for the requested prefix in the snapshot's authored `entities` array. The range is model-wide and unnamespaced. References leave occupancy unchanged, and gaps stay unused. The default prints one suggestion followed by a newline. Use `--count N` with a positive safe integer to request a contiguous batch through at most `999`, with one ID per line. A batch that exceeds the available range yields no suggestions.
 
+For a derived deck, `SL` occupancy comes from the explicit slide hooks in the snapshot. A generated default slide leaves occupancy unchanged.
+
 Because the command reads a static snapshot without locking, concurrent edits require rebuilding `model.json` before requesting another ID.
 
 ## JSON output

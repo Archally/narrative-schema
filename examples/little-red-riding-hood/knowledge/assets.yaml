@@ -1,0 +1,90 @@
+version: 1.0.0
+assets:
+  - id: A001
+    title: sc017.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc017.png
+  - id: A002
+    title: sc018.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc018.png
+  - id: A003
+    title: sc019.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc019.png
+  - id: A004
+    title: sc020.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc020.png
+  - id: A005
+    title: sc021.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc021.png
+  - id: A006
+    title: sc022.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc022.png
+  - id: A007
+    title: sc023.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc023.png
+  - id: A008
+    title: sc024.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc024.png
+  - id: A009
+    title: sc025.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc025.png
+  - id: A010
+    title: sc026.png
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: media/sc026.png
+  - id: A011
+    title: scene-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/scene-card.{language}.svg
+      alt: The rescue scene points back to both attacks and the snoring.
+  - id: A012
+    title: claim-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/claim-card.{language}.svg
+      alt: The rescue has a claim and links to the editions that support it.
+  - id: A013
+    title: character-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/character-card.{language}.svg
+      alt: The wolf’s appearances distinguish being seen from being heard.
+  - id: A014
+    title: evidence-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/evidence-card.{language}.svg
+      alt: The citation locates the rescue in the first Grimm edition.

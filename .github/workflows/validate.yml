@@ -64,7 +64,9 @@ jobs:
             const semantic = JSON.parse(runTool('semantic-checker', [snapshot, '--strict', '--json']).stdout);
             assert.equal(semantic.passed, true);
             assert.equal(semantic.strict, true);
-            assert.equal(semantic.rules_loaded, 8);
+            const expectedRulesLoaded = semantic.effective_profile === 'film' ? 11 : 8;
+            assert.equal(semantic.rules_loaded, expectedRulesLoaded);
+            assert.equal(semantic.rules_evaluated, 8);
             assert.deepEqual(semantic.counts, { error: 0, warn: 0, info: 0 });
             for (const [prefix, id] of Object.entries(allocations)) {
               assert.equal(runTool('next-id', [snapshot, prefix]).stdout.trim(), id);
@@ -265,6 +267,84 @@ jobs:
           }
           EOF
 
+      - name: Exercise schema-update and model-derived decks on a disposable legacy copy
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs';
+          import os from 'node:os';
+          import path from 'node:path';
+          import { parse, stringify } from 'yaml';
+
+          function runTool(tool, argumentsList, expectedExits = [0]) {
+            const result = spawnSync(process.execPath, [`tools/${tool}/cli.mjs`, ...argumentsList], {
+              encoding: 'utf8',
+            });
+            assert.ok(expectedExits.includes(result.status),
+              `${tool} ${argumentsList.join(' ')} exited ${result.status}, expected ${expectedExits.join(' or ')}.\n`
+              + `${result.error ?? ''}\n${result.stdout}\n${result.stderr}`);
+            return result;
+          }
+
+          const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-ci-update-')));
+          try {
+            const legacyModel = path.join(scratch, 'legacy-deck');
+            fs.cpSync('examples/public-deck', legacyModel, { recursive: true });
+
+            const manifestPath = path.join(legacyModel, 'narrative.yaml');
+            const manifest = parse(fs.readFileSync(manifestPath, 'utf8'));
+            manifest.planes.delivery.slides = 'delivery/slides.yaml';
+            fs.writeFileSync(manifestPath, stringify(manifest), 'utf8');
+
+            const scenesPath = path.join(legacyModel, 'orchestration/scenes.yaml');
+            const scenesDoc = parse(fs.readFileSync(scenesPath, 'utf8'));
+            scenesDoc.scenes[0].slide_hooks = {
+              suggested_slides: [{ id: 'SL001', kind: 'title', title: 'Single-Source Narrative Delivery' }],
+            };
+            fs.writeFileSync(scenesPath, stringify(scenesDoc), 'utf8');
+
+            const legacySlidesBody = stringify({
+              version: '1.0.0',
+              slides: [{ id: 'SL001', scene_id: 'SC001', kind: 'title', title: 'Single-Source Narrative Delivery' }],
+            });
+            fs.writeFileSync(path.join(legacyModel, 'delivery/slides.yaml'), legacySlidesBody, 'utf8');
+
+            const legacyValidation = JSON.parse(runTool('validator', [legacyModel, '--json']).stdout);
+            assert.equal(legacyValidation.valid, true, 'legacy 1.7 deck must remain valid on 1.8');
+
+            const preview = JSON.parse(runTool('schema-update', [legacyModel, '--dry-run', '--json']).stdout);
+            assert.equal(preview.outcome, 'ready', JSON.stringify(preview));
+            assert.equal(preview.counts.slides, 1);
+
+            const convertedModel = path.join(scratch, 'converted-deck');
+            const applied = JSON.parse(runTool('schema-update', [legacyModel, '--output', convertedModel, '--json']).stdout);
+            assert.equal(applied.outcome, 'updated', JSON.stringify(applied));
+
+            const convertedManifest = parse(fs.readFileSync(path.join(convertedModel, 'narrative.yaml'), 'utf8'));
+            assert.equal(convertedManifest.planes?.delivery?.slides, undefined);
+            assert.equal(fs.readFileSync(path.join(convertedModel, 'delivery/slides.yaml'), 'utf8'), legacySlidesBody);
+
+            const convertedValidation = JSON.parse(runTool('validator', [convertedModel, '--json']).stdout);
+            assert.equal(convertedValidation.valid, true);
+            const rerun = JSON.parse(runTool('schema-update', [convertedModel, '--dry-run', '--json']).stdout);
+            assert.equal(rerun.outcome, 'already-updated', JSON.stringify(rerun));
+
+            for (const example of [
+              'examples/poland-talk',
+              'examples/little-red-riding-hood',
+              'examples/lighthouse-fork-talk',
+              'examples/storyworld-branching',
+            ]) {
+              const report = JSON.parse(runTool('validator', [example, '--json']).stdout);
+              assert.equal(report.valid, true, `${example}: ${JSON.stringify(report)}`);
+            }
+            console.log('OK: legacy compatibility, schema-update preview/apply/idempotence, and all derived examples passed.');
+          } finally {
+            fs.rmSync(scratch, { recursive: true, force: true });
+          }
+          EOF
+
       - name: Run standalone validator conformance tests
         run: node --test tools/validator/validator.test.mjs
 
@@ -312,7 +392,7 @@ jobs:
             const baseline = verify();
             assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
 
-            const targetFile = path.join(copyRoot, 'schema/v1.7/narrative.talk.schema.yaml');
+            const targetFile = path.join(copyRoot, 'schema/v1.8/narrative.talk.schema.yaml');
             const original = fs.readFileSync(targetFile, 'utf8');
             fs.writeFileSync(targetFile, `${original}\n# tamper control\n`, 'utf8');
             const modified = verify();

@@ -17,6 +17,7 @@ Functional Source License 1.1, Apache 2.0 future licence (see ../LICENSE-FSL)
   next-id/           suggests the next free identifier in a model
   semantic-checker/  model-quality rules and the adapter that feeds them
   renderer/          Markdown outlines and Mermaid story graphs
+  schema-update/     converts a legacy 1.7 deck to a model-derived 1.8 deck
 
   Free for any Permitted Purpose (internal use, non-commercial education and
   research, and professional services you provide to others). Not for a

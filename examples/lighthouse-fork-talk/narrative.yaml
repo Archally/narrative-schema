@@ -10,6 +10,7 @@ planes:
     concepts: knowledge/concepts.yaml
     claims: knowledge/claims.yaml
     evidence: knowledge/evidence.yaml
+    assets: knowledge/assets.yaml
   orchestration:
     folder: orchestration
     scenes: orchestration/scenes.yaml
@@ -19,6 +20,5 @@ planes:
     scripts:
       - delivery/script.pl-PL.yaml
     variants: delivery/variants.yaml
-    slides: delivery/slides.yaml
   assurance:
     folder: assurance

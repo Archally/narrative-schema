@@ -114,7 +114,7 @@ $defs:
       $ref: "#/$defs/external_link"
 
 x-gdsm:
-  version: "1.7.10"
+  version: "1.8.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >
@@ -127,10 +127,10 @@ x-gdsm:
       description: "Audience, goals, constraints and the north star of the narrative."
       schemas: [ "intent/narrative.intent.schema.yaml" ]
     - id: knowledge
-      description: "Concepts, claims, evidence, delivery assets, characters, their appearances and dramatic profiles, character relationships, story events, their order in story time, story objects with their holders, the locations scenes are set in, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
+      description: "Concepts, claims, evidence, delivery assets with the pictures and words a deck shows for them, characters, their appearances and dramatic profiles, character relationships, story events, their order in story time, story objects with their holders, the locations scenes are set in, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
       schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml", "knowledge/narrative.infographics.schema.yaml" ]
     - id: orchestration
-      description: "Scene order, arc and timing or an untimed reading outline; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
+      description: "Scene order, arc and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
       schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml", "orchestration/narrative.screenplay.schema.yaml" ]
     - id: delivery
       description: "Per-language scripts and per-occasion variants, including how a variant is cut as a film, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics."
@@ -155,7 +155,7 @@ x-gdsm:
     LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A place the story's scenes are set in." }
     IG: { schema: "knowledge/narrative.infographics.schema.yaml", entity: "Infographic", description: "A picture that names things, their grouping and what leads to what, illustrates scenes and is worded per language." }
     SC: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Scene", description: "One step in the telling of an argument or story." }
-    SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide hint inside a scene." }
+    SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide a scene contributes to a deck, with its kind, pictures and trace subjects when the deck is generated from the model." }
     TR: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Transition", description: "An authored choice or default move between two scenes in an opt-in branching story graph." }
     PTH: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Path", description: "A named route through a branching story, written as the transitions taken from the entry scene." }
     LN: { schema: "orchestration/narrative.film.schema.yaml", entity: "Line", description: "One sentence or one idea of a film, worded per language." }

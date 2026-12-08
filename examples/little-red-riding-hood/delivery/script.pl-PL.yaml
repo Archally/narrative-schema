@@ -9,79 +9,41 @@ script:
   title: Czerwony Kapturek
   scenes:
     - scene_id: SC017
-      spoken_text: Dawno temu żyła dziewczynka, której babcia podarowała czerwone nakrycie głowy. Tak je
-        polubiła, że wszyscy nazywali ją Czerwonym Kapturkiem. Pewnego dnia babcia zachorowała i mama
-        posłała dziewczynkę w odwiedziny. W obu wersjach droga prowadzi przez las.
+      spoken_text: Dawno temu żyła dziewczynka, której babcia podarowała czerwone nakrycie głowy. Tak je polubiła, że wszyscy nazywali ją Czerwonym Kapturkiem. Pewnego dnia babcia zachorowała i mama posłała dziewczynkę w odwiedziny. W obu wersjach droga prowadzi przez las.
     - scene_id: SC018
-      spoken_text: Najpierw posłuchajmy wersji Perraulta. Mama daje dziewczynce dla babci krem i masło. W
-        lesie wilk pyta ją, dokąd idzie. Dziewczynka opowiada mu o domu za młynem, w następnej wiosce. W
-        pobliżu pracują drwale, więc wilk czeka na lepszą okazję.
+      spoken_text: Najpierw posłuchajmy wersji Perraulta. Mama daje dziewczynce dla babci krem i masło. W lesie wilk pyta ją, dokąd idzie. Dziewczynka opowiada mu o domu za młynem, w następnej wiosce. W pobliżu pracują drwale, więc wilk czeka na lepszą okazję.
     - scene_id: SC019
-      spoken_text: Wilk proponuje, by poszli różnymi drogami i sprawdzili, kto dotrze pierwszy. Dziewczynka
-        wybiera dłuższą drogę. Zbiera orzechy, goni motyle i zatrzymuje się przy kwiatach. Wilk idzie na
-        skróty i pierwszy dociera do drzwi babci.
+      spoken_text: Wilk proponuje, by poszli różnymi drogami i sprawdzili, kto dotrze pierwszy. Dziewczynka wybiera dłuższą drogę. Zbiera orzechy, goni motyle i zatrzymuje się przy kwiatach. Wilk idzie na skróty i pierwszy dociera do drzwi babci.
     - scene_id: SC020
-      spoken_text: Wilk puka i naśladuje głos dziewczynki. Babcia z łóżka podpowiada mu, jak otworzyć zasuwkę.
-        Wilk wchodzi, zjada ją i kładzie się w jej łóżku. Teraz czeka na kolejne pukanie.
+      spoken_text: Wilk puka i naśladuje głos dziewczynki. Babcia z łóżka podpowiada mu, jak otworzyć zasuwkę. Wilk wchodzi, zjada ją i kładzie się w jej łóżku. Teraz czeka na kolejne pukanie.
     - scene_id: SC021
-      spoken_text: Kiedy dziewczynka staje przed drzwiami, słyszy dziwny głos. Myśli, że babcia pewnie się
-        przeziębiła. Wchodzi i kładzie się obok wilka. Babciu, dlaczego masz takie wielkie uszy? A te
-        zęby? Wilk ją zjada. Po zakończeniu baśni Perrault ostrzega, że najgroźniejszy wilk może wydawać
-        się ujmujący.
+      spoken_text: Kiedy dziewczynka staje przed drzwiami, słyszy dziwny głos. Myśli, że babcia pewnie się przeziębiła. Wchodzi i kładzie się obok wilka. Babciu, dlaczego masz takie wielkie uszy? A te zęby? Wilk ją zjada. Po zakończeniu baśni Perrault ostrzega, że najgroźniejszy wilk może wydawać się ujmujący.
     - scene_id: SC022
-      spoken_text: Wróćmy do początku, tym razem w wersji braci Grimm. Mama daje dziewczynce ciasto i wino i
-        prosi, żeby trzymała się ścieżki. Dziewczynka obiecuje. W lesie spotyka wilka i mówi mu, gdzie
-        mieszka babcia.
+      spoken_text: Wróćmy do początku, tym razem w wersji braci Grimm. Mama daje dziewczynce ciasto i wino i prosi, żeby trzymała się ścieżki. Dziewczynka obiecuje. W lesie spotyka wilka i mówi mu, gdzie mieszka babcia.
     - scene_id: SC023
-      spoken_text: Popatrz na kwiaty, podpowiada wilk. Czy babcia by się z nich nie ucieszyła? Dziewczynka
-        schodzi ze ścieżki. Każdy kolejny kwiat prowadzi ją trochę głębiej w las. Kiedy zbiera bukiet,
-        wilk idzie prosto do domu babci.
+      spoken_text: Popatrz na kwiaty, podpowiada wilk. Czy babcia by się z nich nie ucieszyła? Dziewczynka schodzi ze ścieżki. Każdy kolejny kwiat prowadzi ją trochę głębiej w las. Kiedy zbiera bukiet, wilk idzie prosto do domu babci.
     - scene_id: SC024
-      spoken_text: Wilk udaje dziewczynkę, podnosi zasuwkę, połyka babcię i zakłada jej ubranie. Gdy
-        dziewczynka dociera na miejsce, drzwi są otwarte. Odsuwa zasłonę łóżka i widzi babcię o dziwnym
-        wyglądzie. A jaki masz wielki pysk! Wilk rzuca się na dziewczynkę i ją też połyka.
+      spoken_text: Wilk udaje dziewczynkę, podnosi zasuwkę, połyka babcię i zakłada jej ubranie. Gdy dziewczynka dociera na miejsce, drzwi są otwarte. Odsuwa zasłonę łóżka i widzi babcię o dziwnym wyglądzie. A jaki masz wielki pysk! Wilk rzuca się na dziewczynkę i ją też połyka.
     - scene_id: SC025
-      spoken_text: Myśliwy przechodzi obok domu i słyszy tak głośne chrapanie, że wchodzi sprawdzić, co się
-        dzieje z babcią. Rozpoznaje wilka i podejrzewa, że babcia może jeszcze żyć. Rozcina wilka
-        nożycami. Najpierw wydostaje się Czerwony Kapturek, a potem babcia. Obie żyją.
+      spoken_text: Myśliwy przechodzi obok domu i słyszy tak głośne chrapanie, że wchodzi sprawdzić, co się dzieje z babcią. Rozpoznaje wilka i podejrzewa, że babcia może jeszcze żyć. Rozcina wilka nożycami. Najpierw wydostaje się Czerwony Kapturek, a potem babcia. Obie żyją.
     - scene_id: SC026
-      spoken_text: Dziewczynka przynosi kamienie. Gdy wilk próbuje uciec, ciężar go powala. Babcia zjada
-        trochę ciasta, pije wino i odzyskuje siły. Dziewczynka przypomina sobie obietnicę i postanawia
-        trzymać się ścieżki, kiedy mama ją o to prosi. Tu kończy się pierwszy epizod u braci Grimm.
+      spoken_text: Dziewczynka przynosi kamienie. Gdy wilk próbuje uciec, ciężar go powala. Babcia zjada trochę ciasta, pije wino i odzyskuje siły. Dziewczynka przypomina sobie obietnicę i postanawia trzymać się ścieżki, kiedy mama ją o to prosi. Tu kończy się pierwszy epizod u braci Grimm.
     - scene_id: SC027
-      spoken_text: W modelu obie wersje mają wspólny początek i spotkanie w lesie. Każda ma własną listę scen
-        w ustalonej kolejności. Lista Perraulta kończy się ostrzeżeniem, a lista Grimmów postanowieniem
-        dziewczynki. W tym wystąpieniu sięgamy po sceny z obu list i opowiadamy je po kolei.
+      spoken_text: W modelu obie wersje mają wspólny początek i spotkanie w lesie. Każda ma własną listę scen w ustalonej kolejności. Lista Perraulta kończy się ostrzeżeniem, a lista Grimmów postanowieniem dziewczynki. W tym wystąpieniu sięgamy po sceny z obu list i opowiadamy je po kolei.
     - scene_id: SC028
-      spoken_text: Spójrzmy na scenę ratunku. Domyka ona to, co już widzieliśmy. Wilk połknął babcię, potem
-        dziewczynkę. Myśliwy usłyszał chrapanie. Scena wskazuje każdy z tych momentów. Ich kolejność
-        wyjaśnia, skąd się wziął myśliwy i kogo może uratować.
+      spoken_text: Spójrzmy na scenę ratunku. Domyka ona to, co już widzieliśmy. Wilk połknął babcię, potem dziewczynkę. Myśliwy usłyszał chrapanie. Scena wskazuje każdy z tych momentów. Ich kolejność wyjaśnia, skąd się wziął myśliwy i kogo może uratować.
     - scene_id: SC029
-      spoken_text: Scena pokazuje ratunek. Twierdzenie mówi, co go umożliwia w tej wersji. Wilk połyka obie
-        bohaterki żywcem. Scena odsyła do tego wyjaśnienia, a ono do wydań, które je potwierdzają.
-        Wystąpienie może sięgnąć po to samo twierdzenie.
+      spoken_text: Scena pokazuje ratunek. Twierdzenie mówi, co go umożliwia w tej wersji. Wilk połyka obie bohaterki żywcem. Scena odsyła do tego wyjaśnienia, a ono do wydań, które je potwierdzają. Wystąpienie może sięgnąć po to samo twierdzenie.
     - scene_id: SC030
-      spoken_text: Myśliwy najpierw słyszy chrapanie wilka. Model zapisuje, w jaki sposób postać pojawia się w
-        każdej scenie. W scenie ratunku wilka już widać. Osoba przygotowująca adaptację wie dzięki temu,
-        co odbiorcy powinni usłyszeć i zobaczyć.
+      spoken_text: Myśliwy najpierw słyszy chrapanie wilka. Model zapisuje, w jaki sposób postać pojawia się w każdej scenie. W scenie ratunku wilka już widać. Osoba przygotowująca adaptację wie dzięki temu, co odbiorcy powinni usłyszeć i zobaczyć.
     - scene_id: SC031
-      spoken_text: Źródło wskazuje baśń numer 26 z pierwszego wydania z 1812 roku. Zakres stron obejmuje tekst
-        do końca pierwszego epizodu. Twierdzenie wskazuje osobno przekład angielski. Redaktor może
-        sięgnąć do oryginału i znaleźć scenę w tej samej wersji baśni.
+      spoken_text: Źródło wskazuje baśń numer 26 z pierwszego wydania z 1812 roku. Zakres stron obejmuje tekst do końca pierwszego epizodu. Twierdzenie wskazuje osobno przekład angielski. Redaktor może sięgnąć do oryginału i znaleźć scenę w tej samej wersji baśni.
     - scene_id: SC032
-      spoken_text: Poświęć chwilę na prześledzenie sceny ratunku. Znajdź ją w wystąpieniu. Z którego momentu
-        baśni korzysta? Co wyjaśnia, dlaczego ratunek jest możliwy? Do którego wydania zajrzysz, żeby to
-        sprawdzić? Na następnym slajdzie zobaczysz rozwiązanie.
+      spoken_text: Poświęć chwilę na prześledzenie sceny ratunku. Znajdź ją w wystąpieniu. Z którego momentu baśni korzysta? Co wyjaśnia, dlaczego ratunek jest możliwy? Do którego wydania zajrzysz, żeby to sprawdzić? Na następnym slajdzie zobaczysz rozwiązanie.
     - scene_id: SC033
-      spoken_text: Oto rozwiązanie. Slajd z ratunkiem należy do sceny tego wystąpienia. Scena odsyła do sceny
-        ratunku w baśni i korzysta z jej twierdzenia. Twierdzenie prowadzi do pierwszego wydania
-        Grimmów. Ten sam model pozwala opowiedzieć, co się stało, i wskazuje redaktorowi, gdzie to
-        sprawdzić.
+      spoken_text: Oto rozwiązanie. Slajd z ratunkiem należy do sceny tego wystąpienia. Scena odsyła do sceny ratunku w baśni i korzysta z jej twierdzenia. Twierdzenie prowadzi do pierwszego wydania Grimmów. Ten sam model pozwala opowiedzieć, co się stało, i wskazuje redaktorowi, gdzie to sprawdzić.
     - scene_id: SC034
-      spoken_text: Polska i angielska wersja mają tę samą kolejność scen i te same źródła. Każda ma tekst
-        slajdów i tekst do wygłoszenia w swoim języku. Spróbuj tego z inną baśnią. Wybierz punkt zwrotny
-        i zapisz, co się dzieje, kto bierze w tym udział i gdzie można to sprawdzić. Z tych decyzji
-        zbuduj slajd.
+      spoken_text: Polska i angielska wersja mają tę samą kolejność scen i te same źródła. Każda ma tekst slajdów i tekst do wygłoszenia w swoim języku. Spróbuj tego z inną baśnią. Wybierz punkt zwrotny i zapisz, co się dzieje, kto bierze w tym udział i gdzie można to sprawdzić. Z tych decyzji zbuduj slajd.
   on_slide:
     - slide_ref: SL001
       quote:
@@ -203,8 +165,6 @@ script:
         - Odszukaj scenę, twierdzenie i wydanie baśni
     - slide_ref: SL017
       title: Od slajdu z ratunkiem do wydania Grimmów
-      bullets:
-        - SL009
     - slide_ref: SL018
       title: Jeden model, dwa języki
       bullets:

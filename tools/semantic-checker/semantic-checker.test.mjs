@@ -12,9 +12,12 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { loadAndBuildNarrativeModel } from '../model-builder/index.mjs';
 import {
+  NarrativeSemanticInputError,
+  evaluateNarrativeSemantics,
   listNarrativeSemanticRules,
   loadNarrativeSemanticConfig,
   runNarrativeSemanticCheck,
+  validateSemanticFacts,
 } from './index.mjs';
 
 const CHECKER_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -185,6 +188,7 @@ function runCli(args) {
 test('semantic-checker sources contain only allowed public imports', () => {
   const files = [
     path.join(CHECKER_DIR, 'adapter.mjs'),
+    path.join(CHECKER_DIR, 'evaluate.mjs'),
     path.join(CHECKER_DIR, 'index.mjs'),
     path.join(CHECKER_DIR, 'cli.mjs'),
     path.join(CHECKER_DIR, 'rules', 'unused-scene-in-variants.mjs'),
@@ -197,14 +201,21 @@ test('semantic-checker sources contain only allowed public imports', () => {
     for (const line of importLines) {
       assert.doesNotMatch(
         line,
-        /@archally\/narrative|@archally\/graph-traversal|tsx/,
+        /@archally\/narrative|@archally\/graph-traversal|tsx|servers\//,
         `Disallowed workspace import in ${path.basename(file)}: ${line}`,
       );
+      if (path.basename(file) === 'evaluate.mjs') {
+        assert.doesNotMatch(
+          line,
+          /node:fs|node:path|node:process|node:url/,
+          `Pure evaluator evaluate.mjs must not perform filesystem/process imports: ${line}`,
+        );
+      }
     }
   }
 });
 
-test('lists all 8 rules in stable order with default warn severity (5 declarative + 3 custom)', async () => {
+test('lists all 17 canonical catalog rules in stable order (5 declarative + 3 custom + 9 lens descriptors)', async () => {
   const rules = await listNarrativeSemanticRules();
   assert.deepEqual(
     rules.map((rule) => rule.id),
@@ -217,6 +228,15 @@ test('lists all 8 rules in stable order with default warn severity (5 declarativ
       'unused-scene-in-variants',
       'asset-substitution-target-type',
       'timebox-ordering',
+      'character-entrance-after-need',
+      'character-absent-from-event',
+      'event-before-its-requirement',
+      'claim-without-evidence',
+      'payoff-without-earlier-setup',
+      'broken-scene-sequence',
+      'prerequisite-untaught',
+      'story-chronology',
+      'object-continuity',
     ],
   );
   for (const rule of rules) {
@@ -224,10 +244,16 @@ test('lists all 8 rules in stable order with default warn severity (5 declarativ
   }
   assert.equal(rules.filter((rule) => rule.kind === 'declarative').length, 5);
   assert.equal(rules.filter((rule) => rule.kind === 'custom').length, 3);
+  assert.equal(rules.filter((rule) => rule.kind === 'lens').length, 9);
+
+  const baseRules = await listNarrativeSemanticRules(undefined, { profile: 'base' });
+  assert.equal(baseRules.length, 8);
+  const filmRules = await listNarrativeSemanticRules(undefined, { profile: 'film' });
+  assert.equal(filmRules.length, 11);
 
   const listCli = runCli(['--list', '--json']);
   assert.equal(listCli.status, 0, listCli.stderr);
-  assert.equal(JSON.parse(listCli.stdout).rules.length, 8);
+  assert.equal(JSON.parse(listCli.stdout).rules.length, 17);
 });
 
 test('passes cleanly on connected model and reports authored entity counts (excluding internal subjects)', async (context) => {
@@ -751,4 +777,452 @@ test('checks a standalone snapshot and rejects malformed graph data and provenan
   const malformed = runCli([snapshotPath, '--json']);
   assert.equal(malformed.status, 2);
   assert.match(JSON.parse(malformed.stdout).error.message, /Cannot read built model JSON/);
+});
+
+test('handles profiles, --rules-config alias, unavailable continuity coverage, legacy snapshots, and version boundary', (context) => {
+  const dir = createFixture(context, baseCleanFiles());
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Guide', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    story_events: [],
+  }));
+
+  // Auto mode detects storyworld -> resolves film profile, evaluates 8 base rules, and reports
+  // the 3 continuity providers explicitly as unavailable without failing.
+  const autoRun = runCli([dir, '--strict', '--json']);
+  assert.equal(autoRun.status, 0, autoRun.stdout + autoRun.stderr);
+  const autoReport = JSON.parse(autoRun.stdout);
+  assert.equal(autoReport.profile, 'auto');
+  assert.equal(autoReport.effective_profile, 'film');
+  assert.equal(autoReport.rules_loaded, 11);
+  assert.equal(autoReport.rules_evaluated, 8);
+  assert.equal(autoReport.rules_unavailable, 3);
+  assert.equal(autoReport.coverage.film, 'unavailable');
+  assert.equal(autoReport.coverage.reason, 'provider_unavailable');
+
+  // Explicit --profile base opts out of film rules completely.
+  const baseRun = runCli([dir, '--profile', 'base', '--strict', '--json']);
+  assert.equal(baseRun.status, 0, baseRun.stdout + baseRun.stderr);
+  const baseReport = JSON.parse(baseRun.stdout);
+  assert.equal(baseReport.effective_profile, 'base');
+  assert.equal(baseReport.rules_loaded, 8);
+  assert.equal(baseReport.rules_evaluated, 8);
+  assert.equal(baseReport.rules_unavailable, 0);
+  assert.equal(baseReport.coverage.film, 'not_applicable');
+
+  // Explicit --profile film or explicit continuity --lens fails with exit 2 when providers are unavailable.
+  const explicitFilm = runCli([dir, '--profile', 'film', '--json']);
+  assert.equal(explicitFilm.status, 2);
+  const explicitFilmReport = JSON.parse(explicitFilm.stdout);
+  assert.equal(explicitFilmReport.status, 'engine_error');
+  assert.equal(explicitFilmReport.error.code, 'unavailable_provider');
+
+  const explicitLens = runCli([dir, '--lens', 'character-entrance-after-need', '--json']);
+  assert.equal(explicitLens.status, 2);
+  assert.equal(JSON.parse(explicitLens.stdout).error.code, 'unavailable_provider');
+
+  // --rules-config works as an alias for --config and replaces model-local .narrative-lint.yaml.
+  put(dir, '.narrative-lint.yaml', YAML.stringify({ profile: 'film' }));
+  const overrideCfg = path.join(dir, 'override.yaml');
+  put(dir, 'override.yaml', YAML.stringify({ profile: 'base' }));
+  const aliasRun = runCli([dir, '--rules-config', overrideCfg, '--json']);
+  assert.equal(aliasRun.status, 0, aliasRun.stdout + aliasRun.stderr);
+  const aliasReport = JSON.parse(aliasRun.stdout);
+  assert.equal(aliasReport.profile, 'base');
+  assert.equal(aliasReport.profile_source, 'config');
+  assert.equal(aliasReport.config_path, overrideCfg);
+
+  // Explicit --profile overrides config.profile (precedence: explicit > config > auto).
+  const precedenceRun = runCli([dir, '--profile', 'base', '--json']);
+  assert.equal(precedenceRun.status, 0, precedenceRun.stdout + precedenceRun.stderr);
+  assert.equal(JSON.parse(precedenceRun.stdout).profile_source, 'explicit');
+
+  // Legacy snapshot (without semantic_facts): auto evaluates 8 base rules and reports unavailable film coverage;
+  // explicit --profile film exits 2 with unavailable_facts.
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const legacyModel = structuredClone(model);
+  delete legacyModel.semantic_facts;
+  const legacyPath = path.join(dir, 'legacy-model.json');
+  put(dir, 'legacy-model.json', JSON.stringify(legacyModel));
+
+  const legacyAuto = runCli([legacyPath, '--config', overrideCfg, '--profile', 'auto', '--json']);
+  assert.equal(legacyAuto.status, 0, legacyAuto.stdout + legacyAuto.stderr);
+  const legacyAutoReport = JSON.parse(legacyAuto.stdout);
+  assert.equal(legacyAutoReport.facts_version, null);
+  assert.equal(legacyAutoReport.rules_loaded, 8);
+  assert.equal(legacyAutoReport.rules_evaluated, 8);
+  assert.equal(legacyAutoReport.coverage.film, 'unavailable');
+  assert.equal(legacyAutoReport.coverage.reason, 'missing_semantic_facts');
+
+  const legacyFilm = runCli([legacyPath, '--profile', 'film', '--json']);
+  assert.equal(legacyFilm.status, 2);
+  assert.equal(JSON.parse(legacyFilm.stdout).error.code, 'unavailable_facts');
+
+  // Unknown semantic_facts.version -> clear exit 2 diagnostic.
+  const futureModel = JSON.parse(JSON.stringify(model));
+  futureModel.semantic_facts.version = 2;
+  const futurePath = path.join(dir, 'future-model.json');
+  put(dir, 'future-model.json', JSON.stringify(futureModel));
+  const futureRun = runCli([futurePath, '--json']);
+  assert.equal(futureRun.status, 2);
+  assert.match(JSON.parse(futureRun.stdout).error.message, /semantic_facts\.version/);
+
+  // Unknown profile, lens, or rule ID in config -> exit 2.
+  assert.equal(runCli([dir, '--profile', 'bogus', '--json']).status, 2);
+  assert.equal(runCli([dir, '--lens', 'bogus-lens', '--json']).status, 2);
+  const badRuleCfg = path.join(dir, 'bad-rule.yaml');
+  put(dir, 'bad-rule.yaml', YAML.stringify({ rules: { 'unknown-rule-id': 'error' } }));
+  const badRuleRun = runCli([dir, '--config', badRuleCfg, '--json']);
+  assert.equal(badRuleRun.status, 2);
+  assert.equal(JSON.parse(badRuleRun.stdout).error.code, 'unknown_rule');
+});
+
+test('validates the full semantic_facts v1 shape and rejects malformed v1 facts with exit 2', (context) => {
+  const dir = createFixture(context, baseCleanFiles());
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const snapshotPath = path.join(dir, 'malformed-facts.json');
+
+  /** @type {Array<{ label: string, mutate: (facts: Record<string, any>) => void, expectedField: string }>} */
+  const malformedCases = [
+    {
+      label: 'invalid timing.reason when untimed',
+      mutate: (facts) => {
+        facts.timing = { available: false, reason: 'broken', diagnostic: 'timing_unavailable_untimed' };
+        facts.availability.timing = 'unavailable';
+      },
+      expectedField: 'timing.reason',
+    },
+    {
+      label: 'non-null timing.reason when timed',
+      mutate: (facts) => {
+        facts.timing = { available: true, reason: 'untimed', diagnostic: null };
+      },
+      expectedField: 'timing.reason',
+    },
+    {
+      label: 'timing availability mismatch',
+      mutate: (facts) => {
+        facts.timing = { available: false, reason: 'untimed', diagnostic: 'timing_unavailable_untimed' };
+        facts.availability.timing = 'defined';
+      },
+      expectedField: 'availability.timing',
+    },
+    {
+      label: 'invalid selection.order_source',
+      mutate: (facts) => {
+        facts.selection.order_source = 'arbitrary';
+      },
+      expectedField: 'selection.order_source',
+    },
+    {
+      label: 'non-array selection.scene_order',
+      mutate: (facts) => {
+        facts.selection.scene_order = 'SC001';
+      },
+      expectedField: 'selection.scene_order',
+    },
+    {
+      label: 'malformed selection.variants entry',
+      mutate: (facts) => {
+        facts.selection.variants = { DLV001: { scene_ids: [42], language: null } };
+      },
+      expectedField: 'selection.variants.DLV001.scene_ids',
+    },
+    {
+      label: 'invalid availability.graph',
+      mutate: (facts) => {
+        facts.availability.graph = 'unavailable';
+      },
+      expectedField: 'availability.graph',
+    },
+    {
+      label: 'invalid availability.storyworld_continuity',
+      mutate: (facts) => {
+        facts.availability.storyworld_continuity = 'partial';
+      },
+      expectedField: 'availability.storyworld_continuity',
+    },
+    {
+      label: 'non-object source_files',
+      mutate: (facts) => {
+        facts.source_files = null;
+      },
+      expectedField: 'source_files',
+    },
+  ];
+
+  for (const testCase of malformedCases) {
+    const mutated = JSON.parse(JSON.stringify(model));
+    testCase.mutate(mutated.semantic_facts);
+
+    assert.throws(
+      () => validateSemanticFacts(mutated.semantic_facts),
+      (error) =>
+        error instanceof NarrativeSemanticInputError &&
+        error.code === 'invalid_semantic_facts' &&
+        error.message.includes(testCase.expectedField),
+      `validateSemanticFacts should reject ${testCase.label}`,
+    );
+
+    put(dir, 'malformed-facts.json', JSON.stringify(mutated));
+    const cliRun = runCli([snapshotPath, '--json']);
+    assert.equal(cliRun.status, 2, `CLI should exit 2 for ${testCase.label}: ${cliRun.stdout}${cliRun.stderr}`);
+    const report = JSON.parse(cliRun.stdout);
+    assert.equal(report.status, 'engine_error');
+    assert.equal(report.error.code, 'invalid_semantic_facts');
+    assert.ok(report.error.message.includes(testCase.expectedField), report.error.message);
+  }
+});
+
+test('resolves variant scene_order and language from semantic_facts and reports missing variant route facts explicitly', (context) => {
+  const files = baseCleanFiles();
+  files.scenes.scenes.push({
+    id: 'SC002',
+    title: 'Second Scene',
+    role: 'payoff',
+    timebox: { min: 0.5, target: 1, max: 2 },
+    supports_goals: ['G001'],
+    covers: { claims: ['CLM001'] },
+  });
+  files.variants = {
+    version: '1.0.0',
+    variants: [
+      {
+        id: 'DLV001',
+        name: 'Default EN',
+        language: 'en-US',
+        scene_selection: { scene_ids: ['SC001', 'SC002'] },
+      },
+      {
+        id: 'DLV002',
+        name: 'Reversed PL',
+        language: 'pl-PL',
+        scene_selection: { scene_ids: ['SC002', 'SC001'] },
+      },
+    ],
+  };
+
+  const dir = createFixture(context, files);
+  const customVariantRun = runCli([dir, '--profile', 'base', '--variant', 'DLV002', '--json']);
+  assert.equal(customVariantRun.status, 0, customVariantRun.stdout + customVariantRun.stderr);
+  const customReport = JSON.parse(customVariantRun.stdout);
+  assert.deepEqual(customReport.selected_scope, {
+    variant_id: 'DLV002',
+    language: 'pl-PL',
+    order_source: 'variant.scene_ids',
+    scene_order: ['SC002', 'SC001'],
+    route_facts_status: 'defined',
+    route_facts_reason: null,
+    available_variants: ['DLV001', 'DLV002'],
+    available_languages: ['en-US', 'pl-PL'],
+    variant_omission_reason: null,
+    language_omission_reason: null,
+  });
+
+  // Snapshot lacking per-variant route facts reports unavailable route facts instead of falling back.
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const stripped = JSON.parse(JSON.stringify(model));
+  delete stripped.semantic_facts.selection.variants;
+  const strippedPath = path.join(dir, 'stripped-variants.json');
+  put(dir, 'stripped-variants.json', JSON.stringify(stripped));
+
+  const missingRoutesRun = runCli([strippedPath, '--profile', 'base', '--variant', 'DLV002', '--json']);
+  assert.equal(missingRoutesRun.status, 0, missingRoutesRun.stdout + missingRoutesRun.stderr);
+  const missingRoutesReport = JSON.parse(missingRoutesRun.stdout);
+  assert.deepEqual(missingRoutesReport.selected_scope, {
+    variant_id: 'DLV002',
+    language: null,
+    order_source: null,
+    scene_order: [],
+    route_facts_status: 'unavailable',
+    route_facts_reason: 'missing_variant_route_facts',
+    available_variants: ['DLV001', 'DLV002'],
+    available_languages: ['en-US', 'pl-PL'],
+    variant_omission_reason: null,
+    language_omission_reason: 'missing_variant_route_facts',
+  });
+});
+
+test('reports partial film coverage when a continuity provider returns incomplete/partial results while keeping strict semantics', (context) => {
+  const dir = createFixture(context, baseCleanFiles());
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Guide', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    story_events: [],
+  }));
+
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const facts = JSON.parse(JSON.stringify(model.semantic_facts));
+  facts.availability.storyworld_continuity = 'defined';
+
+  const providers = new Map([
+    [
+      'character-entrance-after-need',
+      () => [
+        {
+          ruleId: 'character-entrance-after-need',
+          severity: /** @type {'warn'} */ ('warn'),
+          code: 'lens_character_entrance_incomplete',
+          status: /** @type {'incomplete'} */ ('incomplete'),
+          coverage: /** @type {'partial'} */ ('partial'),
+          message: 'Graph search exhausted configuration budget (1/1).',
+          entityId: 'EVT001',
+          targetId: 'CHR001',
+          file: 'knowledge/storyworld.yaml',
+          path: 'story_events[0].required_characters',
+        },
+      ],
+    ],
+    ['character-absent-from-event', () => []],
+    ['event-before-its-requirement', () => []],
+  ]);
+
+  const nonStrict = evaluateNarrativeSemantics({
+    model,
+    semanticFacts: facts,
+    rules: [],
+    includeBuiltinCustomRules: true,
+    profile: 'film',
+    strict: false,
+    providers,
+  });
+  assert.deepEqual(nonStrict.coverage, {
+    film: 'partial',
+    reason: 'search_budget_exhausted',
+    incomplete_rules: ['character-entrance-after-need'],
+  });
+  assert.equal(nonStrict.passed, true);
+  assert.equal(nonStrict.exit_code, 0);
+  assert.equal(nonStrict.counts.warn, 1);
+  assert.equal(nonStrict.issues[0].status, 'incomplete');
+  assert.equal(nonStrict.issues[0].coverage, 'partial');
+
+  const strict = evaluateNarrativeSemantics({
+    model,
+    semanticFacts: facts,
+    rules: [],
+    includeBuiltinCustomRules: true,
+    profile: 'film',
+    strict: true,
+    providers,
+  });
+  assert.deepEqual(strict.coverage, nonStrict.coverage);
+  assert.equal(strict.passed, false);
+  assert.equal(strict.exit_code, 1);
+});
+
+test('readable baseline-invalid source supports --skip-preflight for clean and failing semantics, and compares legacy vs current snapshots', (context) => {
+  const cleanInvalid = baseCleanFiles();
+  cleanInvalid.manifest = { unexpected: true };
+  const cleanDir = createFixture(context, cleanInvalid);
+
+  // Default preflight fails baseline and skips semantic rule evaluation (exit 1).
+  const defaultPreflight = runCli([cleanDir, '--json']);
+  assert.equal(defaultPreflight.status, 1, defaultPreflight.stdout + defaultPreflight.stderr);
+  const preflightReport = JSON.parse(defaultPreflight.stdout);
+  assert.equal(preflightReport.status, 'preflight_failed');
+  assert.equal(preflightReport.rules_evaluated, false);
+  assert.equal(preflightReport.passed, false);
+  assert.equal(preflightReport.issues, undefined);
+
+  // With --skip-preflight on the same readable baseline-invalid source: clean semantics exit 0.
+  const skippedClean = runCli([cleanDir, '--skip-preflight', '--strict', '--json']);
+  assert.equal(skippedClean.status, 0, skippedClean.stdout + skippedClean.stderr);
+  const skippedCleanReport = JSON.parse(skippedClean.stdout);
+  assert.equal(skippedCleanReport.status, 'checked');
+  assert.equal(skippedCleanReport.validation, null);
+  assert.equal(skippedCleanReport.passed, true);
+  assert.deepEqual(skippedCleanReport.counts, { error: 0, warn: 0, info: 0 });
+
+  // Add a semantic warning to the readable baseline-invalid source:
+  // default preflight still skips (exit 1), while --skip-preflight --strict fails semantics (exit 1).
+  const failingInvalid = baseCleanFiles();
+  failingInvalid.manifest = { unexpected: true };
+  failingInvalid.concepts.concepts.push({ id: 'C002', term: 'Isolated Concept', definition: 'Unlinked.' });
+  const failingDir = createFixture(context, failingInvalid);
+
+  const defaultPreflightFailing = runCli([failingDir, '--strict', '--json']);
+  assert.equal(defaultPreflightFailing.status, 1);
+  assert.equal(JSON.parse(defaultPreflightFailing.stdout).rules_evaluated, false);
+
+  const skippedFailingNonStrict = runCli([failingDir, '--skip-preflight', '--json']);
+  assert.equal(skippedFailingNonStrict.status, 0, skippedFailingNonStrict.stdout + skippedFailingNonStrict.stderr);
+  const skippedFailingNonStrictReport = JSON.parse(skippedFailingNonStrict.stdout);
+  assert.equal(skippedFailingNonStrictReport.validation, null);
+  assert.equal(skippedFailingNonStrictReport.counts.warn, 1);
+  assert.equal(skippedFailingNonStrictReport.passed, true);
+
+  const skippedFailingStrict = runCli([failingDir, '--skip-preflight', '--strict', '--json']);
+  assert.equal(skippedFailingStrict.status, 1, skippedFailingStrict.stdout + skippedFailingStrict.stderr);
+  const skippedFailingStrictReport = JSON.parse(skippedFailingStrict.stdout);
+  assert.equal(skippedFailingStrictReport.status, 'checked');
+  assert.equal(skippedFailingStrictReport.validation, null);
+  assert.equal(skippedFailingStrictReport.passed, false);
+  assert.equal(skippedFailingStrictReport.counts.warn, 1);
+
+  // Unreadable malformed YAML still fails to load with exit 2 even under --skip-preflight.
+  put(failingDir, 'knowledge/concepts.yaml', 'concepts:\n  - [unclosed\n');
+  const unreadableSkipped = runCli([failingDir, '--skip-preflight', '--json']);
+  assert.equal(unreadableSkipped.status, 2);
+  assert.equal(JSON.parse(unreadableSkipped.stdout).status, 'engine_error');
+
+  // Compare a legacy JSON snapshot (without semantic_facts) against a current v1 snapshot.
+  const storyDir = createFixture(context, baseCleanFiles());
+  const manifestPath = path.join(storyDir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  put(storyDir, 'narrative.yaml', YAML.stringify(manifest));
+  put(storyDir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Guide', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    story_events: [],
+  }));
+
+  const { model: currentModel } = loadAndBuildNarrativeModel(storyDir);
+  const currentPath = path.join(storyDir, 'current-snapshot.json');
+  put(storyDir, 'current-snapshot.json', JSON.stringify(currentModel));
+
+  const legacyModel = JSON.parse(JSON.stringify(currentModel));
+  delete legacyModel.semantic_facts;
+  const legacyPath = path.join(storyDir, 'legacy-snapshot.json');
+  put(storyDir, 'legacy-snapshot.json', JSON.stringify(legacyModel));
+
+  const currentAuto = runCli([currentPath, '--json']);
+  const legacyAuto = runCli([legacyPath, '--json']);
+  assert.equal(currentAuto.status, 0, currentAuto.stdout + currentAuto.stderr);
+  assert.equal(legacyAuto.status, 0, legacyAuto.stdout + legacyAuto.stderr);
+  const currentReport = JSON.parse(currentAuto.stdout);
+  const legacyReport = JSON.parse(legacyAuto.stdout);
+
+  assert.equal(currentReport.validation, null);
+  assert.equal(legacyReport.validation, null);
+  assert.equal(currentReport.facts_version, 1);
+  assert.equal(legacyReport.facts_version, null);
+  assert.equal(currentReport.effective_profile, 'film');
+  assert.equal(currentReport.coverage.film, 'unavailable');
+  assert.equal(currentReport.coverage.reason, 'provider_unavailable');
+  assert.equal(legacyReport.effective_profile, 'base');
+  assert.equal(legacyReport.coverage.film, 'unavailable');
+  assert.equal(legacyReport.coverage.reason, 'missing_semantic_facts');
+  assert.deepEqual(currentReport.counts, legacyReport.counts);
+  assert.deepEqual(currentReport.issues, legacyReport.issues);
+
+  const legacyBase = runCli([legacyPath, '--profile', 'base', '--json']);
+  assert.equal(legacyBase.status, 0, legacyBase.stdout + legacyBase.stderr);
+  assert.equal(JSON.parse(legacyBase.stdout).passed, true);
+
+  const legacyFilm = runCli([legacyPath, '--profile', 'film', '--json']);
+  assert.equal(legacyFilm.status, 2);
+  const legacyFilmReport = JSON.parse(legacyFilm.stdout);
+  assert.equal(legacyFilmReport.status, 'engine_error');
+  assert.equal(legacyFilmReport.passed, false);
+  assert.equal(legacyFilmReport.error.code, 'unavailable_facts');
 });

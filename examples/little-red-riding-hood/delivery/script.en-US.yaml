@@ -9,80 +9,41 @@ script:
   title: Little Red Riding Hood
   scenes:
     - scene_id: SC017
-      spoken_text: Once there was a girl whose grandmother gave her something red to wear. She liked it so
-        much that everyone called her Little Red Riding Hood. One day her grandmother fell ill, and her
-        mother sent her to visit. In both tellings, that errand takes her into the woods.
+      spoken_text: Once there was a girl whose grandmother gave her something red to wear. She liked it so much that everyone called her Little Red Riding Hood. One day her grandmother fell ill, and her mother sent her to visit. In both tellings, that errand takes her into the woods.
     - scene_id: SC018
-      spoken_text: First, listen to Perrault’s telling. Her mother packs custard and butter for Grandmother.
-        In the woods a wolf asks where she is going. She tells him about the house beyond the mill, in
-        the next village. Woodcutters are close by, so the wolf bides his time.
+      spoken_text: First, listen to Perrault’s telling. Her mother packs custard and butter for Grandmother. In the woods a wolf asks where she is going. She tells him about the house beyond the mill, in the next village. Woodcutters are close by, so the wolf bides his time.
     - scene_id: SC019
-      spoken_text: The wolf suggests that they go by different roads and see who gets there first. The girl
-        takes the longer road. She gathers nuts, chases butterflies and stops for flowers. The wolf
-        takes the shorter road and reaches Grandmother’s door first.
+      spoken_text: The wolf suggests that they go by different roads and see who gets there first. The girl takes the longer road. She gathers nuts, chases butterflies and stops for flowers. The wolf takes the shorter road and reaches Grandmother’s door first.
     - scene_id: SC020
-      spoken_text: The wolf knocks and imitates the girl’s voice. From her bed, Grandmother tells him how to
-        open the latch. He goes in, eats her and gets into her bed. Now he can wait for the second
-        knock.
+      spoken_text: The wolf knocks and imitates the girl’s voice. From her bed, Grandmother tells him how to open the latch. He goes in, eats her and gets into her bed. Now he can wait for the second knock.
     - scene_id: SC021
-      spoken_text: When the girl comes to the door, the voice sounds strange. She thinks Grandmother must have
-        a cold. She goes in and joins the wolf in bed. Why are your ears so big, Grandmother? And those
-        teeth? The wolf eats her. After the tale, Perrault warns that the most dangerous wolves can seem
-        charming.
+      spoken_text: When the girl comes to the door, the voice sounds strange. She thinks Grandmother must have a cold. She goes in and joins the wolf in bed. Why are your ears so big, Grandmother? And those teeth? The wolf eats her. After the tale, Perrault warns that the most dangerous wolves can seem charming.
     - scene_id: SC022
-      spoken_text: Let’s go back to the beginning, this time with the Brothers Grimm. Her mother sends her
-        with cake and wine and asks her to stay on the path. The girl promises. In the woods she meets
-        the wolf and tells him where her grandmother lives.
+      spoken_text: Let’s go back to the beginning, this time with the Brothers Grimm. Her mother sends her with cake and wine and asks her to stay on the path. The girl promises. In the woods she meets the wolf and tells him where her grandmother lives.
     - scene_id: SC023
-      spoken_text: Look at the flowers, the wolf suggests. Wouldn’t Grandmother like some? The girl leaves the
-        path. Each flower leads her a little farther into the woods. While she picks them, the wolf
-        heads straight to the house.
+      spoken_text: Look at the flowers, the wolf suggests. Wouldn’t Grandmother like some? The girl leaves the path. Each flower leads her a little farther into the woods. While she picks them, the wolf heads straight to the house.
     - scene_id: SC024
-      spoken_text: The wolf pretends to be the girl, lifts the latch, swallows Grandmother and puts on her
-        clothes. When the girl arrives, the door is open. She pulls aside the bed curtains and sees an
-        odd-looking grandmother. And what a large mouth you have! The wolf springs and swallows her too.
+      spoken_text: The wolf pretends to be the girl, lifts the latch, swallows Grandmother and puts on her clothes. When the girl arrives, the door is open. She pulls aside the bed curtains and sees an odd-looking grandmother. And what a large mouth you have! The wolf springs and swallows her too.
     - scene_id: SC025
-      spoken_text: A huntsman passing the house hears such loud snoring that he goes inside to check on
-        Grandmother. He recognizes the wolf and suspects she may still be alive. He opens the wolf with
-        shears. Little Red Riding Hood emerges first, and Grandmother follows. Both are alive.
+      spoken_text: A huntsman passing the house hears such loud snoring that he goes inside to check on Grandmother. He recognizes the wolf and suspects she may still be alive. He opens the wolf with shears. Little Red Riding Hood emerges first, and Grandmother follows. Both are alive.
     - scene_id: SC026
-      spoken_text: The girl fetches stones. When the wolf tries to run, the weight brings him down.
-        Grandmother has some cake and wine and gets her strength back. The girl remembers her promise
-        and decides to stay on the path when her mother tells her to. That is where the first Grimm
-        episode ends.
+      spoken_text: The girl fetches stones. When the wolf tries to run, the weight brings him down. Grandmother has some cake and wine and gets her strength back. The girl remembers her promise and decides to stay on the path when her mother tells her to. That is where the first Grimm episode ends.
     - scene_id: SC027
-      spoken_text: The model keeps a shared opening and forest meeting. Each telling has its own ordered scene
-        list. Perrault’s list ends with the warning and Grimm’s ends with the girl’s new resolve. This
-        talk takes scenes from both lists and gives them room to play out in sequence.
+      spoken_text: The model keeps a shared opening and forest meeting. Each telling has its own ordered scene list. Perrault’s list ends with the warning and Grimm’s ends with the girl’s new resolve. This talk takes scenes from both lists and gives them room to play out in sequence.
     - scene_id: SC028
-      spoken_text: Look at the rescue scene. Its job is to pay off what we already saw. The wolf swallowed
-        Grandmother, then the girl. The huntsman heard the snoring. The scene points back to each of
-        those moments. Their order makes it clear how he gets there and whom he can save.
+      spoken_text: Look at the rescue scene. Its job is to pay off what we already saw. The wolf swallowed Grandmother, then the girl. The huntsman heard the snoring. The scene points back to each of those moments. Their order makes it clear how he gets there and whom he can save.
     - scene_id: SC029
-      spoken_text: The scene shows the rescue. The claim says why it works in this telling. Both victims are
-        swallowed alive. Attach that explanation to the scene and link it to the editions that support
-        it. The same claim can then be used in the talk without writing a second explanation.
+      spoken_text: The scene shows the rescue. The claim says why it works in this telling. Both victims are swallowed alive. Attach that explanation to the scene and link it to the editions that support it. The same claim can then be used in the talk without writing a second explanation.
     - scene_id: SC030
-      spoken_text: The wolf is heard snoring before the huntsman sees him. The model records how a character
-        is present in each scene. In the rescue scene, the wolf is in view. Those details also tell
-        someone adapting the tale what the audience needs to hear or see.
+      spoken_text: The wolf is heard snoring before the huntsman sees him. The model records how a character is present in each scene. In the rescue scene, the wolf is in view. Those details also tell someone adapting the tale what the audience needs to hear or see.
     - scene_id: SC031
-      spoken_text: The evidence points to tale 26 in the 1812 first edition. The page range stops with the
-        first resolution. The English reading aid is listed separately on the claim. An editor can check
-        the original and find the scene without guessing which version of the story we used.
+      spoken_text: The evidence points to tale 26 in the 1812 first edition. The page range stops with the first resolution. The English reading aid is listed separately on the claim. An editor can check the original and find the scene without guessing which version of the story we used.
     - scene_id: SC032
-      spoken_text: Take a moment to follow the rescue. Find its scene in the talk. What does it borrow from
-        the tale? What explains why the rescue is possible? Which edition would you open to check? The
-        next slide gives you a route to compare with yours.
+      spoken_text: Take a moment to follow the rescue. Find its scene in the talk. What does it borrow from the tale? What explains why the rescue is possible? Which edition would you open to check? The next slide gives you a route to compare with yours.
     - scene_id: SC033
-      spoken_text: Here’s the route. The rescue slide belongs to a scene in this talk. That scene points to
-        the original rescue scene and uses its claim. The claim connects to the first Grimm edition. The
-        same model lets us tell the audience what happened and gives an editor somewhere to check.
+      spoken_text: Here’s the route. The rescue slide belongs to a scene in this talk. That scene points to the original rescue scene and uses its claim. The claim connects to the first Grimm edition. The same model lets us tell the audience what happened and gives an editor somewhere to check.
     - scene_id: SC034
-      spoken_text: The Polish and English talks use the same running order and the same sources. Each has its
-        own slide text and speaking notes. To try the method on another tale, choose one turning point.
-        Write down what happens, who is there and where you would check it. Then build your slide from
-        those decisions.
+      spoken_text: The Polish and English talks use the same running order and the same sources. Each has its own slide text and speaking notes. To try the method on another tale, choose one turning point. Write down what happens, who is there and where you would check it. Then build your slide from those decisions.
   on_slide:
     - slide_ref: SL001
       quote:
@@ -200,8 +161,6 @@ script:
         - Find the scene, its claim and the edition behind it
     - slide_ref: SL017
       title: From the rescue slide to the Grimm edition
-      bullets:
-        - SL009
     - slide_ref: SL018
       title: One model, two languages
       bullets:

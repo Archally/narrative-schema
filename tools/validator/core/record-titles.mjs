@@ -62,13 +62,14 @@ function nonblank(value) {
 
 /**
  * Select the record IDs displayed by default traces in the variant's projected slides.
- * The named variant projects from scenes. Trace diagrams use the first other slide mentioned
- * in their projected title or bullets, and fall back to their own provenance.
+ * Explicit trace references take priority over slide wording, up to three delivered subjects.
+ * The fallback uses the first other slide named in the wording, or the trace slide itself.
  * @param {Map<string, Record<string, unknown>>} scenes
  * @param {string[]} selection
  * @param {Record<string, unknown>[]} wording
+ * @param {ReadonlySet<string>} includedSlideIds
  */
-function displayedTitles(scenes, selection, wording) {
+function displayedTitles(scenes, selection, wording, includedSlideIds) {
   const selectedScenes = selection.map((id) => scenes.get(id)).filter((scene) => scene !== undefined);
   const suggestions = selectedScenes.map((scene) => records(asRecord(scene.slide_hooks)?.suggested_slides));
   const reservedIds = new Set(suggestions.flat().map((slide) => slide.id));
@@ -77,8 +78,9 @@ function displayedTitles(scenes, selection, wording) {
   );
   const usedIds = new Set(reservedIds);
   const projected = slides.map(({ scene, slide }, index) => {
-    let id = slide?.id;
-    if (typeof id !== 'string') {
+    const authoredId = typeof slide?.id === 'string' ? slide.id : undefined;
+    let id = authoredId;
+    if (id === undefined) {
       let next = index + 1;
       do {
         id = `SL${String(next++).padStart(3, '0')}`;
@@ -88,28 +90,39 @@ function displayedTitles(scenes, selection, wording) {
     const words = wording.find((entry) => slide ? entry.slide_ref === slide.id : entry.scene_ref === scene.id);
     const sceneRefs = asRecord(scene.covers);
     const slideRefs = asRecord(slide?.refs);
+    const visual = asRecord(slide?.visual);
     return {
       id,
-      diagram: slide?.kind === 'diagram',
+      authored: authoredId !== undefined,
+      diagram: slide?.kind === 'diagram' || visual?.kind === 'trace',
+      traceRefs: visual?.kind === 'trace' ? strings(visual.trace_refs) : [],
       title: words?.title ?? slide?.title ?? scene.title,
-      bullets: words ? words.bullets : slide?.bullets,
+      bullets: strings(words ? words.bullets : slide?.bullets),
       records: [
         scene.id,
         ...strings(sceneRefs?.claims), ...strings(slideRefs?.claims),
         ...strings(sceneRefs?.evidence), ...strings(slideRefs?.evidence),
       ],
     };
-  });
+  }).filter((slide) => includedSlideIds.size === 0 || (slide.authored && includedSlideIds.has(slide.id)));
   const byId = new Map(projected.map((slide) => [slide.id, slide]));
   const shown = new Set();
   for (const slide of projected) {
     if (!slide.diagram) continue;
-    const lines = [slide.title, ...strings(slide.bullets)];
-    const subjectId = lines.flatMap((line) =>
-      typeof line === 'string' ? [...line.matchAll(/\bSL[0-9]{3}\b/g)].map(([id]) => id) : [],
-    ).find((id) => id !== slide.id && byId.has(id));
-    const subject = subjectId === undefined ? slide : byId.get(subjectId) ?? slide;
-    for (const id of subject.records) {
+    const subjects = [...new Set(slide.traceRefs)].flatMap((id) => {
+      const subject = byId.get(id);
+      return subject?.authored && id !== slide.id ? [subject] : [];
+    }).slice(0, 3);
+    if (subjects.length === 0) {
+      // When all explicit subjects are excluded, derived projection discards ID-only bullets.
+      const bullets = slide.traceRefs.length && slide.bullets.every((line) => /^SL[0-9]{3}$/.test(line))
+        ? [] : slide.bullets;
+      const subjectId = [slide.title, ...bullets].flatMap((line) =>
+        typeof line === 'string' ? [...line.matchAll(/\bSL[0-9]{3}\b/g)].map(([id]) => id) : [],
+      ).find((id) => id !== slide.id && byId.has(id));
+      subjects.push(subjectId === undefined ? slide : byId.get(subjectId) ?? slide);
+    }
+    for (const id of subjects.flatMap((subject) => subject.records)) {
       const kind = typeof id === 'string' ? recordTitleKind(id) : undefined;
       if (kind && kind !== 'goal') shown.add(id);
     }
@@ -185,6 +198,9 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
 
   findings.push(...checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile));
 
+  const includedSlideIds = new Set(occurrences.references
+    .filter((ref) => ref.relationType === 'orders_deck_slide').map((ref) => ref.targetId));
+  const hasExplicitTraces = occurrences.references.some((ref) => ref.relationType === 'traces_deck_slide');
   variants.forEach((rawVariant, index) => {
     const variant = asRecord(rawVariant);
     if (!variant || Object.hasOwn(variant, 'film')) return;
@@ -197,8 +213,10 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
     const localized = new Set(records(body?.record_titles)
       .filter((entry) => nonblank(entry.title))
       .map((entry) => entry.target_ref));
-    const selection = strings(asRecord(variant.scene_selection)?.scene_ids);
-    const shown = displayedTitles(scenes, selection, records(body?.on_slide));
+    const selectedIds = asRecord(variant.scene_selection)?.scene_ids;
+    const selection = !Array.isArray(selectedIds) && (includedSlideIds.size > 0 || hasExplicitTraces)
+      ? [...scenes.keys()] : strings(selectedIds);
+    const shown = displayedTitles(scenes, selection, records(body?.on_slide), includedSlideIds);
     const missing = shown.filter((id) => !localized.has(id));
     if (missing.length === 0) return;
 

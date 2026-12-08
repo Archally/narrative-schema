@@ -90,6 +90,10 @@ export function formatAjvErrors(errors, resource) {
     return [];
   }
   const findings = errors.filter((error) => {
+    if ((resource === 'urn:narrative:scenes:1.0.0' || resource === 'urn:narrative:scenes:1.1.0')
+      && error.keyword === 'if' && error.schemaPath === '#/allOf/0/if') {
+      return false;
+    }
     if (resource === 'urn:narrative:screenplay:1.0.0' && error.keyword === 'if') {
       return !SCREENPLAY_CONDITIONAL_PATHS.has(error.schemaPath);
     }

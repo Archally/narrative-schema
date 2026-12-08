@@ -1,10 +1,10 @@
 # Archally Narrative Schema
 
-Narrative is a YAML format for modeling talks, presentations, films, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.7/) describe the format.
+Narrative is a YAML format for modeling talks, presentations, films, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.8/) describe the format.
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. The checkout ships the `v1.7` schema line in `schema/v1.7`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. The checkout ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
@@ -23,8 +23,9 @@ npm run next-id -- "$SNAPSHOT_DIR/model.json" CLM
 | `build:model` | Builds the authored graph as JSON. With `--stats`, prints entity, plane, and relation counts to stderr and skips JSON output. | `0` built successfully. `2` usage, load, pointer, or write failure. |
 | `check:semantic` | Evaluates enabled semantic rules on the snapshot. Strict mode counts warnings as failures. Use the validator for schema conformance. | `0` rules passed. `1` failing findings. `2` usage or runner failure. |
 | `next-id` | Suggests an ID from the authored IDs in the snapshot without reserving it. Rebuild the snapshot after edits. | `0` suggestion printed. `1` ID range exhausted. `2` usage or input failure. |
+| `schema:update` | Previews a legacy 1.7 deck conversion or writes a validated model-derived 1.8 copy. | `0` ready, converted, or no conversion needed. `1` blocking content. `2` usage or file failure. |
 
-Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md).
+Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md). See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md) to work with model-derived decks.
 
 [Lighthouse Ladder](examples/storyworld-linear/narrative.yaml) is a four-scene example with two characters and two story events. The [reading outline walkthrough](docs/2026-11-27-author-a-reading-outline.md) uses it to show how to track story time, visible entrances, and who holds an object. See the [1.7 migration notes](docs/2026-11-27-narrative-1-7-migration.md) for compatibility and timing requirements.
 
@@ -36,6 +37,6 @@ In Claude Code or Cursor, run `/narrative-check --example` to validate the bundl
 
 ## Licence
 
-The schema, example, documentation, agent kit, validator and integrity tools are [Apache-2.0](LICENSE-APACHE). The model builder, next-id allocator and semantic checker are [FSL-1.1-ALv2](LICENSE-FSL): free for internal use, education, research and professional services, and each version becomes Apache-2.0 two years after release. The [licence map](LICENSE) lists every path. [Contribution terms](CONTRIBUTING.md) apply by path.
+The schema, examples, documentation, agent kit, validator and integrity tools are [Apache-2.0](LICENSE-APACHE). The model builder, next-id allocator, semantic checker, renderer, and schema updater are [FSL-1.1-ALv2](LICENSE-FSL): free for internal use, education, research and professional services, and each version becomes Apache-2.0 two years after release. The [licence map](LICENSE) lists every path. [Contribution terms](CONTRIBUTING.md) apply by path.
 
 Learn more about Narrative and Archally Pro at [narrative.archally.pro](https://narrative.archally.pro).

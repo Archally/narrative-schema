@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0]
+
+- Author model-derived decks with `deck_projection` and `slide_hooks` in `orchestration/scenes.yaml`, `deck_picture` metadata in `knowledge/assets.yaml`, and per-language `on_slide` wording in `delivery/script.<lang>.yaml`. Existing 1.7 decks with `planes.delivery.slides` remain supported. See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md).
+- The FSL-1.1-ALv2 schema updater in `tools/schema-update/` previews legacy 1.7 deck conversions and writes fresh, validated 1.8 copies. Run it with `npm run schema:update`.
+- The validator checks explicit slide IDs, order, trace labels, and picture assets for model-derived decks. It rejects a model that declares both `deck_projection` and `planes.delivery.slides`.
+- The model builder includes `semantic_facts` version 1 and relations for model-derived decks. The semantic checker supports the `auto`, `base`, and `film` profiles, `--lens` to select additional rules, and `--list` to list rules. The film profile checks continuity for character entrances, presence at events, and event prerequisites.
+- The [Poland talk](examples/poland-talk/narrative.yaml), [Little Red Riding Hood](examples/little-red-riding-hood/narrative.yaml), and [Lighthouse Fork talk](examples/lighthouse-fork-talk/narrative.yaml) use model-derived decks and keep detached `delivery/slides.yaml` snapshots.
+
 ## [1.7.10]
 
 The schema is unchanged. The tools report errors that 1.7.9 accepted, and the renderer protects model files.

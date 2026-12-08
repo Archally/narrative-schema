@@ -17,8 +17,8 @@ scenes:
           title: Poland and the core of Europe’s economy
           bullets:
             - Reach the EU average in output per person
-            - Firms with European reach
-            - A market that matters to smaller neighbors
+            - Grow firms with European reach
+            - Become a market that matters to smaller neighbors
           refs:
             claims: &id001
               - CLM011
@@ -50,6 +50,9 @@ scenes:
               - E019
               - E020
               - E052
+          visual:
+            kind: image
+            asset_ref: A001
     covers:
       claims: *id002
       evidence: *id003
@@ -83,6 +86,9 @@ scenes:
               - E006
               - E007
               - E048
+          visual:
+            kind: image
+            asset_ref: A002
     covers:
       claims: *id004
       evidence: *id005
@@ -110,6 +116,9 @@ scenes:
               - CLM013
             evidence: &id102
               - E049
+          visual:
+            kind: image
+            asset_ref: A003
     covers:
       claims: *id101
       evidence: *id102
@@ -142,6 +151,9 @@ scenes:
               - E010
               - E011
               - E007
+          visual:
+            kind: image
+            asset_ref: A004
     covers:
       claims: *id006
       evidence: *id007
@@ -172,6 +184,9 @@ scenes:
               - E013
               - E014
               - E015
+          visual:
+            kind: image
+            asset_ref: A005
     covers:
       claims: *id008
       evidence: *id009
@@ -203,6 +218,9 @@ scenes:
               - E023
               - E024
               - E025
+          visual:
+            kind: image
+            asset_ref: A006
     covers:
       claims: *id010
       evidence: *id011
@@ -235,6 +253,9 @@ scenes:
               - E029
               - E030
               - E031
+          visual:
+            kind: image
+            asset_ref: A007
     covers:
       claims: *id012
       evidence: *id013
@@ -262,6 +283,9 @@ scenes:
               - CLM014
             evidence: &id104
               - E050
+          visual:
+            kind: image
+            asset_ref: A008
     covers:
       claims: *id103
       evidence: *id104
@@ -292,6 +316,9 @@ scenes:
               - E033
               - E034
               - E035
+          visual:
+            kind: image
+            asset_ref: A009
     covers:
       claims: *id014
       evidence: *id015
@@ -320,6 +347,9 @@ scenes:
             evidence: &id017
               - E036
               - E037
+          visual:
+            kind: image
+            asset_ref: A010
     covers:
       claims: *id016
       evidence: *id017
@@ -351,6 +381,9 @@ scenes:
               - E041
               - E042
               - E051
+          visual:
+            kind: image
+            asset_ref: A011
     covers:
       claims: *id018
       evidence: *id019
@@ -437,6 +470,9 @@ scenes:
         - id: SL023
           kind: concept
           title: The talk is kept as linked notes in a few files
+          visual:
+            kind: image
+            asset_ref: A012
     covers:
       concepts:
         - C006
@@ -455,12 +491,14 @@ scenes:
     slide_hooks:
       suggested_slides:
         - id: SL013
-          kind: concept
-          title: Start with what your audience should take away
+          kind: diagram
+          title: Part one kept to one promise for you
           bullets:
-            - 'Who listens: People who make presentations. Everyday knowledge of Europe is enough.'
-            - 'What they can explain: What it would take for Poland to join Europe’s economic core.'
-            - 'What they can do: Use a story map to follow a slide back to its claim and source.'
+            - "What you saw: Every slide in part one led to one point: what it would take for Poland to join the core."
+            - "How the model does it: The intent file names the listeners and the goals. Every scene points to one goal."
+          visual:
+            kind: image
+            asset_ref: A013
     covers:
       concepts:
         - C004
@@ -480,12 +518,16 @@ scenes:
       suggested_slides:
         - id: SL014
           kind: diagram
-          title: Write one claim the slide can show
+          title: Slide 3’s headline is one claim you can check
           bullets:
-            - 'Claim: Poland moved closer to the EU average in output per person.'
+            - "What you saw: Slide 3 said one thing: Poland rose from 44 to 81 on the EU scale."
+            - "How the model does it: The talk keeps that sentence as a claim with the id CLM001. The claim lists the sources behind it and the steps that use it."
           refs:
             claims: &id023
               - CLM001
+          visual:
+            kind: image
+            asset_ref: A014
     covers:
       claims: *id023
       concepts:
@@ -505,13 +547,11 @@ scenes:
     slide_hooks:
       suggested_slides:
         - id: SL015
-          kind: concept
-          title: Save a source card for one point on the chart
+          kind: diagram
+          title: Every point on slide 3’s line has a source
           bullets:
-            - 'Source: Eurostat, purchasing power table prc_ppp_ind_1.'
-            - 'Measures: Poland’s output per person in 2025, adjusted for prices. Poland scored 81. The EU average is 100.'
-            - 'Limit: A national average tells us little about what a household can spend.'
-            - 'Read on: November 28, 2026.'
+            - "What you saw: Poland’s line on slide 3 has a point for each of six years, 1995 to 2025, and its source under the chart."
+            - "How the model does it: Each point is an evidence record: the table, the day it was read and the number."
           refs:
             claims: &id024
               - CLM001
@@ -523,6 +563,9 @@ scenes:
               - E005
               - E006
               - E007
+          visual:
+            kind: image
+            asset_ref: A015
     covers:
       claims: *id024
       evidence: *id025
@@ -544,7 +587,13 @@ scenes:
       suggested_slides:
         - id: SL016
           kind: diagram
-          title: Give each step in the talk a job
+          title: Each step of the talk had one job and a time
+          bullets:
+            - "What you saw: The talk moved from a question to the proof, then to what still has to go right."
+            - "How the model does it: Each scene has a role, such as hook or proof, a time in minutes and the claim it covers."
+          visual:
+            kind: image
+            asset_ref: A016
     covers:
       concepts:
         - C005
@@ -564,14 +613,16 @@ scenes:
       suggested_slides:
         - id: SL017
           kind: diagram
-          title: Put the finding and the picture together
+          title: Slide 3’s chart was drawn from a short file
           bullets:
-            - 'Headline: say what changed'
-            - 'Chart: show how it changed'
-            - 'Source: show where to check'
+            - "What you saw: A headline, a line chart and a source line on slide 3."
+            - "How the model does it: One chart spec holds all three. The deck tool draws the chart from it in each language."
           refs:
             claims: &id026
               - CLM001
+          visual:
+            kind: image
+            asset_ref: A017
     covers:
       claims: *id026
     sequence:
@@ -590,10 +641,16 @@ scenes:
       suggested_slides:
         - id: SL018
           kind: diagram
-          title: Use the A4 worksheet to find the chart
+          title: Find the step with slide 3’s chart on this map
+          visual:
+            kind: image
+            asset_ref: A018
         - id: SL024
           kind: diagram
           title: Part two continues the same numbering
+          visual:
+            kind: image
+            asset_ref: A019
     covers:
       concepts:
         - C005
@@ -613,12 +670,7 @@ scenes:
       suggested_slides:
         - id: SL019
           kind: diagram
-          title: Follow the catch-up slide back to Eurostat
-          bullets:
-            - 'Slide SL003: Poland rose from 44 to 81 on the EU scale'
-            - 'Scene: Poland moves closer to the EU average'
-            - 'Claim: Poland moved closer to average EU output per person'
-            - 'Evidence: Eurostat purchasing power table and the EU reference'
+          title: Follow slide 3 back to its Eurostat table
           refs:
             claims: &id027
               - CLM001
@@ -630,6 +682,10 @@ scenes:
               - E005
               - E006
               - E007
+          visual:
+            kind: trace
+            trace_refs:
+              - SL003
     covers:
       claims: *id027
       evidence: *id028
@@ -664,3 +720,4 @@ scenes:
     sequence:
       prev: SC019
     beat: therefore
+deck_projection: {}

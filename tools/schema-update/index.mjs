@@ -1,0 +1,539 @@
+// @ts-check
+// SPDX-License-Identifier: FSL-1.1-Apache-2.0
+import fs from 'node:fs';
+import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import YAML from 'yaml';
+import {
+  loadNarrativeSchemaRegistry, readNarrativeSource, resolveDefaultSchemasDir, validateNarrative,
+} from '../validator/index.mjs';
+import { declaresLegacySlides, deckRecord, deckRows, hasDeckProjection } from '../validator/core/deck-bindings.mjs';
+import { collectDeckSourceFindings } from '../validator/core/deck-source.mjs';
+import {
+  allocatePictures, convertSlide, indexHooks, indexScripts, migrateWords, needsExplicitOrder, readLegacyRows,
+} from './conversion.mjs';
+import { checkDestination, entryAt, inspectPointers, inspectSourceTree, publishCopy, UpdatePathError, withStagedCopy } from './files.mjs';
+
+const MANIFEST = 'narrative.yaml';
+const MIGRATION = '1.7 to 1.8 deck conversion';
+const SUMMARY = {
+  ready: 'Ready to update the deck.',
+  updated: 'Updated and validated the deck copy.',
+  'already-updated': 'The model already declares a derived deck.',
+  'no-deck': 'The model has no legacy deck to update.',
+  blocked: 'The model could not be converted.',
+  error: 'The update could not run.',
+};
+
+/** @param {'preview'|'apply'} mode */
+export function createReport(mode) {
+  return {
+    migration: MIGRATION, mode, outcome: 'ready',
+    files: { changed: /** @type {string[]} */ ([]), created: /** @type {string[]} */ ([]), snapshot: /** @type {string|null} */ (null) },
+    counts: { slides: 0, assetsAdded: 0, assetsTotal: 0, scriptEntriesAdded: 0 },
+    issues: /** @type {import('./conversion.mjs').Issue[]} */ ([]),
+  };
+}
+
+/** @param {ReturnType<typeof createReport>} report */
+export function formatReport(report) {
+  const { counts, files } = report;
+  return [
+    `${report.migration}. ${SUMMARY[report.outcome]}`,
+    `${counts.slides} slides, ${counts.assetsAdded} new assets, ${counts.assetsTotal} asset records, ${counts.scriptEntriesAdded} new script entries.`,
+    ...files.changed.map((file) => `Update ${file}`),
+    ...files.created.map((file) => `Create ${file}`),
+    ...(files.snapshot ? [`Keep ${files.snapshot} as the legacy snapshot.`] : []),
+    ...report.issues.map((issue) => `${issue.file}:${issue.path} ${issue.message}`),
+  ].join('\n');
+}
+
+/** @param {string} root @param {string} file @returns {YAML.Document} */
+function readDocument(root, file, source = fs.readFileSync(path.join(root, file), 'utf8')) {
+  const document = YAML.parseDocument(source, { keepSourceTokens: true });
+  if (document.errors.length) {
+    throw new UpdatePathError(file, 'root', 'The file could not be parsed as YAML.');
+  }
+  return document;
+}
+
+/**
+ * Splice authored YAML using parser offsets. Only replacements and added entries
+ * go through the serializer.
+ * @param {string} source
+ * @param {ReturnType<typeof readDocument>} original
+ * @param {ReturnType<typeof readDocument>} edited
+ */
+function spliceYaml(source, original, edited) {
+  const newline = /\r?\n/u.exec(source)?.[0] ?? '\n';
+  /** @type {{start: number, end: number, text: string}[]} */
+  const patches = [];
+  visit(original.contents, edited.contents);
+  // When containers end at the same offset, insert outer entries after inner ones.
+  return patches.reverse().sort((left, right) => right.start - left.start || right.end - left.end)
+    .reduce((text, patch) => text.slice(0, patch.start) + patch.text + text.slice(patch.end), source);
+
+  /** @param {number} offset */
+  function lineStart(offset) {
+    return source.lastIndexOf('\n', offset - 1) + 1;
+  }
+
+  /** @param {number} offset */
+  function afterLine(offset) {
+    if (offset > 0 && source[offset - 1] === '\n') {
+      return offset;
+    }
+    const end = source.indexOf('\n', offset);
+    return end < 0 ? source.length : end + 1;
+  }
+
+  /** @param {number} start @param {number} end @param {string} [text] */
+  function patch(start, end, text = '') {
+    patches.push({ start, end, text: text.replace(/\r?\n/gu, newline) });
+  }
+
+  /**
+   * @param {YAML.Node | null} before
+   * @param {YAML.Node | null} after
+   * @param {YAML.CST.SourceToken[]} [prefix]
+   */
+  function visit(before, after, prefix = []) {
+    if (isDeepStrictEqual(before, after)) {
+      return;
+    }
+    if (!before?.range || !after) {
+      throw new Error('Cannot locate the authored YAML value.');
+    }
+    const token = before.srcToken;
+    if (YAML.CST.isCollection(token) && YAML.isCollection(after)
+      && after.range?.[0] === before.range[0] && after.items.length) {
+      if (YAML.isMap(before) && YAML.isMap(after) && token.type !== 'block-seq') {
+        editMap(
+          /** @type {YAML.YAMLMap<YAML.Scalar, YAML.Node | null>} */ (before),
+          /** @type {YAML.YAMLMap<unknown, YAML.Node | null>} */ (after),
+          token,
+        );
+        return;
+      }
+      if (YAML.isSeq(before) && YAML.isSeq(after)) {
+        const existing = /** @type {(YAML.Node | null)[]} */ (before.items);
+        const updated = /** @type {(YAML.Node | null)[]} */ (after.items);
+        existing.forEach((value, index) => visit(value, updated[index], token.items[index].start));
+        append(token, before.range[1], existing.at(-1)?.range?.[1], updated.slice(existing.length));
+        return;
+      }
+    }
+
+    const value = /** @type {YAML.Node} */ (after.clone());
+    delete value.comment;
+    delete value.commentBefore;
+    for (const property of prefix) {
+      if (property.type === 'anchor' && YAML.isNode(before) && 'anchor' in before && 'anchor' in value
+        && before.anchor === value.anchor) {
+        delete value.anchor;
+      } else if (property.type === 'tag' && before.tag === value.tag) {
+        delete value.tag;
+      } else if (property.type === 'anchor' || property.type === 'tag') {
+        patch(property.offset, property.offset + property.source.length);
+      }
+    }
+    const [start, end] = before.range;
+    const suffix = end > start && source[end - 1] === '\n' ? '\n' : '';
+    const spacing = start === end && source[start - 1] === ':' ? ' ' : '';
+    patch(start, end, spacing + fragment(value, 'flow') + suffix);
+  }
+
+  /**
+   * @param {YAML.YAMLMap<YAML.Scalar, YAML.Node | null>} before
+   * @param {YAML.YAMLMap<unknown, YAML.Node | null>} after
+   * @param {YAML.CST.BlockMap | YAML.CST.FlowCollection} token
+   */
+  function editMap(before, after, token) {
+    const remaining = new Map(after.items.map((pair) => [
+      YAML.isScalar(pair.key) ? pair.key.value : pair.key, pair,
+    ]));
+    let lastKept;
+    for (const pair of before.items) {
+      const current = remaining.get(pair.key.value);
+      const start = pair.key.range[0];
+      const end = pair.value?.range?.[1] ?? pair.key.range[1];
+      const comma = pair.srcToken?.start.find((part) => part.type === 'comma');
+      if (current) {
+        if (comma && lastKept === undefined) {
+          patch(comma.offset, comma.offset + 1);
+        }
+        visit(pair.value, current.value, pair.srcToken?.sep);
+        remaining.delete(pair.key.value);
+        lastKept = end;
+      } else if (token.type === 'flow-collection') {
+        if (comma) {
+          patch(comma.offset, comma.offset + 1);
+        }
+        patch(start, end);
+      } else {
+        const line = lineStart(start);
+        const compact = source.slice(line, start).trim() !== '';
+        const finish = afterLine(end);
+        patch(compact ? start : line, finish, compact && finish > start ? '\n' : '');
+      }
+    }
+    append(token, before.range[1], lastKept, [...remaining.values()]);
+  }
+
+  /**
+   * @param {YAML.CST.BlockMap | YAML.CST.BlockSequence | YAML.CST.FlowCollection} token
+   * @param {number} end
+   * @param {number | undefined} lastKept
+   * @param {(YAML.Pair | YAML.Node | null)[]} additions
+   */
+  function append(token, end, lastKept, additions) {
+    if (additions.length === 0) {
+      return;
+    }
+    const collection = YAML.isPair(additions[0]) ? new YAML.YAMLMap() : new YAML.YAMLSeq();
+    collection.items = additions;
+    if (token.type === 'flow-collection') {
+      const members = fragment(collection, 'flow').slice(1, -1).trim();
+      const offset = lastKept ?? token.start.offset + 1;
+      patch(offset, offset, (lastKept === undefined ? '' : ', ') + members);
+    } else {
+      const offset = afterLine(end);
+      const indentation = ' '.repeat(token.indent);
+      const members = fragment(collection, 'block').split('\n').map((line) => indentation + line).join('\n');
+      const separator = source[offset - 1] === '\n' ? '' : '\n';
+      patch(offset, offset, separator + members + '\n');
+    }
+  }
+
+  /** @param {YAML.Node} value @param {'flow' | 'block'} style */
+  function fragment(value, style) {
+    return YAML.stringify(value, {
+      schema: original.schema, collectionStyle: style, blockQuote: false, lineWidth: 0,
+    }).trimEnd();
+  }
+}
+
+/**
+ * @param {string} root
+ * @param {ReturnType<typeof readNarrativeSource>} source
+ * @param {import('./conversion.mjs').ReportIssue} issue
+ */
+function editsFor(root, source, issue) {
+  /** @type {Map<string, {document: ReturnType<typeof readDocument>, original?: ReturnType<typeof readDocument>, source?: string}>} */
+  const documents = new Map();
+  return { documents, edit, create };
+
+  /** @param {string} file @param {(string|number)[]} keys @param {any} value */
+  function edit(file, keys, value) {
+    if (!documents.has(file)) {
+      if (source.pointers.filter((pointer) => pointer.relativeFile === file).length > 1
+        || (file === MANIFEST && source.pointers.some((pointer) => pointer.relativeFile === MANIFEST))) {
+        issue(file, 'root', 'More than one model role uses this file.');
+        return;
+      }
+      const text = fs.readFileSync(path.join(root, file), 'utf8');
+      const original = readDocument(root, file, text);
+      documents.set(file, { document: original.clone(), original, source: text });
+    }
+    const { document } = documents.get(file);
+    preserveAliases(document, keys);
+    if (value === undefined) {
+      document.deleteIn(keys);
+    } else {
+      document.setIn(keys, value);
+    }
+  }
+
+  /** @param {string} file @param {any} value */
+  function create(file, value) {
+    documents.set(file, { document: new YAML.Document(value) });
+  }
+}
+
+/**
+ * Materialize an alias when an edit would change or remove its original value.
+ * @param {YAML.Document} document
+ * @param {(string|number)[]} keys
+ */
+function preserveAliases(document, keys) {
+  const anchors = new Set();
+  for (let length = 1; length <= keys.length; length += 1) {
+    const prefix = keys.slice(0, length);
+    const node = document.getIn(prefix, true);
+    if (length < keys.length && YAML.isAlias(node)) {
+      document.setIn(prefix, document.createNode(node.toJS(document)));
+    }
+    if (YAML.isNode(node) && 'anchor' in node && node.anchor) {
+      anchors.add(node.anchor);
+    }
+    if (length === keys.length && YAML.isNode(node)) {
+      YAML.visit(node, {
+        Value(_key, child) {
+          if (child.anchor) {
+            anchors.add(child.anchor);
+          }
+        },
+      });
+    }
+  }
+  if (anchors.size) {
+    YAML.visit(document, {
+      Alias(_key, node) {
+        if (anchors.has(node.source)) {
+          return document.createNode(node.toJS(document));
+        }
+      },
+    });
+  }
+}
+
+/** @param {string} root @param {import('./conversion.mjs').ReportIssue} issue */
+function chooseCatalogPath(root, issue) {
+  for (const candidate of ['knowledge/assets.yaml', 'knowledge/deck-assets.yaml']) {
+    const target = path.join(root, candidate);
+    const parent = entryAt(path.dirname(target));
+    if ((!parent || parent.isDirectory()) && !entryAt(target)) {
+      return candidate;
+    }
+  }
+  issue(MANIFEST, 'planes.knowledge.assets', 'Declare a catalog or make room for a new catalog under knowledge/.');
+  return undefined;
+}
+
+/** @param {any} report @param {string} root @param {string} schemas */
+function validateCopy(report, root, schemas) {
+  const validation = validateNarrative({ modelPath: root, schemasPath: schemas, compat: false });
+  for (const finding of validation.findings) {
+    if (finding.severity === 'error') {
+      const file = path.isAbsolute(finding.file) ? path.relative(root, finding.file) : finding.file;
+      report.issues.push({ file, path: finding.path, message: finding.message });
+    }
+  }
+  return validation.exit_code;
+}
+
+/**
+ * @param {string} root
+ * @param {ReturnType<typeof createReport>} report
+ * @param {string} schemas
+ */
+function makePlan(root, report, schemas) {
+  const manifest = readDocument(root, MANIFEST).toJS();
+  inspectPointers(manifest);
+  const source = readNarrativeSource(root);
+  const pointers = new Map(source.pointers.map((pointer) => [pointer.label, pointer]));
+  const scenesPointer = pointers.get('orchestration.scenes');
+  const legacyPointer = pointers.get('delivery.slides');
+  const scenes = scenesPointer?.content;
+  const legacyFile = legacyPointer?.location.file ?? MANIFEST;
+  const issue = (file, field, message) => report.issues.push({ file, path: field, message });
+
+  if (hasDeckProjection(scenes) && declaresLegacySlides(source.root)) {
+    issue(scenesPointer.location.file, 'deck_projection', 'The model also declares planes.delivery.slides. Choose one deck source.');
+    return 1;
+  }
+  if (!declaresLegacySlides(source.root)) {
+    const result = validateCopy(report, root, schemas);
+    report.outcome = hasDeckProjection(scenes) ? 'already-updated' : 'no-deck';
+    return result;
+  }
+
+  if (legacyPointer?.status !== 'loaded' || !deckRecord(scenes)) {
+    for (const diagnostic of source.diagnostics) {
+      issue(diagnostic.location.file, diagnostic.location.path, diagnostic.message);
+    }
+    if (!report.issues.length) {
+      issue(MANIFEST, 'planes.delivery.slides', 'Expected a readable legacy slide file and scenes file.');
+    }
+    return source.diagnostics.some((diagnostic) => ['read_error', 'missing_file', 'parse_error'].includes(diagnostic.code)) ? 2 : 1;
+  }
+
+  const rows = readLegacyRows(legacyPointer.content, legacyFile, issue);
+  const hooks = indexHooks(scenes, scenesPointer.location.file, issue);
+  const slideIds = rows.map((row) => row?.id);
+  const selected = new Set(slideIds);
+  const catalogPointer = pointers.get('knowledge.assets');
+  const existingCatalog = deckRows(catalogPointer?.content?.assets);
+  const pictures = allocatePictures(existingCatalog, catalogPointer?.location.file ?? MANIFEST, issue);
+  const seen = new Set();
+  const converted = rows.map((row, index) => convertSlide(row, index, hooks, seen, selected, pictures, legacyFile, issue));
+
+  const scripts = indexScripts(source.pointers.filter((pointer) => pointer.role === 'script' || pointer.role === 'scripts'), issue);
+  const authoringLanguage = pointers.get('intent')?.content?.constraints?.language;
+  const variants = /** @type {any[]} */ (deckRows(pointers.get('delivery.variants')?.content?.variants));
+  const languages = new Set([authoringLanguage, ...scripts.keys(), ...variants
+    .filter((variant) => deckRecord(variant) && !Object.hasOwn(variant, 'film'))
+    .map((variant) => variant.language)
+    .filter((language) => typeof language === 'string')]);
+  if (typeof authoringLanguage !== 'string' || !authoringLanguage.trim()) {
+    issue(pointers.get('intent')?.location.file ?? MANIFEST, 'constraints.language', 'Declare the language of the legacy wording.');
+  }
+  if (report.issues.length) {
+    return 1;
+  }
+
+  const baseline = validateCopy(report, root, schemas);
+  if (baseline) {
+    return baseline;
+  }
+
+  const { documents, edit, create } = editsFor(root, source, issue);
+  const scenesFile = scenesPointer.location.file;
+  for (const result of converted) {
+    if (!result) {
+      continue;
+    }
+    const { entry, slide } = result;
+    migrateWords(result, scripts, authoringLanguage, languages, selected, issue, edit);
+    for (const field of ['kind', 'title', 'bullets', 'refs', 'visual', 'body_blocks']) {
+      if (!isDeepStrictEqual(entry.hook[field], slide[field])) {
+        edit(scenesFile, [...entry.location, field], slide[field]);
+      }
+    }
+  }
+  for (const script of scripts.values()) {
+    if (script.additions.length && !Array.isArray(script.doc.script.on_slide)) {
+      edit(script.file, ['script', 'on_slide'], script.additions);
+    } else {
+      script.additions.forEach((entry, index) => edit(script.file, ['script', 'on_slide', script.entries.length + index], entry));
+    }
+  }
+  const projection = needsExplicitOrder(scenes, slideIds) ? { slide_refs: slideIds } : {};
+  edit(scenesFile, ['deck_projection'], projection);
+  edit(MANIFEST, ['planes', 'delivery', 'slides'], undefined);
+
+  let catalogFile = catalogPointer?.relativeFile ?? undefined;
+  if (pictures.added.length) {
+    if (catalogFile) {
+      pictures.added.forEach((value, index) => edit(catalogFile, ['assets', existingCatalog.length + index], value));
+    } else {
+      catalogFile = chooseCatalogPath(root, issue);
+      if (catalogFile) {
+        create(catalogFile, { version: '1.0.0', assets: pictures.added });
+        edit(MANIFEST, ['planes', 'knowledge', 'assets'], catalogFile);
+      }
+    }
+  }
+  if (report.issues.length) {
+    return 1;
+  }
+
+  const projectedRoot = documents.get(MANIFEST).document.toJS();
+  const projectedPointers = source.pointers.filter((pointer) => pointer !== legacyPointer).map((pointer) => {
+    if (pointer === catalogPointer && catalogFile && pointer.status === 'omitted') {
+      return {
+        ...pointer, status: 'loaded', declaredFile: catalogFile, relativeFile: catalogFile,
+        resolvedPath: path.join(root, catalogFile), location: { file: catalogFile, path: 'root' },
+        content: documents.get(catalogFile).document.toJS(),
+      };
+    }
+    const updated = documents.get(pointer.relativeFile);
+    return updated ? { ...pointer, content: updated.document.toJS() } : pointer;
+  });
+  const projectedScripts = [...scripts.values()].map((script) => ({
+    ...script, doc: documents.get(script.file)?.document.toJS() ?? script.doc,
+  }));
+  const registry = loadNarrativeSchemaRegistry(schemas);
+  checkSchema(registry, source.rootSchemaUrn, MANIFEST, projectedRoot, issue);
+  for (const pointer of projectedPointers) {
+    if (pointer.content !== undefined && documents.has(pointer.location.file)) {
+      checkSchema(registry, pointer.schemaUrn, pointer.location.file, pointer.content, issue);
+    }
+  }
+  for (const finding of collectDeckSourceFindings({ ...source, root: projectedRoot, pointers: projectedPointers }, projectedScripts)) {
+    if (finding.severity !== 'error') {
+      continue;
+    }
+    const assetIndex = /^assets\[(\d+)\]/u.exec(finding.path);
+    const origin = finding.file === catalogFile && assetIndex && pictures.origins.get(Number(assetIndex[1]));
+    if (origin && finding.code === 'slide_picture_path_invalid') {
+      issue(legacyFile, `${origin}.uri`, finding.message);
+    } else {
+      issue(finding.file, finding.path, finding.message);
+    }
+  }
+  if (report.issues.length) {
+    return 1;
+  }
+  report.files = {
+    changed: [...documents.keys()].filter((file) => entryAt(path.join(root, file))).sort(),
+    created: [...documents.keys()].filter((file) => !entryAt(path.join(root, file))).sort(),
+    snapshot: legacyFile,
+  };
+  report.counts = {
+    slides: rows.length, assetsAdded: pictures.added.length, assetsTotal: existingCatalog.length + pictures.added.length,
+    scriptEntriesAdded: [...scripts.values()].reduce((count, script) => count + script.additions.length, 0),
+  };
+  const writes = new Map();
+  for (const [file, { document, original, source: text }] of documents) {
+    const updated = original ? spliceYaml(text, original, document) : document.toString({ lineWidth: 0 });
+    const parsed = readDocument(root, file, updated);
+    if (!isDeepStrictEqual(parsed.toJS(), document.toJS())) {
+      throw new UpdatePathError(file, 'root', 'The YAML edits did not preserve the intended content.');
+    }
+    writes.set(file, updated);
+  }
+  return writes;
+}
+
+/**
+ * @param {ReturnType<typeof loadNarrativeSchemaRegistry>} registry
+ * @param {string} urn @param {string} file @param {any} data
+ * @param {import('./conversion.mjs').ReportIssue} issue
+ */
+function checkSchema(registry, urn, file, data, issue) {
+  const validate = registry.getValidator(urn);
+  if (!validate) {
+    throw new Error('The installed Narrative schemas cannot validate the updated files.');
+  }
+  if (!validate(data)) {
+    for (const error of validate.errors ?? []) {
+      const child = error.params.additionalProperty ?? error.params.missingProperty;
+      const location = error.instancePath || '';
+      issue(file, child ? `${location}/${child}` : location || 'root', error.message ?? 'Schema error.');
+    }
+  }
+}
+
+/** @param {string} input @param {{output?: string}} options */
+export function updateNarrative(input, { output } = {}) {
+  const report = createReport(output === undefined ? 'preview' : 'apply');
+  let status = 0;
+  try {
+    const schemas = resolveDefaultSchemasDir();
+    const root = inspectSourceTree(input);
+    if (output === undefined) {
+      const plan = makePlan(root, report, schemas);
+      status = typeof plan === 'number' ? plan : 0;
+    } else {
+      withStagedCopy(root, output, (staging) => {
+        const plan = makePlan(staging, report, schemas);
+        if (typeof plan === 'number') {
+          status = plan;
+          return;
+        }
+        for (const [file, text] of plan) {
+          const target = path.join(staging, file);
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          const create = report.files.created.includes(file);
+          fs.writeFileSync(target, text, { flag: create ? 'wx' : 'w' });
+        }
+        status = validateCopy(report, staging, schemas);
+        if (status === 0) {
+          const destination = checkDestination(root, output);
+          publishCopy(staging, destination, MANIFEST);
+          report.outcome = 'updated';
+        }
+      });
+    }
+  } catch (error) {
+    status = 2;
+    report.issues.push(error instanceof UpdatePathError
+      ? error.issue
+      : { file: '.', path: 'root', message: error instanceof Error ? error.message : String(error) });
+  }
+  if (status) {
+    report.outcome = status === 1 ? 'blocked' : 'error';
+  }
+  return { status, report };
+}

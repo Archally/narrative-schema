@@ -12,7 +12,7 @@ npm run validate:example
 # Validate a model directory (positional path or --model)
 npm run validate -- path/to/model
 node tools/validator/cli.mjs examples/public-deck
-node tools/validator/cli.mjs --model examples/public-deck --schemas schema/v1.7
+node tools/validator/cli.mjs --model examples/public-deck --schemas schema/v1.8
 
 # Emit a structured JSON report
 node tools/validator/cli.mjs --model examples/public-deck --json
@@ -26,7 +26,7 @@ node tools/validator/cli.mjs --model path/to/model --compat
 | Flag | Default | Description |
 | --- | --- | --- |
 | `[PATH]` / `--model`, `-m` | `.narrative/v1` | Narrative model directory (containing `narrative.yaml`) or direct path to `narrative.yaml`. |
-| `--schemas`, `-s` | Latest installed schema line | The public checkout ships `schema/v1.7`. Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder or suite directory containing `schema/`. |
+| `--schemas`, `-s` | Latest installed schema line | The public checkout ships `schema/v1.8`. Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder or suite directory containing `schema/`. |
 | `--compat`, `-c` | `false` | Downgrade JSON Schema violations to warnings. Missing files and cross-file checks still fail validation. |
 | `--json` | `false` | Print the structured `NarrativeValidationReport` JSON to stdout. |
 | `--help`, `-h` | `false` | Print CLI usage and exit 0. |
@@ -36,7 +36,8 @@ node tools/validator/cli.mjs --model path/to/model --compat
 1. **JSON Schema 2020-12** (`Ajv2020`) against native `urn:narrative:*` URNs.
    - Validates screenplay and infographics files declared in the manifest against their respective schemas.
    - `orchestration.scenes` dispatches by own-property presence of `graph`: absent selects `urn:narrative:scenes:1.0.0`, present selects `urn:narrative:scenes:1.1.0` (even for `null`, empty, or malformed `graph` values).
-   - All declared files must be readable. Read-only `delivery.slides` files have no schema binding and are checked for readability.
+   - Declared schema-bound files must be readable. On legacy models, read-only `delivery.slides` files have no schema binding and are checked for readability.
+   - A scenes file with `deck_projection` defines the deck source. Validation checks explicit slide IDs, order, traces, picture assets and paths, and script wording and cues. A simultaneous `delivery.slides` declaration is a source error. Missing picture files and unavailable translations are warnings.
 2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`) and fails on unresolved local references for supported reference fields.
 3. **Scene structure**: validates `beat` values against root `structure_framework` and verifies `pays_off` targets exist, differ from self, and appear earlier in `scenes`.
 4. **Opt-in branching graph**: when `orchestration.scenes` declares `graph`, enforces `version: "1.1.0"`, unique scene IDs, valid entry/ending/transition references, non-empty endings with unique `scene_id`/`code`, no outgoing transitions from endings, at most one `default` transition per scene without a `when` guard, and declared state variable domains in `when`/`effects` (fatal in both strict and compat modes).

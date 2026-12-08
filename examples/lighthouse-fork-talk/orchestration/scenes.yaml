@@ -11,6 +11,8 @@ scenes:
         - id: SL001
           kind: title
           title: Lighthouse Fork
+          bullets:
+            - One storm. Two routes to the lighthouse.
     supports_goals:
       - G001
     covers: {}
@@ -24,6 +26,15 @@ scenes:
         - id: SL002
           kind: concept
           title: The harbour at dawn
+          bullets:
+            - Boats are still out as day breaks over the harbour.
+            - Mara keeps the lamp lit to guide them home.
+            - Tomas, the harbour mechanic, has a spare lens.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A001
     supports_goals:
       - G001
     covers: {}
@@ -37,6 +48,15 @@ scenes:
         - id: SL003
           kind: concept
           title: The lens cracks
+          bullets:
+            - A storm rolls in over the harbour.
+            - The lens cracks and the beam goes out.
+            - In the harbour, Mara hears Tomas over the radio.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A002
     supports_goals:
       - G001
     covers: {}
@@ -50,6 +70,15 @@ scenes:
         - id: SL004
           kind: concept
           title: Which way to the lighthouse?
+          bullets:
+            - Go straight along the pier.
+            - Meet Tomas on the cliff.
+            - "No input: Stay in the harbour."
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A003
     supports_goals:
       - G001
     covers: {}
@@ -63,6 +92,17 @@ scenes:
         - id: SL005
           kind: concept
           title: The routes meet at the lighthouse
+          bullets:
+            - Both routes reach the lighthouse.
+            - If Mara took the cliff detour, she has the spare lens.
+            - If she took the direct pier, she arrives empty-handed.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A004
+            - type: image_ref
+              asset_ref: A005
     supports_goals:
       - G001
     covers: {}
@@ -76,6 +116,14 @@ scenes:
         - id: SL006
           kind: concept
           title: What can Mara do now?
+          bullets:
+            - Mara can fit the spare lens to relight the lamp.
+            - Without it, her only option is to wait out the storm.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A006
     supports_goals:
       - G001
     covers: {}
@@ -89,6 +137,15 @@ scenes:
         - id: SL007
           kind: concept
           title: The beam returns
+          bullets:
+            - Mara took the longer route via the cliff.
+            - Inside the lighthouse, she fits the spare lens.
+            - The lamp shines across the harbour again.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A007
     supports_goals:
       - G001
     covers: {}
@@ -102,6 +159,15 @@ scenes:
         - id: SL008
           kind: concept
           title: The harbour stays dark
+          bullets:
+            - Mara took the direct route along the pier and arrived without a lens.
+            - At the lighthouse, she waits out the storm.
+            - The light stays out through the end of the story.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A008
     supports_goals:
       - G001
     covers: {}
@@ -115,6 +181,9 @@ scenes:
         - id: SL009
           kind: diagram
           title: From dawn to the storm warning
+          visual:
+            kind: image
+            asset_ref: A009
     supports_goals:
       - G002
     covers: {}
@@ -128,6 +197,10 @@ scenes:
         - id: SL010
           kind: concept
           title: Five scenes, two endings
+          bullets:
+            - Harbour at dawn `SC001`
+            - Storm warning `SC002` → At the lighthouse `SC003`
+            - The lamp is relit `SC004` / Dark harbour fallback `SC005`
     supports_goals:
       - G002
     covers: {}
@@ -140,7 +213,10 @@ scenes:
       suggested_slides:
         - id: SL011
           kind: diagram
-          title: At the lighthouse
+          title: At the lighthouse `SC003`
+          visual:
+            kind: image
+            asset_ref: A010
     supports_goals:
       - G002
     covers:
@@ -156,6 +232,9 @@ scenes:
         - id: SL012
           kind: diagram
           title: What the spare lens unlocks
+          visual:
+            kind: image
+            asset_ref: A011
     supports_goals:
       - G002
     covers:
@@ -173,6 +252,9 @@ scenes:
         - id: SL013
           kind: concept
           title: The handover sets up the ending
+          bullets:
+            - Tomas hands over the lens on the cliff `TR003`.
+            - Relighting `EVT002` requires the handover `EVT003`.
     supports_goals:
       - G002
     covers: {}
@@ -186,6 +268,9 @@ scenes:
         - id: SL014
           kind: concept
           title: The fork stays the same in both talks
+          bullets:
+            - Both talks use the same story and choice points.
+            - Each audience hears and reads them in its own language.
     supports_goals:
       - G002
     covers: {}
@@ -199,6 +284,10 @@ scenes:
         - id: SL015
           kind: concept
           title: Predict what changes after a reset
+          bullets:
+            - Take the cliff detour. What lets you fit the lens?
+            - Reset and go straight along the pier. Why can you only wait?
+            - Reset and let the first timer run out. Where do you end up?
     supports_goals:
       - G002
     covers: {}
@@ -212,6 +301,10 @@ scenes:
         - id: SL016
           kind: concept
           title: Play Lighthouse Fork
+          bullets:
+            - Open the companion Play file.
+            - Relight the lamp via the cliff. Reset and wait via the pier.
     supports_goals:
       - G002
     covers: {}
+deck_projection: {}

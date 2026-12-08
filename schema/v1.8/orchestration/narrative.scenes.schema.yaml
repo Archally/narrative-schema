@@ -1,0 +1,332 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:scenes:1.0.0"
+title: "Narrative Scenes"
+description: "Lay out shared steps of the argument, their audience roles, and their links to supporting material."
+type: object
+additionalProperties: false
+
+$defs:
+  structure_framework: { type: string, enum: [ abt, three_act, scqa ] }
+  beat_abt: { type: string, enum: [ and, but, therefore ] }
+  beat_three_act: { type: string, enum: [ setup, confrontation, resolution ] }
+  beat_scqa: { type: string, enum: [ situation, complication, question, answer ] }
+
+  deck_slide_id:
+    type: string
+    pattern: "^SL[0-9]{3}$"
+    description: "Identifier of a slide declared among a scene's suggested slides."
+    examples: [ "SL003" ]
+
+  deck_asset_id:
+    type: string
+    pattern: "^A[0-9]{3}$"
+    description: "Identifier of an asset in the narrative's asset catalog."
+    examples: [ "A006" ]
+
+  suggested_slide:
+    type: object
+    additionalProperties: false
+    description: "A suggested slide of a scenes file without `deck_projection`."
+    properties:
+      id: { type: string, pattern: "^SL[0-9]{3}$", description: "Stable identifier for the suggestion within the authored narrative." }
+      kind: { type: string, enum: [ title, concept, diagram, code, demo, quote, recap, appendix ], description: "Choose the visual role the suggested slide should serve." }
+      title: { type: string, description: "Summarize the slide's point in the narrative's authoring language (intent constraints.language). This is the default title." }
+      bullets: { type: array, items: { type: string }, description: "List the slide's default points in the narrative's authoring language (intent constraints.language)." }
+      refs:
+        description: "Link the suggestion to relevant material in the narrative."
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
+    required: [ id, kind, title ]
+
+  deck_slide:
+    type: object
+    additionalProperties: false
+    description: >
+      A slide of a scenes file with `deck_projection`. The scene that lists it is the scene it shows. Its words come from the script of the delivery's language.
+    examples:
+      - { id: SL001, kind: title }
+      - id: SL002
+        kind: diagram
+        visual: { kind: image, asset_ref: A006 }
+    properties:
+      id: { $ref: "#/$defs/deck_slide_id", description: "Stable identity of this slide within the narrative." }
+      kind:
+        type: string
+        enum: [ title, concept, diagram, code, demo, quote, recap, appendix ]
+        description: "Visual role of the slide. Without it the scene's role supplies the kind."
+        examples: [ "diagram" ]
+      title:
+        type: string
+        description: "Default title in the narrative's authoring language, used when no script words the slide."
+        examples: [ "Claims and evidence" ]
+      bullets:
+        type: array
+        items: { type: string }
+        description: "Default points in display order, in the narrative's authoring language, used when no script words the slide."
+        examples: [ [ "Every claim names its evidence." ] ]
+      refs:
+        description: "Further narrative records traced from this slide, beside those its scene covers."
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
+      visual: { $ref: "#/$defs/deck_slide_visual" }
+      body_blocks:
+        type: array
+        minItems: 1
+        description: "Pictures placed inside the slide, in display order."
+        examples: [ [ { type: image_ref, asset_ref: A007 } ] ]
+        items: { $ref: "#/$defs/deck_slide_block" }
+    required: [ id ]
+
+  deck_slide_visual:
+    type: object
+    additionalProperties: false
+    description: >
+      The slide's dominant visual. An `image` visual names the asset whose picture it shows. A `trace` visual shows where other slides come from and can name them. Any other kind names an archetype that the theme draws.
+    examples:
+      - { kind: image, asset_ref: A006 }
+      - { kind: trace, trace_refs: [ SL003 ] }
+    properties:
+      kind:
+        type: string
+        minLength: 1
+        description: "Archetype of the visual, such as image, trace or story-scene. The theme decides how each archetype is drawn."
+        examples: [ "image" ]
+      asset_ref:
+        $ref: "#/$defs/deck_asset_id"
+        description: "Asset whose picture is the dominant visual. Required for an image visual and not allowed on a trace visual."
+      trace_refs:
+        type: array
+        minItems: 1
+        maxItems: 3
+        uniqueItems: true
+        description: "Slides whose sources a trace visual shows, in display order. Allowed on a trace visual only."
+        examples: [ [ SL003 ] ]
+        items: { $ref: "#/$defs/deck_slide_id" }
+      description:
+        type: string
+        description: "What the visual should convey, for the person who makes it."
+        examples: [ "Two lines that meet in 2025." ]
+    required: [ kind ]
+    allOf:
+      - if:
+          required: [ kind ]
+          properties: { kind: { const: image } }
+        then:
+          required: [ asset_ref ]
+      - if:
+          required: [ kind ]
+          properties: { kind: { const: trace } }
+        then:
+          properties: { asset_ref: false }
+        else:
+          properties: { trace_refs: false }
+
+  deck_slide_block:
+    type: object
+    additionalProperties: false
+    description: "A picture placed inside a slide. Its file and its words come from the asset."
+    examples:
+      - { type: image_ref, asset_ref: A007 }
+    properties:
+      type:
+        type: string
+        enum: [ image_ref ]
+        description: "The kind of block. An image_ref block shows the picture of an asset."
+        examples: [ "image_ref" ]
+      asset_ref:
+        $ref: "#/$defs/deck_asset_id"
+        description: "Asset whose picture this block shows."
+    required: [ type, asset_ref ]
+
+  deck_projection:
+    type: object
+    additionalProperties: false
+    description: >
+      Present, even when empty, when the deck is generated from the scenes, the scripts and the asset catalog. Each suggested slide can then leave out kind and title and can name a visual and pictures. Without it every suggested slide states id, kind and title and nothing beyond bullets and refs.
+    examples:
+      - {}
+      - slide_refs: [ SL001, SL002, SL004 ]
+    properties:
+      slide_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: >
+          The slides of the deck, in deck order. Use it when the deck leaves out a scene's slides or orders them differently from the scenes. A delivery that selects scenes keeps the listed slides of those scenes, grouped in its scene order. Without this list the deck follows the scenes: each scene's suggested slides in source order, or one default slide for a scene that suggests none.
+        examples: [ [ SL001, SL002, SL004 ] ]
+        items: { $ref: "#/$defs/deck_slide_id" }
+
+properties:
+  version:
+    description: "Document version used for the authored scene list."
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+  narrative_arc:
+    type: string
+    description: "The shape of the whole argument, such as problem and solution or a journey. It names no beats; `structure_framework` does."
+    enum: [ problem_solution, journey, debate, mystery, framework, case_driven, mixed ]
+
+  structure_framework:
+    $ref: "#/$defs/structure_framework"
+    description: "The structural framework whose beats the scenes name in `beat`. Optional; a scene may name a beat only when it is set."
+
+  timing:
+    type: string
+    enum: [ untimed ]
+    description: >
+      Set to untimed for a reading outline or a post series, whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline or post_series with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
+    examples: [ "untimed" ]
+
+  deck_projection:
+    $ref: "#/$defs/deck_projection"
+
+  scenes:
+    description: "Record the shared steps of the argument in source order."
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^SC[0-9]{3}$", description: "Stable scene identifier reused by scripts, shots, and variants." }
+        title: { type: string, description: "Short scene label for authors and outline readers." }
+
+        idea:
+          type: string
+          description: "The scene's one idea, in one sentence."
+          examples: [ "One model replaces the documents that disagree." ]
+
+        beat:
+          description: "The scene's beat in the root `structure_framework`. Optional: a scene may name none, a beat may repeat, and a structure need not be complete."
+          anyOf:
+            - { $ref: "#/$defs/beat_abt" }
+            - { $ref: "#/$defs/beat_three_act" }
+            - { $ref: "#/$defs/beat_scqa" }
+
+        pays_off:
+          examples:
+            - - SC001
+          type: array
+          uniqueItems: true
+          description: >
+            Name existing setup scenes that precede this payoff in the source scenes array. If SC003 pays off SC001, a variant ordered [SC003, SC001] triggers the payoff-without-earlier-setup advisory even when source order passes validation.
+          items: { type: string, pattern: "^SC[0-9]{3}$" }
+
+        abt_role:
+          type: string
+          enum: [ and, but, therefore ]
+          description: >
+            The scene's place in the argument's three clauses: the agreed situation, the problem, or what follows. Left out on a scene outside the argument, such as a closing call to action. It is independent of `beat`, which names a beat of the root `structure_framework`.
+          examples: [ "but" ]
+
+        role:
+          type: string
+          description: "What the scene does for the audience, such as hook, teach or proof. Independent of `beat`: a scene in the `setup` beat need not have the `setup` role."
+          enum: [ hook, setup, teach, deepen, proof, turn, payoff, recap, close ]
+
+        timebox:
+          examples:
+            - min: 0.5
+              target: 1.5
+              max: 2
+          description: "Shared scene budget in fractional minutes. Keep the authored target here and put a room-specific adjustment in the variant override. Required unless the scenes file sets timing to untimed, where it is not allowed."
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/timebox"
+
+        covers:
+          examples:
+            - claims:
+                - CLM001
+              concepts:
+                - C001
+          description: "Group the goals, concepts, claims, and other material explicitly addressed in the scene by entity kind."
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
+
+        supports_goals:
+          type: array
+          description: "List audience outcomes this scene advances. Use covers for the grouped inventory of material explicitly addressed."
+          items: { type: string, pattern: "^G[0-9]{3}$" }
+
+        anticipated_questions:
+          type: array
+          description: "Q&A entries likely to emerge from this scene."
+          items: { type: string, pattern: "^AQ[0-9]{3}$" }
+
+        sequence:
+          description: >
+            Optional previous and next links for the intended base running order. Delivery uses explicit variant selection first and falls back to source order when it cannot use sequence links. Payoff validation uses source order.
+          type: object
+          additionalProperties: false
+          properties:
+            prev: { type: string, pattern: "^SC[0-9]{3}$", description: "Scene intended immediately before this one in base delivery." }
+            next: { type: string, pattern: "^SC[0-9]{3}$", description: "Scene intended immediately after this one in base delivery." }
+
+        script_hooks:
+          type: object
+          additionalProperties: false
+          description: "Pointers for script generation; the actual script can be generated."
+          properties:
+            opening_line: { type: string, description: "Suggest how the script should open this scene." }
+            key_points:
+              description: "List the points a script should make during the scene."
+              type: array
+              items: { type: string }
+            call_to_action: { type: string, description: "Suggest what the audience should do after the scene." }
+            speaker_notes: { type: string, description: "Record delivery guidance to consider while wording the script." }
+
+        slide_hooks:
+          type: object
+          additionalProperties: false
+          description: "Optional cues about the material a deck should show."
+          properties:
+            suggested_slides:
+              description: >
+                The slides this scene contributes to a deck. With `deck_projection` in the file each entry is a deck slide; without it each entry states id, kind and title.
+              type: array
+              items: { type: object }
+
+      required: [ id, title, role, covers ]
+
+required: [ version, narrative_arc, scenes ]
+if:
+  required: [ timing ]
+  properties: { timing: { const: untimed } }
+then:
+  properties:
+    scenes:
+      items:
+        properties: { timebox: false }
+else:
+  properties:
+    scenes:
+      items:
+        required: [ timebox ]
+allOf:
+  - if:
+      required: [ deck_projection ]
+    then:
+      properties:
+        scenes:
+          items:
+            properties:
+              slide_hooks:
+                properties:
+                  suggested_slides:
+                    items: { $ref: "#/$defs/deck_slide" }
+    else:
+      properties:
+        scenes:
+          items:
+            properties:
+              slide_hooks:
+                properties:
+                  suggested_slides:
+                    items: { $ref: "#/$defs/suggested_slide" }
+
+x-gdsm:
+  version: "1.4.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: orchestration
+  design_notes: >
+    Scenes are shared by every deliverable of a narrative. `idea` and `abt_role` let a film review check that each scene carries one idea and that the argument has a problem clause; both are optional, so decks and talks are unaffected. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme.
+  non_goals:
+    - "Shots and lines, which belong to the film file"
+    - "Slide layout, typefaces, colours and geometry, which belong to the theme"
+  status: review

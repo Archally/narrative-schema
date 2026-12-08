@@ -1,6 +1,7 @@
 // @ts-check
-// Public Narrative semantic checker built as a thin adapter over @archally/semantic-checker.
-// Evaluates five declarative YAML rules and three custom extensions over the built authored graph.
+// Public Narrative semantic checker adapter over @archally/semantic-checker.
+// Delegates profile resolution, rule overrides, and finding normalization to ./evaluate.mjs
+// while keeping filesystem loading, preflight validation, and CLI I/O in this adapter.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,6 @@ import YAML from 'yaml';
 import {
   loadExtensions,
   loadRules,
-  runChecker,
 } from '@archally/semantic-checker';
 import {
   getBlockingPointerDiagnostics,
@@ -22,6 +22,14 @@ import {
   validateNarrative,
 } from '../validator/index.mjs';
 import { toNarrativeCheckableModel } from './adapter.mjs';
+import {
+  NarrativeSemanticInputError,
+  SEMANTIC_PROFILES,
+  evaluateNarrativeSemantics,
+  listCatalogRules,
+  resolveSelectedScope,
+  validateSemanticFacts,
+} from './evaluate.mjs';
 
 export const DEFAULT_NARRATIVE_RULES_DIR = fileURLToPath(
   new URL('./rules', import.meta.url),
@@ -31,13 +39,6 @@ export const NARRATIVE_LINT_CONFIG_FILES = Object.freeze([
   '.narrative-lint.yaml',
   '.narrative-lint.yml',
 ]);
-
-/** @type {Record<string, number>} */
-const SEVERITY_RANK = {
-  error: 0,
-  warn: 1,
-  info: 2,
-};
 
 // Entity kinds emitted by the portable Narrative v1 occurrence extractor.
 const SNAPSHOT_ENTITY_TYPES = new Set([
@@ -98,113 +99,59 @@ export function loadNarrativeSemanticConfig(modelRootDir, explicitConfigPath) {
 }
 
 /**
- * List all Narrative semantic checker rules (declarative + custom extension rules).
+ * List Narrative semantic checker rules (declarative, custom, and continuity/lens descriptors).
  *
  * @param {string} [rulesPath]
+ * @param {{ profile?: 'all' | 'base' | 'film' }} [options]
  */
-export async function listNarrativeSemanticRules(rulesPath = DEFAULT_NARRATIVE_RULES_DIR) {
+export async function listNarrativeSemanticRules(
+  rulesPath = DEFAULT_NARRATIVE_RULES_DIR,
+  options = {},
+) {
   const rules = await loadRules(rulesPath);
-  return rules.map((rule) => ({
-    id: rule.id,
-    severity: rule.severity,
-    description: rule.description,
-    kind: rule.check?.custom ? 'custom' : 'declarative',
-  }));
+  return listCatalogRules(rules, {
+    includeBuiltinCustomRules: false,
+    customKindLabel: 'custom',
+    profile: options.profile ?? 'all',
+  });
 }
 
 /**
- * Deterministic issue comparator matching the monorepo Narrative semantic core.
- *
- * @param {any} a
- * @param {any} b
- * @returns {number}
- */
-function compareIssues(a, b) {
-  return (
-    (SEVERITY_RANK[a.severity] ?? 99) - (SEVERITY_RANK[b.severity] ?? 99) ||
-    a.ruleId.localeCompare(b.ruleId) ||
-    (a.file ?? '').localeCompare(b.file ?? '') ||
-    (a.path ?? '').localeCompare(b.path ?? '') ||
-    (a.entityId ?? '').localeCompare(b.entityId ?? '') ||
-    a.message.localeCompare(b.message)
-  );
-}
-
-/**
- * Run the Narrative semantic checker over a built model object using @archally/semantic-checker.
+ * Run the Narrative semantic checker over a built model object via the shared evaluator.
  *
  * @param {any} builtModel
  * @param {{
  *   rulesPath?: string,
  *   config?: Record<string, any>,
  *   configPath?: string | null,
+ *   profile?: 'auto' | 'base' | 'film' | string,
+ *   lenses?: readonly string[],
  *   strict?: boolean,
+ *   variantId?: string | null,
+ *   language?: string | null,
+ *   providers?: ReadonlyMap<string, any>,
  * }} [options]
  */
 export async function runNarrativeSemanticCheck(builtModel, options = {}) {
   const rulesPath = options.rulesPath ?? DEFAULT_NARRATIVE_RULES_DIR;
-  const config = options.config ?? {};
-  const strict = Boolean(options.strict);
-
   const rules = await loadRules(rulesPath);
   const extensions = await loadExtensions(rules);
-  const adapted = toNarrativeCheckableModel(builtModel);
-  const rawIssues = runChecker(adapted.checkableModel, rules, config, extensions);
 
-  const issues = rawIssues.map((issue) => {
-    const mapped = issue.entityId ? adapted.subjectMap.get(issue.entityId) : undefined;
-    if (mapped) {
-      return {
-        ruleId: issue.ruleId,
-        severity: issue.severity,
-        message: issue.message,
-        entityId: mapped.entityId,
-        ...(mapped.targetId !== undefined ? { targetId: mapped.targetId } : {}),
-        ...(mapped.file !== undefined ? { file: mapped.file } : {}),
-        ...(mapped.path !== undefined ? { path: mapped.path } : {}),
-      };
-    }
-
-    const authored = issue.entityId ? adapted.authoredById.get(issue.entityId) : undefined;
-    const file = issue.file !== undefined ? issue.file : authored?.location?.file;
-    const yamlPath = authored?.location?.path;
-
-    return {
-      ruleId: issue.ruleId,
-      severity: issue.severity,
-      message: issue.message,
-      ...(issue.entityId !== undefined ? { entityId: issue.entityId } : {}),
-      ...(file !== undefined ? { file } : {}),
-      ...(yamlPath !== undefined ? { path: yamlPath } : {}),
-    };
+  return evaluateNarrativeSemantics({
+    model: builtModel,
+    semanticFacts: builtModel?.semantic_facts,
+    rules,
+    extensions,
+    includeBuiltinCustomRules: false,
+    config: options.config ?? {},
+    configPath: options.configPath ?? null,
+    profile: options.profile,
+    lenses: options.lenses,
+    strict: Boolean(options.strict),
+    variantId: options.variantId ?? null,
+    language: options.language ?? null,
+    providers: options.providers,
   });
-
-  issues.sort(compareIssues);
-
-  const counts = {
-    error: issues.filter((issue) => issue.severity === 'error').length,
-    warn: issues.filter((issue) => issue.severity === 'warn').length,
-    info: issues.filter((issue) => issue.severity === 'info').length,
-  };
-
-  const passed = counts.error === 0 && (!strict || counts.warn === 0);
-  const declarativeRules = rules.filter((rule) => !rule.check?.custom).length;
-  const customRules = rules.length - declarativeRules;
-
-  return {
-    status: /** @type {const} */ ('checked'),
-    rules_loaded: rules.length,
-    declarative_rules: declarativeRules,
-    custom_rules: customRules,
-    entities: adapted.authoredEntityCount,
-    relations: adapted.authoredRelationCount,
-    strict,
-    config_path: options.configPath ?? null,
-    counts,
-    passed,
-    exit_code: /** @type {0 | 1} */ (passed ? 0 : 1),
-    issues,
-  };
 }
 
 /**
@@ -215,7 +162,7 @@ function isNonEmptyString(value) {
 }
 
 /**
- * Validate the graph fields consumed by the checker and their source provenance.
+ * Validate the graph fields consumed by the checker, their source provenance, and optional semantic_facts.
  *
  * @param {any} model
  * @param {string} filename
@@ -277,6 +224,10 @@ function validateBuiltSnapshot(model, filename) {
   requireField(Array.isArray(model.relations), 'relations', 'an array');
   requireField(isRecord(model.occurrences?.byIdCount), 'occurrences.byIdCount', 'an object');
   requireField(Array.isArray(model.diagnostics), 'diagnostics', 'an array');
+
+  if (Object.hasOwn(model, 'semantic_facts') && model.semantic_facts !== undefined) {
+    validateSemanticFacts(model.semantic_facts);
+  }
 
   const entityIds = new Set();
   for (const [index, entity] of model.entities.entries()) {
@@ -364,29 +315,47 @@ function loadSemanticInput(inputPath, inputMode) {
  */
 export function getSemanticHelpText() {
   return [
-    'Usage: narrative-check [PATH] [--model PATH] [--config PATH] [--rules PATH] [--skip-preflight] [--strict] [--json] [--list] [--help]',
+    'Usage: narrative-check [PATH] [--model PATH] [--profile auto|base|film] [--lens ID...] [--variant ID] [--language TAG] [--config|--rules-config PATH] [--rules PATH] [--skip-preflight] [--strict] [--json] [--list] [--help]',
     '',
-    'Runs Narrative semantic checks (5 declarative YAML rules + 3 custom extensions) via @archally/semantic-checker.',
+    'Runs Narrative semantic checks via @archally/semantic-checker and the shared profile evaluator.',
     'Validates source directories and manifests before evaluating rules. Built JSON checks cover the supplied graph.',
     '',
     'Arguments:',
-    '  PATH           Narrative directory, narrative.yaml manifest, or built model.json (default: .narrative/v1)',
+    '  PATH                  Narrative directory, narrative.yaml manifest, or built model.json (default: .narrative/v1)',
     '',
     'Options:',
-    '  --model, -m    Path to Narrative directory, manifest, or model.json',
-    '  --config, -c   Override config (auto-discovers in the model root or beside the snapshot)',
-    '  --rules, -r    Override rule pack file or directory',
-    '  --skip-preflight  Skip source conformance validation when you validate separately',
-    '  --strict       Treat warnings as failing (exit 1)',
-    '  --json         Emit structured JSON output',
-    '  --list         List all loaded rules and default severities',
-    '  --help, -h     Show this help message',
+    '  --model, -m           Path to Narrative directory, manifest, or model.json',
+    `  --profile             Rule profile (${SEMANTIC_PROFILES.join('|')}; default: auto)`,
+    '  --lens                Add a semantic lens to the active profile (repeatable or comma-separated)',
+    '  --variant             Select a declared delivery variant ID (DLV###)',
+    '  --language            Select a declared delivery language tag',
+    '  --config, -c          Override semantic config (replaces model-local .narrative-lint.yaml/.yml)',
+    '  --rules-config        Alias for --config',
+    '  --rules, -r           Override rule pack file or directory',
+    '  --skip-preflight      Skip source conformance validation when you validate separately',
+    '  --strict              Treat warnings as failing (exit 1)',
+    '  --json                Emit structured JSON output',
+    '  --list                List all rules and default severities',
+    '  --help, -h            Show this help message',
     '',
     'Exit codes:',
     '  0  Passed (warnings/info allowed unless --strict)',
     '  1  Source conformance failed or semantic rules produced failing findings',
-    '  2  Usage, config, input load, snapshot format, rule pack, or engine error',
+    '  2  Usage, config, profile/lens/rule error, unavailable requested provider/facts, input load, snapshot format, or engine error',
   ].join('\n');
+}
+
+/**
+ * Split a `--lens` token value into trimmed non-empty lens IDs.
+ *
+ * @param {string} raw
+ * @returns {string[]}
+ */
+function splitLensTokens(raw) {
+  return raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
 }
 
 /**
@@ -399,6 +368,10 @@ export function parseSemanticCliArgs(argv) {
     model: path.resolve('.narrative/v1'),
     config: /** @type {string | undefined} */ (undefined),
     rules: /** @type {string | undefined} */ (undefined),
+    profile: /** @type {string | undefined} */ (undefined),
+    lenses: /** @type {string[]} */ ([]),
+    variant: /** @type {string | undefined} */ (undefined),
+    language: /** @type {string | undefined} */ (undefined),
     strict: false,
     skipPreflight: false,
     json: false,
@@ -407,6 +380,19 @@ export function parseSemanticCliArgs(argv) {
   };
 
   let modelSet = false;
+
+  /**
+   * @param {string} flag
+   * @param {number} index
+   * @returns {string}
+   */
+  const requireNextValue = (flag, index) => {
+    const value = argv[index + 1];
+    if (!value || value.startsWith('-')) {
+      throw new Error(`Missing value for ${flag}`);
+    }
+    return value;
+  };
 
   for (let i = 2; i < argv.length; i += 1) {
     const token = argv[i];
@@ -431,31 +417,68 @@ export function parseSemanticCliArgs(argv) {
       continue;
     }
     if (token === '--model' || token === '-m') {
-      const value = argv[i + 1];
-      if (!value || value.startsWith('-')) {
-        throw new Error(`Missing value for ${token}`);
-      }
-      args.model = path.resolve(value);
+      args.model = path.resolve(requireNextValue(token, i));
       modelSet = true;
       i += 1;
       continue;
     }
-    if (token === '--config' || token === '-c') {
-      const value = argv[i + 1];
-      if (!value || value.startsWith('-')) {
-        throw new Error(`Missing value for ${token}`);
-      }
-      args.config = path.resolve(value);
+    if (token === '--config' || token === '-c' || token === '--rules-config') {
+      args.config = path.resolve(requireNextValue(token, i));
       i += 1;
       continue;
     }
     if (token === '--rules' || token === '-r') {
-      const value = argv[i + 1];
-      if (!value || value.startsWith('-')) {
-        throw new Error(`Missing value for ${token}`);
-      }
-      args.rules = path.resolve(value);
+      args.rules = path.resolve(requireNextValue(token, i));
       i += 1;
+      continue;
+    }
+    if (token === '--profile') {
+      args.profile = requireNextValue(token, i);
+      i += 1;
+      continue;
+    }
+    if (token.startsWith('--profile=')) {
+      const value = token.slice('--profile='.length);
+      if (!value) {
+        throw new Error('Missing value for --profile');
+      }
+      args.profile = value;
+      continue;
+    }
+    if (token === '--lens') {
+      const value = requireNextValue(token, i);
+      args.lenses.push(...splitLensTokens(value));
+      i += 1;
+      continue;
+    }
+    if (token.startsWith('--lens=')) {
+      args.lenses.push(...splitLensTokens(token.slice('--lens='.length)));
+      continue;
+    }
+    if (token === '--variant') {
+      args.variant = requireNextValue(token, i);
+      i += 1;
+      continue;
+    }
+    if (token.startsWith('--variant=')) {
+      const value = token.slice('--variant='.length);
+      if (!value) {
+        throw new Error('Missing value for --variant');
+      }
+      args.variant = value;
+      continue;
+    }
+    if (token === '--language') {
+      args.language = requireNextValue(token, i);
+      i += 1;
+      continue;
+    }
+    if (token.startsWith('--language=')) {
+      const value = token.slice('--language='.length);
+      if (!value) {
+        throw new Error('Missing value for --language');
+      }
+      args.language = value;
       continue;
     }
     if (token.startsWith('-')) {
@@ -483,9 +506,26 @@ export function formatSemanticReportText(result, displayTarget) {
   const lines = [];
   lines.push(`Model:     ${displayTarget}`);
   lines.push(`Config:    ${result.config_path ?? '(defaults)'}`);
-  lines.push(`Rules:     ${result.rules_loaded} (${result.declarative_rules} declarative, ${result.custom_rules} custom)`);
+  lines.push(`Profile:   ${result.effective_profile} (requested: ${result.profile}, source: ${result.profile_source})`);
+  lines.push(
+    `Rules:     ${result.rules_loaded} (${result.rules_evaluated} evaluated, ${result.rules_disabled} disabled, ${result.rules_unavailable} unavailable)`,
+  );
   lines.push(`Entities:  ${result.entities}`);
   lines.push(`Relations: ${result.relations}`);
+  if (result.timing) {
+    lines.push(`Timing:    unavailable (${result.timing.diagnostic})`);
+  }
+  if (Array.isArray(result.unavailable_rules) && result.unavailable_rules.length > 0) {
+    const names = result.unavailable_rules.map((entry) => `${entry.id} (${entry.reason})`).join(', ');
+    lines.push(`Coverage:  unavailable rules: ${names}`);
+  }
+  if (
+    result.coverage?.film === 'partial' &&
+    Array.isArray(result.coverage.incomplete_rules) &&
+    result.coverage.incomplete_rules.length > 0
+  ) {
+    lines.push(`Coverage:  partial film continuity (${result.coverage.incomplete_rules.join(', ')})`);
+  }
   lines.push('');
 
   const groups = [
@@ -525,17 +565,19 @@ export function formatSemanticReportText(result, displayTarget) {
  */
 function buildEngineErrorReport(error) {
   const err = error instanceof Error ? error : new Error(String(error));
-  const details = Array.isArray(/** @type {any} */ (err).details)
-    ? /** @type {any} */ (err).details
+  const code = typeof /** @type {any} */ (err).code === 'string'
+    ? /** @type {any} */ (err).code
     : undefined;
+  const details = /** @type {any} */ (err).details;
   return {
     status: /** @type {const} */ ('engine_error'),
     passed: false,
     exit_code: /** @type {const} */ (2),
     error: {
       name: err.name || 'Error',
+      ...(code ? { code } : {}),
       message: err.message,
-      ...(details ? { details } : {}),
+      ...(details !== undefined ? { details } : {}),
     },
   };
 }
@@ -576,7 +618,8 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
       }
       const lines = ['Available rules:', ''];
       for (const rule of rules) {
-        lines.push(`  ${rule.id} (default: ${rule.severity}, ${rule.kind})`);
+        const profileTag = rule.profiles.length > 0 ? `, profiles: ${rule.profiles.join('/')}` : ', opt-in lens';
+        lines.push(`  ${rule.id} (default: ${rule.severity}, ${rule.kind}${profileTag})`);
         lines.push(`    ${rule.description}`);
         lines.push('');
       }
@@ -617,7 +660,11 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
       rulesPath: args.rules ?? DEFAULT_NARRATIVE_RULES_DIR,
       config: loadedConfig.config,
       configPath: loadedConfig.configPath,
+      profile: args.profile,
+      lenses: args.lenses.length > 0 ? args.lenses : undefined,
       strict: args.strict,
+      variantId: args.variant ?? null,
+      language: args.language ?? null,
     });
 
     if (args.json) {
@@ -638,4 +685,12 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
   }
 }
 
-export { toNarrativeCheckableModel };
+export {
+  NarrativeSemanticInputError,
+  SEMANTIC_PROFILES,
+  evaluateNarrativeSemantics,
+  listCatalogRules,
+  resolveSelectedScope,
+  toNarrativeCheckableModel,
+  validateSemanticFacts,
+};

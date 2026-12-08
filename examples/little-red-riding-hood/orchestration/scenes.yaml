@@ -2,560 +2,646 @@ version: 1.0.0
 narrative_arc: journey
 structure_framework: three_act
 scenes:
-- id: SC001
-  title: A red head covering
-  idea: A grandmother’s gift gives the girl her familiar name.
-  beat: setup
-  role: hook
-  timebox:
-    target: 1
-  supports_goals:
-  - G001
-  covers: {}
-- id: SC002
-  title: Perrault’s errand
-  idea: Her mother sends her to visit the ill grandmother with custard and butter.
-  beat: setup
-  role: setup
-  timebox:
-    target: 1
-  supports_goals:
-  - G001
-  - G002
-  covers: {}
-- id: SC003
-  title: Grimm’s errand
-  idea: Her mother sends her with cake and wine and tells her to stay on the path.
-  beat: setup
-  role: setup
-  timebox:
-    target: 1
-  supports_goals:
-  - G001
-  - G003
-  - G005
-  covers: {}
-- id: SC004
-  title: A wolf in the woods
-  idea: The girl tells the wolf she is going to her grandmother.
-  beat: confrontation
-  role: turn
-  timebox:
-    target: 1
-  supports_goals:
-  - G001
-  - G002
-  - G003
-  covers: {}
-- id: SC005
-  title: Two routes to the village
-  idea: Nearby woodcutters deter an immediate attack, and the wolf proposes separate routes and takes
-    the shorter one.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 1
-  supports_goals:
-  - G002
-  covers: {}
-- id: SC006
-  title: The wolf takes the bed
-  idea: The wolf imitates the girl, gains entry, eats the grandmother and waits in her bed.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 1
-  supports_goals:
-  - G002
-  covers: {}
-- id: SC007
-  title: A voice behind the door
-  idea: The girl explains away the strange voice and follows the hidden wolf’s instruction to open
-    the door.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 1
-  supports_goals:
-  - G002
-  covers: {}
-- id: SC008
-  title: The wolf wins
-  idea: The girl joins the wolf in bed, questions his appearance and is eaten.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 1
-  supports_goals:
-  - G004
-  covers:
-    claims:
-    - CLM001
-    concepts:
-    - C001
-  pays_off:
-  - SC006
-  - SC007
-- id: SC009
-  title: Flowers beyond the path
-  idea: The wolf points out flowers, drawing the girl off the path while he goes straight to the
-    house.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 1
-  supports_goals:
-  - G003
-  covers: {}
-- id: SC010
-  title: The grandmother’s clothes
-  idea: The wolf gains entry by claiming to be the girl, swallows the grandmother and puts on her
-    clothes.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 1
-  supports_goals:
-  - G003
-  covers: {}
-- id: SC011
-  title: Behind the bed curtains
-  idea: The girl comes through the open door, draws back the curtains and is swallowed after questioning
-    the disguise.
-  beat: confrontation
-  role: turn
-  timebox:
-    target: 1
-  supports_goals:
-  - G003
-  covers: {}
-- id: SC012
-  title: Snoring reaches the path
-  idea: A passing huntsman hears the hidden wolf snoring and stops to investigate.
-  beat: resolution
-  role: turn
-  timebox:
-    target: 1
-  supports_goals:
-  - G005
-  covers: {}
-- id: SC013
-  title: Both victims escape
-  idea: The huntsman opens the wolf and frees the girl and her grandmother alive.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 1
-  supports_goals:
-  - G005
-  covers:
-    claims:
-    - CLM002
-    concepts:
-    - C001
-  pays_off:
-  - SC010
-  - SC011
-  - SC012
-- id: SC014
-  title: Stones stop the wolf
-  idea: The girl brings stones to fill the wolf, and he falls dead when he tries to get away.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 1
-  supports_goals:
-  - G005
-  covers: {}
-- id: SC015
-  title: The first errand is over
-  idea: The huntsman takes the pelt, the grandmother eats and drinks, and the girl resolves to heed
-    her mother.
-  beat: resolution
-  role: close
-  timebox:
-    target: 1
-  supports_goals:
-  - G005
-  covers: {}
-  pays_off:
-  - SC003
-- id: SC016
-  title: The moral
-  idea: Perrault steps out of the story and warns young readers that the gentlest wolves are the
-    most dangerous.
-  beat: resolution
-  role: close
-  timebox:
-    target: 1
-  supports_goals:
-  - G004
-  covers:
-    claims:
-    - CLM003
-- id: SC017
-  title: Little Red Riding Hood
-  idea: A red hood, an errand and a wolf. Two tellings of the same tale.
-  beat: setup
-  role: hook
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC001
-  slide_hooks:
-    suggested_slides:
-    - id: SL001
-      kind: title
-      title: Little Red Riding Hood
-      bullets:
-      - A red hood, an errand and a wolf
-      - Two tellings of the same tale
-- id: SC018
-  title: Perrault sends her past the mill
-  idea: A gift of custard and butter. The wolf hears where she is going.
-  beat: setup
-  role: setup
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC002
-    - SC004
-    - SC005
-  slide_hooks:
-    suggested_slides:
-    - id: SL002
-      kind: concept
-      title: Perrault sends her past the mill
-      bullets:
-      - A gift of custard and butter
-      - The wolf hears where she is going
-- id: SC019
-  title: The wolf takes the shortcut
-  idea: He proposes two ways to the house. She lingers along the longer way.
-  beat: confrontation
-  role: turn
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC005
-  slide_hooks:
-    suggested_slides:
-    - id: SL003
-      kind: concept
-      title: The wolf takes the shortcut
-      bullets:
-      - He proposes two ways to the house
-      - She lingers along the longer way
-- id: SC020
-  title: A familiar voice opens the door
-  idea: The wolf pretends to be the girl. He eats Grandmother and waits in her bed.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC006
-  slide_hooks:
-    suggested_slides:
-    - id: SL004
-      kind: concept
-      title: A familiar voice opens the door
-      bullets:
-      - The wolf pretends to be the girl
-      - He eats Grandmother and waits in her bed
-- id: SC021
-  title: Perrault ends with a warning
-  idea: The girl mistakes the strange voice for illness. The wolf eats her too.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC007
-    - SC008
-    - SC016
-    claims:
-    - CLM001
-    - CLM003
-  slide_hooks:
-    suggested_slides:
-    - id: SL005
-      kind: concept
-      title: Perrault ends with a warning
-      bullets:
-      - The girl mistakes the strange voice for illness
-      - The wolf eats her too
-- id: SC022
-  title: Grimm returns to the forest
-  idea: Cake and wine for Grandmother. Mother says to stay on the path.
-  beat: setup
-  role: setup
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC003
-    - SC004
-  slide_hooks:
-    suggested_slides:
-    - id: SL006
-      kind: concept
-      title: Grimm returns to the forest
-      bullets:
-      - Cake and wine for Grandmother
-      - Mother says to stay on the path
-- id: SC023
-  title: Flowers draw her off the path
-  idea: The girl stops to pick a bunch. The wolf goes straight to the house.
-  beat: confrontation
-  role: turn
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC009
-  slide_hooks:
-    suggested_slides:
-    - id: SL007
-      kind: concept
-      title: Flowers draw her off the path
-      bullets:
-      - The girl stops to pick a bunch
-      - The wolf goes straight to the house
-- id: SC024
-  title: Someone is behind the bed curtains
-  idea: The wolf swallows Grandmother and puts on her clothes. The girl comes in and the wolf swallows her
-    too.
-  beat: confrontation
-  role: deepen
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC010
-    - SC011
-  slide_hooks:
-    suggested_slides:
-    - id: SL008
-      kind: concept
-      title: Someone is behind the bed curtains
-      bullets:
-      - The wolf swallows Grandmother and puts on her clothes
-      - The girl comes in and the wolf swallows her too
-- id: SC025
-  title: A huntsman hears the wolf
-  idea: Loud snoring draws him into the house. The girl and Grandmother come out alive.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC012
-    - SC013
-    claims:
-    - CLM002
-    evidence:
-    - E003
-  slide_hooks:
-    suggested_slides:
-    - id: SL009
-      kind: concept
-      title: A huntsman hears the wolf
-      bullets:
-      - Loud snoring draws him into the house
-      - The girl and Grandmother come out alive
-- id: SC026
-  title: The girl remembers the path
-  idea: The weight of the stones brings the wolf down. Grandmother recovers over cake and wine.
-  beat: resolution
-  role: close
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G006
-  covers:
-    scenes:
-    - SC014
-    - SC015
-  slide_hooks:
-    suggested_slides:
-    - id: SL010
-      kind: concept
-      title: The girl remembers the path
-      bullets:
-      - The weight of the stones brings the wolf down
-      - Grandmother recovers over cake and wine
-- id: SC027
-  title: Two tellings share a beginning
-  idea: Keep the gift and the forest meeting in both. Choose the scenes that belong to each ending.
-  beat: setup
-  role: hook
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    scenes:
-    - SC001
-    - SC004
-    - SC015
-    - SC016
-  slide_hooks:
-    suggested_slides:
-    - id: SL011
-      kind: concept
-      title: Two tellings share a beginning
-      bullets:
-      - Keep the gift and the forest meeting in both
-      - Choose the scenes that belong to each ending
-- id: SC028
-  title: A rescue scene pays off three earlier scenes
-  idea: A rescue scene pays off three earlier scenes.
-  beat: confrontation
-  role: teach
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    scenes:
-    - SC013
-  slide_hooks:
-    suggested_slides:
-    - id: SL012
-      kind: diagram
-      title: A rescue scene pays off three earlier scenes
-- id: SC029
-  title: The claim explains why rescue is possible
-  idea: The claim explains why rescue is possible.
-  beat: confrontation
-  role: teach
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    claims:
-    - CLM002
-  slide_hooks:
-    suggested_slides:
-    - id: SL013
-      kind: diagram
-      title: The claim explains why rescue is possible
-- id: SC030
-  title: A character can be heard before he is seen
-  idea: A character can be heard before he is seen.
-  beat: confrontation
-  role: teach
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    scenes:
-    - SC012
-    - SC013
-  slide_hooks:
-    suggested_slides:
-    - id: SL014
-      kind: diagram
-      title: A character can be heard before he is seen
-- id: SC031
-  title: The source identifies which Grimm ending we mean
-  idea: The source identifies which Grimm ending we mean.
-  beat: confrontation
-  role: proof
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    evidence:
-    - E003
-  slide_hooks:
-    suggested_slides:
-    - id: SL015
-      kind: diagram
-      title: The source identifies which Grimm ending we mean
-- id: SC032
-  title: Try tracing the rescue back to its source
-  idea: Start at the slide where the huntsman arrives. Find the scene, its claim and the edition behind it.
-  beat: confrontation
-  role: teach
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    scenes:
-    - SC013
-  slide_hooks:
-    suggested_slides:
-    - id: SL016
-      kind: concept
-      title: Try tracing the rescue back to its source
-      bullets:
-      - Start at the slide where the huntsman arrives
-      - Find the scene, its claim and the edition behind it
-- id: SC033
-  title: From the rescue slide to the Grimm edition
-  idea: From the rescue slide to the Grimm edition.
-  beat: resolution
-  role: payoff
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers:
-    scenes:
-    - SC025
-    - SC013
-  slide_hooks:
-    suggested_slides:
-    - id: SL017
-      kind: diagram
-      title: From the rescue slide to the Grimm edition
-      bullets:
-      - SL009
-- id: SC034
-  title: One model, two languages
-  idea: Keep the same scenes and sources. Give each audience its own slides and speaking notes.
-  beat: resolution
-  role: close
-  timebox:
-    target: 0.5
-  supports_goals:
-  - G007
-  covers: {}
-  slide_hooks:
-    suggested_slides:
-    - id: SL018
-      kind: recap
-      title: One model, two languages
-      bullets:
-      - Keep the same scenes and sources
-      - Give each audience its own slides and speaking notes
+  - id: SC001
+    title: A red head covering
+    idea: A grandmother’s gift gives the girl her familiar name.
+    beat: setup
+    role: hook
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC002
+    title: Perrault’s errand
+    idea: Her mother sends her to visit the ill grandmother with custard and butter.
+    beat: setup
+    role: setup
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+      - G002
+    covers: {}
+  - id: SC003
+    title: Grimm’s errand
+    idea: Her mother sends her with cake and wine and tells her to stay on the path.
+    beat: setup
+    role: setup
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+      - G003
+      - G005
+    covers: {}
+  - id: SC004
+    title: A wolf in the woods
+    idea: The girl tells the wolf she is going to her grandmother.
+    beat: confrontation
+    role: turn
+    timebox:
+      target: 1
+    supports_goals:
+      - G001
+      - G002
+      - G003
+    covers: {}
+  - id: SC005
+    title: Two routes to the village
+    idea: Nearby woodcutters deter an immediate attack, and the wolf proposes separate routes and takes the shorter one.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC006
+    title: The wolf takes the bed
+    idea: The wolf imitates the girl, gains entry, eats the grandmother and waits in her bed.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC007
+    title: A voice behind the door
+    idea: The girl explains away the strange voice and follows the hidden wolf’s instruction to open the door.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G002
+    covers: {}
+  - id: SC008
+    title: The wolf wins
+    idea: The girl joins the wolf in bed, questions his appearance and is eaten.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 1
+    supports_goals:
+      - G004
+    covers:
+      claims:
+        - CLM001
+      concepts:
+        - C001
+    pays_off:
+      - SC006
+      - SC007
+  - id: SC009
+    title: Flowers beyond the path
+    idea: The wolf points out flowers, drawing the girl off the path while he goes straight to the house.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G003
+    covers: {}
+  - id: SC010
+    title: The grandmother’s clothes
+    idea: The wolf gains entry by claiming to be the girl, swallows the grandmother and puts on her clothes.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 1
+    supports_goals:
+      - G003
+    covers: {}
+  - id: SC011
+    title: Behind the bed curtains
+    idea: The girl comes through the open door, draws back the curtains and is swallowed after questioning the disguise.
+    beat: confrontation
+    role: turn
+    timebox:
+      target: 1
+    supports_goals:
+      - G003
+    covers: {}
+  - id: SC012
+    title: Snoring reaches the path
+    idea: A passing huntsman hears the hidden wolf snoring and stops to investigate.
+    beat: resolution
+    role: turn
+    timebox:
+      target: 1
+    supports_goals:
+      - G005
+    covers: {}
+  - id: SC013
+    title: Both victims escape
+    idea: The huntsman opens the wolf and frees the girl and her grandmother alive.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 1
+    supports_goals:
+      - G005
+    covers:
+      claims:
+        - CLM002
+      concepts:
+        - C001
+    pays_off:
+      - SC010
+      - SC011
+      - SC012
+  - id: SC014
+    title: Stones stop the wolf
+    idea: The girl brings stones to fill the wolf, and he falls dead when he tries to get away.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 1
+    supports_goals:
+      - G005
+    covers: {}
+  - id: SC015
+    title: The first errand is over
+    idea: The huntsman takes the pelt, the grandmother eats and drinks, and the girl resolves to heed her mother.
+    beat: resolution
+    role: close
+    timebox:
+      target: 1
+    supports_goals:
+      - G005
+    covers: {}
+    pays_off:
+      - SC003
+  - id: SC016
+    title: The moral
+    idea: Perrault steps out of the story and warns young readers that the gentlest wolves are the most dangerous.
+    beat: resolution
+    role: close
+    timebox:
+      target: 1
+    supports_goals:
+      - G004
+    covers:
+      claims:
+        - CLM003
+  - id: SC017
+    title: Little Red Riding Hood
+    idea: A red hood, an errand and a wolf. Two tellings of the same tale.
+    beat: setup
+    role: hook
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC001
+    slide_hooks:
+      suggested_slides:
+        - id: SL001
+          kind: title
+          title: Little Red Riding Hood
+          bullets:
+            - Grandmother gives the girl a red hood she wears everywhere
+            - When Grandmother falls ill, Mother sends the girl to visit
+            - In both tellings, the road takes her into the woods
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A001
+  - id: SC018
+    title: Perrault sends her past the mill
+    idea: A gift of custard and butter. The wolf hears where she is going.
+    beat: setup
+    role: setup
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC002
+        - SC004
+        - SC005
+    slide_hooks:
+      suggested_slides:
+        - id: SL002
+          kind: concept
+          title: Perrault sends her past the mill
+          bullets:
+            - Mother packs custard and butter for Grandmother
+            - The girl tells the wolf about the house beyond the mill
+            - Woodcutters are nearby, so the wolf waits
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A002
+  - id: SC019
+    title: The wolf takes the shortcut
+    idea: He proposes two ways to the house. She lingers along the longer way.
+    beat: confrontation
+    role: turn
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC005
+    slide_hooks:
+      suggested_slides:
+        - id: SL003
+          kind: concept
+          title: The wolf takes the shortcut
+          bullets:
+            - The wolf suggests a race on two different roads
+            - The girl gathers nuts, chases butterflies and picks flowers
+            - He takes the shorter road and reaches the door first
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A003
+  - id: SC020
+    title: A familiar voice opens the door
+    idea: The wolf pretends to be the girl. He eats Grandmother and waits in her bed.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC006
+    slide_hooks:
+      suggested_slides:
+        - id: SL004
+          kind: concept
+          title: A familiar voice opens the door
+          bullets:
+            - The wolf knocks and imitates the girl’s voice
+            - Grandmother calls from bed and tells him how to lift the latch
+            - He eats her and climbs into her bed
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A004
+  - id: SC021
+    title: Perrault ends with a warning
+    idea: The girl mistakes the strange voice for illness. The wolf eats her too.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC007
+        - SC008
+        - SC016
+      claims:
+        - CLM001
+        - CLM003
+    slide_hooks:
+      suggested_slides:
+        - id: SL005
+          kind: concept
+          title: Perrault ends with a warning
+          bullets:
+            - The girl mistakes the wolf’s voice for a cold
+            - She asks about his ears and teeth before he eats her too
+            - Perrault warns that the most dangerous wolves can seem charming
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A005
+  - id: SC022
+    title: Grimm returns to the forest
+    idea: Cake and wine for Grandmother. Mother says to stay on the path.
+    beat: setup
+    role: setup
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC003
+        - SC004
+    slide_hooks:
+      suggested_slides:
+        - id: SL006
+          kind: concept
+          title: Grimm returns to the forest
+          bullets:
+            - Mother sends cake and wine to Grandmother
+            - The girl promises to stay on the path
+            - In the woods she tells the wolf where Grandmother lives
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A006
+  - id: SC023
+    title: Flowers draw her off the path
+    idea: The girl stops to pick a bunch. The wolf goes straight to the house.
+    beat: confrontation
+    role: turn
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC009
+    slide_hooks:
+      suggested_slides:
+        - id: SL007
+          kind: concept
+          title: Flowers draw her off the path
+          bullets:
+            - The wolf suggests a bouquet for Grandmother
+            - Each flower takes the girl farther from the path
+            - The wolf heads straight to Grandmother’s house
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A007
+  - id: SC024
+    title: Someone is behind the bed curtains
+    idea: The wolf swallows Grandmother and puts on her clothes. The girl comes in and the wolf swallows her too.
+    beat: confrontation
+    role: deepen
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC010
+        - SC011
+    slide_hooks:
+      suggested_slides:
+        - id: SL008
+          kind: concept
+          title: Someone is behind the bed curtains
+          bullets:
+            - The wolf swallows Grandmother and puts on her clothes
+            - The girl finds the door open and draws back the bed curtains
+            - She asks about his large mouth, and he swallows her too
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A008
+  - id: SC025
+    title: A huntsman hears the wolf
+    idea: Loud snoring draws him into the house. The girl and Grandmother come out alive.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC012
+        - SC013
+      claims:
+        - CLM002
+      evidence:
+        - E003
+    slide_hooks:
+      suggested_slides:
+        - id: SL009
+          kind: concept
+          title: A huntsman hears the wolf
+          bullets:
+            - Loud snoring brings the huntsman into the house
+            - He suspects Grandmother is alive and opens the wolf with shears
+            - The girl comes out first and Grandmother follows
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A009
+  - id: SC026
+    title: The girl remembers the path
+    idea: The weight of the stones brings the wolf down. Grandmother recovers over cake and wine.
+    beat: resolution
+    role: close
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G006
+    covers:
+      scenes:
+        - SC014
+        - SC015
+    slide_hooks:
+      suggested_slides:
+        - id: SL010
+          kind: concept
+          title: The girl remembers the path
+          bullets:
+            - The girl fetches stones and their weight brings the wolf down
+            - Grandmother gets her strength back over cake and wine
+            - The girl decides to stay on the path when Mother asks
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A010
+  - id: SC027
+    title: Two tellings share a beginning
+    idea: Keep the gift and the forest meeting in both. Choose the scenes that belong to each ending.
+    beat: setup
+    role: hook
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      scenes:
+        - SC001
+        - SC004
+        - SC015
+        - SC016
+    slide_hooks:
+      suggested_slides:
+        - id: SL011
+          kind: concept
+          title: Two tellings share a beginning
+          bullets:
+            - Keep the gift and the forest meeting in both
+            - Choose the scenes that belong to each ending
+  - id: SC028
+    title: A rescue scene pays off three earlier scenes
+    idea: A rescue scene pays off three earlier scenes.
+    beat: confrontation
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      scenes:
+        - SC013
+    slide_hooks:
+      suggested_slides:
+        - id: SL012
+          kind: diagram
+          title: A rescue scene pays off three earlier scenes
+          visual:
+            kind: image
+            asset_ref: A011
+  - id: SC029
+    title: The claim explains why rescue is possible
+    idea: The claim explains why rescue is possible.
+    beat: confrontation
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      claims:
+        - CLM002
+    slide_hooks:
+      suggested_slides:
+        - id: SL013
+          kind: diagram
+          title: The claim explains why rescue is possible
+          visual:
+            kind: image
+            asset_ref: A012
+  - id: SC030
+    title: A character can be heard before he is seen
+    idea: A character can be heard before he is seen.
+    beat: confrontation
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      scenes:
+        - SC012
+        - SC013
+    slide_hooks:
+      suggested_slides:
+        - id: SL014
+          kind: diagram
+          title: A character can be heard before he is seen
+          visual:
+            kind: image
+            asset_ref: A013
+  - id: SC031
+    title: The source identifies which Grimm ending we mean
+    idea: The source identifies which Grimm ending we mean.
+    beat: confrontation
+    role: proof
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      evidence:
+        - E003
+    slide_hooks:
+      suggested_slides:
+        - id: SL015
+          kind: diagram
+          title: The source identifies which Grimm ending we mean
+          visual:
+            kind: image
+            asset_ref: A014
+  - id: SC032
+    title: Try tracing the rescue back to its source
+    idea: Start at the slide where the huntsman arrives. Find the scene, its claim and the edition behind it.
+    beat: confrontation
+    role: teach
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      scenes:
+        - SC013
+    slide_hooks:
+      suggested_slides:
+        - id: SL016
+          kind: concept
+          title: Try tracing the rescue back to its source
+          bullets:
+            - Start at the slide where the huntsman arrives
+            - Find the scene, its claim and the edition behind it
+  - id: SC033
+    title: From the rescue slide to the Grimm edition
+    idea: From the rescue slide to the Grimm edition.
+    beat: resolution
+    role: payoff
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers:
+      scenes:
+        - SC025
+        - SC013
+    slide_hooks:
+      suggested_slides:
+        - id: SL017
+          kind: diagram
+          title: From the rescue slide to the Grimm edition
+          visual:
+            kind: trace
+            trace_refs:
+              - SL009
+  - id: SC034
+    title: One model, two languages
+    idea: Keep the same scenes and sources. Give each audience its own slides and speaking notes.
+    beat: resolution
+    role: close
+    timebox:
+      target: 0.5
+    supports_goals:
+      - G007
+    covers: {}
+    slide_hooks:
+      suggested_slides:
+        - id: SL018
+          kind: recap
+          title: One model, two languages
+          bullets:
+            - Keep the same scenes and sources
+            - Give each audience its own slides and speaking notes
+deck_projection:
+  slide_refs:
+    - SL001
+    - SL002
+    - SL003
+    - SL004
+    - SL005
+    - SL006
+    - SL007
+    - SL008
+    - SL009
+    - SL010
+    - SL011
+    - SL012
+    - SL013
+    - SL014
+    - SL015
+    - SL016
+    - SL017
+    - SL018

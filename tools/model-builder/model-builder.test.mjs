@@ -15,6 +15,7 @@ import {
   getBlockingPointerDiagnostics,
   loadAndBuildNarrativeModel,
   parseBuilderCliArgs,
+  runBuilderCli,
 } from './index.mjs';
 
 const BUILDER_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -185,8 +186,13 @@ test('accepts directory or manifest path and emits deterministic JSON with claim
 
   const model = JSON.parse(fromDir.stdout);
   assert.deepEqual(Object.keys(model).sort(), [
-    'diagnostics', 'entities', 'metadata', 'occurrences', 'planes', 'relations', 'schema', 'schemaVersion',
+    'diagnostics', 'entities', 'metadata', 'occurrences', 'planes', 'relations', 'schema', 'schemaVersion', 'semantic_facts',
   ]);
+  assert.equal(model.semantic_facts.version, 1);
+  assert.equal(model.semantic_facts.timing.available, true);
+  assert.deepEqual(model.semantic_facts.selection.available_variants, ['DLV001']);
+  assert.deepEqual(model.semantic_facts.selection.available_languages, ['en-US']);
+  assert.equal(model.semantic_facts.availability.storyworld_continuity, 'unavailable');
   assert.equal(fromDir.stdout, `${JSON.stringify(model)}\n`);
   assert.equal(fromDir.stderr, '');
   assert.equal(model.schema, 'narrative');
@@ -200,9 +206,17 @@ test('accepts directory or manifest path and emits deterministic JSON with claim
   const claimCoverage = model.relations.find(
     (rel) => rel.source === 'CLM001' && rel.target === 'SC001' && rel.type === 'covered_in_scene',
   );
-  assert.ok(claimCoverage, 'expected claim-side covered_in_scene edge');
-  assert.equal(claimCoverage.predicate, 'scene_refs');
-  assert.deepEqual(claimCoverage.location, { file: 'knowledge/claims.yaml', path: 'claims[0].scene_refs[0]' });
+  const claimLocation = { file: 'knowledge/claims.yaml', path: 'claims[0].scene_refs[0]' };
+  assert.deepEqual(claimCoverage, {
+    id: 'CLM001--covered_in_scene--SC001',
+    source: 'CLM001',
+    target: 'SC001',
+    type: 'covered_in_scene',
+    predicate: 'scene_refs',
+    plane: 'knowledge',
+    location: claimLocation,
+    occurrences: [claimLocation],
+  });
 
   // Script-level null-source references (narrative_id, scene_id) must NOT become graph edges.
   assert.equal(model.relations.some((rel) => rel.type === 'script_words_scene'), false);
@@ -500,4 +514,126 @@ test('reports usage, model load and output file failures on stderr with exit 2',
     assert.ok(result.stderr.includes(diagnostic), result.stderr);
     assert.doesNotMatch(result.stderr, /^\s+at /m);
   }
+});
+
+test('reports cyclic entity aliases as graph serialization errors', (context) => {
+  const directory = createSampleModel(context);
+  put(directory, 'knowledge/concepts.yaml', [
+    'version: 1.0.0',
+    'concepts:',
+    '  - &concept',
+    '    id: C001',
+    '    term: Cyclic concept',
+    '    alias: *concept',
+  ].join('\n'));
+
+  const result = runCli([directory]);
+  assert.deepEqual({
+    status: result.status,
+    stdout: result.stdout,
+    diagnostic: /^Model builder failed to serialize graph: .*circular/i.test(result.stderr),
+    stack: /^\s+at /m.test(result.stderr),
+  }, {
+    status: 2,
+    stdout: '',
+    diagnostic: true,
+    stack: false,
+  });
+});
+
+test('preserves the previous snapshot and removes temporary output after a partial write', (context) => {
+  const directory = createSampleModel(context);
+  const previousSnapshot = '{"snapshot":"previous"}\n';
+  const outputDirectory = path.join(directory, 'out');
+  const output = path.join(outputDirectory, 'model.json');
+  put(directory, 'out/model.json', previousSnapshot);
+
+  const writeFile = fs.writeFileSync;
+  const writeFailure = context.mock.method(fs, 'writeFileSync', (destination, data, options) => {
+    writeFile(destination, String(data).slice(0, 10), options);
+    throw new Error('ENOSPC: simulated partial write');
+  });
+  const stdout = [];
+  const stderr = [];
+  const status = runBuilderCli(['node', CLI_PATH, directory, '--output', output], {
+    io: {
+      stdout: (message) => stdout.push(message),
+      stderr: (message) => stderr.push(message),
+    },
+  });
+  writeFailure.mock.restore();
+
+  assert.deepEqual({
+    status,
+    stdout,
+    stderr,
+    snapshot: fs.readFileSync(output, 'utf8'),
+    outputFiles: fs.readdirSync(outputDirectory),
+  }, {
+    status: 2,
+    stdout: [],
+    stderr: [`Model builder failed to write ${output}: ENOSPC: simulated partial write`],
+    snapshot: previousSnapshot,
+    outputFiles: ['model.json'],
+  });
+});
+
+test('emits semantic_facts v1 for untimed stories and film/storyworld/screenplay planes', (context) => {
+  const dir = createSampleModel(context);
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  manifest.planes.orchestration.screenplay = 'orchestration/screenplay.yaml';
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+  put(dir, 'orchestration/scenes.yaml', YAML.stringify({
+    version: '1.0.0',
+    timing: 'untimed',
+    scenes: [
+      { id: 'SC001', title: 'Opening', role: 'hook', sequence: { next: 'SC002' }, covers: { concepts: ['C001'] } },
+      { id: 'SC002', title: 'Closing', role: 'close', sequence: { prev: 'SC001' }, covers: { claims: ['CLM001'] } },
+    ],
+  }));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Guide', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    story_events: [],
+  }));
+  put(dir, 'orchestration/screenplay.yaml', YAML.stringify({
+    version: '1.0.0',
+    scenes: [{ scene_ref: 'SC001', blocks: [{ id: 'SB001', kind: 'action' }] }],
+  }));
+
+  const { model } = loadAndBuildNarrativeModel(dir);
+  assert.equal(model.semantic_facts.version, 1);
+  assert.ok(model.semantic_facts.loaded_planes.includes('knowledge.storyworld'));
+  assert.ok(model.semantic_facts.loaded_planes.includes('orchestration.screenplay'));
+  assert.ok(model.semantic_facts.loaded_roles.includes('storyworld'));
+  assert.ok(model.semantic_facts.loaded_roles.includes('screenplay'));
+  assert.deepEqual(model.semantic_facts.timing, {
+    available: false,
+    reason: 'untimed',
+    diagnostic: 'timing_unavailable_untimed',
+  });
+  assert.equal(model.semantic_facts.availability.timing, 'unavailable');
+  assert.equal(model.semantic_facts.availability.storyworld_continuity, 'unavailable');
+  assert.equal(model.semantic_facts.selection.order_source, 'sequence');
+  assert.deepEqual(model.semantic_facts.selection.scene_order, ['SC001', 'SC002']);
+  assert.deepEqual(model.semantic_facts.selection.variants, {
+    DLV001: { scene_ids: ['SC001'], language: null },
+  });
+  assert.equal(model.semantic_facts.source_files['knowledge.storyworld'], 'knowledge/storyworld.yaml');
+
+  // Verify multiple variants emit per-variant scene_ids (null when implicit) and language.
+  put(dir, 'delivery/variants.yaml', YAML.stringify({
+    version: '1.0.0',
+    variants: [
+      { id: 'DLV002', name: 'Reversed PL', language: 'pl-PL', scene_selection: { scene_ids: ['SC002', 'SC001'] } },
+      { id: 'DLV001', name: 'Implicit EN', language: 'en-US' },
+    ],
+  }));
+  const { model: multiVariantModel } = loadAndBuildNarrativeModel(dir);
+  assert.deepEqual(multiVariantModel.semantic_facts.selection.variants, {
+    DLV001: { scene_ids: null, language: 'en-US' },
+    DLV002: { scene_ids: ['SC002', 'SC001'], language: 'pl-PL' },
+  });
 });

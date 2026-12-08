@@ -3,11 +3,13 @@
 // Reuses the standalone validator's reader and occurrence extractor so validation,
 // model building, next-id, and semantic checking share one authored inventory.
 
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { extractNarrativeOccurrences } from '../validator/core/occurrences.mjs';
 import { NarrativeReadError, readNarrativeSource } from '../validator/core/reader.mjs';
+import { isUntimed } from '../validator/core/story-time.mjs';
 
 export const NARRATIVE_MODEL_PLANES = Object.freeze([
   'root',
@@ -91,6 +93,244 @@ function toSerializableDiagnostic(diagnostic) {
     required: diagnostic.required,
     message: diagnostic.message,
     location: diagnostic.location,
+  };
+}
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {string | undefined}
+ */
+function asNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+/**
+ * Compute deterministic scene ordering from loaded scenes content.
+ *
+ * @param {Record<string, unknown> | undefined} scenesDoc
+ * @returns {{ orderSource: 'sequence' | 'file' | 'graph' | null, sceneOrder: string[] }}
+ */
+function resolveDefaultSceneOrder(scenesDoc) {
+  if (!scenesDoc || !Array.isArray(scenesDoc.scenes)) {
+    return { orderSource: null, sceneOrder: [] };
+  }
+  /** @type {Array<{ id: string, prev?: string, next?: string }>} */
+  const parsed = [];
+  for (const raw of scenesDoc.scenes) {
+    if (!isRecord(raw)) {
+      continue;
+    }
+    const id = asNonEmptyString(raw.id);
+    if (!id) {
+      continue;
+    }
+    const sequence = isRecord(raw.sequence) ? raw.sequence : undefined;
+    parsed.push({
+      id,
+      prev: asNonEmptyString(sequence?.prev),
+      next: asNonEmptyString(sequence?.next),
+    });
+  }
+  if (parsed.length === 0) {
+    return { orderSource: null, sceneOrder: [] };
+  }
+  if (Object.hasOwn(scenesDoc, 'graph')) {
+    return { orderSource: 'graph', sceneOrder: parsed.map((scene) => scene.id) };
+  }
+
+  const byId = new Map(parsed.map((scene) => [scene.id, scene]));
+  const hasPrev = new Set();
+  let hasLink = false;
+  for (const scene of parsed) {
+    if (scene.prev && byId.has(scene.prev)) {
+      hasPrev.add(scene.id);
+      hasLink = true;
+    }
+    if (scene.next && byId.has(scene.next)) {
+      hasLink = true;
+    }
+  }
+  if (!hasLink) {
+    return { orderSource: 'file', sceneOrder: parsed.map((scene) => scene.id) };
+  }
+
+  const head = parsed.find((scene) => !hasPrev.has(scene.id)) ?? parsed[0];
+  /** @type {string[]} */
+  const ordered = [];
+  const visited = new Set();
+  let cursor = head;
+  while (cursor && !visited.has(cursor.id)) {
+    ordered.push(cursor.id);
+    visited.add(cursor.id);
+    cursor = cursor.next ? byId.get(cursor.next) : undefined;
+  }
+  for (const scene of parsed) {
+    if (!visited.has(scene.id)) {
+      ordered.push(scene.id);
+      visited.add(scene.id);
+    }
+  }
+  return { orderSource: 'sequence', sceneOrder: ordered };
+}
+
+/**
+ * Project additive `semantic_facts` (version 1) for declared loaded planes, timing availability,
+ * default selection metadata, and model-relative source addresses.
+ *
+ * @param {any} source
+ */
+export function buildSemanticFactsFromSource(source) {
+  const pointers = Array.isArray(source?.pointers) ? source.pointers : [];
+  /** @type {Set<string>} */
+  const loadedPlaneSet = new Set();
+  /** @type {Set<string>} */
+  const loadedRoleSet = new Set();
+  /** @type {Map<string, any>} */
+  const loadedByLabel = new Map();
+  /** @type {Array<[string, string]>} */
+  const sourceFilePairs = [];
+  /** @type {Set<string>} */
+  const languages = new Set();
+
+  for (const pointer of pointers) {
+    if (pointer?.status !== 'loaded') {
+      continue;
+    }
+    if (typeof pointer.label === 'string' && pointer.label.length > 0) {
+      loadedPlaneSet.add(pointer.label);
+      loadedByLabel.set(pointer.label, pointer);
+      if (typeof pointer.location?.file === 'string' && pointer.location.file.length > 0) {
+        sourceFilePairs.push([pointer.label, pointer.location.file]);
+      }
+    }
+    if (typeof pointer.role === 'string' && pointer.role.length > 0) {
+      loadedRoleSet.add(pointer.role);
+    }
+    if (typeof pointer.label === 'string' && pointer.label.startsWith('delivery.scripts.')) {
+      const labelLang = asNonEmptyString(pointer.label.slice('delivery.scripts.'.length));
+      if (labelLang) {
+        languages.add(labelLang);
+      }
+    }
+    if (isRecord(pointer.content)) {
+      const voice = isRecord(pointer.content.voice) ? pointer.content.voice : undefined;
+      const voiceLang = asNonEmptyString(voice?.language);
+      if (voiceLang) {
+        languages.add(voiceLang);
+      }
+      const contentLang = asNonEmptyString(pointer.content.language);
+      if (contentLang) {
+        languages.add(contentLang);
+      }
+    }
+  }
+
+  const intentContent = loadedByLabel.get('intent')?.content;
+  if (isRecord(intentContent) && isRecord(intentContent.constraints)) {
+    const intentLang = asNonEmptyString(intentContent.constraints.language);
+    if (intentLang) {
+      languages.add(intentLang);
+    }
+  }
+
+  const scenesContent = loadedByLabel.get('orchestration.scenes')?.content;
+  const scenesDoc = isRecord(scenesContent) ? scenesContent : undefined;
+  const untimed = scenesDoc !== undefined && isUntimed(scenesDoc);
+  const { orderSource, sceneOrder } = resolveDefaultSceneOrder(scenesDoc);
+  const validSceneIds = new Set(sceneOrder);
+
+  /** @type {string[]} */
+  const availableVariants = [];
+  /** @type {Array<[string, { scene_ids: string[] | null, language: string | null }]>} */
+  const variantRoutePairs = [];
+  const variantsContent = loadedByLabel.get('delivery.variants')?.content;
+  if (isRecord(variantsContent) && Array.isArray(variantsContent.variants)) {
+    for (const rawVariant of variantsContent.variants) {
+      if (!isRecord(rawVariant)) {
+        continue;
+      }
+      const id = asNonEmptyString(rawVariant.id);
+      const variantLang = asNonEmptyString(rawVariant.language);
+      if (variantLang) {
+        languages.add(variantLang);
+      }
+      if (id) {
+        availableVariants.push(id);
+        const sceneSelection = isRecord(rawVariant.scene_selection)
+          ? rawVariant.scene_selection
+          : undefined;
+        const rawSceneIds = Array.isArray(sceneSelection?.scene_ids)
+          ? sceneSelection.scene_ids
+            .map((item) => asNonEmptyString(item))
+            .filter((item) => item !== undefined)
+          : [];
+        const sceneIds = rawSceneIds.length > 0
+          ? rawSceneIds.filter((sceneId) => validSceneIds.has(sceneId))
+          : null;
+        variantRoutePairs.push([
+          id,
+          {
+            scene_ids: sceneIds,
+            language: variantLang ?? null,
+          },
+        ]);
+      }
+    }
+  }
+
+  variantRoutePairs.sort(([left], [right]) => left.localeCompare(right));
+  /** @type {Record<string, { scene_ids: string[] | null, language: string | null }>} */
+  const variantRoutes = {};
+  for (const [id, route] of variantRoutePairs) {
+    variantRoutes[id] = route;
+  }
+
+  sourceFilePairs.sort(([left], [right]) => left.localeCompare(right));
+  /** @type {Record<string, string>} */
+  const sourceFiles = {};
+  for (const [label, file] of sourceFilePairs) {
+    sourceFiles[label] = file;
+  }
+
+  return {
+    version: /** @type {const} */ (1),
+    loaded_planes: [...loadedPlaneSet].sort((a, b) => a.localeCompare(b)),
+    loaded_roles: [...loadedRoleSet].sort((a, b) => a.localeCompare(b)),
+    timing: untimed
+      ? {
+        available: false,
+        reason: /** @type {const} */ ('untimed'),
+        diagnostic: /** @type {const} */ ('timing_unavailable_untimed'),
+      }
+      : {
+        available: true,
+        reason: null,
+        diagnostic: null,
+      },
+    selection: {
+      variant_id: null,
+      delivery_id: null,
+      language: null,
+      order_source: orderSource,
+      scene_order: sceneOrder,
+      available_variants: availableVariants,
+      available_languages: [...languages].sort((a, b) => a.localeCompare(b)),
+      variants: variantRoutes,
+    },
+    source_files: sourceFiles,
+    availability: {
+      graph: /** @type {const} */ ('defined'),
+      timing: untimed ? /** @type {const} */ ('unavailable') : /** @type {const} */ ('defined'),
+      storyworld_continuity: /** @type {const} */ ('unavailable'),
+    },
   };
 }
 
@@ -215,6 +455,7 @@ export function buildNarrativeModelFromSource(source) {
   const diagnostics = (source.diagnostics ?? []).map(toSerializableDiagnostic);
 
   const rootVersion = typeof source.root?.version === 'string' ? source.root.version : null;
+  const semanticFacts = buildSemanticFactsFromSource(source);
 
   return {
     schema: 'narrative',
@@ -230,6 +471,7 @@ export function buildNarrativeModelFromSource(source) {
       resolvedReferencesWithoutSource,
     },
     diagnostics,
+    semantic_facts: semanticFacts,
     metadata: {
       name: source.name ?? null,
       id: source.id ?? null,
@@ -400,6 +642,39 @@ export function formatBuilderStats(model) {
 }
 
 /**
+ * Replace a snapshot only after its complete contents have been written and closed.
+ * @param {string} output
+ * @param {string} contents
+ */
+function writeSnapshot(output, contents) {
+  const directory = path.dirname(output);
+  fs.mkdirSync(directory, { recursive: true });
+  const outputEntry = fs.lstatSync(output, { throwIfNoEntry: false });
+  const destination = outputEntry?.isSymbolicLink() ? fs.realpathSync(output) : output;
+  const previous = destination === output ? outputEntry : fs.statSync(destination);
+  if (previous && !previous.isFile()) {
+    throw new Error('Output must be a regular file');
+  }
+  const previousPermissions = previous ? previous.mode & 0o777 : undefined;
+  const temporary = path.join(path.dirname(destination), `.narrative-model-${randomUUID()}.tmp`);
+  const descriptor = fs.openSync(temporary, 'wx', previousPermissions ?? 0o666);
+  try {
+    try {
+      fs.writeFileSync(descriptor, contents, 'utf8');
+      if (previousPermissions !== undefined) {
+        fs.fchmodSync(descriptor, previousPermissions);
+      }
+    } finally {
+      fs.closeSync(descriptor);
+    }
+    fs.renameSync(temporary, destination);
+  } catch (error) {
+    fs.rmSync(temporary, { force: true });
+    throw error;
+  }
+}
+
+/**
  * Execute the model-builder CLI, returning exit code 0 or 2.
  *
  * @param {readonly string[]} [argv]
@@ -454,11 +729,17 @@ export function runBuilderCli(argv = process.argv, options = {}) {
     return 0;
   }
 
-  const json = `${JSON.stringify(built.model, null, indentation)}\n`;
+  let json;
+  try {
+    json = `${JSON.stringify(built.model, null, indentation)}\n`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    io.stderr(`Model builder failed to serialize graph: ${message}`);
+    return 2;
+  }
   if (args.output) {
     try {
-      fs.mkdirSync(path.dirname(args.output), { recursive: true });
-      fs.writeFileSync(args.output, json, 'utf8');
+      writeSnapshot(args.output, json);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       io.stderr(`Model builder failed to write ${args.output}: ${message}`);

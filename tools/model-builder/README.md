@@ -2,6 +2,8 @@
 
 Builds a deterministic authored-graph JSON file (`model.json`) from a Narrative model directory or `narrative.yaml` manifest.
 
+For a scenes file with `deck_projection`, the graph includes explicit scene hooks, deck order, trace and picture references, and script addresses at their authored locations. Generated default slides are outside the entity inventory.
+
 ## Usage
 
 From the repository root:

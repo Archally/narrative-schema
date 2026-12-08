@@ -11,6 +11,7 @@ planes:
     claims: knowledge/claims.yaml
     evidence: knowledge/evidence.yaml
     storyworld: knowledge/storyworld.yaml
+    assets: knowledge/assets.yaml
   orchestration:
     folder: orchestration
     scenes: orchestration/scenes.yaml
@@ -18,8 +19,7 @@ planes:
   delivery:
     folder: delivery
     script: delivery/script.en-US.yaml
-    scripts: [delivery/script.pl-PL.yaml]
-    slides: delivery/slides.yaml
+    scripts: [ delivery/script.pl-PL.yaml ]
     variants: delivery/variants.yaml
   assurance:
     folder: assurance

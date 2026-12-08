@@ -11,6 +11,149 @@ $defs:
   beat_three_act: { type: string, enum: [ setup, confrontation, resolution ] }
   beat_scqa: { type: string, enum: [ situation, complication, question, answer ] }
 
+  deck_slide_id:
+    type: string
+    pattern: "^SL[0-9]{3}$"
+    description: "Identifier of a slide declared among a scene's suggested slides."
+    examples: [ "SL003" ]
+
+  deck_asset_id:
+    type: string
+    pattern: "^A[0-9]{3}$"
+    description: "Identifier of an asset in the narrative's asset catalog."
+    examples: [ "A006" ]
+
+  suggested_slide:
+    type: object
+    additionalProperties: false
+    description: "A suggested slide of a scenes file without `deck_projection`."
+    properties:
+      id: { type: string, pattern: "^SL[0-9]{3}$", description: "Stable identifier for the suggestion within the authored narrative." }
+      kind: { type: string, enum: [ title, concept, diagram, code, demo, quote, recap, appendix ], description: "Choose the visual role the suggested slide should serve." }
+      title: { type: string, description: "Summarize the slide's point in the narrative's authoring language (intent constraints.language). This is the default title." }
+      bullets: { type: array, items: { type: string }, description: "List the slide's default points in the narrative's authoring language (intent constraints.language)." }
+      refs:
+        description: "Link the suggestion to relevant material in the narrative."
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
+    required: [ id, kind, title ]
+
+  deck_slide:
+    type: object
+    additionalProperties: false
+    description: >
+      A slide of a scenes file with `deck_projection`. The scene that lists it is the scene it shows. Its words come from the script of the delivery's language.
+    examples:
+      - { id: SL001, kind: title }
+      - id: SL002
+        kind: diagram
+        visual: { kind: image, asset_ref: A006 }
+    properties:
+      id: { $ref: "#/$defs/deck_slide_id", description: "Stable identity of this slide within the narrative." }
+      kind:
+        type: string
+        enum: [ title, concept, diagram, code, demo, quote, recap, appendix ]
+        description: "Visual role of the slide. Without it the scene's role supplies the kind."
+        examples: [ "diagram" ]
+      title:
+        type: string
+        description: "Default title in the narrative's authoring language, used when no script words the slide."
+        examples: [ "Claims and evidence" ]
+      bullets:
+        type: array
+        items: { type: string }
+        description: "Default points in display order, in the narrative's authoring language, used when no script words the slide."
+        examples: [ [ "Every claim names its evidence." ] ]
+      refs:
+        description: "Further narrative records traced from this slide, beside those its scene covers."
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
+      visual: { $ref: "#/$defs/deck_slide_visual" }
+      body_blocks:
+        type: array
+        minItems: 1
+        description: "Pictures placed inside the slide, in display order."
+        examples: [ [ { type: image_ref, asset_ref: A007 } ] ]
+        items: { $ref: "#/$defs/deck_slide_block" }
+    required: [ id ]
+
+  deck_slide_visual:
+    type: object
+    additionalProperties: false
+    description: >
+      The slide's dominant visual. An `image` visual names the asset whose picture it shows. A `trace` visual shows where other slides come from and can name them. Any other kind names an archetype that the theme draws.
+    examples:
+      - { kind: image, asset_ref: A006 }
+      - { kind: trace, trace_refs: [ SL003 ] }
+    properties:
+      kind:
+        type: string
+        minLength: 1
+        description: "Archetype of the visual, such as image, trace or story-scene. The theme decides how each archetype is drawn."
+        examples: [ "image" ]
+      asset_ref:
+        $ref: "#/$defs/deck_asset_id"
+        description: "Asset whose picture is the dominant visual. Required for an image visual and not allowed on a trace visual."
+      trace_refs:
+        type: array
+        minItems: 1
+        maxItems: 3
+        uniqueItems: true
+        description: "Slides whose sources a trace visual shows, in display order. Allowed on a trace visual only."
+        examples: [ [ SL003 ] ]
+        items: { $ref: "#/$defs/deck_slide_id" }
+      description:
+        type: string
+        description: "What the visual should convey, for the person who makes it."
+        examples: [ "Two lines that meet in 2025." ]
+    required: [ kind ]
+    allOf:
+      - if:
+          required: [ kind ]
+          properties: { kind: { const: image } }
+        then:
+          required: [ asset_ref ]
+      - if:
+          required: [ kind ]
+          properties: { kind: { const: trace } }
+        then:
+          properties: { asset_ref: false }
+        else:
+          properties: { trace_refs: false }
+
+  deck_slide_block:
+    type: object
+    additionalProperties: false
+    description: "A picture placed inside a slide. Its file and its words come from the asset."
+    examples:
+      - { type: image_ref, asset_ref: A007 }
+    properties:
+      type:
+        type: string
+        enum: [ image_ref ]
+        description: "The kind of block. An image_ref block shows the picture of an asset."
+        examples: [ "image_ref" ]
+      asset_ref:
+        $ref: "#/$defs/deck_asset_id"
+        description: "Asset whose picture this block shows."
+    required: [ type, asset_ref ]
+
+  deck_projection:
+    type: object
+    additionalProperties: false
+    description: >
+      Present, even when empty, when the deck is generated from the scenes, the scripts and the asset catalog. Each suggested slide can then leave out kind and title and can name a visual and pictures. Without it every suggested slide states id, kind and title and nothing beyond bullets and refs.
+    examples:
+      - {}
+      - slide_refs: [ SL001, SL002, SL004 ]
+    properties:
+      slide_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: >
+          The slides of the deck, in deck order. Use it when the deck leaves out a scene's slides or orders them differently from the scenes. A delivery that selects scenes keeps the listed slides of those scenes, grouped in its scene order. Without this list the deck follows the scenes: each scene's suggested slides in source order, or one default slide for a scene that suggests none.
+        examples: [ [ SL001, SL002, SL004 ] ]
+        items: { $ref: "#/$defs/deck_slide_id" }
+
   graph_scene_id:
     type: string
     pattern: "^SC[0-9]{3}$"
@@ -413,6 +556,9 @@ properties:
       Set to untimed for a reading outline or a post series, whose scenes have no time budget. Scenes then carry no timebox, the intent format is reading_outline or post_series with no duration, and variants carry no duration, scene overrides or film settings. Leave it out for timed scenes, where every scene has a timebox.
     examples: [ "untimed" ]
 
+  deck_projection:
+    $ref: "#/$defs/deck_projection"
+
   scenes:
     description: "Record the shared steps of the argument in source order."
     type: array
@@ -511,20 +657,10 @@ properties:
           description: "Optional cues about the material a deck should show."
           properties:
             suggested_slides:
-              description: "Describe possible visual beats the deck can draw from."
+              description: >
+                The slides this scene contributes to a deck. With `deck_projection` in the file each entry is a deck slide; without it each entry states id, kind and title.
               type: array
-              items:
-                type: object
-                additionalProperties: false
-                properties:
-                  id: { type: string, pattern: "^SL[0-9]{3}$", description: "Stable identifier for the suggestion within the authored narrative." }
-                  kind: { type: string, enum: [ title, concept, diagram, code, demo, quote, recap, appendix ], description: "Choose the visual role the suggested slide should serve." }
-                  title: { type: string, description: "Summarize the slide's point in the narrative's authoring language (intent constraints.language). This is the default title." }
-                  bullets: { type: array, items: { type: string }, description: "List the slide's default points in the narrative's authoring language (intent constraints.language)." }
-                  refs:
-                    description: "Link the suggestion to relevant material in the narrative."
-                    $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
-                required: [ id, kind, title ]
+              items: { type: object }
 
       required: [ id, title, role, covers ]
 
@@ -558,16 +694,38 @@ else:
     scenes:
       items:
         required: [ timebox ]
+allOf:
+  - if:
+      required: [ deck_projection ]
+    then:
+      properties:
+        scenes:
+          items:
+            properties:
+              slide_hooks:
+                properties:
+                  suggested_slides:
+                    items: { $ref: "#/$defs/deck_slide" }
+    else:
+      properties:
+        scenes:
+          items:
+            properties:
+              slide_hooks:
+                properties:
+                  suggested_slides:
+                    items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.1.4"
+  version: "1.2.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
-    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Graph-absent decks and films use `urn:narrative:scenes:1.0.0`. A decision belongs to the scene or segment that offers choices. Its optional entry states the picture shown there, what silence does there, or both. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it.
+    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Graph-absent decks and films use `urn:narrative:scenes:1.0.0`. A decision belongs to the scene or segment that offers choices. Its optional entry states the picture shown there, what silence does there, or both. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme.
   non_goals:
     - "Shots and lines, which belong to the film file"
     - "Unbounded runtime expressions or arbitrary scripting inside transitions"
     - "An outcome of silence that is never offered as a choice, choices shown but unavailable, and group voting"
     - "A fallback that leaves from a segment"
+    - "Slide layout, typefaces, colours and geometry, which belong to the theme"
   status: review

@@ -1,0 +1,143 @@
+version: 1.0.0
+assets:
+  - id: A001
+    title: reforms-and-access.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/reforms-and-access.{language}.svg
+      alt: Greece joined the European Communities on January 1, 1981, and Spain and Portugal on January 1, 1986. Poland began market reforms on January 1, 1990. Poland, Czechia, Slovakia and Hungary joined the EU on May 1, 2004, and Romania on January 1, 2007.
+  - id: A002
+    title: gdp-catch-up.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/gdp-catch-up.{language}.svg
+      alt: Poland rose from 44 in 1995 to 52 in 2004, 63 in 2010, 70 in 2015, 78 in 2020 and 81 in 2025. Of the other Central European countries that joined in 2004, Czechia moved from 78 to 92, Slovakia from 49 to 75 and Hungary from 52 to 76. Romania, which joined in 2007, rose from 30 to 78. Germany fell from 133 to 115. The EU-27 average is 100 in every year. The 2025 values for Germany, Hungary and Romania are provisional.
+  - id: A003
+    title: gdp-since-entry.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/gdp-since-entry.{language}.svg
+      alt: GDP per person at purchasing power parity, relative to the EU, by years since each country joined. Twenty-one years after entry, in 2025, Poland stood at 85. Greece stood at 85 at the same point, Portugal at 80 and Spain at 98. Greece then fell from 95 at entry to 69 in 2025, Portugal from 88 thirteen years after entry to 77, and Spain from 101 to 88. The index is derived from IMF figures, which include estimates.
+  - id: A004
+    title: gdp-map-2025.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/gdp-map-2025.{language}.svg
+      alt: "Selected economies in 2025: Poland 81, Czechia 92, Italy 96, France 98 and Germany 115. Unlabeled countries are outside the comparison. France and Germany are provisional."
+  - id: A005
+    title: pace-to-parity.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/pace-to-parity.{language}.svg
+      alt: Poland gained 1.47% per year against the EU in 2015–2025. To reach the same level by 2035, Poland would need to gain 1.71% a year on Italy, 1.92% on France and 2.13% on the EU average. These are required rates.
+  - id: A006
+    title: firms-abroad.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/firms-abroad.{language}.svg
+      alt: Statistics Poland recorded 1,106 firms in 2008, 1,645 in 2014 and 2,094 in 2024. The survey includes companies controlled from abroad.
+  - id: A007
+    title: investment-abroad.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/investment-abroad.{language}.svg
+      alt: Poland’s outward stock was 4.5% of GDP, compared with 24.3% in Czechia, 50.1% in Germany and 55.9% in Austria.
+  - id: A008
+    title: exports-peers.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/exports-peers.{language}.svg
+      alt: Poland’s exports of goods and services rose from 34.1% of GDP in 2004 to 47.2% in 2015 and 50.0% in 2025, close to the EU-27 figure of 49.6%, which includes trade between EU countries. Slovakia (83.2%), Hungary (72.8%) and Czechia (66.8%) export more relative to their economies, Germany (40.1%) and Romania (35.2%) less. The 2025 values for Germany, Hungary and Romania are provisional.
+  - id: A009
+    title: czech-goods-exports.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/czech-goods-exports.{language}.svg
+      alt: Germany bought 31.6% of Czechia’s partner-allocated goods exports in 2025. Poland bought 7.4%.
+  - id: A010
+    title: czech-guest-arrivals.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/czech-guest-arrivals.{language}.svg
+      alt: Surveyed establishments logged about 410,000 Czech guest arrivals in 2024 and 482,000 in 2025. A guest can be counted on more than one visit, and the count includes business trips.
+  - id: A011
+    title: czech-sympathy.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/czech-sympathy.{language}.svg
+      alt: In CVVM surveys, the share of Czechs with a favourable view of Poland rose from 18% in 1991 to 67% in 2001 and stood at 61% in autumn 2023, third of the 13 countries rated, after Slovakia (82%) and Austria (71%). Germany stood at 50%, Hungary at 41% and the United States at 32%. These are survey estimates. Until 2010 the question named the country and its people.
+  - id: A012
+    title: claim-excerpt.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/claim-excerpt.{language}.svg
+      alt: "Claim CLM001, Poland moved closer to average EU output per person, as it is written in the claims file: its id, the goal it serves, its evidence records and the steps of the talk that show it."
+      caption: "This is how one note looks in the file: claim CLM001, the headline of slide 3"
+  - id: A013
+    title: goal-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/goal-card.{language}.svg
+      alt: "Goal G001, Can Poland join Europe’s economic core?, as a card: what the audience can do after the talk, and how the talk checks that it worked."
+      caption: Goal G001, “Can Poland join Europe’s economic core?”
+  - id: A014
+    title: claim-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/claim-card.{language}.svg
+      alt: Claim CLM001, Poland moved closer to average EU output per person, as a card with the sources behind it and the steps of the talk that use it.
+      caption: Claim CLM001, “Poland moved closer to average EU output per person”
+  - id: A015
+    title: evidence-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/evidence-card.{language}.svg
+      alt: Evidence record E006, Eurostat, Poland in 2025, as a card naming the Eurostat table, the day it was read, the number and the claims that rely on it.
+      caption: Evidence E006, “Eurostat • Poland in 2025”, the last point on slide 3
+  - id: A016
+    title: scene-card.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/scene-card.{language}.svg
+      alt: Scene SC003, Poland moves closer to the EU average, as a card with its step number, its job (proof), its time on stage and the claims and sources it shows.
+      caption: Scene SC003, “Poland moves closer to the EU average”, the step behind slide 3
+  - id: A017
+    title: chart-spec-excerpt.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/chart-spec-excerpt.{language}.svg
+      alt: The chart spec of slide 3 holds the headline, the source line and the points of the line.
+      caption: "This is how it looks in the file: the chart spec behind slide 3"
+  - id: A018
+    title: story-map.part-1.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/story-map.part-1.{language}.svg
+      alt: "Part one of the story map: its steps numbered in talk order, each row read from left to right."
+      caption: Note the step’s number, write its claim in one sentence and name the evidence record you would check first, with its source.
+  - id: A019
+    title: story-map.part-2.{language}.svg
+    kind: example
+    illustrates: {}
+    deck_picture:
+      uri: visuals/story-map.part-2.{language}.svg
+      alt: "Part two of the story map: steps 15 to 23 in talk order, each row read from left to right." # public-docs-scan:allow
+      caption: The steps the cards named, such as 17, 18, 20 and 22, are here in part two.
