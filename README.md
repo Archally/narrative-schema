@@ -1,6 +1,14 @@
+<p>
+  <a href="https://narrative.archally.pro">
+    <img src="docs/assets/logo.svg" alt="Archally Narrative" width="56" height="56">
+  </a>
+</p>
+
 # Archally Narrative Schema
 
 Narrative is a YAML format for modeling talks, presentations, films, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.8/) describe the format.
+
+**Website:** [narrative.archally.pro](https://narrative.archally.pro) · [Archally](https://archally.pro)
 
 ## Quickstart
 

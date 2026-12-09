@@ -87,6 +87,7 @@ ca42bad10ca3882cd9aff6fa9956d486ea92e2b6d1c61b23779f4ba5f2ece956  docs/2026-11-2
 adb84ad22f8f6f7e759585fe64fd723ee8ee452b1a9592acc1fe8155b2cfb730  docs/2026-11-30-narrative-1-7-3-migration.md
 218e2a79180c95ea0dd36bbb424ddf0077d80599a822d34ebb0614b790606114  docs/2026-12-07-narrative-1-7-8-migration.md
 8260d414acce545ff00b4d6fbc6162a0d5a15a4f1f1b26065f9a49e5a6cd9a04  docs/2026-12-08-narrative-1-8-0-migration.md
+83c7b5eb9f090e40ff89a49862d1a101d63aecec4d5da605cbbb4b532096c867  docs/assets/logo.svg
 003c6f8f91cfe1a48fe454bfb6b9e5278fae1e5c4181042fa23b982b82e06f39  docs/README.md
 be84cf4e475957a2891a431cc6d58531edf52c3a970b3f6bf10c8c000e02cc13  example-lighthouse-fork-talk/delivery/script.en-US.yaml
 4a502703f8adb182769d0cf7792302042e0cf934de908bef6087219d092a3986  example-lighthouse-fork-talk/delivery/script.pl-PL.yaml
@@ -331,7 +332,7 @@ dd78de5c521300349e26c44ad840ee778a7191a97ebcf09afd6b4fe506aea293  port/release-c
 eacdf638626e8aa5a86093c9ff660ac06d713de6018f0a71deb62a746db05074  port/release-check.test.mjs
 d1ed4b7ad6455db83905f7d92968ff2fbf15016a3d3754f9b64ca076a239dca4  port/verify-ported.mjs
 07c81a0e39ea634e9deda17fe104380e84f239990c8623daf9f4f96e899e14db  port/verify-ported.test.mjs
-44fcd60bc05c26bb3e8c37815334af8466a021273094a7326223f031735e1b2b  readme/README.md
+9b0c45b438b9d66d830c9ea747dd3602e102948220515770eb80c63559d7ad1b  readme/README.md
 41227f4f1c0ab08505a9a2abb06e156aa89f805a66d705be1eb75f0ecf62b9fb  renderer/2026-12-07-storyworld-branching.expected.md
 9ffbbbd8ed1c7019b24115e66e64cda344bfa3c2181a83cf155a1507ede9c5eb  renderer/2026-12-07-storyworld-linear.expected.md
 5bc2d484c14830f4afca927260f0b83991856c4aa1e1a575a3b7384e2b3cc495  renderer/index.mjs
