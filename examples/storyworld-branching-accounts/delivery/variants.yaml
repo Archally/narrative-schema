@@ -1,0 +1,14 @@
+version: "1.0.0"
+variants:
+  - id: DLV001
+    name: Attic
+    language: en-US
+    confidentiality: public
+    path_ref: PTH001
+    scene_selection: { scene_ids: [SC001, SC002, SC003, SC005, SC006] }
+  - id: DLV002
+    name: Market
+    language: en-US
+    confidentiality: public
+    path_ref: PTH002
+    scene_selection: { scene_ids: [SC001, SC002, SC004, SC005, SC006] }

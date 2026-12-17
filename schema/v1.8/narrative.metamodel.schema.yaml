@@ -170,7 +170,7 @@ $defs:
     examples: [ "dawn" ]
 
 x-gdsm:
-  version: "1.8.7"
+  version: "1.8.8"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >

@@ -1,4 +1,5 @@
 version: 1.0.0
+schemaVersion: 1.8.8
 id: N001
 name: Little Red Riding Hood
 planes:

@@ -98,3 +98,10 @@ export declare function evaluateStoryKnowledge(
   visits: readonly unknown[] | undefined,
   routeContext?: unknown,
 ): StoryKnowledgeEvaluation;
+
+export declare function checkSceneAnnotations(
+  scene: Record<string, unknown>,
+  scenePath: string,
+  checkRef: (target: unknown, kind: string, path: string) => void,
+  pushError: (code: string, path: string, message: string) => void,
+): void;

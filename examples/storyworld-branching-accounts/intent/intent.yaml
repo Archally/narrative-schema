@@ -1,0 +1,10 @@
+version: "1.0.0"
+topic_statement: Ada and Ben disagree over whether to post the garden plan.
+audience: { level: beginner, roles: [reader] }
+goals:
+  - id: G001
+    statement: Follow Ada's search for the council's decision.
+    priority: must
+constraints: { duration_minutes: 5, language: en-US, format: reading_outline }
+north_star:
+  statement: The reader can say what Ada learns on each route and what Ada and Ben each tell the neighbours.

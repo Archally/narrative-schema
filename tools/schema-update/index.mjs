@@ -13,15 +13,15 @@ import {
   allocatePictures, convertSlide, indexHooks, indexScripts, migrateWords, needsExplicitOrder, readLegacyRows,
 } from './conversion.mjs';
 import { checkDestination, entryAt, inspectPointers, inspectSourceTree, publishCopy, UpdatePathError, withStagedCopy } from './files.mjs';
+import { currentRelease, legacyLine, normalizeUpgradeRelease, releaseLinks, upgradeReleases } from './release-links.mjs';
 
 const MANIFEST = 'narrative.yaml';
-const MIGRATION = '1.7 to 1.8 deck conversion';
+const MIGRATION = 'Narrative schema update';
 const SUMMARY = {
-  ready: 'Ready to update the deck.',
-  updated: 'Updated and validated the deck copy.',
-  'already-updated': 'The model already declares a derived deck.',
-  'no-deck': 'The model has no legacy deck to update.',
-  blocked: 'The model could not be converted.',
+  ready: 'Ready to update the model.',
+  updated: 'Updated and validated the model copy.',
+  'already-updated': 'The model uses the current schema release.',
+  blocked: 'The model could not be updated.',
   error: 'The update could not run.',
 };
 
@@ -29,6 +29,8 @@ const SUMMARY = {
 export function createReport(mode) {
   return {
     migration: MIGRATION, mode, outcome: 'ready',
+    from: /** @type {string|null} */ (null), to: currentRelease,
+    links: /** @type {{from: string, to: string, changed: string[], created: string[]}[]} */ ([]),
     files: { changed: /** @type {string[]} */ ([]), created: /** @type {string[]} */ ([]), snapshot: /** @type {string|null} */ (null) },
     counts: { slides: 0, assetsAdded: 0, assetsTotal: 0, scriptEntriesAdded: 0 },
     issues: /** @type {import('./conversion.mjs').Issue[]} */ ([]),
@@ -41,6 +43,11 @@ export function formatReport(report) {
   return [
     `${report.migration}. ${SUMMARY[report.outcome]}`,
     `${counts.slides} slides, ${counts.assetsAdded} new assets, ${counts.assetsTotal} asset records, ${counts.scriptEntriesAdded} new script entries.`,
+    ...report.links.flatMap((link) => [
+      `Release ${link.from} -> ${link.to}`,
+      ...link.changed.map((file) => `  Update ${file}`),
+      ...link.created.map((file) => `  Create ${file}`),
+    ]),
     ...files.changed.map((file) => `Update ${file}`),
     ...files.created.map((file) => `Create ${file}`),
     ...(files.snapshot ? [`Keep ${files.snapshot} as the legacy snapshot.`] : []),
@@ -317,7 +324,7 @@ function validateCopy(report, root, schemas) {
  * @param {ReturnType<typeof createReport>} report
  * @param {string} schemas
  */
-function makePlan(root, report, schemas) {
+function planLegacyDeck(root, report, schemas) {
   const manifest = readDocument(root, MANIFEST).toJS();
   inspectPointers(manifest);
   const source = readNarrativeSource(root);
@@ -333,9 +340,7 @@ function makePlan(root, report, schemas) {
     return 1;
   }
   if (!declaresLegacySlides(source.root)) {
-    const result = validateCopy(report, root, schemas);
-    report.outcome = hasDeckProjection(scenes) ? 'already-updated' : 'no-deck';
-    return result;
+    return new Map();
   }
 
   if (legacyPointer?.status !== 'loaded' || !deckRecord(scenes)) {
@@ -495,37 +500,102 @@ function checkSchema(registry, urn, file, data, issue) {
   }
 }
 
-/** @param {string} input @param {{output?: string}} options */
-export function updateNarrative(input, { output } = {}) {
+/** @param {string} root @param {string} release */
+function writeSchemaVersion(root, release) {
+  const file = path.join(root, MANIFEST);
+  const text = fs.readFileSync(file, 'utf8');
+  const original = readDocument(root, MANIFEST, text);
+  const document = original.clone();
+  preserveAliases(document, ['schemaVersion']);
+  document.setIn(['schemaVersion'], release);
+  const updated = spliceYaml(text, original, document);
+  if (!isDeepStrictEqual(readDocument(root, MANIFEST, updated).toJS(), document.toJS())) {
+    throw new UpdatePathError(MANIFEST, 'schemaVersion', 'The YAML edit did not preserve the intended content.');
+  }
+  fs.writeFileSync(file, updated);
+}
+
+/**
+ * @param {string} root
+ * @param {ReturnType<typeof createReport>} report
+ * @param {string} schemas
+ * @param {string | undefined} requestedFrom
+ */
+function upgradeCopy(root, report, schemas, requestedFrom) {
+  const manifest = readDocument(root, MANIFEST).toJS();
+  inspectPointers(manifest);
+  const declared = manifest?.schemaVersion;
+  if (declared !== undefined && (typeof declared !== 'string' || !/^\d+\.\d+\.\d+$/u.test(declared))) {
+    throw new UpdatePathError(MANIFEST, 'schemaVersion', 'Declare a Narrative schema release as a major.minor.patch string.');
+  }
+  if (declared === undefined && requestedFrom === undefined) {
+    throw new UpdatePathError(MANIFEST, 'schemaVersion', 'Supply --from for a model without schemaVersion.');
+  }
+  report.from = declared ?? requestedFrom;
+  const from = normalizeUpgradeRelease(report.from);
+  if (requestedFrom !== undefined && normalizeUpgradeRelease(requestedFrom) !== from) {
+    throw new UpdatePathError(MANIFEST, 'schemaVersion', '--from must match the declared schemaVersion.');
+  }
+  const start = upgradeReleases.indexOf(from);
+  const end = upgradeReleases.indexOf(currentRelease);
+  if (start < 0 || start > end) {
+    report.issues.push({ file: MANIFEST, path: 'schemaVersion', message: `Supported source releases: ${upgradeReleases.join(', ')}.` });
+    return 1;
+  }
+  const metamodel = readDocument(schemas, 'narrative.metamodel.schema.yaml').toJS();
+  if (metamodel?.['x-gdsm']?.version !== currentRelease) {
+    throw new Error(`The installed Narrative schema suite must be ${currentRelease}.`);
+  }
+  if (start === end) {
+    report.outcome = 'already-updated';
+    return validateCopy(report, root, schemas);
+  }
+
+  const writes = from === legacyLine && declaresLegacySlides(manifest) ? planLegacyDeck(root, report, schemas) : new Map();
+  if (typeof writes === 'number') {
+    return writes;
+  }
+  for (const [file, text] of writes) {
+    const target = path.join(root, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text, { flag: report.files.created.includes(file) ? 'wx' : 'w' });
+  }
+
+  let release = from;
+  report.files.changed = [...new Set([...report.files.changed, MANIFEST])].sort();
+  for (const to of upgradeReleases.slice(start + 1, end + 1)) {
+    const next = releaseLinks.get(to)?.(release);
+    if (next !== to) {
+      throw new Error(`Missing Narrative schema upgrade from ${release} to ${to}.`);
+    }
+    writeSchemaVersion(root, next);
+    const first = report.links.length === 0;
+    report.links.push({
+      from: first ? report.from : release,
+      to,
+      changed: first ? [...report.files.changed] : [MANIFEST],
+      created: first ? [...report.files.created] : [],
+    });
+    release = next;
+  }
+  return validateCopy(report, root, schemas);
+}
+
+/** @param {string} input @param {{output?: string, from?: string}} options */
+export function updateNarrative(input, { output, from } = {}) {
   const report = createReport(output === undefined ? 'preview' : 'apply');
   let status = 0;
   try {
     const schemas = resolveDefaultSchemasDir();
     const root = inspectSourceTree(input);
-    if (output === undefined) {
-      const plan = makePlan(root, report, schemas);
-      status = typeof plan === 'number' ? plan : 0;
-    } else {
-      withStagedCopy(root, output, (staging) => {
-        const plan = makePlan(staging, report, schemas);
-        if (typeof plan === 'number') {
-          status = plan;
-          return;
-        }
-        for (const [file, text] of plan) {
-          const target = path.join(staging, file);
-          fs.mkdirSync(path.dirname(target), { recursive: true });
-          const create = report.files.created.includes(file);
-          fs.writeFileSync(target, text, { flag: create ? 'wx' : 'w' });
-        }
-        status = validateCopy(report, staging, schemas);
-        if (status === 0) {
-          const destination = checkDestination(root, output);
-          publishCopy(staging, destination, MANIFEST);
-          report.outcome = 'updated';
-        }
-      });
-    }
+    withStagedCopy(root, output, (staging) => {
+      status = upgradeCopy(staging, report, schemas, from);
+      if (output !== undefined && status === 0 && report.links.length) {
+        const destination = checkDestination(root, output);
+        publishCopy(staging, destination, MANIFEST);
+        report.outcome = 'updated';
+      }
+    });
   } catch (error) {
     status = 2;
     report.issues.push(error instanceof UpdatePathError

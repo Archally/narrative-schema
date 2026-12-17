@@ -103,12 +103,15 @@ export function checkDestination(root, requested) {
 
 /**
  * @param {string} root
- * @param {string} output
+ * @param {string|undefined} output
  * @param {(staging: string) => void} prepare
  */
 export function withStagedCopy(root, output, prepare) {
   const scratch = fs.realpathSync(tmpdir());
-  const parent = contains(root, scratch) ? path.dirname(checkDestination(root, output)) : scratch;
+  let parent = scratch;
+  if (contains(root, scratch)) {
+    parent = output === undefined ? path.dirname(root) : path.dirname(checkDestination(root, output));
+  }
   const temporary = fs.mkdtempSync(path.join(parent, '.schema-update-copy-'));
   try {
     const staging = path.join(temporary, 'model');

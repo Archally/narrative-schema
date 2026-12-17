@@ -13,7 +13,7 @@ properties:
 
   concepts:
     type: array
-    description: "Canonical terms, definitions, and conceptual dependencies."
+    description: "List the terms the narrative teaches, their canonical definitions, and what the audience needs to understand first."
     items:
       type: object
       additionalProperties: false
@@ -34,17 +34,17 @@ properties:
 
         prerequisites:
           type: array
-          description: "Concept IDs required to understand this concept."
+          description: "Reference the concepts (C###) the audience needs to understand before this term."
           items: { type: string, pattern: "^C[0-9]{3}$" }
 
         used_in_claims:
           type: array
-          description: "Claims that rely on this concept."
+          description: "Reference the claims (CLM###) whose meaning or reasoning depends on this concept."
           items: { type: string, pattern: "^CLM[0-9]{3}$" }
 
         taught_in_scenes:
           type: array
-          description: "Scenes where this concept is explained."
+          description: "Reference the scenes (SC###) in which the narrative explains this concept."
           items: { type: string, pattern: "^SC[0-9]{3}$" }
 
         illustrated_by_assets:
@@ -54,12 +54,12 @@ properties:
 
         anticipated_questions:
           type: array
-          description: "Q&A entries related to this concept."
+          description: "Reference the Q&A entries that anticipate audience questions about this concept."
           items: { type: string, pattern: "^AQ[0-9]{3}$" }
 
         x-sources:
           type: array
-          description: "External URLs for further reading or preparation."
+          description: "List external URLs for further reading on this concept or for preparing to teach it."
           items: { type: string, format: uri }
 
         external_concepts:

@@ -12,6 +12,8 @@
 
 [Lighthouse Fork](storyworld-branching/narrative.yaml) is a branching story in which the reader chooses a route; each scene, arrival and decision names its picture. [The Lighthouse Fork talk](lighthouse-fork-talk/narrative.yaml) explains how its choices and endings work.
 
+[The Garden Plan](storyworld-branching-accounts/2026-12-17-fixture-guide.md) follows two routes through a story with opposing objectives, a focal character and differing accounts of a fact.
+
 The three talks ship the pictures their slides point at, in English (`en-US`) and Polish (`pl-PL`): the charts, map, story maps, cards and file excerpts under `poland-talk/visuals/`, the cards under `little-red-riding-hood/visuals/` and the flow details `lighthouse-fork-talk/flow-*.svg`. They were drawn from the models and their chart specifications by Archally Pro's deck builder. A picture copies model text, so after you change a model its pictures keep the earlier text until they are drawn again. The fonts embedded in these pictures are listed with their licence in the repository's NOTICE.
 
 The illustrations in `little-red-riding-hood/media/`, `storyworld-branching/media/` and `lighthouse-fork-talk/media/` were generated locally from text prompts with the FLUX.2 [klein] 4B model, whose weights are released under Apache-2.0. They are distributed with the examples under the repository's Apache-2.0 licence.

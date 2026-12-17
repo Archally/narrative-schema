@@ -818,6 +818,73 @@ properties:
             The storyworld location (`LOC###`) the scene is set in, when it holds on every telling of the scene. A screenplay setting states its own location and overrides this one, as it does for place and time. An event the scene tells without its own location takes this one. Omit it when the scene moves between locations, the location is unknown, or it does not apply, as for a talk or deck scene.
           examples: [ "LOC001" ]
 
+        scene_intents:
+          description: "Record one objective per character whose intention matters in this scene. Omit when scene objectives are unrecorded."
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [ character_ref, objective ]
+            properties:
+              character_ref:
+                description: "Identify the storyworld character who pursues this objective in the scene."
+                type: string
+                pattern: "^CHR[0-9]{3}$"
+              objective:
+                description: "State what the character wants in this scene in the narrative's authoring language."
+                type: string
+                pattern: "\\S"
+              opposed_by_character_refs:
+                description: "Name the other storyworld characters whose intentions obstruct this objective. A character can oppose it from off scene."
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items: { type: string, pattern: "^CHR[0-9]{3}$" }
+              inner_conflict:
+                description: "Describe the character's inner struggle in this scene in the narrative's authoring language."
+                type: string
+                pattern: "\\S"
+        viewpoint:
+          description: "Record whose access limits what the telling shows during visits to this scene. Omit when the lens is unrecorded."
+          type: object
+          additionalProperties: false
+          required: [ mode ]
+          properties:
+            mode:
+              description: "Choose internal for one character's access, external for outwardly observable material, or unrestricted for telling without a single character's limits."
+              type: string
+              enum: [ internal, external, unrestricted ]
+            character_ref:
+              description: "Name the storyworld character whose access limits an internal viewpoint. The narrator may be a different character."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+          if:
+            properties: { mode: { const: internal } }
+          then:
+            required: [ character_ref ]
+          else:
+            properties: { character_ref: false }
+        accounts:
+          description: "Record attributable stances in telling order, at most one per source character and fact in this scene. Use a separate scene when the account differs by route."
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [ source_character_ref, fact_ref, stance ]
+            properties:
+              source_character_ref:
+                description: "Name the storyworld character who presents this account in the scene, including a narrator or quoted character."
+                type: string
+                pattern: "^CHR[0-9]{3}$"
+              fact_ref:
+                description: "Identify the declared story fact to which this character's account refers."
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/fact_id"
+              stance:
+                description: "Record whether the speaker affirms, rejects, or doubts the fact. Truth and disclosure are governed by the storyworld."
+                type: string
+                enum: [ asserts, denies, questions ]
         scenic_element_refs:
           type: array
           minItems: 1
@@ -889,7 +956,7 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.3.3"
+  version: "1.3.4"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >

@@ -930,6 +930,26 @@ function extractScenes(collector, pointer) {
     addRef(collector, id, rawScene['location_ref'], 'scene_at_location', 'location_ref', 'orchestration', pointer.label, file, `${basePath}.location_ref`);
     addRefArray(collector, id, rawScene['scenic_element_refs'], 'scene_uses_scenic_element', 'scenic_element_refs', 'orchestration', pointer.label, file, `${basePath}.scenic_element_refs`);
     addRefArray(collector, id, rawScene['tension_evidence'], 'tension_backed_by_evidence', 'tension_evidence', 'orchestration', pointer.label, file, `${basePath}.tension_evidence`);
+    asArray(rawScene['scene_intents']).forEach((intent, intentIndex) => {
+      if (!isRecord(intent)) {
+        return;
+      }
+      const intentPath = `${basePath}.scene_intents[${intentIndex}]`;
+      addRef(collector, id, intent['character_ref'], 'scene_intent_character', 'scene_intents.character_ref', 'orchestration', pointer.label, file, `${intentPath}.character_ref`);
+      addRefArray(collector, id, intent['opposed_by_character_refs'], 'scene_intent_opposed_by', 'scene_intents.opposed_by_character_refs', 'orchestration', pointer.label, file, `${intentPath}.opposed_by_character_refs`);
+    });
+    const viewpoint = rawScene['viewpoint'];
+    if (isRecord(viewpoint)) {
+      addRef(collector, id, viewpoint['character_ref'], 'scene_viewpoint_character', 'viewpoint.character_ref', 'orchestration', pointer.label, file, `${basePath}.viewpoint.character_ref`);
+    }
+    asArray(rawScene['accounts']).forEach((account, accountIndex) => {
+      if (!isRecord(account)) {
+        return;
+      }
+      const accountPath = `${basePath}.accounts[${accountIndex}]`;
+      addRef(collector, id, account['source_character_ref'], 'scene_account_source', 'accounts.source_character_ref', 'orchestration', pointer.label, file, `${accountPath}.source_character_ref`);
+      addRef(collector, id, account['fact_ref'], 'scene_account_fact', 'accounts.fact_ref', 'orchestration', pointer.label, file, `${accountPath}.fact_ref`);
+    });
     addRefArray(collector, id, rawScene.pays_off, 'pays_off', 'pays_off', 'orchestration', pointer.label, file, `${basePath}.pays_off`);
     addRefArray(collector, id, rawScene.supports_goals, 'supports_goal', 'supports_goals', 'orchestration', pointer.label, file, `${basePath}.supports_goals`);
     addRefArray(collector, id, rawScene.anticipated_questions, 'has_anticipated_question', 'anticipated_questions', 'orchestration', pointer.label, file, `${basePath}.anticipated_questions`);

@@ -10,6 +10,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { updateNarrative } from './index.mjs';
+import { currentRelease, releaseLinks, upgradeReleases } from './release-links.mjs';
 
 const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url));
 const validator = fileURLToPath(new URL('../validator/cli.mjs', import.meta.url));
@@ -47,7 +48,7 @@ function fixture(context, graph = false) {
   const output = path.join(parent, 'updated');
   fs.mkdirSync(root);
   write(root, 'narrative.yaml', {
-    version: '1.7.4', id: 'N003', name: 'A lantern', planes: {
+    version: '1.7.4', schemaVersion: '1.7.8', id: 'N003', name: 'A lantern', planes: {
       intent: { folder: '.', intent: 'intent.yaml' },
       knowledge: { folder: '.', concepts: 'concepts.yaml', claims: 'claims.yaml', assets: 'catalog.yaml' },
       orchestration: { folder: '.', scenes: 'scenes.yaml' },
@@ -131,16 +132,23 @@ function refusal(root, output, field, status = 1) {
 for (const graph of [false, true]) {
   test(`updates a ${graph ? 'graph' : 'linear'} model and preserves its authored files and deck semantics`, (context) => {
     const { root, output } = fixture(context, graph);
+    change(root, 'narrative.yaml', (value) => delete value.schemaVersion);
     const digest = hashTree(root);
-    const preview = run(root, '--dry-run', '--json');
+    const preview = run(root, '--from', '1.7', '--dry-run', '--json');
     const proposed = report(preview);
-    assert.deepEqual(run(root, '--dry-run', '--json').stdout, preview.stdout);
-    assert.match(run(root, '--dry-run').stdout, /2 slides/);
+    assert.deepEqual(run(root, '--from', '1.7', '--dry-run', '--json').stdout, preview.stdout);
+    assert.match(run(root, '--from', '1.7', '--dry-run').stdout, /2 slides/);
     assert.equal(proposed.outcome, 'ready');
     assert.equal(hashTree(root), digest);
     assert.equal(fs.existsSync(output), false);
-    const applied = report(run(root, '--output', output, '--json'));
+    const applied = report(run(root, '--from', '1.7', '--output', output, '--json'));
     assert.equal(applied.outcome, 'updated');
+    assert.equal(applied.from, upgradeReleases[0]);
+    assert.deepEqual(applied.links, proposed.links);
+    assert.deepEqual(applied.links.map(({ to }) => to), upgradeReleases.slice(1));
+    assert.deepEqual(applied.links[0].changed, applied.files.changed);
+    assert.deepEqual(applied.links[0].created, []);
+    assert.deepEqual(applied.links.slice(1).map(({ changed }) => changed), upgradeReleases.slice(2).map(() => ['narrative.yaml']));
     assert.deepEqual(applied.counts, { slides: 2, assetsAdded: 3, assetsTotal: 4, scriptEntriesAdded: 1 });
     assert.equal(hashTree(root), digest);
     for (const file of ['slides.yaml', 'lantern.pl-PL.yaml', 'unrelated.txt', 'intent.yaml', 'lantern.pl-PL.svg']) {
@@ -149,6 +157,7 @@ for (const graph of [false, true]) {
     const manifest = read(output, 'narrative.yaml');
     assert.equal(manifest.planes.delivery.slides, undefined);
     assert.equal(manifest.version, '1.7.4');
+    assert.equal(manifest.schemaVersion, currentRelease);
     const scenes = read(output, 'scenes.yaml');
     assert.equal(scenes.version, graph ? '1.1.0' : version);
     assert.deepEqual(scenes.graph, read(root, 'scenes.yaml').graph);
@@ -183,10 +192,16 @@ for (const graph of [false, true]) {
   });
 }
 
-test('skips a model without a legacy deck and requires explicit apply options', (context) => {
+test('requires a source release for undeclared models and skips a model on the current release', (context) => {
   const { root, output } = fixture(context);
-  change(root, 'narrative.yaml', (value) => delete value.planes.delivery.slides);
-  assert.equal(report(run(root, '--output', output, '--json')).outcome, 'no-deck');
+  change(root, 'narrative.yaml', (value) => {
+    delete value.planes.delivery.slides;
+    delete value.schemaVersion;
+  });
+  assert.match(report(run(root, '--dry-run', '--json'), 2).issues[0].message, /--from/);
+  assert.equal(report(run(root, '--from', '1.8.7', '--dry-run', '--json')).links.length, 1);
+  change(root, 'narrative.yaml', (value) => { value.schemaVersion = currentRelease; });
+  assert.equal(report(run(root, '--output', output, '--json')).outcome, 'already-updated');
   assert.equal(fs.existsSync(output), false);
   assert.equal(run(root).status, 2);
   assert.equal(run(root, '--dry-run', '--output', output).status, 2);
@@ -423,4 +438,64 @@ test('rejects staged validation errors and removes the failed copy', (context) =
   assert.equal(fs.existsSync(temporary), false);
   assert.equal(hashTree(root), original);
   assert.deepEqual(fs.readdirSync(parent), ['source']);
+});
+
+for (const [index, to] of upgradeReleases.slice(1).entries()) {
+  const from = upgradeReleases[index];
+  test(`advances only the declaration from ${from} to ${to} and leaves ${to} untouched`, () => {
+    const link = releaseLinks.get(to);
+    assert.ok(link);
+    assert.equal(link(from), to);
+    assert.equal(link(to), to);
+  });
+}
+
+test('resumes at each declared release and changes only the root release on additive links', (context) => {
+  const { root, parent } = fixture(context);
+  change(root, 'narrative.yaml', (value) => delete value.planes.delivery.slides);
+  const manifestPath = path.join(root, 'narrative.yaml');
+  const authored = fs.readFileSync(manifestPath, 'utf8');
+  const scenes = fs.readFileSync(path.join(root, 'scenes.yaml'));
+  const releases = ['1.7.8', ...upgradeReleases.slice(1)];
+  for (const [index, release] of releases.entries()) {
+    const output = path.join(parent, `from-${release}`);
+    const original = authored.replace('schemaVersion: 1.7.8', `schemaVersion: "${release}" # Suite release`)
+      .replace('name: A lantern', 'name: "A lantern"  # Keep original spacing')
+      .replaceAll('\n', '\r\n');
+    fs.writeFileSync(manifestPath, original);
+    const before = hashTree(root);
+    const preview = updateNarrative(root);
+    const applied = updateNarrative(root, { output });
+    assert.equal(applied.status, 0, JSON.stringify(applied.report));
+    assert.equal(applied.report.from, release);
+    assert.equal(applied.report.to, currentRelease);
+    assert.deepEqual(applied.report.links, preview.report.links);
+    assert.deepEqual(applied.report.links.map(({ to }) => to), releases.slice(index + 1));
+    for (const { changed, created } of applied.report.links) {
+      assert.deepEqual(changed, ['narrative.yaml']);
+      assert.deepEqual(created, []);
+    }
+    assert.equal(hashTree(root), before);
+    if (release === currentRelease) {
+      assert.equal(applied.report.outcome, 'already-updated');
+      assert.equal(fs.existsSync(output), false);
+    } else {
+      assert.equal(applied.report.outcome, 'updated');
+      assert.deepEqual(fs.readFileSync(path.join(output, 'scenes.yaml')), scenes);
+      assert.equal(fs.readFileSync(path.join(output, 'narrative.yaml'), 'utf8'),
+        original.replace(`schemaVersion: "${release}"`, `schemaVersion: "${currentRelease}"`));
+    }
+  }
+});
+
+test('refuses malformed, conflicting and unsupported schema declarations without publishing', (context) => {
+  const { root, output } = fixture(context);
+  assert.match(report(run(root, '--from', '1.8.7', '--output', output, '--json'), 2).issues[0].message, /must match/);
+  change(root, 'narrative.yaml', (value) => { value.schemaVersion = null; });
+  assert.equal(report(run(root, '--output', output, '--json'), 2).issues[0].path, 'schemaVersion');
+  change(root, 'narrative.yaml', (value) => { value.schemaVersion = '9.9.9'; });
+  const unsupported = report(run(root, '--output', output, '--json'), 1);
+  assert.deepEqual(unsupported.links, []);
+  assert.match(unsupported.issues[0].message, /Supported source releases/);
+  assert.equal(fs.existsSync(output), false);
 });

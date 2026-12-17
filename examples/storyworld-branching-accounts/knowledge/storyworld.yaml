@@ -1,0 +1,31 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Ada
+    story_role: protagonist
+  - id: CHR002
+    name: Ben
+    story_role: antagonist
+  - id: CHR003
+    name: Ren
+    story_role: narrator
+story_facts:
+  - id: FCT001
+    statement: The council approved the garden plan on Monday.
+story_events:
+  - id: EVT001
+    title: Ben opens the stamped approval
+    occurs_in: SC001
+    reveals_facts:
+      - { fact_ref: FCT001, audience: true, character_refs: [CHR002] }
+  - id: EVT002
+    title: Ada finds a copy of the approval in the attic
+    occurs_in: SC003
+    reveals_facts:
+      - { fact_ref: FCT001, character_refs: [CHR001] }
+  - id: EVT003
+    title: Ada challenges Ben after reading the approval
+    occurs_in: SC005
+    on_transitions: [TR004]
+    requires_known_facts:
+      - { fact_ref: FCT001, character_refs: [CHR001] }

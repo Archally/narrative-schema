@@ -26,7 +26,7 @@ properties:
           examples:
             - strong
           type: string
-          enum: [weak, moderate, strong]
+          enum: [ weak, moderate, strong ]
           description: "Rate how assertively the argument makes this claim. A strong claim can have weak or missing evidence. Assess each source separately through evidence.credibility."
 
         falsifiable:
@@ -40,7 +40,7 @@ properties:
 
         depends_on_claims:
           type: array
-          description: "Prerequisite claims that must be established earlier."
+          description: "Reference the claims (CLM###) that the argument must establish before this assertion."
           items: { type: string, pattern: "^CLM[0-9]{3}$" }
 
         key_terms:
@@ -50,7 +50,7 @@ properties:
 
         evidence_refs:
           type: array
-          description: "Evidence IDs that back this claim."
+          description: "Reference the evidence records (E###) that support this assertion so readers can trace its basis."
           items: { type: string, pattern: "^E[0-9]{3}$" }
 
         asset_refs:
@@ -75,19 +75,27 @@ properties:
 
         scope_conditions:
           type: array
-          description: "When the claim holds (constraints, assumptions)."
+          description: "State the assumptions, limits or conditions under which the assertion holds."
           items: { type: string }
 
         risk:
           type: string
-          enum: [none, low, medium, high]
+          enum: [ none, low, medium, high ]
           description: "Rate the likelihood or consequence of misunderstanding or controversy."
 
         x-sources:
           type: array
-          description: "External URLs for further reading or preparation."
+          description: "List external URLs for further reading or preparation related to this assertion."
           items: { type: string, format: uri }
 
-      required: [id, title, strength, supports_goals]
+      required: [ id, title, strength, supports_goals ]
 
-required: [version, claims]
+required: [ version, claims ]
+
+x-gdsm:
+  version: "1.0.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: knowledge
+  design_notes: >
+    A claim records what the argument asks the audience to accept. Prerequisite claims and evidence make its basis traceable, while scope conditions state where it applies.
+  status: review

@@ -1,38 +1,40 @@
 # Narrative Schema Update
 
-Convert a Narrative 1.7 legacy deck to a model-derived deck in 1.8. The updater moves the deck structure into the scene hooks, uses the declared delivery scripts for slide words, and binds pictures through the asset catalog.
+Upgrade a Narrative model from the 1.7 line or any release from 1.8.0 through 1.8.8. The updater applies each successive suite release through the current release, 1.8.8.
+
+Declare the input suite as `schemaVersion` in `narrative.yaml`, for example `schemaVersion: 1.8.7`. Supply `--from <release>` when the declaration is absent. Use `--from 1.7` for the legacy 1.7 line. If you supply both, they must agree. The `version` in `narrative.yaml` describes the manifest document and is independent of the suite release.
 
 ## Usage
 
 ```sh
-npm run schema:update -- <model-root> --dry-run
-npm run schema:update -- <model-root> --dry-run --json
-npm run schema:update -- <model-root> --output <new-root>
+npm run schema:update -- <model-root> [--from <release>] --dry-run
+npm run schema:update -- <model-root> [--from <release>] --dry-run --json
+npm run schema:update -- <model-root> [--from <release>] --output <new-root>
 ```
 
 The direct entry point accepts the same arguments.
 
 ```sh
-node tools/schema-update/cli.mjs <model-root> --dry-run [--json]
-node tools/schema-update/cli.mjs <model-root> --output <new-root> [--json]
+node tools/schema-update/cli.mjs <model-root> [--from <release>] --dry-run [--json]
+node tools/schema-update/cli.mjs <model-root> [--from <release>] --output <new-root> [--json]
 node tools/schema-update/cli.mjs --help
 ```
 
 ## Preview and apply
 
-Preview reads the model and lists the proposed file changes. Each legacy slide must identify a unique hook in its owning scene. Unsupported content and ambiguous bindings produce diagnostics with the file and field. Fix those fields to convert the deck, or continue using the legacy model.
+Preview lists each release link and the proposed changes, then validates the result in a temporary copy. Each legacy slide must identify a unique hook in its owning scene. Unsupported content and ambiguous bindings produce diagnostics with the file and field. Fix those fields to convert the deck, or continue using the legacy model.
 
-Apply copies the model to a fresh directory under an existing parent and validates it before publishing. The source and destination must be separate trees. Use regular files and directories reached without symbolic links. Keep the source as your original. The updated copy also retains the old slide file at its original relative path, byte for byte, and removes the manifest pointer to it.
+Apply validates against the installed current suite before publishing the updated model to a fresh directory under an existing parent. The source and destination must be separate trees. Use regular files and directories reached without symbolic links. Keep the source as your original. When converting a 1.7 deck, the updater moves deck structure to scene hooks, uses delivery scripts for slide wording and binds pictures through the asset catalog. The updated copy retains the original slide file byte for byte and removes the manifest pointer to it.
 
-Document versions and slide identities carry over. The updater retains delivery selections and notes, existing asset records, picture templates, and picture words files. Apply to a model that already uses a derived deck, or to a model with no legacy deck, succeeds without creating a copy.
+Document versions and slide identities carry over. The updater retains delivery selections and notes, existing asset records, picture templates, and picture words files. Each additive link updates the release declaration alone. A valid model already on the current release succeeds without creating an output copy.
 
 ## Reports
 
-The default report is text. With `--json`, stdout contains one object with the migration description, mode, outcome, relative file paths, counts, and issues. Counts cover slides, added and total asset records, and added script entries. Paths identify changed or created files and the retained snapshot. Each issue includes `file`, `path`, and `message`.
+The default report is text. With `--json`, stdout contains one object with the migration description, source and target releases, ordered links and their changed or created files, mode, outcome, relative file paths, counts, and issues. Counts cover slides, added and total asset records, and added script entries. Paths identify changed or created files and the retained snapshot. Each issue includes `file`, `path`, and `message`.
 
 | Exit code | Meaning |
 | --- | --- |
-| `0` | Preview is ready, the validated copy was published, or the model needs no conversion. |
+| `0` | Preview is ready, the validated copy was published, or the model already uses the current release. |
 | `1` | Conversion or validation found blocking content. |
 | `2` | Invalid arguments, unsafe paths, or an input/output failure. |
 

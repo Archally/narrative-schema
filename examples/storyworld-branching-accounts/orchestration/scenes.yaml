@@ -1,0 +1,68 @@
+version: "1.1.0"
+narrative_arc: journey
+scenes:
+  - id: SC001
+    title: The council envelope
+    role: hook
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: { concepts: [C001] }
+  - id: SC002
+    title: Where to look
+    role: setup
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+  - id: SC003
+    title: The attic copy
+    role: turn
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+  - id: SC004
+    title: Rumours at the market
+    role: turn
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+  - id: SC005
+    title: At the garden gate
+    role: payoff
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+    scene_intents:
+      - character_ref: CHR001
+        objective: Post the garden plan before the neighbours leave.
+        opposed_by_character_refs: [CHR002]
+        inner_conflict: Ada wants to post it now but worries Ben will walk away from the project.
+      - character_ref: CHR002
+        objective: Keep the plan off the noticeboard until the neighbours can discuss it.
+        opposed_by_character_refs: [CHR001]
+    viewpoint: { mode: internal, character_ref: CHR001 }
+    accounts:
+      - { source_character_ref: CHR001, fact_ref: FCT001, stance: asserts }
+      - { source_character_ref: CHR002, fact_ref: FCT001, stance: denies }
+  - id: SC006
+    title: The next morning
+    role: close
+    timebox: { target: 1 }
+    supports_goals: [G001]
+    covers: {}
+    accounts:
+      - { source_character_ref: CHR001, fact_ref: FCT001, stance: asserts }
+graph:
+  entry: SC001
+  endings:
+    - { scene_id: SC006, code: morning, label: The next morning }
+  transitions:
+    - { id: TR001, from: SC001, to: SC002, kind: default, label: Look for the decision }
+    - { id: TR002, from: SC002, to: SC003, kind: choice, label: Search the attic }
+    - { id: TR003, from: SC002, to: SC004, kind: choice, label: Ask at the market }
+    - { id: TR004, from: SC003, to: SC005, kind: default, label: Meet at the gate }
+    - { id: TR005, from: SC004, to: SC005, kind: default, label: Meet at the gate }
+    - { id: TR006, from: SC005, to: SC006, kind: default, label: Return in the morning }
+  paths:
+    - { id: PTH001, name: Attic, transitions: [TR001, TR002, TR004, TR006] }
+    - { id: PTH002, name: Market, transitions: [TR001, TR003, TR005, TR006] }
+  main_path: PTH001

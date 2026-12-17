@@ -87,7 +87,7 @@ properties:
     description: "State the limits shared by deliveries of this narrative."
     properties:
       duration_minutes: { type: integer, minimum: 1, description: "Record the shared delivery time budget in minutes. Required unless the format is reading_outline or post_series and the scenes file sets timing to untimed." }
-      language: { type: string, description: "e.g., pl-PL, en-US" }
+      language: { type: string, description: "Identify the default authoring language for the narrative and its shared source wording, for example pl-PL or en-US." }
       tone: { type: string, enum: [ serious, pragmatic, playful, inspirational, mixed ], description: "Describe the intended manner of addressing the audience." }
       format:
         type: string
@@ -101,7 +101,7 @@ properties:
         enum: [ in_person, online, hybrid ]
       accessibility:
         type: array
-        description: "Accessibility commitments (captions, color contrast, etc.)."
+        description: "List accessibility commitments that deliveries must meet, such as captions or sufficient color contrast."
         items: { type: string }
     required: [ language, format ]
     if:

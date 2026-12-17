@@ -953,7 +953,7 @@ properties:
               description: "Typed identifier of the scene, claim, evidence, goal, character, location, transition, path, packet, segment, story event, plot thread, dramatic promise, concept, asset, moodboard, story object, story fact, character relation, or scenic element whose display title, name, statement, or sentence this entry supplies."
             title:
               title: "Display title"
-              description: "The complete label in the script's language."
+              description: "Supply the complete display label for the referenced record in the script's language."
               type: string
               pattern: '\S'
               examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
@@ -1068,7 +1068,7 @@ properties:
             character_ref:
               type: string
               pattern: "^CHR[0-9]{3}$"
-              description: "Storyworld character (`CHR###`) these facts describe."
+              description: "Name the storyworld character (CHR###) to whom this script language wording applies."
               examples: [ "CHR001" ]
             age_text:
               type: string
@@ -1090,7 +1090,7 @@ properties:
                 gender:
                   type: string
                   enum: [ masculine, feminine, neuter, common ]
-                  description: "Grammatical gender of the agreement."
+                  description: "Specify the grammatical gender used when words inflect to agree with the character in this script language."
                   examples: [ "feminine" ]
                 number:
                   type: string
@@ -1114,7 +1114,7 @@ properties:
               type: array
               minItems: 1
               uniqueItems: true
-              description: "Evidence records (`E###`) that support this wording."
+              description: "Reference the evidence records (E###) that support how this script describes or refers to the character."
               items: { type: string, pattern: "^E[0-9]{3}$" }
           required: [ character_ref ]
           anyOf:

@@ -3,6 +3,7 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
+import { schemaVersionFinding } from './suite-releases.mjs';
 import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
 import { checkRecordOverlays, checkRecordTitles } from './record-titles.mjs';
 import { checkCharacterWording, checkHeadingPlaces } from './scene-heading.mjs';
@@ -20,7 +21,7 @@ import { DECK_REFERENCE_RELATIONS, hasDeckProjection } from './deck-bindings.mjs
 import { createFilesystemPictureDimensionsProbe, createFilesystemPictureProbe } from './deck-pictures.mjs';
 import { checkPictureContract, PICTURE_CONTRACT_REFERENCE_RELATIONS } from './picture-contract.mjs';
 import { collectDeckSourceFindings } from './deck-source.mjs';
-import { checkKinshipRelations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
+import { checkKinshipRelations, checkSceneAnnotations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
 import { checkWave1Static, WAVE1_REFERENCE_RELATIONS } from './wave1-checks.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
@@ -734,6 +735,11 @@ const WAVE2_REFERENCE_KINDS = new Map([
 ]);
 
 const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
+  'scene_intent_character',
+  'scene_intent_opposed_by',
+  'scene_viewpoint_character',
+  'scene_account_source',
+  'scene_account_fact',
   'appears_in_scene',
   'occurs_in_scene',
   'occurs_on_transition',
@@ -881,6 +887,23 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
       rawEvidence.forEach((evRef, evIdx) => {
         checkTypedRef(evRef, 'evidence', intentFile, `${basePath}.evidence[${evIdx}]`, 'intent');
       });
+    });
+  }
+
+  const scenesLabel = 'orchestration.scenes';
+  const scenesFile = getFile(pointerMap, scenesLabel);
+  const sceneRows = getDoc(pointerMap, scenesLabel)?.scenes;
+  if (Array.isArray(sceneRows)) {
+    sceneRows.forEach((scene, index) => {
+      if (!isRecord(scene)) {
+        return;
+      }
+      checkSceneAnnotations(scene, `scenes[${index}]`,
+        (target, kind, yamlPath) => checkTypedRef(target, kind, scenesFile, yamlPath, scenesLabel),
+        (code, yamlPath, message) => findings.push({
+          layer: 'storyworld', code, severity: 'error', file: scenesFile, path: yamlPath,
+          pointerLabel: scenesLabel, section: 'cross', message,
+        }));
     });
   }
 
@@ -2735,6 +2758,11 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const pointerMap = getPointerMap(schemaBackedPointers);
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
+
+  const releaseFinding = schemaVersionFinding(source.root, source.manifestFile);
+  if (releaseFinding) {
+    (releaseFinding.severity === 'error' ? schemaFindings : otherFindings).push(releaseFinding);
+  }
 
   const validateRoot = registry.getValidator(source.rootSchemaUrn);
   if (validateRoot && !validateRoot(source.root)) {

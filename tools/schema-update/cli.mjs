@@ -7,8 +7,8 @@ import { createReport, formatReport, updateNarrative } from './index.mjs';
 
 const usage = [
   'Usage:',
-  '  node tools/schema-update/cli.mjs <model-root> --dry-run [--json]',
-  '  node tools/schema-update/cli.mjs <model-root> --output <new-root> [--json]',
+  '  node tools/schema-update/cli.mjs <model-root> [--from <release>] --dry-run [--json]',
+  '  node tools/schema-update/cli.mjs <model-root> [--from <release>] --output <new-root> [--json]',
   '  node tools/schema-update/cli.mjs --help',
 ].join('\n');
 
@@ -21,14 +21,14 @@ function run(args) {
   try {
     const { positionals, values } = parseArgs({
       args, allowPositionals: true, options: {
-        'dry-run': { type: 'boolean' }, output: { type: 'string' }, json: { type: 'boolean' },
+        'dry-run': { type: 'boolean' }, output: { type: 'string' }, from: { type: 'string' }, json: { type: 'boolean' },
       },
     });
     const applies = values.output !== undefined;
     if (positionals.length !== 1 || Boolean(values['dry-run']) === applies || (applies && !values.output.trim())) {
       throw new Error('Supply one model root and either --dry-run or --output.');
     }
-    const { status, report } = updateNarrative(positionals[0], { output: values.output });
+    const { status, report } = updateNarrative(positionals[0], { output: values.output, from: values.from });
     const text = values.json ? JSON.stringify(report, null, 2) : formatReport(report);
     if (status === 2 && !values.json) {
       console.error(text);

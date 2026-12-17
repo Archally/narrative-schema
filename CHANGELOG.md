@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.8]
+
+- Give a character a scene objective, name opposing characters and describe their inner conflict.
+- Record viewpoint independently of narration in both scene formats.
+- Attribute an assertion, denial or question about a story fact to a character. A scene carries one account per source and fact pair.
+- Declare the schema release a model targets as `schemaVersion` in `narrative.yaml`, beside the model's own `version`. The validator warns when the declared release is older than the installed one and reports an error for an unknown or newer release. The schema updater reads the declaration, requires `--from` when it is absent, and writes the new release after a successful update.
+- The new scene fields are optional. Existing 1.8.7 models require no migration. Use the 1.8.8 tools to read models that use these fields.
+- Explore these fields in [The Garden Plan](examples/storyworld-branching-accounts/2026-12-17-fixture-guide.md).
+
 ## [1.8.7]
 
 - Describe fixed scenic elements inside a location. Scenes and story events can reference those elements directly, and delivery scripts can localize their names and descriptions.

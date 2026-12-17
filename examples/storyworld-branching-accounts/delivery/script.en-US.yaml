@@ -1,0 +1,11 @@
+version: "1.0.0"
+narrative_id: N001
+generation: { status: draft }
+voice: { language: en-US }
+script:
+  title: The Garden Plan
+  screenplay:
+    - { block_ref: SB001, text: "Ada heard the latch go. If she waited any longer, everyone would be home for supper." }
+    - { block_ref: SB002, text: "The council approved it on Monday. Let's put it up." }
+    - { block_ref: SB003, text: "They didn't approve it on Monday. Leave it off the board until we've talked." }
+    - { block_ref: SB004, text: "I'm telling you again. They approved it on Monday." }

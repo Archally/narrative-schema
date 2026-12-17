@@ -46,6 +46,75 @@ function stringRows(value) {
 }
 
 /**
+ * Check scene assertions against the same typed resolver as storyworld references.
+ * @param {Record<string, unknown>} rawScene
+ * @param {string} scenePath
+ * @param {(target: unknown, kind: string, path: string) => void} checkSceneRef
+ * @param {(code: string, path: string, message: string) => void} pushSceneError
+ */
+export function checkSceneAnnotations(rawScene, scenePath, checkSceneRef, pushSceneError) {
+  const intents = rawScene['scene_intents'];
+  const intentCharacters = new Set();
+  if (Array.isArray(intents)) {
+    intents.forEach((intent, intentIndex) => {
+      if (!isRecord(intent)) {
+        return;
+      }
+      const intentPath = `${scenePath}.scene_intents[${intentIndex}]`;
+      const character = intent['character_ref'];
+      checkSceneRef(character, 'character', `${intentPath}.character_ref`);
+      if (typeof character === 'string') {
+        if (intentCharacters.has(character)) {
+          pushSceneError('scene_intent_duplicate_character', `${intentPath}.character_ref`,
+            `Character '${character}' has more than one objective entry in this scene`);
+        }
+        intentCharacters.add(character);
+      }
+      const opponents = intent['opposed_by_character_refs'];
+      if (Array.isArray(opponents)) {
+        opponents.forEach((opponent, opponentIndex) => {
+          const opponentPath = `${intentPath}.opposed_by_character_refs[${opponentIndex}]`;
+          checkSceneRef(opponent, 'character', opponentPath);
+          if (typeof opponent === 'string' && opponent === character) {
+            pushSceneError('scene_intent_self_opposition', opponentPath,
+              `Character '${character}' cannot oppose their own scene objective`);
+          }
+        });
+      }
+    });
+  }
+
+  const viewpoint = rawScene['viewpoint'];
+  if (isRecord(viewpoint)) {
+    checkSceneRef(viewpoint['character_ref'], 'character', `${scenePath}.viewpoint.character_ref`);
+  }
+
+  const accounts = rawScene['accounts'];
+  const accountPairs = new Set();
+  if (Array.isArray(accounts)) {
+    accounts.forEach((account, accountIndex) => {
+      if (!isRecord(account)) {
+        return;
+      }
+      const accountPath = `${scenePath}.accounts[${accountIndex}]`;
+      const source = account['source_character_ref'];
+      const fact = account['fact_ref'];
+      checkSceneRef(source, 'character', `${accountPath}.source_character_ref`);
+      checkSceneRef(fact, 'story_fact', `${accountPath}.fact_ref`);
+      if (typeof source !== 'string' || typeof fact !== 'string') {
+        return;
+      }
+      const pair = JSON.stringify([source, fact]);
+      if (accountPairs.has(pair)) {
+        pushSceneError('scene_account_duplicate_pair', accountPath,
+          `Character '${source}' has more than one account of fact '${fact}' in this scene`);
+      }
+      accountPairs.add(pair);
+    });
+  }
+}
+
+/**
  * Kinship checks over authored character relations: a cycle of `parent_of` entries
  * (`relation_parent_cycle`, error, reported once at the entry that closes it) and a symmetric
  * kind stated in both directions for one pair (`relation_symmetric_duplicate`, warning).

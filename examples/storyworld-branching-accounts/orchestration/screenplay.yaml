@@ -1,0 +1,10 @@
+version: "1.0.0"
+scenes:
+  - scene_ref: SC005
+    blocks:
+      - { id: SB001, kind: speech, speaker_ref: CHR003, delivery: voice_over }
+      - { id: SB002, kind: speech, speaker_ref: CHR001 }
+      - { id: SB003, kind: speech, speaker_ref: CHR002 }
+  - scene_ref: SC006
+    blocks:
+      - { id: SB004, kind: speech, speaker_ref: CHR001 }

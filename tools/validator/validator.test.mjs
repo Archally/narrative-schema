@@ -20,6 +20,7 @@ import {
   validateNarrative,
 } from './index.mjs';
 import { deckPartGoals } from './core/record-titles.mjs';
+import { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE, NARRATIVE_SUPPORTED_SUITE_RELEASES } from './core/suite-releases.mjs';
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
@@ -37,6 +38,36 @@ function put(root, relPath, content) {
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, content, 'utf8');
 }
+
+test('distinguishes the declared suite release from the document version', (context) => {
+  const modelPath = createMinimalModel(context);
+  const manifest = fs.readFileSync(path.join(modelPath, 'narrative.yaml'), 'utf8');
+  const current = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE;
+  const supported = NARRATIVE_SUPPORTED_SUITE_RELEASES;
+  const older = supported.at(-2);
+  const [major, minor, patch] = current.split('.').map(Number);
+  const newer = [`${major}.${minor}.${patch + 1}`, `${major}.${minor}.${patch + 2}`, `${major}.${minor + 1}.0`];
+  const unknownOld = '1.6.0';
+  const cases = /** @type {const} */ ([
+    [undefined, 0, []],
+    [current, 0, []],
+    [older, 0, [['schema_version_outdated', 'warning',
+      `Narrative schema release ${older} is older than ${current}. Run schema-update to upgrade the model.`]]],
+    [unknownOld, 1, [['schema_version_unknown', 'error',
+      `Unknown Narrative schema release ${unknownOld}. Supported releases: ${supported.join(', ')}.`]]],
+  ]);
+  const newerCases = newer.map((release) => /** @type {const} */ ([
+    release, 1, [['schema_version_unknown', 'error',
+      `Narrative model targets ${release}. This validator knows up to ${current}. Update the tools.`]],
+  ]));
+  for (const [release, exit, expected] of [...cases, ...newerCases]) {
+    put(modelPath, 'narrative.yaml', release === undefined ? manifest : `${manifest}schemaVersion: ${release}\n`);
+    const report = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+    const findings = report.findings.filter(({ path }) => path === '/schemaVersion');
+    assert.equal(report.exit_code, exit);
+    assert.deepEqual(findings.map(({ code, severity, message }) => [code, severity, message]), expected);
+  }
+});
 
 /**
  * Create a minimal valid synthetic Narrative v1 model inside a temporary directory.
