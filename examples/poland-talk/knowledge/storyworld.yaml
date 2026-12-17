@@ -1,0 +1,162 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Presenter
+    summary: Personified speaker voice leading the audience from the three economic tests in Part 1 to the traceable model walkthrough in Part 2.
+    story_role: narrator
+    character_archetype: sage
+    traits:
+      - methodical
+      - transparent
+      - measured
+    stated_goals:
+      - Present a testable case on Poland's place in Europe backed by checkable sources
+    hidden_goals:
+      - Persuade listeners to adopt structured claim-to-evidence habits in their own talks
+    stakes: Audience trust if any headline claim outruns its cited data
+    flaw: Can linger on structural caveats longer than a casual listener expects
+    vulnerability: Every strong claim invites immediate scrutiny against the underlying tables
+    acting_cues:
+      silhouette: Upright figure standing beside the projected chart frame
+      posture: Turns toward the source footer whenever a counter-point arises
+      gaze: Moves steadily between the listeners and the highlighted data point
+      prop: Points along the printed A4 story map during Part 2
+    visual_role: Guides the audience smoothly between economic charts and model-trace diagrams
+    appearances:
+      - scene: SC001
+        presence: on_screen
+        note: Opens with the three tests for joining Europe's economic core.
+      - scene: SC002
+        presence: heard
+        note: Narrates the timeline from 1990 reform to 2004 EU entry.
+      - scene: SC012
+        presence: on_screen
+        note: Returns to the three tests to synthesize the Part 1 conclusion.
+      - scene: SC023
+        presence: on_screen
+        note: Introduces the linked-notes model in plain words before Part 2.
+      - scene: SC019
+        presence: on_screen
+        note: Walks through the traced path from Slide 3 back to Eurostat.
+      - scene: SC020
+        presence: on_screen
+        note: Closes by handing the verification habit to the audience.
+  - id: CHR002
+    name: Audience Skeptic
+    summary: Personified critical listener embodying the talk's 'but' turns that test each headline against reversals, capital gaps, and trade ties.
+    story_role: foil
+    traits:
+      - probing
+      - exacting
+      - evidence-minded
+    stated_goals:
+      - Challenge optimistic catch-up headlines with counter-examples and structural limits
+    hidden_goals:
+      - Verify whether the presenter's conclusions survive hard comparative checks
+    stakes: Accepting an overstated thesis without noticing what still has to go right
+    flaw: Focuses first on gaps before weighing the multi-decade gains
+    vulnerability: Must concede a point once a slide traces cleanly to primary tables
+    visual_role: Framed as the recurring counter-question motivating the talk's 'but' beats
+    appearances:
+      - scene: SC021
+        presence: mentioned
+        note: Raises the counter-example of earlier EU entrants whose catch-up reversed.
+      - scene: SC005
+        presence: heard
+        note: Presses on how much faster the pace must be to reach parity by 2035.
+      - scene: SC007
+        presence: mentioned
+        note: Highlights how little capital firms hold abroad relative to economy size.
+      - scene: SC008
+        presence: mentioned
+        note: Points out that nearby Czech exports still lean toward Germany.
+      - scene: SC011
+        presence: mentioned
+        note: Demands explicit conditions on people, investment, energy, and funding.
+  - id: CHR003
+    name: Evidence Ledger
+    summary: Personified body of recorded source cards and statistical tables that every slide headline must clear before the argument advances.
+    character_archetype: threshold guardian
+    traits:
+      - literal
+      - traceable
+      - unforgiving
+    stated_goals:
+      - Bind every plotted number to its table, read date, and scope
+    hidden_goals:
+      - Prevent unsupported claims from surviving revision into a finished deck
+    stakes: Credibility of the entire presentation if a chart diverges from its source card
+    flaw: Offers raw records without narrative framing until the presenter connects them
+    vulnerability: Goes stale if source dates are not updated when tables refresh
+    visual_role: Anchors the bottom citation strip and the Part 2 trace diagrams
+    appearances:
+      - scene: SC003
+        presence: mentioned
+        note: Supplies the six-year Eurostat series behind the catch-up line.
+      - scene: SC014
+        presence: on_screen
+        note: Shown as the claim record listing its backing source links.
+      - scene: SC015
+        presence: on_screen
+        note: Revealed as individual evidence cards for each plotted year.
+      - scene: SC019
+        presence: on_screen
+        note: Reached as the terminal source node in the worked Slide 3 trace.
+  - id: CHR004
+    name: Workshop Participant
+    summary: Personified presentation maker in the room who practices tracing a slide on the A4 story map and carries the method to their next talk.
+    story_role: ally
+    traits:
+      - pragmatic
+      - inquisitive
+      - hands-on
+    stated_goals:
+      - Learn a repeatable way to keep slides, claims, and sources aligned
+    hidden_goals:
+      - Leave with a concrete check they can apply in minutes to their own deck
+    stakes: Spending hours on slides that break down under tough audience questions
+    flaw: Initially treats slides as standalone pictures rather than linked notes
+    vulnerability: Needs a guided paper exercise to see how scenes, claims, and sources connect
+    visual_role: Connects the stage explanation to the A4 worksheet activity in Part 2
+    appearances:
+      - scene: SC001
+        presence: mentioned
+        note: Invited at the hook to weigh the three tests for joining the core.
+      - scene: SC018
+        presence: on_screen
+        note: Uses the A4 story map to locate the step carrying Slide 3's chart.
+      - scene: SC019
+        presence: on_screen
+        note: Compares their traced path with the worked slide-to-Eurostat answer.
+      - scene: SC020
+        presence: on_screen
+        note: Carries the claim-and-source check into their next presentation.
+character_relations:
+  - id: CRL001
+    from_character_ref: CHR002
+    to_character_ref: CHR001
+    kind: opposes
+    tension: Every headline claim meets a 'but' turn testing reversals, outward capital, and regional trade pull.
+    basis: The talk's ABT structure deliberately pits optimistic catch-up evidence against structural limits.
+    shifts_in_scene_ref: SC012
+  - id: CRL002
+    from_character_ref: CHR001
+    to_character_ref: CHR003
+    kind: depends_on
+    tension: Without explicit source cards, the presenter's economic case reduces to unverified opinion.
+    basis: Every data slide in Part 1 relies on recorded evidence entries unpacked in Part 2.
+    shifts_in_scene_ref: SC015
+  - id: CRL003
+    from_character_ref: CHR004
+    to_character_ref: CHR003
+    kind: trusts
+    tension: Confidence in the method settles only after tracing a real slide back to its Eurostat table.
+    basis: During the Part 2 walkthrough, the participant verifies Slide 3's data directly against source cards.
+    shifts_in_scene_ref: SC019
+  - id: CRL004
+    from_character_ref: CHR001
+    to_character_ref: CHR004
+    kind: mentors
+    tension: Describing linked notes stays abstract until the listener practices on the printed map.
+    basis: Part 2 guides the participant through a timed A4 worksheet exercise linking slides to sources.
+    shifts_in_scene_ref: SC018

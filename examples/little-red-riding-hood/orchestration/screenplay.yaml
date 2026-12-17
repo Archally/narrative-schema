@@ -17,14 +17,14 @@ scenes:
       - { id: SB002, kind: speech, speaker_ref: CHR007, delivery: voice_over }
   - scene_ref: SC002
     number: "2"
-    setting: { place: interior, location_ref: LOC001, time: morning }
+    setting: { location_ref: LOC001 }
     blocks:
       - { id: SB003, kind: action }
       - { id: SB004, kind: speech, speaker_ref: CHR003 }
       - { id: SB005, kind: action }
   - scene_ref: SC003
     number: "3"
-    setting: { place: interior, location_ref: LOC001, time: morning }
+    setting: { location_ref: LOC001 }
     blocks:
       - { id: SB006, kind: action }
       - { id: SB007, kind: speech, speaker_ref: CHR003 }
@@ -33,7 +33,7 @@ scenes:
       - { id: SB010, kind: speech, speaker_ref: CHR001 }
   - scene_ref: SC004
     number: "4"
-    setting: { place: exterior, location_ref: LOC002, time: day }
+    setting: { location_ref: LOC002 }
     blocks:
       - { id: SB011, kind: action }
       - { id: SB012, kind: speech, speaker_ref: CHR004 }
@@ -42,7 +42,7 @@ scenes:
       - { id: SB015, kind: speech, speaker_ref: CHR004 }
   - scene_ref: SC005
     number: "5"
-    setting: { place: exterior, location_ref: LOC002, time: continuous }
+    setting: { location_ref: LOC002, time: continuous }
     blocks:
       - { id: SB016, kind: action }
       - { id: SB017, kind: speech, speaker_ref: CHR001 }
@@ -52,7 +52,7 @@ scenes:
       - { id: SB021, kind: transition, transition: cut_to }
   - scene_ref: SC006
     number: "6"
-    setting: { place: interior, location_ref: LOC003, time: day }
+    setting: { location_ref: LOC003 }
     blocks:
       - { id: SB022, kind: action }
       - { id: SB023, kind: speech, speaker_ref: CHR002 }
@@ -62,7 +62,7 @@ scenes:
       - { id: SB027, kind: action }
   - scene_ref: SC007
     number: "7"
-    setting: { place: exterior, location_ref: LOC003, time: day }
+    setting: { location_ref: LOC003 }
     blocks:
       - { id: SB028, kind: action }
       - { id: SB029, kind: speech, speaker_ref: CHR004, delivery: off_screen }
@@ -74,7 +74,7 @@ scenes:
       - { id: SB035, kind: action }
   - scene_ref: SC008
     number: "8"
-    setting: { place: interior, location_ref: LOC003, time: continuous }
+    setting: { location_ref: LOC003, time: continuous }
     blocks:
       - { id: SB036, kind: action }
       - { id: SB037, kind: speech, speaker_ref: CHR004 }
@@ -90,7 +90,7 @@ scenes:
       - { id: SB047, kind: transition, transition: smash_cut_to }
   - scene_ref: SC009
     number: "9"
-    setting: { place: exterior, location_ref: LOC002, time: continuous }
+    setting: { location_ref: LOC002, time: continuous }
     blocks:
       - { id: SB048, kind: speech, speaker_ref: CHR001 }
       - { id: SB049, kind: action }
@@ -99,7 +99,7 @@ scenes:
       - { id: SB052, kind: action }
   - scene_ref: SC010
     number: "10"
-    setting: { place: interior, location_ref: LOC004, time: day }
+    setting: { location_ref: LOC004 }
     blocks:
       - { id: SB053, kind: action }
       - { id: SB054, kind: speech, speaker_ref: CHR002 }
@@ -109,7 +109,7 @@ scenes:
       - { id: SB058, kind: action }
   - scene_ref: SC011
     number: "11"
-    setting: { place: interior, location_ref: LOC004, time: day }
+    setting: { location_ref: LOC004 }
     blocks:
       - { id: SB059, kind: action }
       - { id: SB060, kind: speech, speaker_ref: CHR001 }
@@ -124,14 +124,14 @@ scenes:
       - { id: SB069, kind: action }
   - scene_ref: SC012
     number: "12"
-    setting: { place: exterior, location_ref: LOC004, time: day }
+    setting: { location_ref: LOC004 }
     blocks:
       - { id: SB070, kind: action }
       - { id: SB071, kind: speech, speaker_ref: CHR005 }
       - { id: SB072, kind: action }
   - scene_ref: SC013
     number: "13"
-    setting: { place: interior, location_ref: LOC004, time: continuous }
+    setting: { location_ref: LOC004, time: continuous }
     blocks:
       - { id: SB073, kind: action }
       - { id: SB074, kind: action }
@@ -140,13 +140,13 @@ scenes:
       - { id: SB077, kind: action }
   - scene_ref: SC014
     number: "14"
-    setting: { place: interior, location_ref: LOC004, time: later }
+    setting: { location_ref: LOC004, time: later }
     blocks:
       - { id: SB078, kind: action }
       - { id: SB079, kind: action }
   - scene_ref: SC015
     number: "15"
-    setting: { place: interior, location_ref: LOC004, time: later }
+    setting: { location_ref: LOC004, time: later }
     blocks:
       - { id: SB080, kind: action }
       - { id: SB081, kind: speech, speaker_ref: CHR002 }
@@ -154,7 +154,7 @@ scenes:
       - { id: SB083, kind: speech, speaker_ref: CHR001 }
   - scene_ref: SC016
     number: "16"
-    setting: { place: exterior, location_ref: LOC002, time: dusk }
+    setting: { location_ref: LOC002 }
     blocks:
       - { id: SB084, kind: action }
       - { id: SB085, kind: speech, speaker_ref: CHR007, delivery: voice_over }

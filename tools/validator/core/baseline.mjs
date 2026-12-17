@@ -4,15 +4,24 @@
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
 import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
-import { checkRecordTitles } from './record-titles.mjs';
+import { checkRecordOverlays, checkRecordTitles } from './record-titles.mjs';
+import { checkCharacterWording, checkHeadingPlaces } from './scene-heading.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
 import { checkAppearanceEntries } from './route-scope.mjs';
-import { checkEventLocations } from './route-places.mjs';
+import {
+  checkEventLocations,
+  checkLocationSemantics,
+  LOCATION_SEMANTICS_REFERENCE_RELATIONS,
+} from './route-places.mjs';
 import { extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
 import { DECK_REFERENCE_RELATIONS, hasDeckProjection } from './deck-bindings.mjs';
+import { createFilesystemPictureDimensionsProbe, createFilesystemPictureProbe } from './deck-pictures.mjs';
+import { checkPictureContract, PICTURE_CONTRACT_REFERENCE_RELATIONS } from './picture-contract.mjs';
 import { collectDeckSourceFindings } from './deck-source.mjs';
+import { checkKinshipRelations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
+import { checkWave1Static, WAVE1_REFERENCE_RELATIONS } from './wave1-checks.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
 
@@ -707,9 +716,21 @@ export function collectGraphFindings(pointerMap, findings) {
   checkPortablePictureDecisions(rawGraph, getDoc(pointerMap, 'orchestration.screenplay'), pushGraphError);
 }
 
-const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'story_object']);
+const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'story_object', 'story_fact', 'scenic_element']);
 const PLANE_SPECIFIC_DUPLICATE_TYPES = new Set([
   'screenplay_block', 'packet', 'infographic', 'location', 'character_relation', 'story_path',
+  'dramatic_promise', 'plot_thread', 'moodboard',
+]);
+
+const WAVE2_REFERENCE_KINDS = new Map([
+  ['reveals_fact', 'story_fact'],
+  ['requires_known_fact', 'story_fact'],
+  ['fact_learner_character', 'character'],
+  ['fact_known_from_start_by', 'character'],
+  ['scene_at_location', 'location'],
+  ['tension_backed_by_evidence', 'evidence'],
+  ['promise_backed_by_evidence', 'evidence'],
+  ['wording_backed_by_evidence', 'evidence'],
 ]);
 
 const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
@@ -739,9 +760,10 @@ function formatTypedRefLocation(pointerLabel, yamlPath) {
  *
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {readonly any[]} entityOccurrences
+ * @param {readonly any[]} references
  * @param {any[]} findings
  */
-function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
+function collectStoryworldFindings(pointerMap, entityOccurrences, references, findings) {
   /** @type {Map<string, Set<string>>} */
   const kindsById = new Map();
   /** @type {Map<string, number>} */
@@ -815,6 +837,13 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
     });
     return null;
   };
+
+  for (const ref of references) {
+    const expectedKind = WAVE2_REFERENCE_KINDS.get(ref.relationType);
+    if (expectedKind) {
+      checkTypedRef(ref.targetId, expectedKind, ref.location.file, ref.location.path, ref.pointerLabel);
+    }
+  }
 
   const intentDoc = getDoc(pointerMap, 'intent');
   const audience = isRecord(intentDoc?.audience) ? intentDoc.audience : undefined;
@@ -943,7 +972,12 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
   /** @type {Map<string, { reqs: string[], index: number }>} */
   const eventDeps = new Map();
   const rawEvents = Array.isArray(storyworldDoc.story_events) ? storyworldDoc.story_events : [];
-  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError);
+  const rawFacts = Array.isArray(storyworldDoc.story_facts) ? storyworldDoc.story_facts : [];
+  const rawRelations = Array.isArray(storyworldDoc.character_relations) ? storyworldDoc.character_relations : [];
+  const context = { file: swFile, pointerLabel: 'knowledge.storyworld' };
+  findings.push(...checkStoryFactsStatic(rawFacts, rawEvents, context));
+  findings.push(...checkKinshipRelations(rawRelations, context));
+  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError, scenesDoc);
   rawEvents.forEach((rawEvent, eIdx) => {
     if (!isRecord(rawEvent)) {
       return;
@@ -1145,6 +1179,304 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, findings) {
 }
 
 /**
+ * @param {Record<string, unknown>} graph
+ * @param {Record<string, unknown> | undefined} screenplay
+ */
+function createDeliveryGraph(graph, screenplay) {
+  const transitions = (Array.isArray(graph.transitions) ? graph.transitions : []).filter(isRecord);
+  const endings = (Array.isArray(graph.endings) ? graph.endings : []).filter(isRecord);
+  const screenplayScenes = (Array.isArray(screenplay?.scenes) ? screenplay.scenes : []).filter(isRecord);
+  const segmentsByScene = new Map(screenplayScenes.map((scene) => [
+    scene.scene_ref,
+    (Array.isArray(scene.segments) ? scene.segments : []).filter(isRecord).map((segment) => segment.id),
+  ]));
+  const initial = new Map(Object.entries(isRecord(graph.state) ? graph.state : {}).map(([key, spec]) =>
+    [key, isRecord(spec) ? spec.initial : undefined],
+  ));
+
+  return {
+    transitions,
+    initial,
+    /**
+     * @param {unknown} scene
+     * @param {unknown} entrySegment
+     * @param {Map<string, unknown>} state
+     */
+    moves(scene, entrySegment, state) {
+      if (endings.some((ending) => ending.scene_id === scene)) {
+        return [];
+      }
+      const outgoing = transitions.filter((move) => move.from === scene);
+      const choices = outgoing.filter((move) => move.kind === 'choice' &&
+        Object.entries(isRecord(move.when) ? move.when : {}).every(([key, value]) => state.has(key) && state.get(key) === value));
+      const segments = segmentsByScene.get(scene) ?? [];
+      const start = segments.indexOf(entrySegment);
+      for (const segment of segments.slice(Math.max(start, 0))) {
+        const anchored = choices.filter((move) => move.from_segment === segment);
+        if (anchored.length > 0) {
+          return anchored;
+        }
+      }
+      const unanchored = choices.filter((move) => !segments.includes(move.from_segment));
+      if (unanchored.length > 0) {
+        return unanchored;
+      }
+      const fallback = outgoing.find((move) => move.kind === 'default' && move.when === undefined);
+      return fallback ? [fallback] : [];
+    },
+  };
+}
+
+/**
+ * @param {Map<string, unknown>} state
+ * @param {unknown} effects
+ */
+function applyDeliveryEffects(state, effects) {
+  return new Map([...state, ...Object.entries(isRecord(effects) ? effects : {})]);
+}
+
+/**
+ * Check CQ-S6 graph requirements on untold events using the same arrival-group order as Core.
+ * A need on arrival occurs before an off-screen requirement in that same arrival group.
+ * @param {Record<string, unknown>[]} events
+ * @param {Record<string, unknown>} graph
+ * @param {Record<string, unknown> | undefined} screenplay
+ */
+function evaluateUntoldGraphRequirements(events, graph, screenplay) {
+  const engine = createDeliveryGraph(graph, screenplay);
+  const transitionsById = new Map(engine.transitions.map((move) => [move.id, move]));
+  const untoldById = new Map(events.filter((event) => event.untold).map((event) => [event.id, event]));
+  return events.flatMap((event) => {
+    if (typeof event.occurs_in !== 'string') {
+      return [];
+    }
+    const dependencies = Array.isArray(event.requires_events) ? event.requires_events : [];
+    return dependencies.flatMap((id) => {
+      const required = untoldById.get(id);
+      if (!required) {
+        return [];
+      }
+      const row = { event_id: event.id, required_event_id: id };
+      const placements = new Set(Array.isArray(required.on_transitions) ? required.on_transitions : []);
+      if (required.untold === 'backstory' || placements.size === 0) {
+        return [{ ...row, status: 'satisfied', reason: 'untold' }];
+      }
+      const targets = new Set([...placements].map((transitionId) => transitionsById.get(transitionId)?.to));
+      if (targets.size !== 1 || targets.has(undefined)) {
+        return [{ ...row, status: 'skipped' }];
+      }
+      return [{ ...row, ...searchUntoldRequirement(engine, graph.entry, event, placements) }];
+    });
+  });
+}
+
+/**
+ * @param {ReturnType<typeof createDeliveryGraph>} engine
+ * @param {unknown} entry
+ * @param {Record<string, unknown>} event
+ * @param {Set<unknown>} placements
+ */
+function searchUntoldRequirement(engine, entry, event, placements) {
+  const scope = new Set(Array.isArray(event.on_transitions) ? event.on_transitions : []);
+  const queue = [{ scene: entry, segment: /** @type {unknown} */ (null), state: engine.initial, known: false, transitions: /** @type {unknown[]} */ ([]) }];
+  const visited = new Set();
+  const configurationLimit = 10_000;
+  let reached = entry === event.occurs_in && scope.size === 0;
+  if (reached) {
+    return { status: 'violation', witness: { transitionIds: [] } };
+  }
+  for (let index = 0; index < queue.length; index += 1) {
+    const node = queue[index];
+    const assignments = [...node.state.entries()].sort(([left], [right]) => left.localeCompare(right));
+    const key = JSON.stringify([node.scene, node.segment, assignments, node.known]);
+    if (visited.has(key)) {
+      continue;
+    }
+    if (visited.size >= configurationLimit) {
+      return { status: 'incomplete' };
+    }
+    visited.add(key);
+    for (const move of engine.moves(node.scene, node.segment, node.state)) {
+      const transitions = [...node.transitions, move.id];
+      const needOnDeparture = event.occurs_in === move.from && scope.has(move.id);
+      const needOnArrival = event.occurs_in === move.to &&
+        (scope.size === 0 || (move.to !== move.from && scope.has(move.id)));
+      const knownBeforeArrival = node.known || (move.to === move.from && placements.has(move.id));
+      if ((needOnDeparture && !node.known) || (needOnArrival && !knownBeforeArrival)) {
+        return { status: 'violation', witness: { transitionIds: transitions } };
+      }
+      reached ||= needOnDeparture || needOnArrival;
+      queue.push({
+        scene: move.to,
+        segment: move.to_segment,
+        state: applyDeliveryEffects(node.state, move.effects),
+        known: node.known || placements.has(move.id),
+        transitions,
+      });
+    }
+  }
+  return { status: reached ? 'satisfied' : 'unreachable' };
+}
+
+/**
+ * @param {Record<string, unknown> | undefined} scenesDoc
+ * @param {unknown} pathId
+ * @param {{ screenplay?: Record<string, unknown> | undefined }} [replay]
+ */
+function declaredPathVisits(scenesDoc, pathId, replay) {
+  const graph = scenesDoc?.graph;
+  if (!isRecord(graph) || typeof graph.entry !== 'string' || typeof pathId !== 'string') {
+    return null;
+  }
+  const paths = Array.isArray(graph.paths) ? graph.paths : [];
+  const path = paths.find((candidate) => isRecord(candidate) && candidate.id === pathId);
+  if (!isRecord(path) || !Array.isArray(path.transitions)) {
+    return null;
+  }
+  const engine = createDeliveryGraph(graph, replay?.screenplay);
+  let state = engine.initial;
+  let entrySegment;
+  /** @type {Array<{ scene_id: string, arrival: string | null, departure: string | null, visitNumber: number }>} */
+  const visits = [{ scene_id: graph.entry, arrival: null, departure: null, visitNumber: 1 }];
+  for (const transitionId of path.transitions) {
+    const visit = visits[visits.length - 1];
+    const available = replay ? engine.moves(visit.scene_id, entrySegment, state) : engine.transitions;
+    const move = available.find((transition) => transition.id === transitionId);
+    if (!move || typeof move.id !== 'string' || typeof move.to !== 'string') {
+      return replay ? null : visits;
+    }
+    visit.departure = move.id;
+    visits.push({ scene_id: move.to, arrival: move.id, departure: null, visitNumber: visits.length + 1 });
+    state = applyDeliveryEffects(state, move.effects);
+    entrySegment = move.to_segment;
+  }
+  return visits;
+}
+
+/**
+ * Evaluate authored deliveries. The structural report can still validate a model with no selected
+ * route, while route verdicts carry the delivery that supplied their telling order.
+ * @param {ReadonlyMap<string, any>} pointerMap
+ */
+function collectWave2DeliveryResults(pointerMap) {
+  const storyworld = getDoc(pointerMap, 'knowledge.storyworld');
+  const scenesDoc = getDoc(pointerMap, 'orchestration.scenes');
+  const events = (Array.isArray(storyworld?.story_events) ? storyworld.story_events : []).filter(isRecord);
+  const characters = Array.isArray(storyworld?.characters) ? storyworld.characters : [];
+  const facts = Array.isArray(storyworld?.story_facts) ? storyworld.story_facts : [];
+  const variantsDoc = getDoc(pointerMap, 'delivery.variants');
+  const screenplay = getDoc(pointerMap, 'orchestration.screenplay');
+  const graph = isRecord(scenesDoc?.graph) ? scenesDoc.graph : undefined;
+  const variants = (Array.isArray(variantsDoc?.variants) ? variantsDoc.variants : []).filter(isRecord);
+  const scenes = (Array.isArray(scenesDoc?.scenes) ? scenesDoc.scenes : []).filter(isRecord);
+  if (facts.length === 0 &&
+    !events.some((event) => event.untold || event.modality) &&
+    !characters.some((character) => isRecord(character) && character.steadfast)) {
+    return {};
+  }
+
+  return {
+    character_change: classifyCharacterChange(characters),
+    story_graph_event_requirements: graph ? evaluateUntoldGraphRequirements(events, graph, screenplay) : [],
+    story_deliveries: (variants.length > 0 ? variants : [{ path_ref: graph?.main_path }]).map((variant) => {
+      const deliveryId = typeof variant.id === 'string' ? variant.id : undefined;
+      const selection = isRecord(variant.scene_selection) ? variant.scene_selection : undefined;
+      const selected = Array.isArray(selection?.scene_ids) ? selection.scene_ids : [];
+      const sceneIds = selected.length > 0 ? selected : orderDeliveryScenes(scenes);
+      const visits = hasOwn(scenesDoc ?? {}, 'graph')
+        ? declaredPathVisits(scenesDoc, variant.path_ref, { screenplay })
+        : sceneIds.map((sceneId, index) => ({
+            scene_id: sceneId, arrival: null, departure: null, visitNumber: index + 1,
+          }));
+      return {
+        delivery_id: deliveryId ?? null,
+        event_requirements: visits ? evaluateDeliveryEventRequirements(events, visits) : [],
+        story_knowledge: evaluateStoryKnowledge(facts, events, visits ?? [], {
+          deliveryId,
+          proven: visits !== null,
+          storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+        }),
+      };
+    }),
+  };
+}
+
+/** @param {Record<string, unknown>[]} scenes */
+function orderDeliveryScenes(scenes) {
+  const byId = new Map(scenes.map((scene) => [scene.id, scene]));
+  const first = scenes.find((scene) => !isRecord(scene.sequence) || !byId.has(scene.sequence.prev));
+  const ordered = new Set();
+  let scene = first ?? scenes[0];
+  while (scene && !ordered.has(scene.id)) {
+    ordered.add(scene.id);
+    scene = isRecord(scene.sequence) ? byId.get(scene.sequence.next) : undefined;
+  }
+  return [...new Set([...ordered, ...byId.keys()])].filter((id) => typeof id === 'string');
+}
+
+/**
+ * @param {Record<string, unknown>[]} events
+ * @param {Parameters<typeof locateEventOnRoute>[1]} visits
+ */
+function evaluateDeliveryEventRequirements(events, visits) {
+  const eventById = new Map(events.map((event) => [event.id, event]));
+  return events.flatMap((event) => {
+    if (typeof event.occurs_in !== 'string') {
+      return [];
+    }
+    const dependencies = Array.isArray(event.requires_events) ? event.requires_events : [];
+    const needIndex = visits.findIndex((visit) => visit.scene_id === event.occurs_in);
+    return dependencies.flatMap((id) => {
+      const required = eventById.get(id);
+      if (!required) {
+        return [];
+      }
+      const row = { event_id: event.id, required_event_id: id };
+      const placements = required.untold ? locateEventOnRoute(required, visits) : [];
+      if (required.untold === 'backstory' || placements === null) {
+        return [{ ...row, status: 'satisfied', reason: 'untold' }];
+      }
+      if (needIndex === -1) {
+        return [{ ...row, status: 'skipped' }];
+      }
+      const requiredIndex = required.untold
+        ? (placements[0]?.visitIndex ?? -1)
+        : visits.findIndex((visit) => visit.scene_id === required.occurs_in);
+      if (requiredIndex >= 0 && requiredIndex < needIndex) {
+        return [{ ...row, status: 'satisfied' }];
+      }
+      const reason = required.untold === 'off_screen' || requiredIndex === -1
+        ? 'absent_in_delivery'
+        : 'not_earlier';
+      return [{ ...row, status: 'violation', reason }];
+    });
+  });
+}
+
+/**
+ * The material a film cut holds outside its scenes, in screen order.
+ * @param {Record<string, unknown>} variant
+ */
+function readOutsideScenes(variant) {
+  const film = isRecord(variant['film']) ? variant['film'] : undefined;
+  const raw = Array.isArray(film?.['outside_scenes']) ? film['outside_scenes'] : [];
+  /** @type {Array<{ index: number, afterSceneRef: string | null, seconds: number }>} */
+  const result = [];
+  raw.forEach((entry, index) => {
+    if (!isRecord(entry) || typeof entry['seconds'] !== 'number') {
+      return;
+    }
+    const after = entry['after_scene_ref'];
+    result.push({
+      index,
+      afterSceneRef: typeof after === 'string' && after.length > 0 ? after : null,
+      seconds: entry['seconds'],
+    });
+  });
+  return result;
+}
+
+/**
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {any[]} findings
  */
@@ -1225,6 +1557,42 @@ function collectVariantFindings(pointerMap, findings) {
       overrides.set(ref, rawOverride);
     });
 
+    const outsideRows = readOutsideScenes(rawVariant);
+    if (outsideRows.length > 0) {
+      const delivered = declaredPathVisits(scenesDoc, rawVariant.path_ref)?.map((visit) => visit.scene_id) ??
+        (seen.size > 0 ? [...seen] : [...scenes.keys()]);
+      for (const row of outsideRows) {
+        if (row.afterSceneRef === null) {
+          continue;
+        }
+        const visits = delivered.filter((sceneId) => sceneId === row.afterSceneRef).length;
+        const rowPath = `${basePath}.film.outside_scenes[${row.index}].after_scene_ref`;
+        if (visits === 0) {
+          findings.push({
+            layer: 'variant',
+            code: 'variant_outside_scene_unselected',
+            severity: 'error',
+            file,
+            path: rowPath,
+            pointerLabel: 'delivery.variants',
+            section: 'cross',
+            message: `Variant ${label}: material outside the scenes follows scene ${row.afterSceneRef}, which this variant does not deliver`,
+          });
+        } else if (visits > 1) {
+          findings.push({
+            layer: 'variant',
+            code: 'variant_outside_scene_revisited',
+            severity: 'error',
+            file,
+            path: rowPath,
+            pointerLabel: 'delivery.variants',
+            section: 'cross',
+            message: `Variant ${label}: material outside the scenes follows scene ${row.afterSceneRef}, which this variant visits ${visits} times, so its place is ambiguous`,
+          });
+        }
+      }
+    }
+
     if (isUntimed(scenesDoc)) return;
 
     const durationMinutes = rawVariant.duration_minutes;
@@ -1244,12 +1612,16 @@ function collectVariantFindings(pointerMap, findings) {
       const scene = scenes.get(id);
       const timebox = isRecord(scene?.timebox) ? scene.timebox : undefined;
       const target = timebox?.target;
+      const measured = scene?.duration_seconds;
       if (typeof target === 'number') {
         sum += target;
+      } else if (typeof measured === 'number') {
+        sum += measured / 60;
       } else {
         missingTimeboxes.push(id);
       }
     }
+    sum = Math.round(sum * 1000) / 1000;
 
     const omitted = [...scenes.keys()].filter((id) => !seen.has(id));
     const omittedNote = omitted.length > 0 ? `; omits ${omitted.join(', ')}` : '';
@@ -1264,7 +1636,7 @@ function collectVariantFindings(pointerMap, findings) {
         pointerLabel: 'delivery.variants',
         section: 'warnings',
         message:
-          `Variant ${label}: no timebox target for ${missingTimeboxes.join(', ')}, so the sum below ` +
+          `Variant ${label}: no timebox target or measured length for ${missingTimeboxes.join(', ')}, so the sum below ` +
           `understates the run`,
       });
     }
@@ -1980,7 +2352,9 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
             (shot) => Boolean(shot.transition_in) && shot.transition_in !== 'cut',
           ).length;
           const notWorded = cutLines.length - counted.length;
-          const total = speech + pauses * pause + timedSeconds;
+          const outsideRows = readOutsideScenes(cut.variant);
+          const outsideSeconds = outsideRows.reduce((sum, row) => sum + row.seconds, 0);
+          const total = speech + pauses * pause + timedSeconds + outsideSeconds;
           const lowerBound = untimed > 0 || transitions > 0 || notWorded > 0;
           const leftOut = [
             untimed ? `${untimed} span-less shot(s) without duration_seconds` : null,
@@ -1989,7 +2363,11 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
           ].filter((item) => item !== null);
           const arithmetic =
             `${words} words / ${wpm} wpm = ${speech.toFixed(1)} s + ${pauses} pause(s) x ${pause} s + ` +
-            `${timed.length} span-less shot(s) with duration_seconds = ${timedSeconds} s, total ` +
+            `${timed.length} span-less shot(s) with duration_seconds = ${timedSeconds} s` +
+            (outsideRows.length > 0
+              ? ` + ${outsideRows.length} stretch(es) outside the scenes = ${Number(outsideSeconds.toFixed(3))} s`
+              : '') +
+            `, total ` +
             `${total.toFixed(1)} s; ` +
             (lowerBound
               ? `a lower bound: it leaves out ${leftOut.join(', ')}, and scene holds`
@@ -2343,8 +2721,12 @@ function collectGapFindings(pointerMap, findings) {
  * @param {any} registry
  * @param {readonly any[]} schemaBackedPointers
  * @param {'strict' | 'compat'} mode
+ * @param {{
+ *   pictureProbe?: (uri: string, context?: any) => 'available' | 'missing' | 'unsafe' | 'unknown',
+ *   pictureDimensionsProbe?: (uri: string, context?: any) => { width: number, height: number } | null | undefined,
+ * }} [options]
  */
-function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
+function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, options = {}) {
   /** @type {any[]} */
   const schemaFindings = [];
   /** @type {any[]} */
@@ -2481,8 +2863,13 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
       ref.relationType === GRAPH_PICTURE_RELATION ||
       ref.relationType === 'script_words_slide' ||
       ref.relationType === 'script_titles_record' ||
+      ref.relationType === 'script_overlays_record' ||
       DECK_REFERENCE_RELATIONS.has(ref.relationType) ||
-      STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType)
+      STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType) ||
+      WAVE1_REFERENCE_RELATIONS.has(ref.relationType) ||
+      WAVE2_REFERENCE_KINDS.has(ref.relationType) ||
+      PICTURE_CONTRACT_REFERENCE_RELATIONS.has(ref.relationType) ||
+      LOCATION_SEMANTICS_REFERENCE_RELATIONS.has(ref.relationType)
     ) {
       continue;
     }
@@ -2507,7 +2894,16 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   for (const finding of graphPictureFindings(occurrences)) {
     otherFindings.push(finding);
   }
-  collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, otherFindings);
+  collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, occurrences.references, otherFindings);
+  otherFindings.push(...checkLocationSemantics({
+    occurrences,
+    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+    scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+    scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+    screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
+    screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
+  }));
   checkOutlineTiming(
     getDoc(pointerMap, 'orchestration.scenes'),
     getDoc(pointerMap, 'intent'),
@@ -2525,6 +2921,66 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
   );
   collectVariantFindings(pointerMap, otherFindings);
   collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings);
+  otherFindings.push(
+    ...checkRecordOverlays(
+      occurrences,
+      loadedScripts(schemaBackedPointers),
+      getDoc(pointerMap, 'orchestration.scenes'),
+    ),
+  );
+  otherFindings.push(...checkCharacterWording(loadedScripts(schemaBackedPointers)));
+  checkHeadingPlaces(
+    getDoc(pointerMap, 'orchestration.screenplay'),
+    getDoc(pointerMap, 'orchestration.scenes'),
+    (path, message) => otherFindings.push({
+      layer: 'screenplay',
+      code: 'screenplay_heading_without_place',
+      severity: 'error',
+      file: getFile(pointerMap, 'orchestration.screenplay'),
+      path,
+      pointerLabel: 'orchestration.screenplay',
+      section: 'cross',
+      message: `orchestration.screenplay.${path}: ${message}`,
+    }),
+  );
+  const intentDoc = getDoc(pointerMap, 'intent');
+  const intentConstraints = isRecord(intentDoc?.constraints) ? intentDoc.constraints : undefined;
+  const pictureAvailabilityProbe = typeof options.pictureProbe === 'function'
+    ? options.pictureProbe
+    : (typeof source.rootDir === 'string' && source.rootDir.length > 0
+      ? createFilesystemPictureProbe(source.rootDir)
+      : undefined);
+  otherFindings.push(...checkWave1Static({
+    occurrences,
+    scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+    scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+    screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
+    screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
+    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+    assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
+    assetsFile: getFile(pointerMap, 'knowledge.assets'),
+    variantsDoc: getDoc(pointerMap, 'delivery.variants'),
+    variantsFile: getFile(pointerMap, 'delivery.variants'),
+    authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
+    pictureAvailabilityProbe,
+  }));
+  const pictureDimensionsProbe = typeof options.pictureDimensionsProbe === 'function'
+    ? options.pictureDimensionsProbe
+    : (typeof options.pictureProbe !== 'function' && typeof source.rootDir === 'string' && source.rootDir.length > 0
+      ? createFilesystemPictureDimensionsProbe(source.rootDir)
+      : undefined);
+  otherFindings.push(...checkPictureContract({
+    occurrences,
+    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+    assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
+    assetsFile: getFile(pointerMap, 'knowledge.assets'),
+    variantsDoc: getDoc(pointerMap, 'delivery.variants'),
+    authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
+    pictureAvailabilityProbe,
+    pictureDimensionsProbe,
+  }));
   otherFindings.push(...collectDeckSourceFindings(source, loadedScripts(schemaBackedPointers)));
   collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings);
   collectPictureFindings(pointerMap, otherFindings);
@@ -2580,6 +3036,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
     model_path: source.manifestPath,
     schemas_path: registry.suiteDir,
     findings: finalFindings,
+    ...collectWave2DeliveryResults(pointerMap),
     lens_findings: [],
     lenses: [],
     sections,
@@ -2598,7 +3055,13 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode) {
 /**
  * Validate an authored Narrative model directory or manifest against the Narrative schema suite.
  *
- * @param {{ modelPath: string, schemasPath: string, compat?: boolean }} options
+ * @param {{
+ *   modelPath: string,
+ *   schemasPath: string,
+ *   compat?: boolean,
+ *   pictureProbe?: (uri: string, context?: any) => 'available' | 'missing' | 'unsafe' | 'unknown',
+ *   pictureDimensionsProbe?: (uri: string, context?: any) => { width: number, height: number } | null | undefined,
+ * }} options
  */
 export function validateNarrative(options) {
   /** @type {'strict' | 'compat'} */
@@ -2649,5 +3112,6 @@ export function validateNarrative(options) {
     loaded.registry,
     loaded.schemaBackedPointers,
     mode,
+    { pictureProbe: options.pictureProbe, pictureDimensionsProbe: options.pictureDimensionsProbe },
   );
 }

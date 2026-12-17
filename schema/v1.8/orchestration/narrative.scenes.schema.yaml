@@ -66,7 +66,9 @@ $defs:
       refs:
         description: "Further narrative records traced from this slide, beside those its scene covers."
         $ref: "urn:narrative:metamodel:1.0.0#/$defs/refs"
-      visual: { $ref: "#/$defs/deck_slide_visual" }
+      visual:
+        description: "Dominant visual displayed on this slide, choosing an asset image, a trace of up to three slides, or a theme archetype. Omit when the slide has no dominant visual."
+        $ref: "#/$defs/deck_slide_visual"
       body_blocks:
         type: array
         minItems: 1
@@ -133,7 +135,7 @@ $defs:
         examples: [ "image_ref" ]
       asset_ref:
         $ref: "#/$defs/deck_asset_id"
-        description: "Asset whose picture this block shows."
+        description: "Identifier (`A###`) of the catalog asset whose picture this slide block displays using the asset's deck picture or media file."
     required: [ type, asset_ref ]
 
   deck_projection:
@@ -178,6 +180,108 @@ properties:
 
   deck_projection:
     $ref: "#/$defs/deck_projection"
+    description: >
+      Opt-in configuration generating the presentation deck from scenes, scripts, and catalog assets rather than an external slides file. Presence of this object, even empty, switches suggested slides to the `deck_slide` shape and enables `slide_refs` ordering.
+
+  dramatic_promises:
+    type: array
+    minItems: 1
+    description: >
+      Optional dramatic promises opened in this narrative's telling, each identified by a stable `PRM###` ID. Evaluated per selected delivery or replayed route to verify whether an opened promise discharges on a strictly later visit or remains deliberately open; omit when absent.
+    examples:
+      - - id: "PRM001"
+          prompt: "Will the harbor lantern be relit before dawn?"
+          opened_in_scene_ref: "SC001"
+          expectation: "answer"
+          closed_in_scene_refs: [ "SC004" ]
+    items:
+      type: object
+      additionalProperties: false
+      description: "One authored dramatic promise declaring its prompt, opening scene, expectation kind, and closing scene references when resolution is expected."
+      properties:
+        id:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/promise_id"
+          description: "Stable promise identifier (`PRM###`), unique across the narrative, that survives list reordering in review findings."
+          examples: [ "PRM001" ]
+        prompt:
+          type: string
+          pattern: '\S'
+          description: "Non-blank question or dramatic tension posed to the audience when the promise opens."
+          examples: [ "Will the harbor lantern be relit before dawn?" ]
+        opened_in_scene_ref:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref"
+          description: "Scene identifier (`SC###`) where this dramatic promise opens once per telling; revisiting the opener does not reset closure."
+          examples: [ "SC001" ]
+        expectation:
+          type: string
+          enum: [ answer, emotional, deliberately_open ]
+          description: >
+            Resolution commitment for this promise: `answer` requires a later nominated scene providing an answer, `emotional` requires a later nominated scene providing emotional resolution, and `deliberately_open` leaves the promise unresolved and forbids closing scenes.
+          examples: [ "answer" ]
+        closed_in_scene_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref"
+          description: >
+            Distinct scene identifiers (`SC###`) nominated to discharge this promise when any one occurs on a strictly later visit than the first opener. Required for `answer` and `emotional` expectations, and forbidden for `deliberately_open`.
+          examples: [ [ "SC004" ] ]
+        basis:
+          type: string
+          pattern: '\S'
+          description: "Why the author treats this as an open promise to the audience, such as the source passage it follows."
+          examples: [ "The novel opens on this question." ]
+        evidence:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: "Evidence records (`E###`) that support this promise."
+          items: { type: string, pattern: "^E[0-9]{3}$" }
+      required: [ id, prompt, opened_in_scene_ref, expectation ]
+      if:
+        required: [ expectation ]
+        properties:
+          expectation:
+            const: deliberately_open
+      then:
+        properties:
+          closed_in_scene_refs: false
+      else:
+        required: [ closed_in_scene_refs ]
+
+  plot_threads:
+    type: array
+    minItems: 1
+    description: >
+      Optional parallel subplots or thematic threads spanning subsets of scenes, listed in author display order. A scene may belong to multiple threads, and filtered deliveries intersect each thread's set membership with delivered scene visits; omit when unthreaded.
+    examples:
+      - - id: "THD001"
+          label: "Lantern repair arc"
+          scene_refs: [ "SC002", "SC004" ]
+    items:
+      type: object
+      additionalProperties: false
+      description: "One named plot thread identifying its stable `THD###` ID, display label, and member scenes."
+      properties:
+        id:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/thread_id"
+          description: "Stable thread identifier (`THD###`), unique across the narrative, used to track the thread across deliveries and reviews."
+          examples: [ "THD001" ]
+        label:
+          type: string
+          pattern: '\S'
+          description: "Non-blank human-readable name for this plot thread in the authoring language."
+          examples: [ "Lantern repair arc" ]
+        scene_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref"
+          description: "Non-empty set of distinct scene identifiers (`SC###`) belonging to this thread; displayed visits are ordered by the selected delivery."
+          examples: [ [ "SC002", "SC004" ] ]
+      required: [ id, label, scene_refs ]
 
   scenes:
     description: "Record the shared steps of the argument in source order."
@@ -191,7 +295,8 @@ properties:
 
         idea:
           type: string
-          description: "The scene's one idea, in one sentence."
+          description: >
+            Single-sentence statement of the core idea this scene conveys in the narrative's authoring language. Language scripts may supply a localized overlay without altering this field.
           examples: [ "One model replaces the documents that disagree." ]
 
         beat:
@@ -227,7 +332,7 @@ properties:
             - min: 0.5
               target: 1.5
               max: 2
-          description: "Shared scene budget in fractional minutes. Keep the authored target here and put a room-specific adjustment in the variant override. Required unless the scenes file sets timing to untimed, where it is not allowed."
+          description: "Shared scene budget in fractional minutes. Keep the authored target here and put a room-specific adjustment in the variant override. Required unless the scenes file sets timing to untimed, where it is not allowed, or the scene states a measured `duration_seconds`. When both are present, the budget counts in a variant's time sum."
           $ref: "urn:narrative:metamodel:1.0.0#/$defs/timebox"
 
         covers:
@@ -282,7 +387,71 @@ properties:
               type: array
               items: { type: object }
 
+        tension_level:
+          type: integer
+          enum: [ 1, 2, 3, 4, 5 ]
+          description: >
+            Optional ordinal pacing tension level for this scene using the ordered scale 1 = Very low, 2 = Low, 3 = Moderate, 4 = High, 5 = Very high. Omit this field to preserve an open pacing gap with no default or inferred rank.
+          examples: [ 3 ]
+
+        tension_basis:
+          type: string
+          pattern: '\S'
+          description: "Why the author sets this tension level, such as a director's note or the source passage it follows. Requires `tension_level`."
+          examples: [ "Director's note: the turning point of act two." ]
+
+        tension_evidence:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: "Evidence records (`E###`) that support this tension level. Requires `tension_level`."
+          items: { type: string, pattern: "^E[0-9]{3}$" }
+
+        duration_seconds:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/playback_seconds"
+          description: >
+            Optional elapsed playback time for one complete play of this scene in seconds, with whole-millisecond precision (0.001 through 86400). Must match the exact sum of segment durations when every segment is timed; omit to keep manual traversal or rely on complete segment timing.
+          examples: [ 30.5 ]
+
+        cover_asset:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+          description: >
+            Optional asset identifier (`A###`) nominating this scene's cover picture independently of `used_in_scenes` links. Rendered first ahead of deduplicated linked gallery assets; omit to fall back to the first eligible linked picture if one exists.
+          examples: [ "A001" ]
+
+        place:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_place"
+          description: >
+            Whether the scene plays inside, outside or moves between the two. A screenplay heading prints it unless the screenplay states its own. Omit it when it is unknown or does not apply, as for a talk or deck scene.
+          examples: [ "exterior" ]
+
+        time:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_time"
+          description: >
+            Time of day of the scene, or its relation to the scene told before it (`continuous`, `later`). A screenplay heading prints it unless the screenplay states its own. State `continuous` or `later` here only when it holds on every telling of the scene; omit the field when it is unknown or does not apply.
+          examples: [ "dawn" ]
+
+        location_ref:
+          type: string
+          pattern: "^LOC[0-9]{3}$"
+          description: >
+            The storyworld location (`LOC###`) the scene is set in, when it holds on every telling of the scene. A screenplay setting states its own location and overrides this one, as it does for place and time. An event the scene tells without its own location takes this one. Omit it when the scene moves between locations, the location is unknown, or it does not apply, as for a talk or deck scene.
+          examples: [ "LOC001" ]
+
+        scenic_element_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          title: "Scenic elements used"
+          description: >
+            Distinct identifiers (`SCE###`) of fixed fixtures directly used on every visit to this scene. Use story event `scenic_element_refs` when a fixture is used only during a specific event; mere co-location in the same place makes a fixture available without asserting use. Omit when no scene-wide fixture use is recorded.
+          items: { type: string, pattern: "^SCE[0-9]{3}$" }
+          examples: [ [ "SCE001" ] ]
+
       required: [ id, title, role, covers ]
+      dependentRequired:
+        tension_basis: [ tension_level ]
+        tension_evidence: [ tension_level ]
 
 required: [ version, narrative_arc, scenes ]
 if:
@@ -297,7 +466,10 @@ else:
   properties:
     scenes:
       items:
-        required: [ timebox ]
+        if:
+          not: { required: [ duration_seconds ] }
+        then:
+          required: [ timebox ]
 allOf:
   - if:
       required: [ deck_projection ]
@@ -321,11 +493,11 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.4.0"
+  version: "1.5.3"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
-    Scenes are shared by every deliverable of a narrative. `idea` and `abt_role` let a film review check that each scene carries one idea and that the argument has a problem clause; both are optional, so decks and talks are unaffected. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme.
+    Scenes are shared by every deliverable of a narrative. `idea` and `abt_role` let a film review check that each scene carries one idea and that the argument has a problem clause; both are optional, so decks and talks are unaffected. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme. Optional dramatic promises (`PRM###`), plot threads (`THD###`), ordinal tension levels (`1..5`), scene playback `duration_seconds`, and independent `cover_asset` (`A###`) extend scenes without altering existing untimed or legacy behavior when omitted. A scene may state its place and time of day; a screenplay heading prints them unless the screenplay setting states its own, field by field, and a scene that states neither reads as before. Optional scene-wide `scenic_element_refs` records fixed fixtures directly used on every delivered visit to the scene, while event-specific fixture use lives on the story event.
   non_goals:
     - "Shots and lines, which belong to the film file"
     - "Slide layout, typefaces, colours and geometry, which belong to the theme"

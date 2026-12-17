@@ -171,40 +171,10 @@ script:
         - Zachowaj te same sceny i źródła
         - Przygotuj slajdy i tekst wystąpienia w każdym języku
   record_titles:
+    - target_ref: CRL003
+      title: Mama uczy dziewczynkę, by trzymała się ścieżki.
     - target_ref: CHR001
       title: Czerwony Kapturek
-    - target_ref: E002
-      title: Perrault, wydanie francuskie (1697)
-    - target_ref: E001
-      title: Perrault, wydanie Welsha (1901)
-    - target_ref: G006
-      title: Dwie wersje Czerwonego Kapturka
-    - target_ref: G007
-      title: Jak powstał model baśni
-    - target_ref: SC010
-      title: Ubranie babci
-    - target_ref: SC011
-      title: Za zasłoną łóżka
-    - target_ref: SC012
-      title: Chrapanie dociera na ścieżkę
-    - target_ref: SC013
-      title: Dziewczynka i babcia się wydostają
-    - target_ref: CLM002
-      title: Wilk połyka obie bohaterki żywcem
-    - target_ref: E003
-      title: Grimm, pierwsze wydanie (1812), baśń 26
-    - target_ref: E004
-      title: Angielski przekład Lucy Crane
-    - target_ref: SC025
-      title: Myśliwy słyszy wilka
-    - target_ref: SC028
-      title: Ratunek wynika z trzech wcześniejszych scen
-    - target_ref: SC029
-      title: Twierdzenie wyjaśnia, dlaczego ratunek jest możliwy
-    - target_ref: SC030
-      title: Postać można usłyszeć, zanim się ją zobaczy
-    - target_ref: SC031
-      title: Źródło wskazuje konkretne zakończenie u Grimmów
     - target_ref: CHR002
       title: Babcia
     - target_ref: CHR003
@@ -217,6 +187,40 @@ script:
       title: Drwale
     - target_ref: CHR007
       title: Narrator
+    - target_ref: EVT001
+      title: "Podarunek daje dziewczynce przydomek"
+    - target_ref: EVT002
+      title: "Mama posyła babci krem i masło"
+    - target_ref: EVT003
+      title: "Mama posyła babci ciasto i wino"
+    - target_ref: EVT004
+      title: "Wilk dowiaduje się, dokąd idzie dziewczynka"
+    - target_ref: EVT005
+      title: "Wilk wybiera krótszą drogę"
+    - target_ref: EVT006
+      title: "Wilk zjada babcię"
+    - target_ref: EVT007
+      title: "Dziewczynka słucha wskazówek wilka"
+    - target_ref: EVT008
+      title: "Wilk zjada dziewczynkę"
+    - target_ref: EVT009
+      title: "Dziewczynka schodzi ze ścieżki po kwiaty"
+    - target_ref: EVT010
+      title: "Wilk połyka babcię"
+    - target_ref: EVT011
+      title: "Wilk połyka dziewczynkę"
+    - target_ref: EVT012
+      title: "Myśliwy zatrzymuje się przy domu"
+    - target_ref: EVT013
+      title: "Myśliwy ratuje dziewczynkę i babcię"
+    - target_ref: EVT014
+      title: "Wilk ginie"
+    - target_ref: EVT015
+      title: "Dziewczynka postanawia trzymać się ścieżki"
+    - target_ref: EVT016
+      title: "Dziewczynka wybiera dłuższą drogę"
+    - target_ref: EVT017
+      title: "Wilk idzie do domu babci"
     - target_ref: LOC001
       title: Kuchnia w domu dziewczynki
     - target_ref: LOC002
@@ -225,6 +229,395 @@ script:
       title: Dom babci za młynem
     - target_ref: LOC004
       title: Dom babci pod dębami
+    - target_ref: G001
+      title: Kapturek, droga do babci i wilk
+    - target_ref: G002
+      title: Jak wilk przechytrza babcię i Kapturka u Perraulta
+    - target_ref: G003
+      title: Kwiaty i przebranie wilka u Grimmów
+    - target_ref: G004
+      title: Dlaczego u Perraulta wilk wygrywa
+    - target_ref: G005
+      title: Jak Kapturek i babcia zostają uratowane i czego uczy się dziewczynka
+    - target_ref: G006
+      title: Dwie wersje Czerwonego Kapturka
+    - target_ref: G007
+      title: Jak powstał model baśni
+    - target_ref: CLM001
+      title: U Perraulta podstęp wilka kończy się śmiercią babci i Kapturka
+    - target_ref: CLM002
+      title: Wilk połyka obie bohaterki żywcem
+    - target_ref: CLM003
+      title: Morał Perraulta ostrzega, że miły nieznajomy może być najgroźniejszym wilkiem
+    - target_ref: E001
+      title: Perrault, wydanie Welsha (1901)
+    - target_ref: E002
+      title: Perrault, wydanie francuskie (1697)
+    - target_ref: E003
+      title: Grimm, pierwsze wydanie (1812), baśń 26
+    - target_ref: E004
+      title: Angielski przekład Lucy Crane
+    - target_ref: SC001
+      title: Czerwone nakrycie głowy
+    - target_ref: SC002
+      title: Posyłka u Perraulta
+    - target_ref: SC003
+      title: Posyłka u Grimmów
+    - target_ref: SC004
+      title: Wilk w lesie
+    - target_ref: SC005
+      title: Dwie drogi do wioski
+    - target_ref: SC006
+      title: Wilk zajmuje łóżko
+    - target_ref: SC007
+      title: Głos zza drzwi
+    - target_ref: SC008
+      title: Wilk zwycięża
+    - target_ref: SC009
+      title: Kwiaty poza ścieżką
+    - target_ref: SC010
+      title: Ubranie babci
+    - target_ref: SC011
+      title: Za zasłoną łóżka
+    - target_ref: SC012
+      title: Chrapanie dociera na ścieżkę
+    - target_ref: SC013
+      title: Dziewczynka i babcia się wydostają
+    - target_ref: SC014
+      title: Kamienie zatrzymują wilka
+    - target_ref: SC015
+      title: Koniec pierwszej wyprawy
+    - target_ref: SC016
+      title: Morał
+    - target_ref: SC017
+      title: Czerwony Kapturek
+    - target_ref: SC018
+      title: U Perraulta droga wiedzie za młyn
+    - target_ref: SC019
+      title: Wilk wybiera krótszą drogę
+    - target_ref: SC020
+      title: Znajomy głos otwiera drzwi
+    - target_ref: SC021
+      title: Perrault kończy ostrzeżeniem
+    - target_ref: SC022
+      title: U Grimmów wracamy do lasu
+    - target_ref: SC023
+      title: Kwiaty odciągają ją od ścieżki
+    - target_ref: SC024
+      title: Ktoś jest za zasłoną łóżka
+    - target_ref: SC025
+      title: Myśliwy słyszy wilka
+    - target_ref: SC026
+      title: Dziewczynka pamięta o ścieżce
+    - target_ref: SC027
+      title: Dwie wersje mają wspólny początek
+    - target_ref: SC028
+      title: Ratunek wynika z trzech wcześniejszych scen
+    - target_ref: SC029
+      title: Twierdzenie wyjaśnia, dlaczego ratunek jest możliwy
+    - target_ref: SC030
+      title: Postać można usłyszeć, zanim się ją zobaczy
+    - target_ref: SC031
+      title: Źródło wskazuje konkretne zakończenie u Grimmów
+    - target_ref: SC032
+      title: Prześledź ratunek aż do źródła
+    - target_ref: SC033
+      title: Od slajdu z ratunkiem do wydania Grimmów
+    - target_ref: SC034
+      title: Jeden model, dwa języki
+    - target_ref: THD001
+      title: Posyłka i przestroga u Perraulta
+    - target_ref: THD002
+      title: Posyłka i ratunek u Grimmów
+    - target_ref: THD003
+      title: Porównanie wersji i ślad ratunku
+    - target_ref: PRM001
+      title: "Czy dziewczynka bezpiecznie dotrze z posyłką do babci?"
+    - target_ref: PRM002
+      title: "Czy dziewczynka przeżyje wyprawę i posłucha mamy, by nie zbaczać ze ścieżki?"
+    - target_ref: PRM003
+      title: "Jak kończą się obie wersje po spotkaniu dziewczynki z wilkiem?"
+    - target_ref: C001
+      title: Wersja opowieści
+    - target_ref: A015
+      title: Portret Czerwonego Kapturka
+    - target_ref: A016
+      title: Portret babci
+    - target_ref: A017
+      title: Portret mamy
+    - target_ref: A018
+      title: Portret wilka
+    - target_ref: A019
+      title: Portret myśliwego
+    - target_ref: MBD001
+      title: Kierunek wizualny Czerwonego Kapturka
+    - target_ref: SCE001
+      title: Łóżko babci z baldachimem
+    - target_ref: SCE002
+      title: Dębowe okno w domku
+    - target_ref: SCE003
+      title: Drewniana zasuwka
+    - target_ref: A020
+      title: Ilustracja kuchni w domu dziewczynki
+    - target_ref: A021
+      title: Ilustracja leśnej ścieżki
+    - target_ref: A022
+      title: Ilustracja domu babci za młynem
+    - target_ref: A023
+      title: Ilustracja domu babci pod dębami
+  record_overlays:
+    - target_ref: SC001
+      idea: "Podarunek od babci daje dziewczynce przydomek, pod którym wszyscy ją znają."
+    - target_ref: SC002
+      idea: "Mama posyła dziewczynkę do chorej babci z kremem i masłem."
+    - target_ref: SC003
+      idea: "Mama daje dziewczynce ciasto i wino oraz każe jej trzymać się ścieżki."
+    - target_ref: SC004
+      idea: "Dziewczynka mówi wilkowi, że idzie do babci."
+    - target_ref: SC005
+      idea: "Pracujący w pobliżu drwale powstrzymują wilka przed atakiem. Wilk proponuje dwie drogi i wybiera krótszą."
+    - target_ref: SC006
+      idea: "Wilk naśladuje głos dziewczynki, dostaje się do domu, zjada babcię i czeka w jej łóżku."
+    - target_ref: SC007
+      idea: "Dziewczynka bierze obcy głos za głos chorej babci i otwiera drzwi zgodnie z poleceniem ukrytego wilka."
+    - target_ref: SC008
+      idea: "Dziewczynka kładzie się obok wilka, pyta o jego wygląd i zostaje zjedzona."
+    - target_ref: SC009
+      idea: "Wilk pokazuje dziewczynce kwiaty i odciąga ją od ścieżki, a sam idzie prosto do domu babci."
+    - target_ref: SC010
+      idea: "Wilk podaje się za dziewczynkę, dostaje się do środka, połyka babcię i wkłada jej ubranie."
+    - target_ref: SC011
+      idea: "Dziewczynka wchodzi przez otwarte drzwi, odsuwa zasłony i dopytuje o wygląd babci. Wilk ją połyka."
+    - target_ref: SC012
+      idea: "Przechodzący myśliwy słyszy chrapanie wilka i zatrzymuje się, by sprawdzić, co się stało."
+    - target_ref: SC013
+      idea: "Myśliwy rozcina wilka i wydobywa dziewczynkę oraz babcię żywe."
+      tension_basis: Myśliwy rozcina brzuch wilka, choć jeszcze nie wie, czy dziewczynka i babcia żyją.
+    - target_ref: SC014
+      idea: "Dziewczynka przynosi kamienie, którymi wypełniają brzuch wilka. Wilk pada martwy, gdy próbuje uciec."
+    - target_ref: SC015
+      idea: "Myśliwy zabiera skórę, babcia je i pije, a dziewczynka postanawia posłuchać mamy."
+    - target_ref: SC016
+      idea: "Perrault zwraca się do młodych czytelników i ostrzega, że najłagodniejsze z pozoru wilki są najgroźniejsze."
+    - target_ref: SC017
+      idea: "Czerwony kapturek, posyłka i wilk. Dwie wersje tej samej baśni."
+    - target_ref: SC018
+      idea: "Dziewczynka niesie krem i masło. Wilk dowiaduje się, dokąd idzie."
+    - target_ref: SC019
+      idea: "Wilk proponuje dwie drogi do domu babci. Dziewczynka zatrzymuje się po drodze na dłuższej trasie."
+    - target_ref: SC020
+      idea: "Wilk udaje dziewczynkę, zjada babcię i czeka w jej łóżku."
+    - target_ref: SC021
+      idea: "Dziewczynka bierze dziwny głos za oznakę choroby babci. Wilk zjada i ją."
+    - target_ref: SC022
+      idea: "Dziewczynka niesie babci ciasto i wino. Mama każe jej trzymać się ścieżki."
+    - target_ref: SC023
+      idea: "Dziewczynka zatrzymuje się, żeby zerwać kwiaty. Wilk idzie prosto do domu babci."
+    - target_ref: SC024
+      idea: "Wilk połyka babcię i wkłada jej ubranie. Gdy dziewczynka wchodzi, połyka również ją."
+    - target_ref: SC025
+      idea: "Głośne chrapanie sprowadza myśliwego do domu. Dziewczynka i babcia wychodzą żywe."
+    - target_ref: SC026
+      idea: "Ciężar kamieni powala wilka. Ciasto i wino dodają babci sił."
+    - target_ref: SC027
+      idea: "Zachowaj podarunek i spotkanie w lesie w obu wersjach. Wybierz sceny, które prowadzą do każdego z zakończeń."
+    - target_ref: SC028
+      idea: "Ratunek wynika z trzech wcześniejszych scen."
+    - target_ref: SC029
+      idea: "Twierdzenie wyjaśnia, dlaczego ratunek jest możliwy."
+    - target_ref: SC030
+      idea: "Postać można usłyszeć, zanim się ją zobaczy."
+    - target_ref: SC031
+      idea: "Źródło wskazuje konkretne zakończenie u Grimmów."
+    - target_ref: SC032
+      idea: "Zacznij od slajdu, na którym pojawia się myśliwy. Odszukaj scenę, jej twierdzenie i wydanie, na którym się opiera."
+    - target_ref: SC033
+      idea: "Przejdź od slajdu z ratunkiem do wydania Grimmów."
+    - target_ref: SC034
+      idea: "Zachowaj te same sceny i źródła. Przygotuj slajdy i notatki dla każdej publiczności w jej języku."
+    - target_ref: CHR001
+      summary: "Dziewczynka odwiedza chorą babcię. U Grimmów nosi przydomek Czerwony Kapturek."
+      traits: [ufna i ciekawska, obowiązkowa]
+      stated_goals:
+        - Zanieść jedzenie chorej babci.
+      hidden_goals:
+        - Zatrzymać się po drodze w lesie i nazbierać kwiatów.
+      stakes: Jej własne bezpieczeństwo i powrót babci do zdrowia.
+      flaw: Sądzi, że uprzejmy nieznajomy w lesie nie może jej zagrozić.
+      vulnerability: Łatwo ją skusić, żeby dla przyjemności zeszła ze ścieżki.
+      arc:
+        start_state: Obowiązkowa, ale ufna dziewczynka rusza z jedzeniem do babci.
+        end_state: Po ocaleniu postanawia posłuchać przestrogi mamy.
+    - target_ref: CHR002
+      summary: "Jej podarunek daje dziewczynce przydomek, a jej choroba jest powodem odwiedzin."
+      traits: [czuła, słabowita]
+      stated_goals:
+        - Nabierać sił dzięki jedzeniu przyniesionemu z domu.
+      hidden_goals:
+        - Przyjąć wnuczkę bez wstawania z łóżka.
+      stakes: Może stracić życie, gdy wilk pod drzwiami udaje jej wnuczkę.
+      flaw: Wystarczy jej znajomy głos zza drzwi, by wpuścić gościa.
+      vulnerability: Jest przykuta do łóżka w domku na uboczu.
+    - target_ref: CHR003
+      summary: "Prosi córkę, żeby odwiedziła babcię."
+      traits: [troskliwa, ostrożna]
+      stated_goals:
+        - Dopilnować, żeby jedzenie bezpiecznie dotarło do jej chorej mamy.
+      hidden_goals:
+        - Nauczyć córkę trzymać się zasad także wtedy, gdy sama idzie przez las.
+      stakes: Bezpieczeństwo córki i chorej mamy.
+      flaw: Zakłada, że jedna przestroga wystarczy, by córka trzymała się ścieżki, kiedy zostanie w lesie sama.
+      vulnerability: Gdy córka wyjdzie z domu, mama nie może jej ani obserwować, ani pomóc.
+      steadfast:
+        state: Wierzy, że córka jest najbezpieczniejsza, kiedy trzyma się ścieżki.
+      appearances:
+        - scene: SC015
+          note: Dziewczynka przypomina sobie przestrogę mamy.
+    - target_ref: CHR004
+      summary: "Dwa razy podaje się za kogoś innego, by zbliżyć się do swoich ofiar."
+      traits: [wyrachowany, przekonujący, cierpliwy]
+      stated_goals:
+        - Uprzejmie przywitać dziewczynkę i zaproponować jej miły objazd lub wyścig.
+      hidden_goals:
+        - Dotrzeć pierwszy do domu babci i pożreć obie ofiary.
+      # stakes intentionally omitted so CHR004 exercises authored en-US fallback tagging in SOL regression tests.
+      flaw: Zbyt duża pewność siebie sprawia, że po uczcie w wersji Grimmów zasypia i głośno chrapie.
+      vulnerability: Narażony zawsze, gdy w pobliżu są uzbrojeni drwale albo myśliwy.
+      appearances:
+        - scene: SC007
+          note: Przemawia do dziewczynki przez zamknięte drzwi.
+        - scene: SC012
+          note: Głośno chrapie w domku, zanim wejdzie myśliwy.
+    - target_ref: CHR005
+      summary: "Sprawdza, skąd dobiega chrapanie, i ratuje obie bohaterki w wersji Grimmów."
+      traits: [spostrzegawczy, zdecydowany, opanowany]
+      stated_goals:
+        - Sprawdzić, czy starsza kobieta w domku potrzebuje pomocy.
+      hidden_goals:
+        - Dopaść wilka, którego od dawna szuka, i nie skrzywdzić nikogo, kogo wilk połknął.
+      stakes: Jeśli strzeli, zamiast rozciąć brzuch wilka, obie ofiary mogą zginąć.
+      flaw: Zjawia się dopiero wtedy, gdy wilk połknął już babcię i dziewczynkę.
+      vulnerability: W jednej chwili musi ocenić, czy babcia jeszcze żyje.
+    - target_ref: CHR006
+      summary: "Ich obecność powstrzymuje wilka przed pierwszym atakiem w wersji Perraulta."
+      traits: [zrównoważeni, czujni]
+      stated_goals:
+        - Rąbać drewno na leśnej polanie.
+      stakes: Porządek i bezpieczeństwo wzdłuż uczęszczanego odcinka drogi.
+    - target_ref: CHR007
+      summary: "Przedstawia dziewczynkę i wygłasza końcowy morał Perraulta."
+      traits: [spostrzegawczy, ostrzegający]
+      stated_goals:
+        - Wprowadzić w baśń i ostrzec słuchaczy przed uprzejmymi drapieżcami.
+      stakes: Czy młodzi słuchacze rozpoznają łagodne pozory, zanim pojawi się niebezpieczeństwo.
+    - target_ref: EVT001
+      summary: "Babcia daje dziewczynce czerwone nakrycie głowy, które staje się źródłem jej przydomka."
+    - target_ref: EVT002
+      summary: "Z troski o babcię mama posyła dziewczynkę do sąsiedniej wioski."
+    - target_ref: EVT003
+      summary: "Dziewczynka obiecuje posłuchać mamy, zanim wyruszy do domu w lesie."
+    - target_ref: EVT004
+      summary: "Dziewczynka odpowiada na pytanie wilka o cel wyprawy."
+    - target_ref: EVT005
+      summary: "Dziewczynka wskazuje dom za młynem. Wilk widzi, że w pobliżu pracują drwale, więc proponuje wyścig. Wybiera krótszą drogę i dociera pierwszy."
+    - target_ref: EVT006
+      summary: "Chora babcia wpuszcza wilka, który naśladuje dziewczynkę. Wilk ją zjada i chowa się w jej łóżku."
+    - target_ref: EVT007
+      summary: "Dziewczynka bierze głos wilka za głos chorej babci, otwiera drzwi i wchodzi do środka."
+    - target_ref: EVT008
+      summary: "Dziewczynka na zaproszenie wilka kładzie się obok niego. Wilk atakuje, gdy pyta go o wygląd."
+    - target_ref: EVT009
+      summary: "Dziewczynka opisuje dom pod dębami i leszczynami, a potem za namową wilka schodzi ze ścieżki po kwiaty."
+    - target_ref: EVT010
+      summary: "Wilk podstępem nakłania babcię, żeby pozwoliła mu unieść zasuwkę. Połyka ją i wkłada jej ubranie oraz czepek."
+    - target_ref: EVT011
+      summary: "Dziewczynka wchodzi przez otwarte drzwi, wita się i zadaje pytania przebranemu wilkowi. Wilk rzuca się na nią."
+    - target_ref: EVT012
+      summary: "Głośne chrapanie budzi podejrzenie myśliwego, że babcia potrzebuje pomocy."
+    - target_ref: EVT013
+      summary: "Myśliwy rozpoznaje wilka i zamiast strzelać, rozcina go nożycami. Najpierw wydostaje się dziewczynka, potem babcia."
+    - target_ref: EVT014
+      summary: "Dziewczynka przynosi kamienie do wypełnienia brzucha wilka. Ciężar powala go przy próbie ucieczki."
+    - target_ref: EVT015
+      summary: "Myśliwy zabiera skórę, a babcia odzyskuje siły przy cieście i winie. Dziewczynka postanawia trzymać się ścieżki zgodnie z ostrzeżeniem mamy."
+    - target_ref: EVT016
+      summary: "Dziewczynka idzie dłuższą drogą, zbiera orzechy, goni motyle i zrywa kwiaty."
+    - target_ref: EVT017
+      summary: "Gdy dziewczynka zajmuje się kwiatami, wilk idzie prosto do domu babci."
+    - target_ref: PRM002
+      basis: Mama przestrzega dziewczynkę, żeby nie schodziła ze ścieżki. Po ocaleniu dziewczynka przypomina sobie jej słowa.
+    - target_ref: CRL001
+      tension: Uprzejme rady i cudze ubranie maskują zamiary wilka, aż dziewczynka podchodzi do łóżka.
+      basis: Wilk ukrywa swoje zamiary podczas spotkania w lesie, a w domku przebiera się za babcię.
+    - target_ref: CRL002
+      tension: Przywiązanie do chorej babci usypia czujność dziewczynki, nawet gdy słyszy nieznajomy głos.
+      basis: Dziewczynka przynosi babci zapasy i oczekuje bezpieczeństwa za zasłonami łóżka.
+    - target_ref: CRL003
+      tension: Przestroga mamy, by trzymać się ścieżki, ściera się z namową wilka do zbierania kwiatów.
+      basis: W wersji Grimmów mama posyła ciasto i wino z wyraźnym ostrzeżeniem, by nie schodzić z drogi.
+    - target_ref: CRL004
+      tension: Niezwykle głośne chrapanie zdradza kryjówkę wilka w łóżku babci.
+      basis: Myśliwy rozpoznaje poszukiwanego wilka i zamiast strzelać, sięga po nożyce.
+    - target_ref: CRL005
+      tension: Pobliscy drwale sprawiają, że otwarty atak na ścieżce jest zbyt ryzykowny, więc wilk proponuje wyścig.
+      basis: U Perraulta wilk powstrzymuje się od ataku w lesie, ponieważ w pobliżu pracują drwale.
+    - target_ref: CRL006
+      tension: Ocalenie zmienia oszukaną dziewczynkę w aktywną sojuszniczkę, która udaremnia ucieczkę wilka.
+      basis: Po uwolnieniu przez myśliwego w wersji Grimmów dziewczynka przynosi ciężkie kamienie, by powalić wilka.
+    - target_ref: A011
+      deck_picture:
+        alt: Karta sceny ratunku odsyła do obu napaści wilka i do sceny, w której słychać jego chrapanie.
+    - target_ref: A012
+      deck_picture:
+        alt: Karta z twierdzeniem o ratunku odsyła do wydań, które je potwierdzają.
+    - target_ref: A013
+      deck_picture:
+        alt: Karta wilka rozróżnia sceny, w których go widać, od tych, w których tylko go słychać.
+    - target_ref: A014
+      deck_picture:
+        alt: Przypis wskazuje fragment o ratunku w pierwszym wydaniu baśni Grimmów.
+    - target_ref: A015
+      media:
+        alt: Dziewczynka w czerwonym kapturku niesie koszyk leśną ścieżką.
+    - target_ref: A016
+      media:
+        alt: Siwowłosa babcia ma na ramieniu jasną chustę.
+    - target_ref: A017
+      media:
+        alt: Ciemnowłosa kobieta w jasnym fartuchu stoi w drzwiach chaty z koszykiem w ręku.
+    - target_ref: A018
+      media:
+        alt: Szary wilk w marynarce i kamizelce stoi na tylnych łapach wśród ciemnych drzew.
+    - target_ref: A019
+      media:
+        alt: Brodaty myśliwy w ciemnym kapeluszu i płaszczu stoi w drzwiach ze strzelbą.
+    - target_ref: A020
+      media:
+        alt: Spokojna kuchnia w chatce z drewnianym stołem, koszykiem pod serwetką, złożoną czerwoną chustą, niebieskim dzbankiem, kominkiem i oknem na ciemny las.
+    - target_ref: A021
+      media:
+        alt: Jasna kręta ścieżka ginąca wśród ciemnych pni drzew z chłodną niebieską mgłą i drobnymi czerwonymi kwiatami na poboczu.
+    - target_ref: A022
+      media:
+        alt: Drewniany młyn z kołem wodnym nad niebieskim strumieniem i kamiennym mostkiem prowadzącym do jasnego domku z dębowym oknem.
+    - target_ref: A023
+      media:
+        alt: Ustronny domek ukryty pod rozłożystymi starymi dębami i krzewami leszczyny z zamkniętymi drewnianymi drzwiami.
+    - target_ref: SCE001
+      summary: Łóżko z zasłonami i pierzyną, pod którą wsuwa się wilk.
+    - target_ref: SCE003
+      summary: Drewniana zasuwka, którą trzeba podnieść, by otworzyć drzwi domku.
+  character_wording:
+    - character_ref: CHR001
+      age_text: dziewczynka
+      grammatical_agreement: { gender: feminine, number: singular }
+      basis: Baśń przedstawia ją jako małą dziewczynkę.
+      evidence: [E003, E004]
+    - { character_ref: CHR002, grammatical_agreement: { gender: feminine, number: singular } }
+    - { character_ref: CHR003, grammatical_agreement: { gender: feminine, number: singular } }
+    - { character_ref: CHR004, grammatical_agreement: { gender: masculine, number: singular, animacy: animate } }
+    - { character_ref: CHR005, grammatical_agreement: { gender: masculine, number: singular } }
+    - { character_ref: CHR006, grammatical_agreement: { gender: masculine, number: plural, animacy: personal } }
   screenplay:
     # SC001
     - block_ref: SB001

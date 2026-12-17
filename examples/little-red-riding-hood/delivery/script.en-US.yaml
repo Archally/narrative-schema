@@ -167,6 +167,8 @@ script:
         - Keep the same scenes and sources
         - Give each audience its own slides and speaking notes
   record_titles:
+    - target_ref: CRL003
+      title: Mother teaches Little Red Riding Hood to stay on the path.
     - target_ref: E002
       title: Perrault, French edition (1697)
     - target_ref: E001
@@ -193,6 +195,17 @@ script:
       title: A character can be heard before he is seen
     - target_ref: SC031
       title: The source identifies which Grimm ending we mean
+  character_wording:
+    - character_ref: CHR001
+      age_text: a girl
+      pronouns: she/her
+      basis: The tale introduces her as a little girl.
+      evidence: [E003, E004]
+    - { character_ref: CHR002, pronouns: "she/her" }
+    - { character_ref: CHR003, pronouns: "she/her" }
+    - { character_ref: CHR004, pronouns: "he/him" }
+    - { character_ref: CHR005, pronouns: "he/him" }
+    - { character_ref: CHR006, pronouns: "they/them" }
   screenplay:
     # SC001
     - block_ref: SB001

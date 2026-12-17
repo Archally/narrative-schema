@@ -1,11 +1,36 @@
 version: 1.0.0
 narrative_arc: problem_solution
 structure_framework: abt
+dramatic_promises:
+  - id: PRM001
+    prompt: "Can Poland join Europe’s economic core on the three tests of output per person, firms’ reach and trade with smaller neighbours?"
+    opened_in_scene_ref: SC001
+    expectation: answer
+    closed_in_scene_refs: [SC012]
+  - id: PRM002
+    prompt: "How can a reader trace the catch-up chart from its slide back to the source?"
+    opened_in_scene_ref: SC023
+    expectation: answer
+    closed_in_scene_refs: [SC019]
+plot_threads:
+  - id: THD001
+    label: "GDP catch-up and conditions for parity"
+    scene_refs: [SC001, SC002, SC003, SC021, SC004, SC005, SC011, SC012]
+  - id: THD002
+    label: "Firms abroad and outward investment"
+    scene_refs: [SC001, SC006, SC007, SC012]
+  - id: THD003
+    label: "Regional trade and ties with Czechia"
+    scene_refs: [SC001, SC022, SC008, SC009, SC010, SC012]
+  - id: THD004
+    label: "From audience goal to evidence and slide"
+    scene_refs: [SC023, SC013, SC014, SC015, SC016, SC017, SC018, SC019, SC020]
 scenes:
   - id: SC001
     title: What would count as joining the core?
     idea: Poland and the core of Europe’s economy
     role: hook
+    duration_seconds: 60
     timebox:
       target: 1
     supports_goals:
@@ -31,6 +56,8 @@ scenes:
     title: From market reform to the single market
     idea: Reform in 1990, EU membership in 2004
     role: setup
+    duration_seconds: 60
+    cover_asset: A001
     timebox:
       target: 1
     supports_goals:
@@ -64,6 +91,8 @@ scenes:
     title: Poland moves closer to the EU average
     idea: Poland rose from 44 to 81 on the EU scale
     role: proof
+    duration_seconds: 75
+    cover_asset: A002
     timebox:
       target: 1.25
     supports_goals:
@@ -102,6 +131,9 @@ scenes:
     title: Compare with earlier entrants
     idea: Earlier entrants show catch-up can reverse
     role: deepen
+    tension_level: 3
+    duration_seconds: 60
+    cover_asset: A003
     timebox:
       target: 1
     supports_goals:
@@ -132,6 +164,8 @@ scenes:
     title: See where Poland stands among selected economies
     idea: Italy and France are nearer the EU average
     role: deepen
+    duration_seconds: 60
+    cover_asset: A004
     timebox:
       target: 1
     supports_goals:
@@ -167,6 +201,9 @@ scenes:
     title: Check the pace required by 2035
     idea: Parity by 2035 needs faster catch-up
     role: deepen
+    tension_level: 5
+    duration_seconds: 75
+    cover_asset: A005
     timebox:
       target: 1.25
     supports_goals:
@@ -200,6 +237,8 @@ scenes:
     title: Check what company reach looks like
     idea: More firms based in Poland report units abroad
     role: deepen
+    duration_seconds: 60
+    cover_asset: A006
     timebox:
       target: 1
     supports_goals:
@@ -234,6 +273,9 @@ scenes:
     title: Compare how much capital firms hold abroad
     idea: Poland invests little abroad for its size
     role: deepen
+    tension_level: 4
+    duration_seconds: 60
+    cover_asset: A007
     timebox:
       target: 1
     supports_goals:
@@ -269,6 +311,8 @@ scenes:
     title: Compare how much the economy sells abroad
     idea: Poland’s exports reached half of its GDP
     role: deepen
+    duration_seconds: 60
+    cover_asset: A008
     timebox:
       target: 1
     supports_goals:
@@ -299,6 +343,9 @@ scenes:
     title: Compare where nearby economies buy and sell
     idea: Czech exports still lean toward Germany
     role: deepen
+    tension_level: 4
+    duration_seconds: 75
+    cover_asset: A009
     timebox:
       target: 1.25
     supports_goals:
@@ -332,6 +379,8 @@ scenes:
     title: Use travel as a limited sign of closer contact
     idea: More Czech arrivals at Polish lodgings
     role: deepen
+    duration_seconds: 45
+    cover_asset: A010
     timebox:
       target: 0.75
     supports_goals:
@@ -361,6 +410,8 @@ scenes:
     title: See how Czechs view Poland
     idea: 'Czech sympathy for Poland: 18% to 61%'
     role: deepen
+    duration_seconds: 60
+    cover_asset: A011
     timebox:
       target: 1
     supports_goals:
@@ -395,6 +446,8 @@ scenes:
     title: Name what has to go right
     idea: Faster catch-up depends on people, investment, energy and funding
     role: deepen
+    tension_level: 3
+    duration_seconds: 75
     timebox:
       target: 1.25
     supports_goals:
@@ -428,6 +481,8 @@ scenes:
     title: Return to the three tests
     idea: Poland has a path to Europe’s economic core
     role: payoff
+    tension_level: 2
+    duration_seconds: 45
     timebox:
       target: 0.75
     supports_goals:
@@ -461,6 +516,8 @@ scenes:
     title: See what the model is
     idea: Say in plain words what the model is before showing any of it
     role: teach
+    duration_seconds: 30
+    cover_asset: A012
     timebox:
       target: 0.5
     supports_goals:
@@ -484,6 +541,8 @@ scenes:
     title: Set the intent
     idea: Start with what your audience should take away
     role: teach
+    duration_seconds: 45
+    cover_asset: A013
     timebox:
       target: 0.75
     supports_goals:
@@ -510,6 +569,8 @@ scenes:
     title: Write a claim
     idea: Write one claim the slide can show
     role: teach
+    duration_seconds: 45
+    cover_asset: A014
     timebox:
       target: 0.75
     supports_goals:
@@ -540,6 +601,8 @@ scenes:
     title: Record the evidence
     idea: Save a source card for one point on the chart
     role: teach
+    duration_seconds: 45
+    cover_asset: A015
     timebox:
       target: 0.75
     supports_goals:
@@ -579,6 +642,8 @@ scenes:
     title: Arrange the scenes
     idea: Give each step in the talk a job
     role: teach
+    duration_seconds: 45
+    cover_asset: A016
     timebox:
       target: 0.75
     supports_goals:
@@ -605,6 +670,8 @@ scenes:
     title: Turn a scene into a slide
     idea: Put the finding and the picture together
     role: teach
+    duration_seconds: 30
+    cover_asset: A017
     timebox:
       target: 0.5
     supports_goals:
@@ -633,6 +700,7 @@ scenes:
     title: Find a path on the story map
     idea: Use the A4 worksheet to find the chart
     role: teach
+    duration_seconds: 105
     timebox:
       target: 1.75
     supports_goals:
@@ -662,6 +730,7 @@ scenes:
     title: Check the worked path from slide to source
     idea: Follow the catch-up slide back to Eurostat
     role: teach
+    duration_seconds: 60
     timebox:
       target: 1.0
     supports_goals:
@@ -700,6 +769,7 @@ scenes:
     title: Take the method into another talk
     idea: Use the same path to check your next presentation
     role: close
+    duration_seconds: 45
     timebox:
       target: 0.75
     supports_goals:

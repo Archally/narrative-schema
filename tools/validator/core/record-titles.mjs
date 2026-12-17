@@ -5,11 +5,412 @@ const TARGET_KINDS = new Map([
   ['CLM', 'claim'],
   ['E', 'evidence'],
   ['G', 'goal'],
+  ['EVT', 'story_event'],
+  ['THD', 'plot_thread'],
+  ['PRM', 'dramatic_promise'],
+  ['C', 'concept'],
+  ['A', 'asset'],
+  ['MBD', 'moodboard'],
+  ['OBJ', 'story_object'],
+  ['FCT', 'story_fact'],
+  ['CRL', 'character_relation'],
+  ['SCE', 'scenic_element'],
 ]);
+
+export const OVERLAY_KINDS = new Map([
+  ['SC', 'scene'],
+  ['CHR', 'character'],
+  ['EVT', 'story_event'],
+  ['CRL', 'character_relation'],
+  ['PRM', 'dramatic_promise'],
+  ['LOC', 'location'],
+  ['OBJ', 'story_object'],
+  ['CLM', 'claim'],
+  ['C', 'concept'],
+  ['A', 'asset'],
+  ['AQ', 'question'],
+  ['SCE', 'scenic_element'],
+]);
+
+const TRANSITION_ID_PATTERN = /^TR[0-9]{3}$/;
+
+/**
+ * @typedef {'text' | 'list' | 'nested'} OverlayFieldShape
+ * @typedef {'record_overlays' | 'ending_labels'} OverlayBranch
+ * @typedef {import('./wave1-checks.mjs').NarrativeRecordTextField} NarrativeRecordTextField
+ * @typedef {import('./wave1-checks.mjs').NarrativeRecordListField} NarrativeRecordListField
+ * @typedef {import('./wave1-checks.mjs').NarrativeRecordNestedField} NarrativeRecordNestedField
+ * @typedef {{
+ *   readonly prefix: string,
+ *   readonly kind: string,
+ *   readonly keySelectors: readonly string[],
+ *   readonly requiredKeySelectors: readonly string[],
+ *   readonly optionalKeySelectors: readonly string[],
+ *   readonly legacy?: boolean,
+ * }} OverlayFieldSpecBase
+ * @typedef {OverlayFieldSpecBase & {
+ *   readonly branch: 'record_overlays',
+ *   readonly shape: 'text',
+ *   readonly path: NarrativeRecordTextField,
+ *   readonly containerPath?: undefined,
+ *   readonly itemField?: undefined,
+ * }} RecordTextOverlayFieldSpec
+ * @typedef {OverlayFieldSpecBase & {
+ *   readonly branch: 'ending_labels',
+ *   readonly shape: 'text',
+ *   readonly path: 'outcome_summary',
+ *   readonly containerPath?: undefined,
+ *   readonly itemField?: undefined,
+ * }} EndingTextOverlayFieldSpec
+ * @typedef {OverlayFieldSpecBase & {
+ *   readonly branch: 'record_overlays',
+ *   readonly shape: 'list',
+ *   readonly path: NarrativeRecordListField,
+ *   readonly containerPath?: undefined,
+ *   readonly itemField?: undefined,
+ * }} RecordListOverlayFieldSpec
+ * @typedef {OverlayFieldSpecBase & {
+ *   readonly branch: 'record_overlays',
+ *   readonly shape: 'nested',
+ *   readonly path: NarrativeRecordNestedField,
+ *   readonly containerPath: 'appearances' | 'object_effects',
+ *   readonly itemField: 'note',
+ * }} RecordNestedOverlayFieldSpec
+ * @typedef {RecordTextOverlayFieldSpec | EndingTextOverlayFieldSpec | RecordListOverlayFieldSpec | RecordNestedOverlayFieldSpec} OverlayFieldSpec
+ */
+
+/**
+ * @param {string} prefix
+ * @param {string} kind
+ * @param {NarrativeRecordTextField} path
+ * @param {{ legacy?: boolean }} [options]
+ * @returns {RecordTextOverlayFieldSpec}
+ */
+function recordTextOverlayField(prefix, kind, path, options = {}) {
+  const empty = Object.freeze([]);
+  return Object.freeze({
+    prefix,
+    kind,
+    branch: /** @type {const} */ ('record_overlays'),
+    path,
+    shape: /** @type {const} */ ('text'),
+    keySelectors: empty,
+    requiredKeySelectors: empty,
+    optionalKeySelectors: empty,
+    ...(options.legacy ? { legacy: true } : {}),
+  });
+}
+
+/**
+ * @param {string} prefix
+ * @param {string} kind
+ * @param {NarrativeRecordListField} path
+ * @returns {RecordListOverlayFieldSpec}
+ */
+function recordListOverlayField(prefix, kind, path) {
+  const empty = Object.freeze([]);
+  return Object.freeze({
+    prefix,
+    kind,
+    branch: /** @type {const} */ ('record_overlays'),
+    path,
+    shape: /** @type {const} */ ('list'),
+    keySelectors: empty,
+    requiredKeySelectors: empty,
+    optionalKeySelectors: empty,
+  });
+}
+
+/**
+ * @param {string} prefix
+ * @param {string} kind
+ * @param {NarrativeRecordNestedField} path
+ * @param {{
+ *   containerPath: 'appearances' | 'object_effects',
+ *   itemField: 'note',
+ *   requiredKeySelectors: readonly string[],
+ *   optionalKeySelectors: readonly string[],
+ * }} options
+ * @returns {RecordNestedOverlayFieldSpec}
+ */
+function recordNestedOverlayField(prefix, kind, path, options) {
+  const requiredKeySelectors = Object.freeze([...options.requiredKeySelectors]);
+  const optionalKeySelectors = Object.freeze([...options.optionalKeySelectors]);
+  const keySelectors = Object.freeze([...requiredKeySelectors, ...optionalKeySelectors]);
+  return Object.freeze({
+    prefix,
+    kind,
+    branch: /** @type {const} */ ('record_overlays'),
+    path,
+    shape: /** @type {const} */ ('nested'),
+    containerPath: options.containerPath,
+    itemField: options.itemField,
+    keySelectors,
+    requiredKeySelectors,
+    optionalKeySelectors,
+  });
+}
+
+/**
+ * @param {'outcome_summary'} path
+ * @param {readonly string[]} requiredKeySelectors
+ * @returns {EndingTextOverlayFieldSpec}
+ */
+function endingTextOverlayField(path, requiredKeySelectors) {
+  const required = Object.freeze([...requiredKeySelectors]);
+  const optional = Object.freeze([]);
+  return Object.freeze({
+    prefix: 'ending',
+    kind: 'ending',
+    branch: /** @type {const} */ ('ending_labels'),
+    path,
+    shape: /** @type {const} */ ('text'),
+    keySelectors: required,
+    requiredKeySelectors: required,
+    optionalKeySelectors: optional,
+  });
+}
+
+/** Legacy 1.8.2-1.8.5 record_overlays fields kept distinct from the 34 approved 1.8.6 fields. */
+/** @type {readonly OverlayFieldSpec[]} */
+export const LEGACY_OVERLAY_FIELDS = Object.freeze([
+  recordTextOverlayField('SC', 'scene', 'idea', { legacy: true }),
+  recordTextOverlayField('CHR', 'character', 'summary', { legacy: true }),
+  recordTextOverlayField('EVT', 'story_event', 'summary', { legacy: true }),
+]);
+
+/** Single authoritative inventory of the 35 approved reader-facing prose overlay fields (34 record paths + ending outcome_summary). */
+/** @type {readonly OverlayFieldSpec[]} */
+export const OVERLAY_FIELDS = Object.freeze([
+  recordTextOverlayField('SC', 'scene', 'tension_basis'),
+  recordTextOverlayField('CHR', 'character', 'character_archetype'),
+  recordListOverlayField('CHR', 'character', 'traits'),
+  recordListOverlayField('CHR', 'character', 'stated_goals'),
+  recordListOverlayField('CHR', 'character', 'hidden_goals'),
+  recordTextOverlayField('CHR', 'character', 'stakes'),
+  recordTextOverlayField('CHR', 'character', 'flaw'),
+  recordTextOverlayField('CHR', 'character', 'vulnerability'),
+  recordTextOverlayField('CHR', 'character', 'arc.start_state'),
+  recordTextOverlayField('CHR', 'character', 'arc.end_state'),
+  recordTextOverlayField('CHR', 'character', 'steadfast.state'),
+  recordNestedOverlayField('CHR', 'character', 'appearances[].note', {
+    containerPath: 'appearances',
+    itemField: 'note',
+    requiredKeySelectors: ['scene'],
+    optionalKeySelectors: ['on_transitions'],
+  }),
+  recordNestedOverlayField('EVT', 'story_event', 'object_effects[].note', {
+    containerPath: 'object_effects',
+    itemField: 'note',
+    requiredKeySelectors: ['object', 'action'],
+    optionalKeySelectors: ['from', 'to', 'by'],
+  }),
+  recordTextOverlayField('CRL', 'character_relation', 'tension'),
+  recordTextOverlayField('CRL', 'character_relation', 'basis'),
+  recordTextOverlayField('PRM', 'dramatic_promise', 'basis'),
+  recordTextOverlayField('LOC', 'location', 'summary'),
+  recordTextOverlayField('OBJ', 'story_object', 'summary'),
+  recordTextOverlayField('CLM', 'claim', 'summary'),
+  recordListOverlayField('CLM', 'claim', 'counterpoints'),
+  recordListOverlayField('CLM', 'claim', 'scope_conditions'),
+  recordTextOverlayField('C', 'concept', 'definition'),
+  recordTextOverlayField('C', 'concept', 'summary'),
+  recordListOverlayField('C', 'concept', 'misconceptions'),
+  recordTextOverlayField('A', 'asset', 'summary'),
+  recordTextOverlayField('A', 'asset', 'content'),
+  recordTextOverlayField('A', 'asset', 'interaction.prompt'),
+  recordTextOverlayField('A', 'asset', 'media.alt'),
+  recordTextOverlayField('A', 'asset', 'deck_picture.alt'),
+  recordTextOverlayField('A', 'asset', 'deck_picture.caption'),
+  recordTextOverlayField('AQ', 'question', 'question'),
+  recordTextOverlayField('AQ', 'question', 'short_answer'),
+  recordTextOverlayField('AQ', 'question', 'long_answer'),
+  recordTextOverlayField('SCE', 'scenic_element', 'summary'),
+  endingTextOverlayField('outcome_summary', ['ending_code']),
+]);
+
+/** Every overlay field admitted by the script schema (3 legacy record fields + 35 approved fields). */
+/** @type {readonly OverlayFieldSpec[]} */
+export const ALL_OVERLAY_FIELDS = Object.freeze([
+  ...LEGACY_OVERLAY_FIELDS,
+  ...OVERLAY_FIELDS,
+]);
+
+/** @type {Map<string, Map<string, OverlayFieldSpec>>} */
+const OVERLAY_FIELDS_BY_KIND = new Map();
+for (const spec of ALL_OVERLAY_FIELDS) {
+  let byPath = OVERLAY_FIELDS_BY_KIND.get(spec.kind);
+  if (!byPath) {
+    byPath = new Map();
+    OVERLAY_FIELDS_BY_KIND.set(spec.kind, byPath);
+  }
+  byPath.set(spec.path, spec);
+}
 
 /** @param {string} id */
 export function recordTitleKind(id) {
-  return TARGET_KINDS.get(/^(SC|CLM|E|G)[0-9]{3}$/.exec(id)?.[1] ?? '');
+  return TARGET_KINDS.get(/^(SCE|SC|CLM|E|G|EVT|THD|PRM|C|A|MBD|OBJ|FCT|CRL)[0-9]{3}$/.exec(id)?.[1] ?? '');
+}
+
+/** @param {string} id */
+export function recordOverlayKind(id) {
+  return OVERLAY_KINDS.get(/^(SCE|CLM|CHR|CRL|EVT|PRM|LOC|OBJ|SC|AQ|C|A)[0-9]{3}$/.exec(id)?.[1] ?? '');
+}
+
+/**
+ * Look up the field specification for a record kind (or `'ending'`) and field path.
+ *
+ * @param {string | undefined} kind
+ * @param {string} fieldPath
+ * @returns {OverlayFieldSpec | undefined}
+ */
+export function getOverlayFieldSpec(kind, fieldPath) {
+  if (!kind) return undefined;
+  return OVERLAY_FIELDS_BY_KIND.get(kind)?.get(fieldPath);
+}
+
+/**
+ * Read a 1- or 2-segment dot-separated field path from a plain record without throwing.
+ *
+ * @param {unknown} record
+ * @param {string} dotPath
+ * @returns {unknown}
+ */
+export function readOverlayFieldValue(record, dotPath) {
+  let current = record;
+  for (const segment of dotPath.split('.')) {
+    const obj = asRecord(current);
+    if (!obj || !Object.hasOwn(obj, segment)) {
+      return undefined;
+    }
+    current = obj[segment];
+  }
+  return current;
+}
+
+/**
+ * Match a character appearance overlay selector (`scene` + optional unordered unique `on_transitions`)
+ * against the canonical appearances of one character. Omitting `on_transitions` selects only
+ * appearances without transitions.
+ *
+ * @param {readonly unknown[] | undefined} canonicalAppearances
+ * @param {unknown} selector
+ * @returns {number[]} matching indices in `canonicalAppearances`
+ */
+export function matchAppearanceOverlayItem(canonicalAppearances, selector) {
+  const sel = asRecord(selector);
+  if (!sel || typeof sel.scene !== 'string' || sel.scene.length === 0 || !Array.isArray(canonicalAppearances)) {
+    return [];
+  }
+  /** @type {Set<string> | null} */
+  let selectorTransitions = null;
+  if (Object.hasOwn(sel, 'on_transitions') && sel.on_transitions !== undefined) {
+    if (!Array.isArray(sel.on_transitions) || sel.on_transitions.length === 0) {
+      return [];
+    }
+    /** @type {Set<string>} */
+    const transitions = new Set();
+    for (const entry of sel.on_transitions) {
+      if (typeof entry !== 'string' || !TRANSITION_ID_PATTERN.test(entry) || transitions.has(entry)) {
+        return [];
+      }
+      transitions.add(entry);
+    }
+    selectorTransitions = transitions;
+  }
+
+  /** @type {number[]} */
+  const matched = [];
+  for (let index = 0; index < canonicalAppearances.length; index += 1) {
+    const candidate = asRecord(canonicalAppearances[index]);
+    if (!candidate || candidate.scene !== sel.scene) {
+      continue;
+    }
+    const rawTransitions = candidate.on_transitions;
+    /** @type {Set<string> | null} */
+    let candidateTransitions = null;
+    if (Array.isArray(rawTransitions) && rawTransitions.length > 0) {
+      candidateTransitions = new Set(
+        rawTransitions.filter((entry) => typeof entry === 'string' && entry.length > 0),
+      );
+    }
+    if (selectorTransitions === null) {
+      if (candidateTransitions === null) {
+        matched.push(index);
+      }
+      continue;
+    }
+    if (
+      candidateTransitions !== null &&
+      candidateTransitions.size === selectorTransitions.size &&
+      [...selectorTransitions].every((transitionId) => candidateTransitions.has(transitionId))
+    ) {
+      matched.push(index);
+    }
+  }
+  return matched;
+}
+
+/**
+ * Match a story-event object_effects overlay selector (`object` + canonical `action` enum,
+ * filtered by every supplied `from`, `to`, or `by` character reference) against the canonical
+ * object_effects of one story event.
+ *
+ * @param {readonly unknown[] | undefined} canonicalEffects
+ * @param {unknown} selector
+ * @returns {number[]} matching indices in `canonicalEffects`
+ */
+export function matchObjectEffectOverlayItem(canonicalEffects, selector) {
+  const sel = asRecord(selector);
+  if (
+    !sel ||
+    typeof sel.object !== 'string' ||
+    sel.object.length === 0 ||
+    typeof sel.action !== 'string' ||
+    sel.action.length === 0 ||
+    !Array.isArray(canonicalEffects)
+  ) {
+    return [];
+  }
+  /** @type {number[]} */
+  const matched = [];
+  for (let index = 0; index < canonicalEffects.length; index += 1) {
+    const candidate = asRecord(canonicalEffects[index]);
+    if (!candidate || candidate.object !== sel.object || candidate.action !== sel.action) {
+      continue;
+    }
+    let participantsMatch = true;
+    for (const participantKey of ['from', 'to', 'by']) {
+      if (Object.hasOwn(sel, participantKey) && sel[participantKey] !== undefined) {
+        if (typeof sel[participantKey] !== 'string' || candidate[participantKey] !== sel[participantKey]) {
+          participantsMatch = false;
+          break;
+        }
+      }
+    }
+    if (participantsMatch) {
+      matched.push(index);
+    }
+  }
+  return matched;
+}
+
+/**
+ * Dispatch nested overlay item matching using the field specification.
+ *
+ * @param {OverlayFieldSpec} spec
+ * @param {readonly unknown[] | undefined} canonicalItems
+ * @param {unknown} selector
+ * @returns {number[]}
+ */
+export function matchNestedOverlayItem(spec, canonicalItems, selector) {
+  if (spec.containerPath === 'appearances') {
+    return matchAppearanceOverlayItem(canonicalItems, selector);
+  }
+  if (spec.containerPath === 'object_effects') {
+    return matchObjectEffectOverlayItem(canonicalItems, selector);
+  }
+  return [];
 }
 
 /**
@@ -132,12 +533,88 @@ function displayedTitles(scenes, selection, wording, includedSlideIds) {
 
 /**
  * @typedef {{ id: string, entityType: string, data: Record<string, unknown> }} Entity
- * @typedef {{ label: string, language: string | undefined, doc: Record<string, unknown> }} Script
+ * @typedef {{ label: string, file?: string, language: string | undefined, doc: Record<string, unknown> }} Script
  * @typedef {{ relationType: string, targetId: string, pointerLabel: string, location: { file: string, path: string } }} Reference
  * @typedef {{ entityOccurrences: readonly Entity[], references: readonly Reference[] }} Occurrences
  * @typedef {{ layer: 'reference' | 'duplicate' | 'variant', code: string, severity: 'error' | 'warning',
  *   file: string, path: string, pointerLabel: string, section: 'cross' | 'warnings', message: string }} Finding
  */
+
+/**
+ * Index entity occurrences by ID, entityType counts, and unique scene data.
+ *
+ * @param {readonly Entity[]} entityOccurrences
+ */
+function indexEntities(entityOccurrences) {
+  /** @type {Map<string, Map<string, Record<string, unknown>>>} */
+  const entities = new Map();
+  /** @type {Map<string, Map<string, number>>} */
+  const countsByKind = new Map();
+  /** @type {Map<string, Record<string, unknown>>} */
+  const scenes = new Map();
+  for (const entity of entityOccurrences) {
+    const definitions = entities.get(entity.id) ?? new Map();
+    if (!definitions.has(entity.entityType)) {
+      definitions.set(entity.entityType, entity.data);
+    }
+    entities.set(entity.id, definitions);
+
+    const kindCounts = countsByKind.get(entity.id) ?? new Map();
+    kindCounts.set(entity.entityType, (kindCounts.get(entity.entityType) ?? 0) + 1);
+    countsByKind.set(entity.id, kindCounts);
+
+    if (entity.entityType === 'scene' && !scenes.has(entity.id)) {
+      scenes.set(entity.id, entity.data);
+    }
+  }
+  return { entities, countsByKind, scenes };
+}
+
+/**
+ * Resolve one typed reference against indexed entity occurrences.
+ *
+ * @param {Reference} ref
+ * @param {string | undefined} expectedKind
+ * @param {Map<string, Map<string, number>>} countsByKind
+ * @param {Map<string, Map<string, Record<string, unknown>>>} entities
+ * @returns {Finding | undefined}
+ */
+function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
+  if (!expectedKind) {
+    return undefined;
+  }
+  const { targetId, pointerLabel, location } = ref;
+  const { file, path } = location;
+  const matchCount = countsByKind.get(targetId)?.get(expectedKind) ?? 0;
+  if (matchCount === 1) {
+    return undefined;
+  }
+  if (matchCount > 1) {
+    return {
+      layer: 'reference',
+      code: 'ambiguous_reference',
+      severity: 'error',
+      file,
+      path,
+      pointerLabel,
+      section: 'cross',
+      message: `Ambiguous reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${path}`,
+    };
+  }
+  const actualKinds = entities.get(targetId);
+  return {
+    layer: 'reference',
+    code: actualKinds ? 'invalid_reference_kind' : 'missing_reference',
+    severity: 'error',
+    file,
+    path,
+    pointerLabel,
+    section: 'cross',
+    message: actualKinds
+      ? `Invalid reference '${targetId}' at ${pointerLabel}.${path}: expected ${expectedKind}, found ${[...actualKinds.keys()].sort().join(', ')}`
+      : `Missing reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${path}`,
+  };
+}
 
 /**
  * @param {Occurrences} occurrences
@@ -150,16 +627,7 @@ function displayedTitles(scenes, selection, wording, includedSlideIds) {
 export function checkRecordTitles(occurrences, scripts, authoringLanguage, variants, variantsFile) {
   /** @type {Finding[]} */
   const findings = [];
-  /** @type {Map<string, Map<string, Record<string, unknown>>>} */
-  const entities = new Map();
-  /** @type {Map<string, Record<string, unknown>>} */
-  const scenes = new Map();
-  for (const entity of occurrences.entityOccurrences) {
-    const definitions = entities.get(entity.id) ?? new Map();
-    definitions.set(entity.entityType, entity.data);
-    entities.set(entity.id, definitions);
-    if (entity.entityType === 'scene') scenes.set(entity.id, entity.data);
-  }
+  const { entities, countsByKind, scenes } = indexEntities(occurrences.entityOccurrences);
 
   /** @type {Map<string, Map<string, string>>} */
   const seenByScript = new Map();
@@ -181,17 +649,10 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
       seenByScript.set(pointerLabel, seen);
     }
 
-    const expectedKind = recordTitleKind(targetId);
-    const actualKinds = entities.get(targetId);
-    if (!expectedKind || actualKinds?.has(expectedKind)) continue;
-
-    findings.push({
-      layer: 'reference', code: actualKinds ? 'invalid_reference_kind' : 'missing_reference',
-      severity: 'error', file, path, pointerLabel, section: 'cross',
-      message: actualKinds
-        ? `Invalid reference '${targetId}' at ${pointerLabel}.${path}: expected ${expectedKind}, found ${[...actualKinds.keys()].sort().join(', ')}`
-        : `Missing reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${path}`,
-    });
+    const refFinding = checkTypedTargetReference(ref, recordTitleKind(targetId), countsByKind, entities);
+    if (refFinding) {
+      findings.push(refFinding);
+    }
   }
 
   if (typeof authoringLanguage !== 'string' || !Array.isArray(variants)) return findings;
@@ -233,6 +694,315 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
       message: `Deck variant ${String(variant.id ?? '?')} has no ${language} trace titles for ${fallbacks.join(', ')}.${scriptNote}`,
     });
   });
+
+  return findings;
+}
+
+/**
+ * Format a compact human-readable label for a nested overlay item selector.
+ *
+ * @param {OverlayFieldSpec} spec
+ * @param {Record<string, unknown>} overlayItem
+ * @returns {string}
+ */
+function describeNestedSelector(spec, overlayItem) {
+  const parts = [];
+  for (const key of spec.keySelectors) {
+    if (Object.hasOwn(overlayItem, key) && overlayItem[key] !== undefined) {
+      const value = Array.isArray(overlayItem[key]) ? `[${overlayItem[key].join(', ')}]` : String(overlayItem[key]);
+      parts.push(`${key}=${value}`);
+    }
+  }
+  return parts.length > 0 ? parts.join(', ') : '(empty selector)';
+}
+
+/**
+ * Build a `script_overlay_field_not_authored` warning finding.
+ *
+ * @param {string} scriptFile
+ * @param {string} pointerLabel
+ * @param {string} path
+ * @param {string} subjectDescription
+ * @param {string} fieldName
+ * @returns {Finding}
+ */
+function createMissingAuthoredFieldWarning(scriptFile, pointerLabel, path, subjectDescription, fieldName) {
+  return {
+    layer: 'variant',
+    code: 'script_overlay_field_not_authored',
+    severity: 'warning',
+    file: scriptFile,
+    path,
+    pointerLabel,
+    section: 'warnings',
+    message: `${pointerLabel}.${path}: ${subjectDescription} does not author '${fieldName}'.`,
+  };
+}
+
+/**
+ * Validate one nested keyed overlay collection (`appearances` or `object_effects`) against its
+ * canonical target array, emitting unmatched/ambiguous errors and missing-authored warnings.
+ *
+ * @param {RecordNestedOverlayFieldSpec} spec
+ * @param {Record<string, unknown>} entry
+ * @param {Record<string, unknown>} targetData
+ * @param {string} targetId
+ * @param {number} overlayIndex
+ * @param {string} scriptFile
+ * @param {string} pointerLabel
+ * @param {Finding[]} findings
+ */
+function checkNestedOverlayItems(
+  spec,
+  entry,
+  targetData,
+  targetId,
+  overlayIndex,
+  scriptFile,
+  pointerLabel,
+  findings,
+) {
+  const rawOverlayItems = entry[spec.containerPath];
+  if (!Array.isArray(rawOverlayItems)) return;
+  const canonicalItems = Array.isArray(targetData[spec.containerPath])
+    ? /** @type {unknown[]} */ (targetData[spec.containerPath])
+    : [];
+  /** @type {Map<number, string>} */
+  const claimedCanonicalIndexes = new Map();
+
+  rawOverlayItems.forEach((rawItem, itemIndex) => {
+    const overlayItem = asRecord(rawItem);
+    if (!overlayItem) return;
+    const itemPath = `script.record_overlays[${overlayIndex}].${spec.containerPath}[${itemIndex}]`;
+    const matches = matchNestedOverlayItem(spec, canonicalItems, overlayItem);
+    if (matches.length === 0) {
+      findings.push({
+        layer: 'reference',
+        code: 'script_overlay_item_unmatched',
+        severity: 'error',
+        file: scriptFile,
+        path: itemPath,
+        pointerLabel,
+        section: 'cross',
+        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches no canonical item in ${targetId}.${spec.containerPath}.`,
+      });
+      return;
+    }
+    if (matches.length > 1) {
+      findings.push({
+        layer: 'reference',
+        code: 'script_overlay_item_ambiguous',
+        severity: 'error',
+        file: scriptFile,
+        path: itemPath,
+        pointerLabel,
+        section: 'cross',
+        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches ${matches.length} canonical items in ${targetId}.${spec.containerPath}.`,
+      });
+      return;
+    }
+
+    const matchedIndex = matches[0];
+    const earlierPath = claimedCanonicalIndexes.get(matchedIndex);
+    if (earlierPath !== undefined) {
+      findings.push({
+        layer: 'reference',
+        code: 'script_overlay_item_ambiguous',
+        severity: 'error',
+        file: scriptFile,
+        path: itemPath,
+        pointerLabel,
+        section: 'cross',
+        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) resolves to ${targetId}.${spec.containerPath}[${matchedIndex}], which is already localized at ${earlierPath}.`,
+      });
+      return;
+    }
+    claimedCanonicalIndexes.set(matchedIndex, itemPath);
+
+    const canonicalItem = asRecord(canonicalItems[matchedIndex]);
+    if (!canonicalItem || !nonblank(canonicalItem[spec.itemField])) {
+      findings.push(
+        createMissingAuthoredFieldWarning(
+          scriptFile,
+          pointerLabel,
+          `${itemPath}.${spec.itemField}`,
+          `${targetId}.${spec.containerPath}[${matchedIndex}]`,
+          spec.itemField,
+        ),
+      );
+    }
+  });
+}
+
+/**
+ * Validate `script.record_overlays[]` and `script.ending_labels[].outcome_summary`:
+ * - At most one overlay per target per script document (`script_duplicate_record_overlay`, error).
+ * - Every overlay target must uniquely resolve to a declared entity of the expected overlay kind
+ *   (`missing_reference`, `invalid_reference_kind`, `ambiguous_reference`, error).
+ * - Nested keyed collections (`appearances[].note`, `object_effects[].note`) must match exactly
+ *   one canonical item on the resolved target and must not compete for the same canonical item
+ *   (`script_overlay_item_unmatched`, `script_overlay_item_ambiguous`, error).
+ * - Overlaying any approved or legacy field absent from the resolved canonical target emits
+ *   `script_overlay_field_not_authored` (warning).
+ *
+ * @param {Occurrences} occurrences
+ * @param {readonly Script[]} [scripts]
+ * @param {Record<string, unknown> | undefined} [scenesDoc]
+ * @returns {Finding[]}
+ */
+export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undefined) {
+  /** @type {Finding[]} */
+  const findings = [];
+  const { entities, countsByKind } = indexEntities(occurrences.entityOccurrences);
+
+  /** @type {Map<string, string>} */
+  const fileByPointerLabel = new Map();
+  /** @type {Map<string, Map<string, string>>} */
+  const seenByScript = new Map();
+  for (const ref of occurrences.references) {
+    if (ref.relationType !== 'script_overlays_record') continue;
+
+    const { targetId, pointerLabel, location } = ref;
+    const { file, path } = location;
+    if (!fileByPointerLabel.has(pointerLabel) && file) {
+      fileByPointerLabel.set(pointerLabel, file);
+    }
+    const seen = seenByScript.get(pointerLabel) ?? new Map();
+    const first = seen.get(targetId);
+    if (first) {
+      findings.push({
+        layer: 'duplicate',
+        code: 'script_duplicate_record_overlay',
+        severity: 'error',
+        file,
+        path,
+        pointerLabel,
+        section: 'cross',
+        message: `${pointerLabel} declares duplicate record overlay for ${targetId} at ${first} and ${path}.`,
+      });
+    } else {
+      seen.set(targetId, path);
+      seenByScript.set(pointerLabel, seen);
+    }
+
+    const refFinding = checkTypedTargetReference(ref, recordOverlayKind(targetId), countsByKind, entities);
+    if (refFinding) {
+      findings.push(refFinding);
+    }
+  }
+
+  if (!Array.isArray(scripts) || scripts.length === 0) {
+    return findings;
+  }
+
+  // Index canonical endings from scenesDoc.graph.endings for ending_labels[].outcome_summary checks.
+  /** @type {Map<string, { count: number, ending: Record<string, unknown> }>} */
+  const endingsByCode = new Map();
+  const rawGraph = asRecord(scenesDoc?.graph);
+  if (rawGraph && Array.isArray(rawGraph.endings)) {
+    for (const rawEnding of rawGraph.endings) {
+      const ending = asRecord(rawEnding);
+      if (!ending || typeof ending.code !== 'string' || ending.code.length === 0) {
+        continue;
+      }
+      const existing = endingsByCode.get(ending.code);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        endingsByCode.set(ending.code, { count: 1, ending });
+      }
+    }
+  }
+
+  for (const script of scripts) {
+    const scriptBody = asRecord(script?.doc?.script);
+    if (!scriptBody) continue;
+    const pointerLabel = script.label;
+    const scriptFile = (typeof script.file === 'string' && script.file.length > 0)
+      ? script.file
+      : (fileByPointerLabel.get(pointerLabel) ?? pointerLabel);
+
+    const overlayEntries = Array.isArray(scriptBody.record_overlays) ? scriptBody.record_overlays : [];
+    overlayEntries.forEach((rawEntry, overlayIndex) => {
+      const entry = asRecord(rawEntry);
+      if (!entry || typeof entry.target_ref !== 'string') return;
+      const targetId = entry.target_ref;
+      const expectedKind = recordOverlayKind(targetId);
+      if (!expectedKind) return;
+      if ((countsByKind.get(targetId)?.get(expectedKind) ?? 0) !== 1) {
+        return;
+      }
+      const targetData = entities.get(targetId)?.get(expectedKind);
+      if (!targetData) return;
+
+      const specs = OVERLAY_FIELDS_BY_KIND.get(expectedKind);
+      if (!specs) return;
+
+      for (const spec of specs.values()) {
+        if (spec.branch !== 'record_overlays') continue;
+
+        if (spec.shape === 'text') {
+          const overlayValue = readOverlayFieldValue(entry, spec.path);
+          if (overlayValue === undefined) continue;
+          const canonicalValue = readOverlayFieldValue(targetData, spec.path);
+          if (!nonblank(canonicalValue)) {
+            findings.push(
+              createMissingAuthoredFieldWarning(
+                scriptFile,
+                pointerLabel,
+                `script.record_overlays[${overlayIndex}].${spec.path}`,
+                targetId,
+                spec.path,
+              ),
+            );
+          }
+          continue;
+        }
+
+        if (spec.shape === 'list') {
+          if (!Object.hasOwn(entry, spec.path) || entry[spec.path] === undefined) continue;
+          const canonicalList = targetData[spec.path];
+          const hasAuthoredItems = Array.isArray(canonicalList) && canonicalList.some((item) => nonblank(item));
+          if (!hasAuthoredItems) {
+            findings.push(
+              createMissingAuthoredFieldWarning(
+                scriptFile,
+                pointerLabel,
+                `script.record_overlays[${overlayIndex}].${spec.path}`,
+                targetId,
+                spec.path,
+              ),
+            );
+          }
+          continue;
+        }
+
+        if (spec.shape === 'nested') {
+          checkNestedOverlayItems(spec, entry, targetData, targetId, overlayIndex, scriptFile, pointerLabel, findings);
+        }
+      }
+    });
+
+    const endingLabelEntries = Array.isArray(scriptBody.ending_labels) ? scriptBody.ending_labels : [];
+    endingLabelEntries.forEach((rawEntry, endingIndex) => {
+      const entry = asRecord(rawEntry);
+      if (!entry || typeof entry.ending_code !== 'string') return;
+      if (!Object.hasOwn(entry, 'outcome_summary') || entry.outcome_summary === undefined) return;
+      const resolved = endingsByCode.get(entry.ending_code);
+      if (!resolved || resolved.count !== 1) return;
+      if (!nonblank(resolved.ending.outcome_summary)) {
+        findings.push(
+          createMissingAuthoredFieldWarning(
+            scriptFile,
+            pointerLabel,
+            `script.ending_labels[${endingIndex}].outcome_summary`,
+            `ending '${entry.ending_code}'`,
+            'outcome_summary',
+          ),
+        );
+      }
+    });
+  }
 
   return findings;
 }

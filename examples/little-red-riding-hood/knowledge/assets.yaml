@@ -4,60 +4,80 @@ assets:
     title: sc017.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC001
     deck_picture:
       uri: media/sc017.png
   - id: A002
     title: sc018.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC004
     deck_picture:
       uri: media/sc018.png
   - id: A003
     title: sc019.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC005
     deck_picture:
       uri: media/sc019.png
   - id: A004
     title: sc020.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC006
     deck_picture:
       uri: media/sc020.png
   - id: A005
     title: sc021.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC008
     deck_picture:
       uri: media/sc021.png
   - id: A006
     title: sc022.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC003
     deck_picture:
       uri: media/sc022.png
   - id: A007
     title: sc023.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC009
     deck_picture:
       uri: media/sc023.png
   - id: A008
     title: sc024.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC011
     deck_picture:
       uri: media/sc024.png
   - id: A009
     title: sc025.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC012
     deck_picture:
       uri: media/sc025.png
   - id: A010
     title: sc026.png
     kind: example
     illustrates: {}
+    used_in_scenes:
+      - SC015
     deck_picture:
       uri: media/sc026.png
   - id: A011
@@ -88,3 +108,155 @@ assets:
     deck_picture:
       uri: visuals/evidence-card.{language}.svg
       alt: The citation locates the rescue in the first Grimm edition.
+  - id: A015
+    title: Little Red Riding Hood portrait
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/portrait-chr001.png
+      alt: A girl in a red hood carries a basket along a forest path.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LRP-1).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/portrait-chr001.yaml.
+        origin: original
+  - id: A016
+    title: Grandmother portrait
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/portrait-chr002.png
+      alt: A grey-haired grandmother wears a pale shawl over one shoulder.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LRP-1).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/portrait-chr002.yaml.
+        origin: original
+  - id: A017
+    title: Mother portrait
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/portrait-chr003.png
+      alt: A dark-haired woman in a pale apron holds a basket in a cottage doorway.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LRP-1).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/portrait-chr003.yaml.
+        origin: original
+  - id: A018
+    title: Wolf portrait
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/portrait-chr004.png
+      alt: A grey wolf stands upright in a jacket and waistcoat among dark trees.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LRP-1).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/portrait-chr004.yaml.
+        origin: original
+  - id: A019
+    title: Huntsman portrait
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/portrait-chr005.png
+      alt: A bearded huntsman in a dark hat and coat stands in a doorway with a rifle.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LRP-1).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/portrait-chr005.yaml.
+        origin: original
+  - id: A020
+    title: Kitchen at the Girl's House illustration
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/location-loc001.png
+      alt: A quiet cottage kitchen with a wooden table holding a covered basket, folded red napkin, and blue pitcher beside a hearth and a window overlooking dark trees.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LOC-ART).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/location-loc001.yaml.
+        origin: original
+  - id: A021
+    title: Forest Path illustration
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/location-loc002.png
+      alt: A pale winding woodland path curves into layered dark tree trunks with cool blue mist and tiny red wildflowers along the verge.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LOC-ART).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/location-loc002.yaml.
+        origin: original
+  - id: A022
+    title: Grandmother's House Beyond the Mill illustration
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/location-loc003.png
+      alt: A wooden watermill with a spoked wheel beside a blue millstream and stone footbridge leading to a pale cottage with an oak-framed window.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LOC-ART).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/location-loc003.yaml.
+        origin: original
+  - id: A023
+    title: Grandmother's House by the Oaks illustration
+    kind: visual_reference
+    illustrates: {}
+    media:
+      source:
+        file: media/location-loc004.png
+      alt: A secluded woodland cottage nestled beneath spreading ancient oak trees and low hazel bushes with a closed wooden door.
+      credit:
+        author: Archally Narrative
+        licence: >-
+          Project-owned illustration approved for public example reuse (LOC-ART).
+          Generated locally from Apache-2.0 weights, black-forest-labs/FLUX.2-klein-4B
+          at e7b7dc27f91deacad38e78976d1f2b499d76a294.
+          Recipe .artifacts/recipes/location-loc004.yaml.
+        origin: original
+moodboards:
+  - id: MBD001
+    name: Little Red Riding Hood visual direction
+    entries:
+      - asset_ref: A015
+        pin_to:
+          - CHR001
+      - asset_ref: A006

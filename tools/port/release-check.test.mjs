@@ -88,6 +88,31 @@ test('a coherent Narrative 1.5.0 candidate passes', (context) => {
   assert.match(result.stdout, /0 failed/);
 });
 
+test('a retained schema line can be exported and documented', (context) => {
+  const retainedMetamodel = 'schema/v1.4/narrative.metamodel.schema.yaml';
+  const extraFiles = { [retainedMetamodel]: 'x-gdsm:\n  version: "1.4.0"\n' };
+  const currentExport = { './schema/v1.5/*': './schema/v1.5/*' };
+  const retained = runCheck(writeCandidate(context, {
+    readmeLine: 'v1.4',
+    extraFiles,
+    exportsMap: { ...currentExport, './schema/v1.4/*': './schema/v1.4/*' },
+  }));
+  assert.equal(retained.status, 0, retained.stdout + retained.stderr);
+
+  const unexported = runCheck(writeCandidate(context, { readmeLine: 'v1.4', extraFiles }));
+  assert.equal(unexported.status, 1);
+  assert.match(unexported.stdout, /FAIL readme/);
+
+  const wrongTarget = runCheck(writeCandidate(context, {
+    readmeLine: 'v1.4',
+    extraFiles,
+    exportsMap: { ...currentExport, './schema/v1.4/*': './schema/v1.5/*' },
+  }));
+  assert.equal(wrongTarget.status, 1);
+  assert.match(wrongTarget.stdout, /FAIL export/);
+  assert.match(wrongTarget.stdout, /FAIL readme/);
+});
+
 test('wrong package name or version fails', (context) => {
   const wrongName = runCheck(writeCandidate(context, { packageName: '@archally/other-schema' }));
   assert.equal(wrongName.status, 1);

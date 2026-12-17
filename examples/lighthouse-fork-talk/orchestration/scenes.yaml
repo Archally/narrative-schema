@@ -1,5 +1,24 @@
-version: 1.0.0
+version: "1.1.0"
 narrative_arc: journey
+dramatic_promises:
+  - id: PRM001
+    prompt: "Will Mara restore the harbour light before the storm passes?"
+    opened_in_scene_ref: SC003
+    expectation: answer
+    closed_in_scene_refs: [SC007, SC008]
+plot_threads:
+  - id: THD001
+    label: "Mara’s duty to keep the harbour lit"
+    scene_refs: [SC002, SC003, SC004, SC005, SC006, SC007, SC008]
+  - id: THD002
+    label: "Direct pier without a spare lens"
+    scene_refs: [SC004, SC017, SC005, SC006, SC008]
+  - id: THD003
+    label: "Cliff detour and the spare lens"
+    scene_refs: [SC004, SC018, SC005, SC006, SC007]
+  - id: THD004
+    label: "Staying in the harbour"
+    scene_refs: [SC004, SC008]
 scenes:
   - id: SC001
     title: Lighthouse Fork
@@ -19,6 +38,9 @@ scenes:
   - id: SC002
     title: The harbour at dawn
     role: setup
+    place: exterior
+    time: dawn
+    tension_level: 1
     timebox:
       target: 0.5
     slide_hooks:
@@ -41,6 +63,7 @@ scenes:
   - id: SC003
     title: The lens cracks
     role: setup
+    tension_level: 3
     timebox:
       target: 0.5
     slide_hooks:
@@ -52,6 +75,7 @@ scenes:
             - A storm rolls in over the harbour.
             - The lens cracks and the beam goes out.
             - In the harbour, Mara hears Tomas over the radio.
+            - The audience learns Tomas has brought the spare lens to the cliff.
           visual:
             kind: story-scene
           body_blocks:
@@ -63,6 +87,8 @@ scenes:
   - id: SC004
     title: Which way to the lighthouse?
     role: turn
+    place: exterior
+    tension_level: 4
     timebox:
       target: 0.5
     slide_hooks:
@@ -82,9 +108,60 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+  - id: SC017
+    title: Straight along the pier
+    role: deepen
+    place: exterior
+    location_ref: LOC004
+    tension_level: 4
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL017
+          kind: concept
+          title: Straight along the pier
+          bullets:
+            - Mara runs along the pier, straight for the lighthouse.
+            - Her hands are empty.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A004
+    supports_goals:
+      - G001
+    covers: {}
+  - id: SC018
+    title: Tomas on the cliff
+    role: deepen
+    place: exterior
+    location_ref: LOC003
+    tension_level: 4
+    timebox:
+      target: 0.5
+    slide_hooks:
+      suggested_slides:
+        - id: SL018
+          kind: concept
+          title: Tomas on the cliff
+          bullets:
+            - On the cliff, Tomas puts the spare lens in Mara's hands.
+            - He follows her down toward the lighthouse.
+          visual:
+            kind: story-scene
+          body_blocks:
+            - type: image_ref
+              asset_ref: A005
+    supports_goals:
+      - G001
+    covers: {}
   - id: SC005
     title: The routes meet at the lighthouse
     role: deepen
+    location_ref: LOC002
+    scenic_element_refs: [SCE001]
+    tension_level: 4
     timebox:
       target: 0.5
     slide_hooks:
@@ -109,6 +186,7 @@ scenes:
   - id: SC006
     title: What can Mara do now?
     role: turn
+    tension_level: 5
     timebox:
       target: 0.5
     slide_hooks:
@@ -130,6 +208,8 @@ scenes:
   - id: SC007
     title: The beam returns
     role: payoff
+    place: interior_exterior
+    tension_level: 2
     timebox:
       target: 0.5
     slide_hooks:
@@ -152,6 +232,8 @@ scenes:
   - id: SC008
     title: The harbour stays dark
     role: close
+    place: exterior
+    tension_level: 4
     timebox:
       target: 0.5
     slide_hooks:
@@ -160,8 +242,8 @@ scenes:
           kind: concept
           title: The harbour stays dark
           bullets:
-            - Mara took the direct route along the pier and arrived without a lens.
-            - At the lighthouse, she waits out the storm.
+            - Mara has no spare lens to fit.
+            - She can only wait out the storm.
             - The light stays out through the end of the story.
           visual:
             kind: story-scene
@@ -188,7 +270,7 @@ scenes:
       - G002
     covers: {}
   - id: SC010
-    title: Five scenes, two endings
+    title: Nine scenes, two endings
     role: setup
     timebox:
       target: 0.5
@@ -196,11 +278,11 @@ scenes:
       suggested_slides:
         - id: SL010
           kind: concept
-          title: Five scenes, two endings
+          title: Nine scenes, two endings
           bullets:
-            - Harbour at dawn `SC001`
-            - Storm warning `SC002` → At the lighthouse `SC003`
-            - The lamp is relit `SC004` / Dark harbour fallback `SC005`
+            - Harbour at dawn `SC002` → The lens cracks `SC003` → The fork `SC004`
+            - Pier `SC017` or cliff `SC018` → At the lighthouse `SC005` → What now? `SC006`
+            - The beam returns `SC007` / The harbour stays dark `SC008`
     supports_goals:
       - G002
     covers: {}
@@ -213,7 +295,7 @@ scenes:
       suggested_slides:
         - id: SL011
           kind: diagram
-          title: At the lighthouse `SC003`
+          title: At the lighthouse `SC005`
           visual:
             kind: image
             asset_ref: A010
@@ -308,3 +390,94 @@ scenes:
       - G002
     covers: {}
 deck_projection: {}
+graph:
+  entry: SC002
+  endings:
+    - scene_id: SC007
+      code: relit
+      label: Beam restored
+      outcome_summary: Mara fits the spare lens, and the lighthouse guides the boats back to harbour.
+    - scene_id: SC008
+      code: dark
+      label: Harbour dark
+  state:
+    has_lens:
+      type: boolean
+      initial: false
+      value_labels:
+        - value: true
+          label: Mara has the spare lens
+        - value: false
+          label: Mara has no spare lens
+  transitions:
+    - id: TR001
+      from: SC002
+      to: SC003
+      kind: default
+      label: Storm arrives
+    - id: TR007
+      from: SC003
+      to: SC004
+      kind: default
+      label: Set out for the lighthouse
+    - id: TR002
+      from: SC004
+      to: SC017
+      kind: choice
+      label: Go straight along the pier
+    - id: TR003
+      from: SC004
+      to: SC018
+      kind: choice
+      label: Meet Tomas on the cliff
+      effects:
+        has_lens: true
+    - id: TR006
+      from: SC004
+      to: SC008
+      kind: choice
+      label: Stay in the harbour
+    - id: TR008
+      from: SC017
+      to: SC005
+      kind: default
+      label: Reach the lighthouse
+    - id: TR009
+      from: SC018
+      to: SC005
+      kind: default
+      label: Go down to the lighthouse
+    - id: TR010
+      from: SC005
+      to: SC006
+      kind: default
+      label: Climb to the lamp
+    - id: TR004
+      from: SC006
+      to: SC007
+      kind: choice
+      label: Fit the spare lens
+      when:
+        has_lens: true
+    - id: TR005
+      from: SC006
+      to: SC008
+      kind: default
+      label: Wait out the storm
+  decisions:
+    - scene_id: SC004
+      no_input_choice: TR006
+      time_limit_seconds: 8
+    - scene_id: SC006
+      time_limit_seconds: 8
+  paths:
+    - id: PTH001
+      name: Direct Pier
+      transitions: [TR001, TR007, TR002, TR008, TR010, TR005]
+    - id: PTH002
+      name: Cliff Detour
+      transitions: [TR001, TR007, TR003, TR009, TR010, TR004]
+    - id: PTH003
+      name: Stay in the Harbour
+      transitions: [TR001, TR007, TR006]
+  main_path: PTH002

@@ -609,7 +609,7 @@ test('malformed branching graph exits 1 in both strict and compat modes', (conte
   }
 });
 
-test('structure pays_off and beat errors, gap warnings, and ignored read-only slides', (context) => {
+test('structure pays_off and beat errors, gap warnings, and malformed authored slides', (context) => {
   const dir = createMinimalModel(context);
   editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
     const scenes = /** @type {Array<Record<string, unknown>>} */ (doc.scenes);
@@ -621,7 +621,6 @@ test('structure pays_off and beat errors, gap warnings, and ignored read-only sl
   assert.ok(structRes.findings.some((f) => f.code === 'structure_payoff_not_earlier'));
   assert.ok(structRes.findings.some((f) => f.code === 'structure_beat_requires_framework'));
 
-  // Malformed read-only delivery.slides does not trigger load_error or baseline errors.
   const slidesDir = createMinimalModel(context);
   editYaml(slidesDir, 'narrative.yaml', (doc) => {
     const planes = /** @type {Record<string, Record<string, unknown>>} */ (doc.planes);
@@ -629,9 +628,11 @@ test('structure pays_off and beat errors, gap warnings, and ignored read-only sl
   });
   put(slidesDir, 'delivery/slides.yaml', 'slides: [unclosed');
   const slidesRes = validateNarrative({ modelPath: slidesDir, schemasPath: SCHEMAS_DIR });
-  assert.equal(slidesRes.exit_code, 0);
-  assert.equal(slidesRes.load_status, 'loaded');
-  assert.deepEqual(slidesRes.findings, []);
+  assert.equal(slidesRes.exit_code, 2);
+  assert.equal(slidesRes.load_status, 'load_error');
+  assert.equal(slidesRes.load_error?.code, 'plane_parse_error');
+  assert.equal(slidesRes.load_error?.path, path.join(slidesDir, 'delivery/slides.yaml'));
+  assert.match(slidesRes.load_error?.message ?? '', /at line 1,/u);
 });
 
 test('returns exit 2 for load failures and invalid CLI usage', (context) => {
@@ -959,10 +960,20 @@ test('slide wording requires a title and exactly one target', (context) => {
  * @param {import('node:test').TestContext} context
  * @param {Record<string, unknown>[]} recordTitles
  * @param {{ language?: string, film?: boolean, trace?: boolean, wrongKind?: boolean, authoringScript?: boolean,
- *   parts?: boolean, derivedOrder?: string[] }} [options]
+ *   parts?: boolean, derivedOrder?: string[], threads?: boolean }} [options]
  */
 function validateRecordTitles(context, recordTitles, options = {}) {
   const dir = createMinimalModel(context);
+  if (options.threads) {
+    editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+      const [first, second] = /** @type {any[]} */ (doc.scenes);
+      doc.plot_threads = [{ id: 'THD001', label: 'The proof', scene_refs: [first.id, second.id] }];
+      doc.dramatic_promises = [{
+        id: 'PRM001', prompt: 'Will the proof hold?', opened_in_scene_ref: first.id,
+        expectation: 'answer', closed_in_scene_refs: [second.id],
+      }];
+    });
+  }
   if (options.parts) {
     editYaml(dir, 'intent/intent.yaml', (doc) => {
       const goals = /** @type {any[]} */ (doc.goals);
@@ -1072,7 +1083,7 @@ test('derived trace title coverage follows the explicit subjects in the projecte
 
 test('record titles require a supported target and a nonblank title', (context) => {
   for (const [entry, field] of [
-    [{ target_ref: 'C001', title: 'Unsupported target' }, 'target_ref'],
+    [{ target_ref: 'IG001', title: 'Unsupported target' }, 'target_ref'],
     [{ target_ref: 'GX01', title: 'Malformed goal' }, 'target_ref'],
     [{ target_ref: 'P001', title: 'Unsupported prefix' }, 'target_ref'],
     [{ target_ref: 'SC001', title: ' \t ' }, 'title'],
@@ -1097,6 +1108,22 @@ test('goal titles resolve as goals and repeat or dangle as errors', (context) =>
     ['script_duplicate_record_title', 'script.record_titles[2].target_ref'],
   ]);
   assert.match(findings.find(({ code }) => code === 'missing_reference')?.message ?? '', /G999.*goal/);
+});
+
+test('thread and promise titles resolve by prefix and repeat or dangle as errors', (context) => {
+  const findings = validateRecordTitles(context, [
+    { target_ref: 'THD001', title: 'Dowód' },
+    { target_ref: 'PRM001', title: 'Czy dowód się utrzyma?' },
+    { target_ref: 'THD999', title: 'Brak' },
+    { target_ref: 'PRM001', title: 'Drugi' },
+  ], { threads: true });
+  assert.equal(findings.filter(({ layer }) => layer === 'schema').length, 0);
+  assert.deepEqual(findings.filter(({ path }) => path?.startsWith('script.record_titles'))
+    .map(({ code, path, severity }) => [code, path, severity]).sort(), [
+    ['missing_reference', 'script.record_titles[2].target_ref', 'error'],
+    ['script_duplicate_record_title', 'script.record_titles[3].target_ref', 'error'],
+  ]);
+  assert.match(findings.find(({ code }) => code === 'missing_reference')?.message ?? '', /THD999.*plot_thread/);
 });
 
 test('a goal that heads a part needs a title in every deck variant language', (context) => {
@@ -1561,53 +1588,45 @@ test('invalid opted-in deck sources retain authored locations and fail in compat
   assertCoreDeckCorrespondence(directory, report, true);
 });
 
-test('derived deck conflict depends on the slides declaration while legacy tolerates malformed YAML', (context) => {
+test('a malformed declared slide file takes precedence over a derived deck source conflict', (context) => {
   const directory = createDerivedDeckModel(context);
   editYaml(directory, 'narrative.yaml', (document) => {
     const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
     planes.delivery.slides = 'delivery/slides.yaml';
   });
   put(directory, 'delivery/slides.yaml', 'version: [unclosed');
-  const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
-  const report = validateNarrative(options);
-  assert.deepEqual(deckLocations(report.findings), [
-    ['legacy_slides_deprecated', 'warning', 'narrative.yaml', 'planes.delivery.slides'],
-    ['slide_source_conflict', 'error', 'orchestration/scenes.yaml', 'deck_projection'],
-  ]);
-  assertCoreDeckCorrespondence(directory, report);
-  editYaml(directory, 'orchestration/scenes.yaml', (document) => {
-    delete document.deck_projection;
-    const scenes = /** @type {{ slide_hooks: { suggested_slides: Record<string, unknown>[] } }[]} */ (document.scenes);
-    for (const scene of scenes.slice(0, 2)) {
-      for (const slide of scene.slide_hooks.suggested_slides) {
-        delete slide.visual;
-        slide.kind = 'concept';
-        slide.title = 'Legacy slide';
-      }
-    }
-  });
-  assert.equal(validateNarrative(options).exit_code, 0);
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
+  assert.equal(report.exit_code, 2);
+  assert.equal(report.load_error?.code, 'plane_parse_error');
+  assert.equal(report.load_error?.path, path.join(directory, 'delivery/slides.yaml'));
 });
 
-for (const state of ['missing', 'unreadable']) {
-  test(`opted-in conflict reports the declaration when the legacy file is ${state}`, (context) => {
-    const directory = createDerivedDeckModel(context);
-    editYaml(directory, 'narrative.yaml', (document) => {
-      const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
-      planes.delivery.slides = 'delivery/slides.yaml';
-    });
-    if (state === 'unreadable') {
-      fs.mkdirSync(path.join(directory, 'delivery/slides.yaml'));
-    }
-    const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
-    const report = validateNarrative(options);
-    assert.equal(report.load_status, 'loaded');
-    assert.equal(report.exit_code, 1);
-    assert.ok(report.findings.some(({ code, path }) => code === 'slide_source_conflict' && path === 'deck_projection'));
-    assert.ok(!report.findings.some(({ code }) => code === 'missing_model_file'));
-    assertCoreDeckCorrespondence(directory, report);
+test('opted-in conflict reports the declaration when the legacy file is missing', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
+    planes.delivery.slides = 'delivery/slides.yaml';
   });
-}
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
+  assert.equal(report.load_status, 'loaded');
+  assert.equal(report.exit_code, 1);
+  assert.ok(report.findings.some(({ code, path }) => code === 'slide_source_conflict' && path === 'deck_projection'));
+  assert.ok(!report.findings.some(({ code }) => code === 'missing_model_file'));
+  assertCoreDeckCorrespondence(directory, report);
+});
+
+test('an unreadable declared slide file takes precedence over a derived deck source conflict', (context) => {
+  const directory = createDerivedDeckModel(context);
+  editYaml(directory, 'narrative.yaml', (document) => {
+    const planes = /** @type {{ delivery: Record<string, string> }} */ (document.planes);
+    planes.delivery.slides = 'delivery/slides.yaml';
+  });
+  fs.mkdirSync(path.join(directory, 'delivery/slides.yaml'));
+  const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
+  assert.equal(report.exit_code, 2);
+  assert.equal(report.load_error?.code, 'plane_read_error');
+  assert.equal(report.load_error?.path, path.join(directory, 'delivery/slides.yaml'));
+});
 
 test('derived deck picture paths reject unsupported files and symlinks outside the model', (context) => {
   const directory = createDerivedDeckModel(context);

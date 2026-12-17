@@ -1,6 +1,5 @@
 // @ts-check
 // Portable unit and CLI tests for the Narrative next-id tool.
-// Runs in both the deployed public repository and the monorepo without external fixtures.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -35,21 +34,26 @@ const EXPECTED_ACTIVE_PREFIXES = [
   'DLV',
   'E',
   'EVT',
+  'FCT',
   'G',
   'IG',
   'INT',
   'LN',
   'LOC',
+  'MBD',
   'N',
   'OBJ',
   'OT',
   'PKT',
+  'PRM',
   'PTH',
   'SB',
   'SC',
+  'SCE',
   'SEG',
   'SH',
   'SL',
+  'THD',
   'TR',
   'VW',
 ];
@@ -84,26 +88,45 @@ function collectSchemaFiles(directory) {
 }
 
 /**
- * Collect concrete `^<PREFIX>[0-9]{3}$` entity ID patterns declared on `properties.id` across schemas.
+ * Collect concrete `^<PREFIX>[0-9]{3}$` entity ID patterns declared on `properties.id` across schemas,
+ * following local `#/$defs/` and metamodel `$defs` `$ref` targets.
  *
  * @param {unknown} node
  * @param {string} currentPath
  * @param {Set<string>} prefixes
+ * @param {Record<string, unknown> | undefined} localDefs
+ * @param {Record<string, unknown> | undefined} metamodelDefs
  */
-function collectConcreteIdPrefixes(node, currentPath, prefixes) {
+function collectConcreteIdPrefixes(node, currentPath, prefixes, localDefs, metamodelDefs) {
   if (!node || typeof node !== 'object') {
     return;
   }
   const record = /** @type {Record<string, unknown>} */ (node);
-  if (typeof record.pattern === 'string' && currentPath.endsWith('.id')) {
-    const match = /^\^([A-Z]{1,5})\[0-9\]\{3\}\$$/.exec(record.pattern);
-    if (match) {
-      prefixes.add(match[1]);
+  if (currentPath.endsWith('.id')) {
+    let pattern = typeof record.pattern === 'string' ? record.pattern : undefined;
+    if (!pattern && typeof record.$ref === 'string') {
+      const localMatch = /^#\/\$defs\/([^/]+)$/.exec(record.$ref);
+      const metamodelMatch = /^urn:narrative:metamodel:1\.0\.0#\/\$defs\/([^/]+)$/.exec(record.$ref);
+      const targetDef = localMatch
+        ? localDefs?.[localMatch[1]]
+        : (metamodelMatch ? metamodelDefs?.[metamodelMatch[1]] : undefined);
+      if (targetDef && typeof targetDef === 'object' && !Array.isArray(targetDef)) {
+        const defPattern = /** @type {Record<string, unknown>} */ (targetDef).pattern;
+        if (typeof defPattern === 'string') {
+          pattern = defPattern;
+        }
+      }
+    }
+    if (pattern) {
+      const match = /^\^([A-Z]{1,5})\[0-9\]\{3\}\$$/.exec(pattern);
+      if (match) {
+        prefixes.add(match[1]);
+      }
     }
   }
   for (const [key, value] of Object.entries(record)) {
     const nextPath = currentPath ? `${currentPath}.${key}` : key;
-    collectConcreteIdPrefixes(value, nextPath, prefixes);
+    collectConcreteIdPrefixes(value, nextPath, prefixes, localDefs, metamodelDefs);
   }
 }
 
@@ -123,11 +146,18 @@ test('allowlist matches the schema-backed Narrative prefixes and excludes reserv
   assert.equal(allowed.has('MU'), false, 'reserved prefix MU has schema: null and must be excluded');
 
   // Every concrete ^<PREFIX>[0-9]{3}$ properties.id pattern in the shipped schemas must be in the allowlist.
+  const metamodelDoc = YAML.parse(fs.readFileSync(METAMODEL_PATH, 'utf8'));
+  const metamodelDefs = metamodelDoc?.$defs && typeof metamodelDoc.$defs === 'object' && !Array.isArray(metamodelDoc.$defs)
+    ? metamodelDoc.$defs
+    : undefined;
   /** @type {Set<string>} */
   const schemaPrefixes = new Set();
   for (const file of collectSchemaFiles(SCHEMAS_DIR)) {
     const doc = YAML.parse(fs.readFileSync(file, 'utf8'));
-    collectConcreteIdPrefixes(doc, '', schemaPrefixes);
+    const localDefs = doc?.$defs && typeof doc.$defs === 'object' && !Array.isArray(doc.$defs)
+      ? doc.$defs
+      : undefined;
+    collectConcreteIdPrefixes(doc, '', schemaPrefixes, localDefs, metamodelDefs);
   }
   for (const prefix of schemaPrefixes) {
     assert.equal(allowed.has(prefix), true, `schema prefix ${prefix} missing from allowlist`);
@@ -254,7 +284,7 @@ test('allocates graph IDs from a freshly built Narrative source', (context) => {
     assert.equal(result.status, 0, result.stderr);
   };
   const assertSuggestions = (number) => {
-    for (const prefix of ['IG', 'PKT', 'SB', 'SEG', 'CRL', 'LOC', 'PTH']) {
+    for (const prefix of ['IG', 'PKT', 'PRM', 'SB', 'SEG', 'CRL', 'LOC', 'PTH', 'THD', 'SCE']) {
       const result = runCli([snapshot, prefix]);
       assert.equal(result.status, 0, result.stderr);
       assert.equal(result.stdout.trim(), `${prefix}${number}`);
@@ -277,12 +307,20 @@ test('allocates graph IDs from a freshly built Narrative source', (context) => {
   });
   writeDocument('storyworld.yaml', {
     version: '1.0.0',
-    locations: [{ id: 'LOC001', name: 'Harbour' }],
+    locations: [
+      {
+        id: 'LOC001',
+        name: 'Harbour',
+        scenic_elements: [{ id: 'SCE001', name: 'Harbour bell' }],
+      },
+    ],
     character_relations: [{ id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'trusts' }],
   });
   writeDocument('scenes.yaml', {
     version: '1.1.0',
     scenes: [{ id: 'SC001' }],
+    dramatic_promises: [{ id: 'PRM001', prompt: 'Open question', opened_in_scene_ref: 'SC001', expectation: 'deliberately_open' }],
+    plot_threads: [{ id: 'THD001', label: 'Primary thread', scene_refs: ['SC001'] }],
     graph: { paths: [{ id: 'PTH001' }] },
   });
   build();
@@ -381,4 +419,76 @@ test('reports malformed requests as usage or input errors without allocation out
   assert.equal(list.status, 2);
   assert.equal(list.stdout, '');
   assert.match(list.stderr, /--list cannot be combined/);
+});
+
+test('allocates globally unique SCE IDs across nested locations and isolates SCE from SC', (context) => {
+  const allowed = loadAllowedPrefixes(METAMODEL_PATH);
+  assert.equal(allowed.has('SCE'), true);
+
+  // Nested-only location data snapshot (even without extracted scenic_element entities).
+  const nestedOnlyModel = {
+    entities: [
+      { id: 'SC010', type: 'scene' },
+      {
+        id: 'LOC001',
+        type: 'location',
+        data: {
+          id: 'LOC001',
+          name: 'Cottage',
+          scenic_elements: [{ id: 'SCE001', name: 'Canopy bed' }],
+        },
+      },
+      {
+        id: 'LOC002',
+        type: 'location',
+        data: {
+          id: 'LOC002',
+          name: 'Lighthouse',
+          scenic_elements: [{ id: 'SCE004', name: 'Iron spiral stairs' }],
+        },
+      },
+    ],
+    relations: [
+      { id: 'SC010--scene_uses_scenic_element--SCE099', source: 'SC010', target: 'SCE099', type: 'scene_uses_scenic_element' },
+    ],
+  };
+
+  // Global max across LOC001 (SCE001) and LOC002 (SCE004) -> SCE005; reference-only SCE099 ignored.
+  assert.equal(suggestNextId(nestedOnlyModel, 'SCE', allowed), 'SCE005');
+  // SC prefix must remain completely independent of SCE IDs.
+  assert.equal(suggestNextId(nestedOnlyModel, 'SC', allowed), 'SC011');
+
+  // Snapshot with both extracted scenic_element entities and nested location.data.scenic_elements deduplicates occupiedCount.
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-sce-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({
+    entities: [
+      ...nestedOnlyModel.entities,
+      { id: 'SCE001', type: 'scenic_element', parentId: 'LOC001' },
+      { id: 'SCE004', type: 'scenic_element', parentId: 'LOC002' },
+    ],
+  }), 'utf8');
+
+  const jsonRun = runCli([snapshot, 'SCE', '--json']);
+  assert.equal(jsonRun.status, 0, jsonRun.stderr);
+  assert.deepEqual(JSON.parse(jsonRun.stdout), {
+    prefix: 'SCE',
+    id: 'SCE005',
+    width: 3,
+    occupiedCount: 2,
+    scope: null,
+    entitiesScanned: 5,
+  });
+
+  const scRun = runCli([snapshot, 'SC', '--json']);
+  assert.equal(scRun.status, 0, scRun.stderr);
+  assert.deepEqual(JSON.parse(scRun.stdout), {
+    prefix: 'SC',
+    id: 'SC011',
+    width: 3,
+    occupiedCount: 1,
+    scope: null,
+    entitiesScanned: 5,
+  });
 });

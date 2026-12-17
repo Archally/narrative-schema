@@ -1,0 +1,245 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Mara
+    portrait_asset: A012
+    summary: The lighthouse keeper who must restore the cracked lamp before the storm closes in on returning boats.
+    story_role: protagonist
+    traits:
+      - resolute
+      - practical
+      - duty-bound
+    stated_goals:
+      - Relight the lighthouse lamp before the storm peaks
+    hidden_goals:
+      - Reach the tower fast enough to avoid losing any boat in the harbour
+    stakes: The safety of the harbour boats if the beacon stays dark through the storm
+    flaw: Urgency tempts her to take the shorter pier route without the spare lens
+    vulnerability: Cannot repair the cracked glass alone once she reaches the lamp room
+    acting_cues:
+      silhouette: Oilskin coat braced against wind-driven spray
+      posture: Leaning forward at each decision point between pier and cliff
+      gaze: Alternates between the dark lantern tower and the outer harbour
+      prop: Carries the radio handset and, on the cliff route, the wrapped spare lens
+    visual_role: Anchors the foreground of every route frame so the audience tracks her equipment and choice
+    arc:
+      start_state: "Loses the harbour beam when the lamp’s lens cracks."
+      end_state: "Has the spare lens from Tomas and can attempt the repair."
+      buildup_event_refs: [EVT001]
+      turn_event_ref: EVT003
+    appearances:
+      - scene: SC002
+        presence: on_screen
+        note: Keeps the lamp lit as dawn breaks over the harbour.
+      - scene: SC003
+        presence: on_screen
+        note: Hears the lens crack and takes Tomas's radio call in the harbour.
+      - scene: SC004
+        presence: on_screen
+        note: Faces the fork between the direct pier and the cliff detour.
+      - scene: SC017
+        presence: on_screen
+        note: Runs along the pier toward the lighthouse with empty hands.
+      - scene: SC018
+        presence: on_screen
+        note: Takes the spare lens from Tomas on the cliff.
+      - scene: SC005
+        presence: on_screen
+        note: Reaches the lighthouse either with the spare lens or empty-handed.
+      - scene: SC006
+        presence: on_screen
+        note: Weighs whether she can relight the lamp or must wait out the storm.
+      - scene: SC007
+        presence: on_screen
+        note: Fits the spare lens so the beam shines across the harbour again.
+      - scene: SC008
+        presence: on_screen
+        note: Waits out the storm without the spare lens.
+  - id: CHR002
+    name: Tomas
+    portrait_asset: A013
+    summary: The harbour mechanic who holds the only spare lens and waits on the cliff path during the storm.
+    story_role: ally
+    character_archetype: herald
+    traits:
+      - prepared
+      - steady
+      - cooperative
+    stated_goals:
+      - Hand Mara the spare lens on the cliff before the storm worsens
+    hidden_goals:
+      - Make sure Mara takes the safer prepared choice instead of rushing empty-handed
+    stakes: His spare lens sits useless on the cliff if Mara takes the direct pier
+    flaw: Cannot leave the cliff handover point to intercept her along the pier
+    vulnerability: Dependent on radio clarity and Mara choosing the longer detour
+    acting_cues:
+      silhouette: Heavy mechanic's jacket shielding a wooden lens case
+      posture: Planted squarely on the cliff path, raising the radio to his ear
+      gaze: Watches the harbour fork for Mara's approach
+      prop: Grips the padded case holding the spare lighthouse lens
+    visual_role: Moves from off-screen radio voice to visible turning-point partner on the cliff route
+    appearances:
+      - scene: SC002
+        presence: mentioned
+        note: Named as the harbour mechanic who keeps the spare lens.
+      - scene: SC003
+        presence: heard
+        note: Heard over the harbour radio as the storm rolls in.
+      - scene: SC004
+        presence: mentioned
+        note: Offered as the cliff detour target at the route fork.
+      - scene: SC018
+        presence: on_screen
+        note: Hands Mara the spare lens on the cliff, then follows her down.
+      - scene: SC005
+        presence: mentioned
+        note: Determines whether Mara arrives at the lighthouse holding the spare lens.
+      - scene: SC007
+        presence: on_screen
+        note: Supports Mara's cliff-route arrival so the spare lens can be fitted.
+      - scene: SC013
+        presence: mentioned
+        note: Cited in the walkthrough as the cliff handover that unlocks relighting.
+  - id: CHR003
+    name: Harbour Crew
+    portrait_asset: A014
+    summary: The boats still out on the water at dawn that rely on the lighthouse beam to guide them home.
+    traits:
+      - exposed
+      - watchful
+    stated_goals:
+      - Follow the lighthouse beam safely back into the harbour
+    stakes: Navigating the storm without a guide if the lantern stays dark
+    vulnerability: No direct way to influence which route Mara chooses ashore
+    visual_role: Distant silhouettes on the horizon that keep the urgency of the beam visible
+    appearances:
+      - scene: SC002
+        presence: mentioned
+        note: Boats are still out as day breaks over the harbour.
+      - scene: SC007
+        presence: mentioned
+        note: Guided home as the relit beam sweeps across the harbour again.
+      - scene: SC008
+        presence: mentioned
+        note: Left facing a dark harbour through the end of the storm.
+  - id: CHR004
+    name: Story Guide
+    summary: The presenter voice framing the fork and explaining how the cliff handover governs both endings.
+    story_role: narrator
+    traits:
+      - analytical
+      - clear
+    stated_goals:
+      - Show why relighting is available on only one route
+    stakes: Audience clarity on how state and choice points connect across routes
+    visual_role: Off-screen voice linking the illustrated tale to the branching-story diagrams
+    appearances:
+      - scene: SC001
+        presence: heard
+        note: Introduces one storm and two routes to the lighthouse.
+      - scene: SC009
+        presence: heard
+        note: Transitions from the story into the structural walkthrough.
+      - scene: SC013
+        presence: heard
+        note: Explains how Tomas's cliff handover unlocks relighting.
+      - scene: SC016
+        presence: heard
+        note: Invites the audience to replay both routes in the companion file.
+story_facts:
+  - id: FCT001
+    statement: Tomas has brought the spare lens to the cliff.
+story_events:
+  - id: EVT001
+    title: The lamp's lens cracks
+    occurs_in: SC003
+    location_ref: LOC002
+    required_characters: [CHR001]
+  - id: EVT005
+    title: The audience learns where the spare lens is
+    occurs_in: SC003
+    reveals_facts:
+      - fact_ref: FCT001
+        audience: true
+  - id: EVT003
+    title: Tomas hands over the spare lens
+    summary: On the cliff, the longer way to the lighthouse, Tomas gives Mara the spare lens and follows her down.
+    occurs_in: SC018
+    required_characters: [CHR001]
+    recorded_by: [has_lens]
+    reveals_facts:
+      - fact_ref: FCT001
+        character_refs: [CHR001]
+  - id: EVT006
+    title: Tomas takes the spare lens to the cliff
+    untold: off_screen
+    on_transitions: [TR001]
+  - id: EVT002
+    title: The lamp is relit with the spare lens
+    occurs_in: SC007
+    location_ref: LOC002
+    required_characters: [CHR001, CHR002]
+    requires_events: [EVT003, EVT006]
+    requires_known_facts:
+      - fact_ref: FCT001
+        character_refs: [CHR001]
+  - id: EVT004
+    title: Mara waits out the storm
+    summary: Without the spare lens, Mara can only wait, and the harbour stays dark.
+    occurs_in: SC008
+    required_characters: [CHR001]
+locations:
+  - id: LOC001
+    name: Harbour
+    picture_asset: A015
+  - id: LOC002
+    name: Lighthouse
+    picture_asset: A016
+    scenic_elements:
+      - id: SCE001
+        name: Iron spiral stairs
+        summary: Iron steps wind up the tower to the lamp room.
+      - id: SCE002
+        name: Built-in navigation table
+        summary: A fixed work surface for spreading out nautical charts.
+  - id: LOC003
+    name: Cliff
+    picture_asset: A017
+    summary: The cliff above the harbour, the longer way round to the lighthouse. Tomas waits there with the spare lens.
+  - id: LOC004
+    name: Lighthouse Pier
+    picture_asset: A018
+    summary: The long pier that runs from the harbour straight to the lighthouse.
+physical_connections:
+  - name: Lighthouse Pier
+    from_location_ref: LOC001
+    to_location_ref: LOC002
+character_relations:
+  - id: CRL001
+    from_character_ref: CHR001
+    to_character_ref: CHR002
+    kind: depends_on
+    tension: Taking the cliff detour slows Mara down in the storm, yet skipping Tomas leaves her unable to relight the lamp.
+    basis: Only Tomas holds the spare lens needed to repair the cracked lighthouse lantern.
+    shifts_in_scene_ref: SC007
+  - id: CRL002
+    from_character_ref: CHR002
+    to_character_ref: CHR001
+    kind: allies_with
+    tension: Radio instructions cannot carry the glass to the tower; both must meet on the cliff before the routes rejoin.
+    basis: Tomas calls Mara on the radio and waits with the spare lens so she can restore the beam.
+    shifts_in_scene_ref: SC005
+  - id: CRL003
+    from_character_ref: CHR003
+    to_character_ref: CHR001
+    kind: depends_on
+    tension: Once the lens cracks, returning boats have no guidance unless Mara brings the lamp back online.
+    basis: Boats remain outside the harbour at dawn and depend on the lighthouse keeper's beam.
+    shifts_in_scene_ref: SC008
+  - id: CRL004
+    from_character_ref: CHR004
+    to_character_ref: CHR001
+    kind: mentors
+    tension: The talk pauses after Mara's storm to unpack why one choice unlocks the lamp while the other forces waiting.
+    basis: The guide traces Mara's cliff detour and pier shortcut directly to the underlying choice rule.
+    shifts_in_scene_ref: SC013

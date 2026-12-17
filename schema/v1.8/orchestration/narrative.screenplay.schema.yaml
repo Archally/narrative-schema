@@ -9,14 +9,13 @@ additionalProperties: false
 $defs:
   setting:
     title: "Setting"
-    description: "Where and when a scene takes place, as its heading states it. Give one to every scene that has blocks; without it the scene's heading cannot be printed. Place and location are required because a heading always states both; the time is optional."
+    description: "Where and when the blocks that close a scene for named story transitions take place, as their heading states it. Place and location are required because such a heading always states both; the time is optional."
     type: object
     additionalProperties: false
     properties:
       place:
-        type: string
-        enum: [ interior, exterior, interior_exterior ]
-        description: "Whether the scene plays inside, outside, or moves between the two. The heading prints the matching abbreviation of the delivery language."
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_place"
+        description: "Whether the blocks play inside, outside, or move between the two. The heading prints the matching abbreviation of the delivery language."
         examples: [ "exterior" ]
       location_ref:
         type: string
@@ -24,13 +23,37 @@ $defs:
         description: "The storyworld location the scene, or the blocks that close it for named transitions, are set in."
         examples: [ "LOC001" ]
       time:
-        type: string
-        enum: [ day, night, dawn, dusk, morning, evening, continuous, later ]
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_time"
         description: "Time of day the heading states, or its relation to the scene before it. Omit it to print a heading without a time."
         examples: [ "dawn" ]
     required: [ place, location_ref ]
     examples:
       - { place: exterior, location_ref: "LOC001", time: dawn }
+
+  scene_setting:
+    title: "Scene Setting"
+    description: >
+      Where and when a scene takes place, as its heading states it. Give one to every scene that has blocks; without it the scene's heading cannot be printed. The location is required. Place and time fall back, each on its own, to the scene's `place` and `time`; a value stated here overrides the scene's. A scene with blocks needs a place from one of the two; the time is optional.
+    type: object
+    additionalProperties: false
+    properties:
+      place:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_place"
+        description: "Whether the scene plays inside, outside, or moves between the two. The heading prints the matching abbreviation of the delivery language. Omit it to print the scene's own `place`."
+        examples: [ "exterior" ]
+      location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        description: "The storyworld location the scene is set in."
+        examples: [ "LOC001" ]
+      time:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_time"
+        description: "Time of day the heading states, or its relation to the scene before it. Omit it to print the scene's own `time`, or no time when the scene states none."
+        examples: [ "dawn" ]
+    required: [ location_ref ]
+    examples:
+      - { place: exterior, location_ref: "LOC001", time: dawn }
+      - { location_ref: "LOC002", time: continuous }
 
   route_setting:
     title: "Route Setting"
@@ -48,6 +71,7 @@ $defs:
         examples: [ [ "TR003" ] ]
       setting:
         $ref: "#/$defs/setting"
+        description: "Override heading setting (`place`, `location_ref`, and optional `time`) printed before closing blocks on the listed `story_transition_refs`."
     required: [ story_transition_refs, setting ]
     examples:
       - { story_transition_refs: [ "TR003" ], setting: { place: exterior, location_ref: "LOC003", time: continuous } }
@@ -151,6 +175,11 @@ $defs:
         minItems: 1
         description: "The segment's blocks in print order. The block after a parenthetical is a speech of the same segment."
         items: { $ref: "#/$defs/block" }
+      duration_seconds:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/playback_seconds"
+        description: >
+          Optional elapsed playback duration for this scene segment in seconds, with whole-millisecond precision (0.001 through 86400). Used directly for full-scene and partial-visit playback timing; omit to keep manual advance for this segment.
+        examples: [ 12.5 ]
     required: [ id ]
     examples:
       - { id: "SEG001", number: "1", blocks: [ { id: "SB030", kind: action } ] }
@@ -210,7 +239,8 @@ $defs:
         description: "The scene's printed number, unique in the file and the same in every delivery. A scene inserted later takes a letter suffix. Without it the scene prints its position in the selected order."
         examples: [ "2", "2A" ]
       setting:
-        $ref: "#/$defs/setting"
+        $ref: "#/$defs/scene_setting"
+        description: "Primary scene heading setting (`location_ref`, and `place` and `time` that override the scene's own) used when printing the scene and for transitions without a `route_settings` entry."
       route_settings:
         type: array
         minItems: 1
@@ -251,23 +281,23 @@ $defs:
         type: array
         minItems: 1
         items: { type: string, pattern: '\S' }
-        description: "Writer names, as printed, in credit order."
+        description: "Ordered list of non-blank writer credit names printed on the screenplay title page."
         examples: [ [ "A. Example" ] ]
       based_on:
         type: object
         additionalProperties: false
         description: "The source work a screenplay adapts. Fill it for an adaptation; the title is required and the author is optional, since some source works have none."
         properties:
-          title: { type: string, pattern: '\S', description: "Title of the source work.", examples: [ "The Harbour Tale" ] }
-          author: { type: string, pattern: '\S', description: "Author of the source work, as printed.", examples: [ "B. Example" ] }
+          title: { type: string, pattern: '\S', description: "Non-blank title of the underlying source work printed in the adaptation credit.", examples: [ "The Harbour Tale" ] }
+          author: { type: string, pattern: '\S', description: "Optional non-blank author name of the underlying source work, omitted when unattributed.", examples: [ "B. Example" ] }
         required: [ title ]
       draft:
         type: object
         additionalProperties: false
         description: "The draft this file holds, by label, by date, or both."
         properties:
-          label: { type: string, pattern: '\S', description: "Name of the draft, as printed.", examples: [ "Revision 2" ] }
-          date: { type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", description: "Date of the draft, as year-month-day.", examples: [ "2026-12-06" ] }
+          label: { type: string, pattern: '\S', description: "Non-blank draft label or revision tag printed on the screenplay title page.", examples: [ "Revision 2" ] }
+          date: { type: string, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", description: "Draft calendar date formatted as `YYYY-MM-DD` and printed on the screenplay title page.", examples: [ "2026-12-06" ] }
         anyOf:
           - required: [ label ]
           - required: [ date ]
@@ -283,7 +313,7 @@ properties:
   version:
     type: string
     const: "1.0.0"
-    description: "Version of this document's format."
+    description: "Format version string for this screenplay document, fixed at `1.0.0`."
     examples: [ "1.0.0" ]
 
   title_pages:
@@ -315,15 +345,15 @@ properties:
 required: [ version, scenes ]
 
 x-gdsm:
-  version: "1.0.2"
+  version: "1.0.4"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   schema_ref_prefix: "SB"
   design_notes: >
-    Blocks are the language-neutral join between a scene and every language's words, so they carry identity here and words in the scripts, as film lines do. Order inside a scene is list position. A turn is not a record: it is a run of speech and parenthetical blocks of one speaker in one delivery. A printed transition is a block kind, separate from a picture edit between shots and from a move in a branching story graph. Setting, number and blocks sit on a screenplay entry rather than on the scene, because a talk's scenes need none of them. A segment is one level between a scene and its blocks: the same leaf is the recorded unit, the anchor of a decision and a reading heading, so the three cannot disagree. A scene without segments is one implicit segment. A decision block gives the choices a place among the blocks and words in each language; what the choices are comes from the story graph. A printed cut that belongs to one choice is a page fact, so the closing block names its story transitions rather than the graph naming a block; one list lets several choices share a cut, and a block without it closes the scene for every way out. The place of such blocks is a route setting keyed by the transition that leaves the scene, so the closing of a choice prints its own heading without becoming a scene of the story graph. A packet states a range on named paths, and the state it starts with and the packet that owns a recorded unit are derived, so neither can contradict the graph.
+    Blocks are the language-neutral join between a scene and every language's words, so they carry identity here and words in the scripts, as film lines do. Order inside a scene is list position. A turn is not a record: it is a run of speech and parenthetical blocks of one speaker in one delivery. A printed transition is a block kind, separate from a picture edit between shots and from a move in a branching story graph. Setting, number and blocks sit on a screenplay entry rather than on the scene, because a talk's scenes need none of them; a scene may still state its place and time, which the primary heading prints unless the screenplay setting states its own, field by field. Route settings state their own place and time and take nothing from the scene. A segment is one level between a scene and its blocks: the same leaf is the recorded unit, the anchor of a decision and a reading heading, so the three cannot disagree. A scene without segments is one implicit segment. A decision block gives the choices a place among the blocks and words in each language; what the choices are comes from the story graph. A printed cut that belongs to one choice is a page fact, so the closing block names its story transitions rather than the graph naming a block; one list lets several choices share a cut, and a block without it closes the scene for every way out. The place of such blocks is a route setting keyed by the transition that leaves the scene, so the closing of a choice prints its own heading without becoming a scene of the story graph. A packet states a range on named paths, and the state it starts with and the packet that owns a recorded unit are derived, so neither can contradict the graph. Optional `duration_seconds` on `scene_segment` supplies elapsed playback duration in whole milliseconds for full and partial visits without converting spoken pace estimates.
   non_goals:
     - "Shot headings, dual dialogue, page locks and revision marks"
-    - "Runtime estimates"
+    - "Spoken runtime estimates computed from word pace"
     - "Act and sequence headings"
     - "Segments inside segments"
     - "Two places inside one closing, or a second heading inside a scene on every route"

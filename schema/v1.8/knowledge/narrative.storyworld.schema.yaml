@@ -46,9 +46,40 @@ $defs:
     type: object
     additionalProperties: false
     properties:
-      id: { type: string, pattern: "^CHR[0-9]{3}$", description: "Stable identifier that story events can reference." }
+      id: { type: string, pattern: "^CHR[0-9]{3}$", description: "Stable character identifier (`CHR###`) referenced by story events, character relations, object effects, and screenplay speech blocks." }
       name: { type: string, minLength: 1, description: "Name shown in the cast and scene outline." }
       summary: { type: string, description: "Short description of the character's role in the story." }
+      story_role:
+        type: string
+        description: >
+          Choose the character's primary contribution to the story as a whole. Leave this out when no single role fits across the tellings or routes.
+        oneOf:
+          - { const: protagonist, title: Protagonist, description: "Carries a central pursuit or experience that the story follows." }
+          - { const: antagonist, title: Antagonist, description: "Provides the central opposition to a protagonist's pursuit." }
+          - { const: deuteragonist, title: Deuteragonist, description: "Carries a second central line of action alongside the protagonist." }
+          - { const: mentor, title: Mentor, description: "Guides another character through teaching or counsel." }
+          - { const: ally, title: Ally, description: "Helps a central character pursue a goal through practical action or resources." }
+          - { const: foil, title: Foil, description: "Makes another character's qualities clearer through contrast." }
+          - { const: confidant, title: Confidant, description: "Receives disclosures that reveal another character's private concerns." }
+          - { const: catalyst, title: Catalyst, description: "Sets a central line of action in motion." }
+          - { const: narrator, title: Narrator, description: "Tells the account as a modeled cast voice." }
+          - { const: supporting, title: Supporting, description: "Contributes to the story in a secondary capacity." }
+      character_archetype:
+        type: string
+        pattern: '\S'
+        description: >
+          Short label in the authoring language for the recurring character pattern the portrayal evokes. Add it when the label helps a reader interpret the cast.
+        examples: [ sage, trickster, jester, shadow, threshold guardian, herald, shapeshifter ]
+      life_stage:
+        type: string
+        description: >
+          The stage of life at which the author portrays the character, chosen without a number of years. Leave it out when the stage is unknown, does not matter or does not apply, such as for a collective, an ageless narrator or a voice. Each language's script words the age, such as "around 40", in `script.character_wording`.
+        oneOf:
+          - { const: child, title: Child, description: "Portrayed as a child, from infancy until the teenage years. Word infancy in the script's age wording when it matters." }
+          - { const: teenager, title: Teenager, description: "Portrayed in the teenage years, between childhood and adulthood." }
+          - { const: young_adult, title: Young adult, description: "Portrayed as an adult early in adult life." }
+          - { const: adult, title: Adult, description: "Portrayed as an adult in the middle of life." }
+          - { const: older_adult, title: Older adult, description: "Portrayed late in life." }
       appearances:
         type: array
         description: "Record how the character is present or mentioned. A scene has at most one entry without transitions, and a transition is named by at most one entry of a scene."
@@ -71,12 +102,70 @@ $defs:
         minItems: 1
         items: { type: string, minLength: 1 }
         description: "Goals the character pursues without stating them within the story."
-      stakes: { type: string, minLength: 1, description: "What the character stands to lose." }
+      stakes: { type: string, minLength: 1, description: "Concrete outcome or value this character stands to lose or gain if their pursuit fails." }
       flaw: { type: string, minLength: 1, description: "A blind spot or habit that works against the character." }
       vulnerability: { type: string, minLength: 1, description: "A sensitivity or exposure the story can put under pressure." }
-      acting_cues: { $ref: "#/$defs/acting_cues" }
+      acting_cues:
+        $ref: "#/$defs/acting_cues"
+        description: "Observable physical performance cues (silhouette, posture, gaze, and prop handling) guiding how this character is staged and depicted."
       visual_role: { type: string, minLength: 1, description: "The expressive function of the character in the frame, keyed to the Cast Sheet by the enclosing character ID." }
+      portrait_asset:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+        description: >
+          Asset (`A###`) holding this character's likeness. It must resolve to a declared picture whose display orientation is vertical (taller than wide). It is independent of moodboard pins, `used_in_scenes` and scene covers; omit it to leave the portrait slot empty.
+        examples: [ "A011" ]
+      arc:
+        type: object
+        additionalProperties: false
+        title: "Character Arc"
+        description: >
+          Optional work-local transformation arc tracing how this character changes across a telling. Records the character's starting state, ending state, non-empty list of distinct buildup events, and single turn event that completes the shift.
+        examples:
+          - start_state: "Treats documentation as static hand-drawn diagrams."
+            end_state: "Relies on one checked model for every delivery."
+            buildup_event_refs: [ "EVT001" ]
+            turn_event_ref: "EVT002"
+        properties:
+          start_state:
+            type: string
+            pattern: '\S'
+            description: "Non-blank description of the character's condition, stance, or belief before buildup events begin."
+            examples: [ "Treats documentation as static hand-drawn diagrams." ]
+          end_state:
+            type: string
+            pattern: '\S'
+            description: "Non-blank description of the character's altered condition, stance, or belief after the turn event."
+            examples: [ "Relies on one checked model for every delivery." ]
+          buildup_event_refs:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+            description: >
+              Non-empty set of distinct story event identifiers (`EVT###`) that prepare this arc's turn event. Every listed buildup event must be witnessed before each delivered turn occurrence, and cannot include the turn event itself.
+            examples: [ [ "EVT001" ] ]
+          turn_event_ref:
+            $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+            description: >
+              Single story event identifier (`EVT###`) marking the character's decisive turn in this storyworld, evaluated on each delivered occurrence against all declared buildup events.
+            examples: [ "EVT002" ]
+        required: [ start_state, end_state, buildup_event_refs, turn_event_ref ]
+      steadfast:
+        type: object
+        additionalProperties: false
+        title: "Steadfast Character"
+        description: >
+          States that the author designs this character not to change across the telling, and what the character holds to. Use it instead of `arc`. A character with neither `arc` nor `steadfast` does not say whether the character changes.
+        properties:
+          state:
+            type: string
+            pattern: '\S'
+            description: "What the character believes, wants or is, and keeps throughout the telling."
+            examples: [ "Believes the farm must stay in the family." ]
+        required: [ state ]
     required: [ id, name ]
+    not: { required: [ arc, steadfast ] }
 
   acting_cues:
     type: object
@@ -84,9 +173,18 @@ $defs:
     minProperties: 1
     description: "Observable performance cues for the character's Cast Sheet entry."
     properties:
-      silhouette: { type: string, minLength: 1 }
-      posture: { type: string, minLength: 1 }
-      gaze: { type: string, minLength: 1 }
+      silhouette:
+        type: string
+        minLength: 1
+        description: "Distinctive body outline or framing contour making the character immediately recognizable in performance or illustration."
+      posture:
+        type: string
+        minLength: 1
+        description: "Characteristic physical stance or bearing showing the character's attitude, tension, or status in the scene."
+      gaze:
+        type: string
+        minLength: 1
+        description: "Typical eye-line direction or visual focus expressing attention, evasion, or relationship to others in the scene."
       prop: { type: string, minLength: 1, description: "How the character handles a prop in performance." }
 
   character_relation:
@@ -94,14 +192,15 @@ $defs:
     additionalProperties: false
     description: "One authored and directed assertion about a relationship between two distinct characters."
     properties:
-      id: { type: string, pattern: "^CRL[0-9]{3}$", description: "Stable identity of this relationship assertion." }
+      id: { type: string, pattern: "^CRL[0-9]{3}$", description: "Stable identifier (`CRL###`) uniquely naming this directed dramatic relationship assertion between two characters." }
       from_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Character from whose side the relation is asserted." }
-      to_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Other character in the relation." }
+      to_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Identifier (`CHR###`) of the target character toward whom this directed dramatic relation points; must differ from the source character." }
       kind:
         type: string
-        enum: [ opposes, depends_on, trusts, distrusts, hides_from, allies_with, mentors, blames, reports_to ]
-        description: "Directed relation from the source character to the target character."
-      tension: { type: string, minLength: 1, description: "Pressure or conflict this relationship creates." }
+        enum: [ opposes, depends_on, trusts, distrusts, hides_from, allies_with, mentors, blames, reports_to, parent_of, sibling_of, partner_of, relative_of ]
+        description: >
+          Directed relation from the source character to the target character. Family kinds state kinship in this story: `parent_of` reads from the parent to the child; `sibling_of`, `partner_of` and `relative_of` hold in both directions, so one entry states the pair. Put the detail, such as a half-sibling or an adoptive parent, in `basis`. A kinship that a scene reveals is a story fact that an event reveals, not a shift.
+      tension: { type: string, minLength: 1, description: "Specific dramatic pressure, disagreement, or unresolved friction created by this relationship across scenes." }
       basis: { type: string, minLength: 1, description: "Story fact, history or motive that grounds this assertion." }
       shifts_in_scene_ref:
         type: string
@@ -116,26 +215,51 @@ $defs:
     additionalProperties: false
     properties:
       id: { type: string, pattern: "^EVT[0-9]{3}$", description: "Stable identifier that other story events can reference." }
-      title: { type: string, description: "Short label for the event." }
-      summary: { type: string, description: "Short account of what happens." }
-      occurs_in: { type: string, pattern: "^SC[0-9]{3}$", description: "Scene that tells the event." }
+      title: { type: string, description: "Concise title naming this story event in the authoring language; language scripts may localize it via record titles." }
+      summary: { type: string, description: "Short account of what happens in this story event in the authoring language; language scripts may supply a localized overlay." }
+      occurs_in:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "Identifier (`SC###`) of the scene that tells this story event. Without `on_transitions`, the event occurs on every visit to this scene; with `on_transitions`, only on visits taking a listed transition. An event names either `occurs_in` or `untold`."
+        examples: [ "SC002" ]
+      untold:
+        type: string
+        enum: [ backstory, off_screen ]
+        description: >
+          Marks an event that no scene tells. `backstory` happened before the telling begins and belongs to every route. `off_screen` happens while the story is told, out of view; with `on_transitions` it happens only when one of those transitions is taken, and without them its place is given only by its order in story time. An event names either `occurs_in` or `untold`.
+        examples: [ "off_screen" ]
+      modality:
+        type: string
+        enum: [ dreamed, imagined ]
+        description: >
+          Marks an event that a character dreams or imagines rather than one that happens. Omit it for an event that happens in the story. The dreaming or imagining is part of the story at the event's place in story time, so other events can depend on it and a scene can tell it, but what is dreamed or imagined changes nothing: such an event has no object effects.
+        examples: [ "dreamed" ]
       location_ref:
         type: string
         pattern: "^LOC[0-9]{3}$"
         description: >
           Where this story event happens. If the screenplay supplies a place for the event, the location must agree with it: the route setting of the scene for each listed transition that leaves it, otherwise the scene's own setting. When omitted, the location is read from the screenplay if it supplies one.
         examples: [ "LOC003" ]
+      scenic_element_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        title: "Scenic elements used"
+        description: >
+          Distinct identifiers (`SCE###`) of fixed fixtures used in this story event. Event-scoped fixture use inherits this event's `occurs_in`, `on_transitions`, or `untold` scope rather than asserting use on every visit to a hosting scene; omit when no specific fixture use is recorded on the event.
+        items: { type: string, pattern: "^SCE[0-9]{3}$" }
+        examples: [ [ "SCE001" ] ]
       on_transitions:
         type: array
         minItems: 1
         uniqueItems: true
         description: >
-          In a branching story, the event occurs only when one of these transitions is taken. Each transition enters or leaves the scene that tells the event. If this field is absent, the event occurs on every visit to its scene.
+          In a branching story, the event occurs only when one of these transitions is taken. For an event a scene tells, each transition enters or leaves that scene. For an untold off-screen event, the event happens between the scene a listed transition leaves and the scene it enters. If this field is absent, a told event occurs on every visit to its scene.
         items: { type: string, pattern: "^TR[0-9]{3}$" }
       required_characters:
         type: array
         uniqueItems: true
-        description: "Characters the event depends on."
+        description: "Distinct identifiers (`CHR###`) of characters whose presence or participation this story event requires in the telling scene."
         items: { type: string, pattern: "^CHR[0-9]{3}$" }
       requires_events:
         type: array
@@ -188,7 +312,84 @@ $defs:
           - - { object: OBJ002, action: transfer, from: CHR001, to: CHR011 }
             - { object: OBJ002, action: transfer, from: CHR011, to: CHR001 }
         items: { $ref: "#/$defs/object_effect" }
-    required: [ id, title, occurs_in ]
+      reveals_facts:
+        type: array
+        minItems: 1
+        description: >
+          Facts this event makes known, and to whom. The audience learns a fact when a scene tells the event; a character learns it when the event happens. An untold event can reveal a fact only to characters.
+        items: { $ref: "#/$defs/fact_knowledge" }
+      requires_known_facts:
+        type: array
+        minItems: 1
+        description: >
+          Facts that must already be known when this event occurs, and by whom. A fact counts as known when an earlier event revealed it, or when it is known from the start; this event's own revelations do not count. An untold event can require knowledge only of characters.
+        items: { $ref: "#/$defs/fact_knowledge" }
+    required: [ id, title ]
+    allOf:
+      - if: { required: [ untold ] }
+        then:
+          properties:
+            occurs_in: false
+            telling_position: false
+            required_characters: false
+            reveals_facts: { items: { properties: { audience: false } } }
+            requires_known_facts: { items: { properties: { audience: false } } }
+        else: { required: [ occurs_in ] }
+      - if: { required: [ untold ], properties: { untold: { const: backstory } } }
+        then: { properties: { on_transitions: false } }
+      - if: { required: [ untold ], not: { required: [ on_transitions ] } }
+        then: { properties: { recorded_by: false } }
+      - if: { required: [ modality ] }
+        then: { properties: { object_effects: false } }
+
+  story_fact:
+    title: "Story Fact"
+    type: object
+    additionalProperties: false
+    description: >
+      A statement that is true in this story and that characters or the audience can learn, such as who a character's father is. Story events reveal it, and an event can require it to be known. It belongs to this story only.
+    properties:
+      id:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/fact_id"
+        description: "Stable identifier (`FCT###`) that story events reference when they reveal or require this fact."
+      statement:
+        type: string
+        pattern: '\S'
+        description: "The fact, worded in the authoring language; a language script may supply its own wording through record titles."
+        examples: [ "Marek is Kasia's father." ]
+      known_from_start:
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        description: "Who knows the fact before the first scene."
+        properties:
+          audience: { const: true, description: "The audience knows the fact from the start." }
+          character_refs:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            description: "Characters (`CHR###`) who know the fact from the start."
+            items: { type: string, pattern: "^CHR[0-9]{3}$" }
+    required: [ id, statement ]
+
+  fact_knowledge:
+    title: "Fact Knowledge"
+    type: object
+    additionalProperties: false
+    description: "One story fact and who learns it, or who must know it: the audience, characters, or both."
+    properties:
+      fact_ref: { type: string, pattern: "^FCT[0-9]{3}$", description: "The story fact (`FCT###`)." }
+      audience: { const: true, description: "The audience." }
+      character_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "Characters (`CHR###`)."
+        items: { type: string, pattern: "^CHR[0-9]{3}$" }
+    required: [ fact_ref ]
+    anyOf:
+      - required: [ audience ]
+      - required: [ character_refs ]
 
   story_object:
     title: "Story Object"
@@ -196,9 +397,14 @@ $defs:
     type: object
     additionalProperties: false
     properties:
-      id: { type: string, pattern: "^OBJ[0-9]{3}$", description: "Stable identifier that object effects reference.", examples: [ "OBJ001" ] }
+      id: { type: string, pattern: "^OBJ[0-9]{3}$", description: "Stable story object identifier (`OBJ###`) referenced by object effects across story events.", examples: [ "OBJ001" ] }
       name: { type: string, minLength: 1, description: "Name shown when an object's holder is reported.", examples: [ "Left silver shoe" ] }
       summary: { type: string, description: "Short description of the object and why the story tracks it.", examples: [ "One of the two shoes Dorothy uses to return home." ] }
+      picture_asset:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+        description: >
+          Asset (`A###`) holding this object's primary picture. It must resolve to a declared picture and is independent of moodboard pins, `used_in_scenes` and scene covers; omit it to leave the picture slot empty.
+        examples: [ "A012" ]
       initial_holder:
         type: string
         pattern: "^CHR[0-9]{3}$"
@@ -206,15 +412,69 @@ $defs:
         examples: [ "CHR010" ]
     required: [ id, name ]
 
+  scenic_element:
+    title: "Scenic Element"
+    description: "A fixed fixture owned by one storyworld location, such as a built-in staircase or canopy bed. Portable props whose holder or availability matters remain story objects (`OBJ###`)."
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SCE[0-9]{3}$"
+        title: "Scenic element identifier"
+        description: "Stable identifier (`SCE###`) uniquely naming this fixed fixture within the narrative for scene and event references and script localization."
+        examples: [ "SCE001" ]
+      name:
+        type: string
+        pattern: '\S'
+        title: "Scenic element name"
+        description: "Non-blank name of the fixed fixture in the narrative's authoring language; language scripts may supply a localized name through record titles."
+        examples: [ "Grandmother's canopy bed" ]
+      summary:
+        type: string
+        title: "Scenic element summary"
+        description: "Short description of the fixed fixture and its place on the set; language scripts may supply a localized summary through record overlays."
+        examples: [ "A heavy wooden canopy bed draped with dark curtains against the cottage wall." ]
+      picture_asset:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+        title: "Scenic element picture asset"
+        description: >
+          Asset (`A###`) holding this fixed fixture's primary picture. It must resolve to a declared picture and is independent of moodboard pins, `used_in_scenes` and scene covers; omit it to leave the picture slot empty.
+        examples: [ "A014" ]
+    required: [ id, name ]
+    examples:
+      - id: "SCE001"
+        name: "Grandmother's canopy bed"
+        summary: "A heavy wooden canopy bed draped with dark curtains against the cottage wall."
+
   location:
     title: "Location"
-    description: "A place the story is set in, named once and shared by every scene setting, route setting and story event that names it. Add one for each place a heading names. The identifier and the name are required; the summary is optional."
+    description: "A named storyworld place that may host scenes or events, contain another place, or own fixed scenic elements. The identifier and the name are required; summary, picture, scenic elements, and containing location are optional."
     type: object
     additionalProperties: false
     properties:
       id: { type: string, pattern: "^LOC[0-9]{3}$", description: "Stable identifier that scene settings, route settings and story events reference.", examples: [ "LOC001" ] }
       name: { type: string, minLength: 1, description: "Name of the place in the authoring language. A scene heading prints it unless a script titles the location in its own language.", examples: [ "Harbour" ] }
       summary: { type: string, description: "Short description of the place and why the story is set there.", examples: [ "The working harbour below the lighthouse." ] }
+      picture_asset:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+        description: >
+          Asset (`A###`) holding this location's primary picture. It must resolve to a declared picture and is independent of moodboard pins, `used_in_scenes` and scene covers; omit it to leave the picture slot empty.
+        examples: [ "A013" ]
+      scenic_elements:
+        type: array
+        minItems: 1
+        title: "Scenic elements"
+        description: "Fixed fixtures owned by this location; omit when the location declares no tracked fixtures. Portable props remain story objects (`OBJ###`)."
+        items: { $ref: "#/$defs/scenic_element" }
+        examples:
+          - [ { id: "SCE001", name: "Iron spiral stairs" } ]
+      part_of_location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        title: "Containing location"
+        description: "Identifier (`LOC###`) of the immediate storyworld location that spatially contains this place when containment is explicitly known. Containment is acyclic and independent of telling visits."
+        examples: [ "LOC001" ]
     required: [ id, name ]
 
   object_effect:
@@ -224,7 +484,7 @@ $defs:
     type: object
     additionalProperties: false
     properties:
-      object: { type: string, pattern: "^OBJ[0-9]{3}$", description: "Story object the effect applies to.", examples: [ "OBJ002" ] }
+      object: { type: string, pattern: "^OBJ[0-9]{3}$", description: "Identifier (`OBJ###`) of the declared story object whose custody, loss, or use this effect records.", examples: [ "OBJ002" ] }
       action:
         type: string
         enum: [ acquire, transfer, lose, regain, use ]
@@ -232,7 +492,7 @@ $defs:
         examples: [ "transfer" ]
       from: { type: string, pattern: "^CHR[0-9]{3}$", description: "Character holding the object before a transfer or a loss.", examples: [ "CHR001" ] }
       to: { type: string, pattern: "^CHR[0-9]{3}$", description: "Character holding the object after an acquisition, a transfer or a regain.", examples: [ "CHR011" ] }
-      by: { type: string, pattern: "^CHR[0-9]{3}$", description: "Character using the object.", examples: [ "CHR001" ] }
+      by: { type: string, pattern: "^CHR[0-9]{3}$", description: "Identifier (`CHR###`) of the character using the story object during a `use` effect without changing custody.", examples: [ "CHR001" ] }
       note: { type: string, description: "A short note on how the effect happens.", examples: [ "The Witch trips Dorothy and takes one shoe." ] }
     required: [ object, action ]
     allOf:
@@ -251,10 +511,10 @@ properties:
   version:
     type: string
     const: "1.0.0"
-    description: "Document version for the storyworld."
+    description: "Format version string for this storyworld document, fixed at `1.0.0`."
   characters:
     type: array
-    description: "Cast of the story."
+    description: "Ordered declarations of characters tracked across scenes, appearances, dramatic profiles, arcs, and screenplay cues."
     items: { $ref: "#/$defs/character" }
   character_relations:
     type: array
@@ -263,8 +523,13 @@ properties:
     items: { $ref: "#/$defs/character_relation" }
   story_events:
     type: array
-    description: "Events told by the story's scenes."
+    description: "Story events, told by scenes or marked untold, capturing story-time ordering, telling positions, required cast, object effects and the facts they reveal or require."
     items: { $ref: "#/$defs/story_event" }
+  story_facts:
+    type: array
+    minItems: 1
+    description: "Statements that are true in this story and that characters and the audience can learn."
+    items: { $ref: "#/$defs/story_fact" }
   story_objects:
     type: array
     description: "Objects whose holder or availability the story's events change."
@@ -272,10 +537,49 @@ properties:
   locations:
     type: array
     minItems: 1
-    description: "Places the story's scenes, route settings and events are set in."
+    description: "Named storyworld places, including places that host scenes or events and places known independently of any telling."
     items: { $ref: "#/$defs/location" }
     examples:
       - [ { id: "LOC001", name: "Harbour" } ]
+  physical_connections:
+    type: array
+    minItems: 1
+    title: "Physical connections"
+    description: >
+      Optional authored directed physical ways between storyworld locations known independently of any telling or scene order. Each entry records one directed way from `from_location_ref` to `to_location_ref`; reverse reachability requires its own entry, and parallel ways between the same endpoints are allowed when their names differ.
+    items:
+      title: "Physical connection"
+      description: "One authored directed physical way connecting two distinct storyworld locations."
+      type: object
+      additionalProperties: false
+      required: [ name, from_location_ref, to_location_ref ]
+      properties:
+        name:
+          type: string
+          pattern: '\S'
+          title: "Physical connection name"
+          description: "Non-blank name identifying this directed physical way between the two locations."
+          examples: [ "Short forest shortcut" ]
+        from_location_ref:
+          type: string
+          pattern: "^LOC[0-9]{3}$"
+          title: "Start location"
+          description: "Identifier (`LOC###`) of the storyworld location at the start of this directed physical way."
+          examples: [ "LOC002" ]
+        to_location_ref:
+          type: string
+          pattern: "^LOC[0-9]{3}$"
+          title: "End location"
+          description: "Identifier (`LOC###`) of the storyworld location at the end of this directed physical way."
+          examples: [ "LOC003" ]
+      examples:
+        - name: "Short forest shortcut"
+          from_location_ref: "LOC002"
+          to_location_ref: "LOC003"
+    examples:
+      - - name: "Short forest shortcut"
+          from_location_ref: "LOC002"
+          to_location_ref: "LOC003"
 
 required: [ version ]
 anyOf:
@@ -287,12 +591,15 @@ anyOf:
       story_events: { type: array, minItems: 1 }
 
 x-gdsm:
-  version: "1.2.2"
+  version: "1.6.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >
-    Story time and telling are separate. occurs_in and telling_position describe the telling; before, overlaps, recounts_events and requires_events describe story time as a partial order (Time Interval and Situation patterns). before covers an event ending before or as another starts; overlaps is symmetric and covers any shared duration. Appearance keeps at most one entry per character and scene that holds on every visit, and adds entries scoped to named transitions; scoped entries add presence and never remove it, so the strongest presence that holds on a visit wins. Each entry may carry an ordered presence list (Sequence pattern). Object effects are an n-ary relation between an event, an object and its participants; the holder at any effect follows from the effects ordered by story time. A location is a named record rather than a label on a scene, so one place reads the same in every heading and language. A story event may name its own location, so an outline without a screenplay can state where it happens; where the screenplay also supplies a place, the two must agree.
+    Story time and telling are separate. occurs_in and telling_position describe the telling; before, overlaps, recounts_events and requires_events describe story time as a partial order (Time Interval and Situation patterns). before covers an event ending before or as another starts; overlaps is symmetric and covers any shared duration. Appearance keeps at most one entry per character and scene that holds on every visit, and adds entries scoped to named transitions; scoped entries add presence and never remove it, so the strongest presence that holds on a visit wins. Each entry may carry an ordered presence list (Sequence pattern). Object effects are an n-ary relation between an event, an object and its participants; the holder at any effect follows from the effects ordered by story time. A location is a named record rather than a label on a scene, so one place reads the same in every heading and language. A location may own fixed scenic elements (`SCE###`) with optional primary pictures and may name one immediate containing location (`part_of_location_ref`), while portable props remain story objects (`OBJ###`). Story events may record event-scoped `scenic_element_refs` that inherit their scene, transition, or untold scope. Optional directed `physical_connections` state world reachability independently of telling transitions, which readers derive from selected visits. A story event may name its own location, so an outline without a screenplay can state where it happens; where the screenplay also supplies a place, the two must agree. Cast roles summarize the shared storyworld for directing and cast displays. A character archetype gives an optional portrayal label. Appearances and relationship assertions carry their own scene context. An optional character arc declares start state, end state, buildup events (`EVT###`), and a single turn event (`EVT###`), evaluated across each delivered cut or path occurrence without modifying legacy characters that omit `arc`. A steadfast character states what it holds to instead of an arc; a character with neither says nothing about change. An untold event (backstory or off screen) keeps its identity and its place in story time without a telling scene. A story fact is true in its story; events reveal it to the audience in telling order and to characters when they happen, and a character also knows a fact revealed to it by an event that authored story-time links place earlier.
   non_goals:
     - "A shared clock, absolute dates or durations for story events"
     - "Object locations, quantities or states other than who holds an object and whether it is lost"
+    - "Canon, continuity across works, competing accounts, beliefs or falsehoods: a story fact is true in its story"
+    - "Family trees or lineage records: kinship is a relation between two characters"
+    - "Spatial geometry, coordinates, distances, inferred travel itineraries, or stored graph canvas layout"
   status: review

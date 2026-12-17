@@ -26,7 +26,7 @@ node tools/validator/cli.mjs --model path/to/model --compat
 | Flag | Default | Description |
 | --- | --- | --- |
 | `[PATH]` / `--model`, `-m` | `.narrative/v1` | Narrative model directory (containing `narrative.yaml`) or direct path to `narrative.yaml`. |
-| `--schemas`, `-s` | Latest installed schema line | The public checkout ships `schema/v1.8`. Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder or suite directory containing `schema/`. |
+| `--schemas`, `-s` | Latest installed schema line | Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder such as `schema/v1.8` or a suite directory containing `schema/`. |
 | `--compat`, `-c` | `false` | Downgrade JSON Schema violations to warnings. Missing files and cross-file checks still fail validation. |
 | `--json` | `false` | Print the structured `NarrativeValidationReport` JSON to stdout. |
 | `--help`, `-h` | `false` | Print CLI usage and exit 0. |

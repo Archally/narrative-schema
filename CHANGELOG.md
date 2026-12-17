@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.8.7]
+
+- Describe fixed scenic elements inside a location. Scenes and story events can reference those elements directly, and delivery scripts can localize their names and descriptions.
+- Describe locations nested inside other locations and name physical connections between places independently of story routes.
+
+## [1.8.6]
+
+- Localize reader-facing prose through per-record script overlays, including ending outcome summaries.
+
+## [1.8.5]
+
+- Record story facts, untold events, dreams and imagined events, parent relationships, and characters whose convictions hold steady.
+- Give scenes a location, a basis for their tension, and a measured timebox. Record film cards and credits outside scenes.
+
+## [1.8.4]
+
+- Describe character life stages and localize character wording and additional record titles.
+- State scene places and times, and reuse a primary screenplay heading across scenes.
+
+## [1.8.3]
+
+- Add character portraits, story-object pictures, moodboards and credited visual references.
+
+## [1.8.2]
+
+- Track dramatic promises, plot threads, character arcs, scene tension, playback timing and scene cover pictures.
+- Keep bilingual script and variant wording aligned across the model.
+
+## [1.8.1]
+
+- Describe a character's story role and authoring-language archetype.
+
 ## [1.8.0]
 
 - Author model-derived decks with `deck_projection` and `slide_hooks` in `orchestration/scenes.yaml`, `deck_picture` metadata in `knowledge/assets.yaml`, and per-language `on_slide` wording in `delivery/script.<lang>.yaml`. Existing 1.7 decks with `planes.delivery.slides` remain supported. See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md).

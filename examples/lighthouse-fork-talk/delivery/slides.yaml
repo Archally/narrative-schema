@@ -98,8 +98,8 @@ slides:
     kind: concept
     title: The harbour stays dark
     bullets:
-      - Mara took the direct route along the pier and arrived without a lens.
-      - At the lighthouse, she waits out the storm.
+      - Mara has no spare lens to fit.
+      - She can only wait out the storm.
       - The light stays out through the end of the story.
     scene_id: SC008
     visual:
@@ -114,23 +114,23 @@ slides:
     visual:
       kind: image
       uri: flow-storm.{language}.svg
-      alt: TR001 is the default transition from dawn at SC001 to the storm warning at SC002.
+      alt: TR001 is the default transition from dawn in SC002 to the storm in SC003.
     scene_id: SC009
   - id: SL010
     kind: concept
-    title: Five scenes, two endings
+    title: Nine scenes, two endings
     bullets:
-      - Harbour at dawn `SC001`
-      - Storm warning `SC002` → At the lighthouse `SC003`
-      - The lamp is relit `SC004` / Dark harbour fallback `SC005`
+      - Harbour at dawn `SC002` → The lens cracks `SC003` → The fork `SC004`
+      - Pier `SC017` or cliff `SC018` → At the lighthouse `SC005` → What now? `SC006`
+      - The beam returns `SC007` / The harbour stays dark `SC008`
     scene_id: SC010
   - id: SL011
     kind: diagram
-    title: At the lighthouse `SC003`
+    title: At the lighthouse `SC005`
     visual:
       kind: image
       uri: flow-routes.{language}.svg
-      alt: In the story, TR002 and TR003 lead from the harbour at SC002 to the lighthouse at SC003. The direct pier TR002 leaves has_lens false. The cliff detour TR003 sets it to true when Tomas hands over the spare lens.
+      alt: TR002 and TR003 lead from the fork in SC004 toward the lighthouse in SC005. The direct pier TR002 leaves has_lens false. The cliff detour TR003 sets it to true when Tomas hands over the spare lens.
     scene_id: SC011
   - id: SL012
     kind: diagram
@@ -138,7 +138,7 @@ slides:
     visual:
       kind: image
       uri: flow-endings.{language}.svg
-      alt: At the lighthouse in story scene SC003, TR004 leads to relighting in SC004 only if has_lens is true. The default TR005 leads to waiting and the dark ending at SC005.
+      alt: At the lighthouse in SC006, TR004 leads to relighting in SC007 only if has_lens is true. The default TR005 leads to waiting and the dark ending in SC008.
     scene_id: SC012
   - id: SL013
     kind: concept
@@ -169,3 +169,29 @@ slides:
       - Open the companion Play file.
       - Relight the lamp via the cliff. Reset and wait via the pier.
     scene_id: SC016
+  - id: SL017
+    kind: concept
+    title: Straight along the pier
+    bullets:
+      - Mara runs along the pier, straight for the lighthouse.
+      - Her hands are empty.
+    scene_id: SC017
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc003-tr002.png
+        alt: "Mara runs along the pier toward the unlit lighthouse."
+  - id: SL018
+    kind: concept
+    title: Tomas on the cliff
+    bullets:
+      - On the cliff, Tomas puts the spare lens in Mara's hands.
+      - He follows her down toward the lighthouse.
+    scene_id: SC018
+    visual:
+      kind: story-scene
+    body_blocks:
+      - type: image_ref
+        uri: media/sc003-tr003.png
+        alt: "On the cliff, Tomas hands Mara the spare lens. The lighthouse is in the distance."

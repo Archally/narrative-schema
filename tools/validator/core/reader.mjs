@@ -410,6 +410,9 @@ function readPointerEntry(spec, rawValue, rootDir, manifestFile, diagnostics, in
   let parsed;
   try {
     parsed = YAML.parse(rawText);
+    if (spec.label === 'delivery.slides' && parsed === null) {
+      throw new Error('Expected an authored slides document, found empty YAML or null');
+    }
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     diagnostics.push({

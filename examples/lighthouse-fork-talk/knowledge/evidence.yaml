@@ -5,4 +5,4 @@ evidence:
     kind: internal
     backs_claims:
       - CLM001
-    citation: Sibling example storyworld-branching, orchestration/scenes.yaml (TR002–TR006) and knowledge/storyworld.yaml (EVT003 and EVT002).
+    citation: This example, orchestration/scenes.yaml graph (TR002, TR003, TR004 and TR005) and knowledge/storyworld.yaml (EVT003 and EVT002), mirroring the sibling example storyworld-branching.

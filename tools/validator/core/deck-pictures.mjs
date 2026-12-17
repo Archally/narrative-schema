@@ -1,6 +1,7 @@
-import { lstatSync, realpathSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { deckPictureBindings, deckRows } from './deck-bindings.mjs';
+import { readPictureDimensions } from './picture-dimensions.mjs';
 
 const PICTURE_EXTENSION = /\.(?:svg|png|jpe?g|gif|webp)$/iu;
 const UNSAFE_PATH_CHARACTERS = /[\\:%?#{}\p{Cc}]/u;
@@ -16,7 +17,7 @@ function isInside(root, target) {
 }
 
 // Check existing parents because a recipe can create a missing picture later.
-function pictureFileStatus(root, uri) {
+export function pictureFileStatus(root, uri) {
   const target = join(root, uri);
   let candidate = target;
   while (candidate !== root) {
@@ -41,6 +42,48 @@ function pictureFileStatus(root, uri) {
     }
   }
   return 'missing';
+}
+
+/**
+ * Create a filesystem-backed availability probe rooted at `rootDirectory`.
+ *
+ * @param {string} rootDirectory
+ * @returns {(uri: string) => 'available' | 'missing' | 'unsafe'}
+ */
+export function createFilesystemPictureProbe(rootDirectory) {
+  let root;
+  try {
+    root = realpathSync(rootDirectory);
+  } catch {
+    return () => 'missing';
+  }
+  return (uri) => pictureFileStatus(root, uri);
+}
+
+/**
+ * Create a filesystem-backed reader of a picture's displayed width and height, rooted at
+ * `rootDirectory`. Returns null when the file is unsafe, absent or of an unknown format.
+ *
+ * @param {string} rootDirectory
+ * @returns {(uri: string) => { width: number, height: number } | null}
+ */
+export function createFilesystemPictureDimensionsProbe(rootDirectory) {
+  let root;
+  try {
+    root = realpathSync(rootDirectory);
+  } catch {
+    return () => null;
+  }
+  return (uri) => {
+    if (!isPicturePath(uri) || pictureFileStatus(root, uri) !== 'available') {
+      return null;
+    }
+    try {
+      return readPictureDimensions(new Uint8Array(readFileSync(join(root, uri))));
+    } catch {
+      return null;
+    }
+  };
 }
 
 export function readDeckPictures(pointer, slides, language, issue) {

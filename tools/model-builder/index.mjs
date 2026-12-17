@@ -9,6 +9,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { extractNarrativeOccurrences } from '../validator/core/occurrences.mjs';
 import { NarrativeReadError, readNarrativeSource } from '../validator/core/reader.mjs';
+import { indexLocationGeography } from '../validator/core/route-places.mjs';
 import { isUntimed } from '../validator/core/story-time.mjs';
 
 export const NARRATIVE_MODEL_PLANES = Object.freeze([
@@ -342,6 +343,13 @@ export function buildSemanticFactsFromSource(source) {
  */
 export function buildNarrativeModelFromSource(source) {
   const extracted = extractNarrativeOccurrences(source);
+  const storyworldPointer = Array.isArray(source?.pointers)
+    ? source.pointers.find((pointer) => pointer?.status === 'loaded' && pointer?.role === 'storyworld')
+    : undefined;
+  const storyworldDoc = isRecord(storyworldPointer?.content) ? storyworldPointer.content : undefined;
+  const geography = storyworldDoc
+    ? indexLocationGeography(storyworldDoc, { storyworldFile: storyworldPointer?.location?.file })
+    : null;
 
   /** @type {Map<string, any[]>} */
   const occurrencesById = new Map();
@@ -369,6 +377,7 @@ export function buildNarrativeModelFromSource(source) {
   const entities = [];
   for (const [id, occs] of occurrencesById.entries()) {
     const primary = occs[0];
+    const geoLoc = primary.entityType === 'location' ? geography?.locationsById.get(id) : undefined;
     entities.push({
       id,
       type: primary.entityType,
@@ -377,6 +386,18 @@ export function buildNarrativeModelFromSource(source) {
       name: primary.name,
       ...(primary.parentId !== undefined ? { parentId: primary.parentId } : {}),
       ...(primary.language !== undefined ? { language: primary.language } : {}),
+      ...(geoLoc && !geoLoc.ambiguous && geoLoc.scenicElementIds.length > 0
+        ? { scenicElementIds: [...geoLoc.scenicElementIds] }
+        : {}),
+      ...(geoLoc && !geoLoc.ambiguous && geoLoc.parentLocationId !== null
+        ? { parentLocationId: geoLoc.parentLocationId }
+        : {}),
+      ...(geoLoc && !geoLoc.ambiguous && geoLoc.childLocationIds.length > 0
+        ? { childLocationIds: [...geoLoc.childLocationIds] }
+        : {}),
+      ...(geoLoc && !geoLoc.ambiguous && geoLoc.ancestorLocationIds.length > 0
+        ? { ancestorLocationIds: [...geoLoc.ancestorLocationIds] }
+        : {}),
       location: primary.location,
       occurrences: occs.map((occ) => occ.location),
       ambiguous: occs.length > 1,
@@ -396,8 +417,17 @@ export function buildNarrativeModelFromSource(source) {
     if (!sourceOccs || sourceOccs.length !== 1) {
       continue;
     }
+    const targetOccs = occurrencesById.get(ref.targetId);
+    if (
+      (ref.relationType === 'physical_connection' || ref.relationType === 'location_part_of') &&
+      (sourceOccs[0]?.entityType !== 'location' || targetOccs?.[0]?.entityType !== 'location')
+    ) {
+      continue;
+    }
 
-    const relId = `${ref.sourceId}--${ref.relationType}--${ref.targetId}`;
+    const relId = ref.connectionName !== undefined
+      ? `${ref.sourceId}--${ref.relationType}--${ref.targetId}--${ref.connectionName}`
+      : `${ref.sourceId}--${ref.relationType}--${ref.targetId}`;
     const existing = relationMap.get(relId);
     if (existing) {
       const alreadyPresent = existing.occurrences.some(
@@ -414,10 +444,27 @@ export function buildNarrativeModelFromSource(source) {
         target: ref.targetId,
         type: ref.relationType,
         predicate: ref.field,
+        ...(ref.connectionName !== undefined ? { name: ref.connectionName } : {}),
         plane: ref.plane,
         location: ref.location,
         occurrences: [ref.location],
       });
+    }
+
+    if (ref.relationType === 'location_part_of' && ref.sourceId !== ref.targetId) {
+      const inverseRelId = `${ref.targetId}--location_contains--${ref.sourceId}`;
+      if (!relationMap.has(inverseRelId)) {
+        relationMap.set(inverseRelId, {
+          id: inverseRelId,
+          source: ref.targetId,
+          target: ref.sourceId,
+          type: 'location_contains',
+          predicate: 'part_of_location_ref',
+          plane: ref.plane,
+          location: ref.location,
+          occurrences: [ref.location],
+        });
+      }
     }
   }
 

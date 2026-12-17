@@ -42,6 +42,49 @@ const SCREENPLAY_CONDITIONAL_PATHS = new Set([
   '#/$defs/block/allOf/1/if',
 ]);
 
+/** @type {readonly [number, number, number]} */
+const MILLISECOND_PRECISION_MIN_VERSION = [1, 8, 2];
+
+/**
+ * Parse a leading semantic version string (`MAJOR.MINOR.PATCH`) into numeric components.
+ *
+ * @param {unknown} version
+ * @returns {readonly [number, number, number] | null}
+ */
+function parseVersionTuple(version) {
+  if (typeof version !== 'string') {
+    return null;
+  }
+  const match = /^([0-9]+)\.([0-9]+)\.([0-9]+)(?:[-+].*)?$/.exec(version.trim());
+  if (!match) {
+    return null;
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+/**
+ * Return true when `version` is semantically greater than or equal to `minimum`.
+ *
+ * @param {unknown} version
+ * @param {readonly [number, number, number]} minimum
+ * @returns {boolean}
+ */
+function isVersionAtLeast(version, minimum) {
+  const parsed = parseVersionTuple(version);
+  if (!parsed) {
+    return false;
+  }
+  for (let index = 0; index < 3; index += 1) {
+    if (parsed[index] > minimum[index]) {
+      return true;
+    }
+    if (parsed[index] < minimum[index]) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export class NarrativeSchemaRegistryError extends Error {
   /**
    * @param {string} message
@@ -155,13 +198,8 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
     throw new NarrativeSchemaRegistryError(`Cannot read schema folder ${schemaRoot}: ${reason}`, schemaRoot);
   }
 
-  const ajv = new Ajv2020({
-    allErrors: true,
-    strict: false,
-    allowUnionTypes: true,
-    validateSchema: false,
-  });
-
+  /** @type {{ file: string, parsed: Record<string, unknown> }[]} */
+  const parsedSchemas = [];
   for (const file of schemaFiles) {
     /** @type {unknown} */
     let parsed;
@@ -174,6 +212,28 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new NarrativeSchemaRegistryError(`Invalid schema file ${file}: expected a YAML object`, file);
     }
+    parsedSchemas.push({ file, parsed: /** @type {Record<string, unknown>} */ (parsed) });
+  }
+
+  const metamodelEntry = parsedSchemas.find(({ file, parsed }) =>
+    parsed.$id === 'urn:narrative:metamodel:1.0.0' || path.basename(file) === 'narrative.metamodel.schema.yaml');
+  const metamodelGdsm = metamodelEntry?.parsed['x-gdsm'];
+  const metamodelVersion = metamodelGdsm && typeof metamodelGdsm === 'object' && !Array.isArray(metamodelGdsm)
+    ? /** @type {Record<string, unknown>} */ (metamodelGdsm).version
+    : undefined;
+  const useMillisecondPrecision = isVersionAtLeast(metamodelVersion, MILLISECOND_PRECISION_MIN_VERSION);
+
+  const ajv = new Ajv2020({
+    allErrors: true,
+    strict: false,
+    allowUnionTypes: true,
+    validateSchema: false,
+    // Precision 6 (1e-6) covers IEEE-754 residuals across 0.001..86400 millisecond values
+    // while rejecting off-grid fractions such as 1.0001 and 86399.9111.
+    ...(useMillisecondPrecision ? { multipleOfPrecision: 6 } : {}),
+  });
+
+  for (const { file, parsed } of parsedSchemas) {
     try {
       ajv.addSchema(parsed);
     } catch (error) {

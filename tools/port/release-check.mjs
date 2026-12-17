@@ -3,6 +3,7 @@
 // Verifies that a Narrative public release candidate declares one consistent version across
 // package.json, package-lock.json, CHANGELOG.md, schema/<line>/narrative.metamodel.schema.yaml,
 // exports/files/bin entries, README.md, and worked examples, and contains zero private x-gdsm keys.
+// Retained schema exports resolve within their own shipped schema lines.
 //
 // Usage: node tools/port/release-check.mjs [--root <dir>] [--expect <version>]
 // Exit codes: 0 every check passed, 1 at least one check failed, 2 runner or usage error.
@@ -220,20 +221,37 @@ export function runChecks(root, expected) {
   );
 
   const exportsMap = packageJson.exports ?? {};
+  const exportedSchemaLines = new Set();
   for (const [exportKey, target] of Object.entries(exportsMap)) {
-    for (const exportTarget of exportTargets(target)) {
+    const targets = exportTargets(target);
+    const keyLine = exportKey.match(/^\.\/schema\/(v\d+\.\d+)\//)?.[1];
+    let targetsExist = targets.length > 0;
+    for (const exportTarget of targets) {
       const relativeTarget = exportTarget.replace(/^\.\//, '');
       if (relativeTarget.includes('*')) {
         const prefix = relativeTarget.slice(0, relativeTarget.indexOf('*'));
         const shippedFiles = listFiles(path.join(root, prefix));
-        record('export', shippedFiles.length > 0, `${exportKey} -> ${exportTarget} resolves to ${shippedFiles.length} file(s)`);
+        const exists = shippedFiles.length > 0;
+        targetsExist = targetsExist && exists;
+        record('export', exists, `${exportKey} -> ${exportTarget} resolves to ${shippedFiles.length} file(s)`);
         continue;
       }
-      record('export', fs.existsSync(path.join(root, relativeTarget)), `${exportKey} -> ${exportTarget}`);
+      const exists = fs.existsSync(path.join(root, relativeTarget));
+      targetsExist = targetsExist && exists;
+      record('export', exists, `${exportKey} -> ${exportTarget}`);
     }
-    const keyLine = exportKey.match(/^\.\/schema\/(v\d+\.\d+)\//);
     if (keyLine) {
-      record('export', keyLine[1] === deployedLine, `${exportKey} names ${keyLine[1]}, the release deploys ${deployedLine}`);
+      const lineRoot = path.join(root, 'schema', keyLine);
+      const validLine = schemaLines.includes(keyLine)
+        && !newerLines.includes(keyLine)
+        && fs.existsSync(path.join(lineRoot, 'narrative.metamodel.schema.yaml'))
+        && targets.length > 0
+        && targets.every((exportTarget) => exportTarget.startsWith(`./schema/${keyLine}/`)
+          && path.resolve(root, exportTarget).startsWith(lineRoot + path.sep));
+      record('export', validLine, `${exportKey} must target its shipped schema line ${keyLine}`);
+      if (validLine && targetsExist) {
+        exportedSchemaLines.add(keyLine);
+      }
     }
   }
 
@@ -251,11 +269,15 @@ export function runChecks(root, expected) {
   if (fs.existsSync(readmePath)) {
     const readme = fs.readFileSync(readmePath, 'utf8');
     const readmeLines = [...readme.matchAll(/schema\/(v\d+\.\d+)\b/g)].map((match) => match[1]);
-    const staleReadmeLines = readmeLines.filter((line) => line !== deployedLine);
+    const staleReadmeLines = [...new Set(readmeLines)].filter(
+      (line) => line !== deployedLine && !exportedSchemaLines.has(line),
+    );
     record(
       'readme',
       staleReadmeLines.length === 0,
-      `README names schema line(s) ${[...new Set(readmeLines)].join(', ') || 'none'}, the release deploys ${deployedLine}`,
+      staleReadmeLines.length === 0
+        ? `README names current or exported schema lines (${[...new Set(readmeLines)].join(', ') || 'none'})`
+        : `README names schema lines without matching exports: ${staleReadmeLines.join(', ')}`,
     );
   } else {
     record('readme', false, 'README.md is missing');

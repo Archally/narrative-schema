@@ -89,7 +89,7 @@ $defs:
         type: string
         pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
         title: "Project"
-        description: "Project identifier of the linked model."
+        description: "Identifier of the project that owns the linked model, starting with an alphanumeric character and allowing dots, underscores, or hyphens."
         examples: [ "sample" ]
       entity_id:
         type: string
@@ -113,27 +113,83 @@ $defs:
     items:
       $ref: "#/$defs/external_link"
 
+  scene_ref:
+    type: string
+    pattern: "^SC[0-9]{3}$"
+    description: "Typed reference to a declared scene identifier (`SC###`) within the narrative's scenes document."
+    examples: [ "SC001" ]
+
+  asset_ref:
+    type: string
+    pattern: "^A[0-9]{3}$"
+    description: "Typed reference to a declared asset identifier (`A###`) within the narrative's asset catalog."
+    examples: [ "A001" ]
+
+  event_ref:
+    type: string
+    pattern: "^EVT[0-9]{3}$"
+    description: "Typed reference to a declared story event identifier (`EVT###`) within the narrative's storyworld document."
+    examples: [ "EVT001" ]
+
+  promise_id:
+    type: string
+    pattern: "^PRM[0-9]{3}$"
+    description: "Stable identifier (`PRM###`) for a dramatic promise declared in the narrative's scenes document."
+    examples: [ "PRM001" ]
+
+  thread_id:
+    type: string
+    pattern: "^THD[0-9]{3}$"
+    description: "Stable identifier (`THD###`) for a plot thread declared in the narrative's scenes document."
+    examples: [ "THD001" ]
+
+  fact_id:
+    type: string
+    pattern: "^FCT[0-9]{3}$"
+    description: "Stable identifier (`FCT###`) for a story fact declared in the narrative's storyworld document."
+    examples: [ "FCT001" ]
+
+  playback_seconds:
+    type: number
+    minimum: 0.001
+    maximum: 86400
+    multipleOf: 0.001
+    description: "Elapsed playback time in seconds with whole-millisecond precision (0.001 through 86400 inclusive, up to 24 hours)."
+    examples: [ 1.001, 45.5 ]
+
+  scene_place:
+    type: string
+    enum: [ interior, exterior, interior_exterior ]
+    description: "Whether a scene plays inside, outside, or moves between the two, as a screenplay heading prints it."
+    examples: [ "exterior" ]
+
+  scene_time:
+    type: string
+    enum: [ day, night, dawn, dusk, morning, evening, continuous, later ]
+    description: "Time of day of a scene, or its relation to the scene told before it (`continuous`, `later`), as a screenplay heading prints it."
+    examples: [ "dawn" ]
+
 x-gdsm:
-  version: "1.8.0"
+  version: "1.8.7"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >
     Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form.
   design_rationale: >
-    One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all, and neither has a series of posts. An infographic states what a picture names and leaves its arrangement to a renderer. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Visual styling belongs to presentation.
+    One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all, and neither has a series of posts. An infographic states what a picture names and leaves its arrangement to a renderer. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Across all planes, connections are derived from canonical atomic facts wherever possible, and a relationship is authored only when its truth can vary while those atomic facts stay the same: telling transitions between locations follow from the selected telling's visits and effective scene settings, whereas spatial containment and named directed physical connections record world geography independently of telling order. Visual styling belongs to presentation.
   status: review
   planes:
     - id: intent
       description: "Audience, goals, constraints and the north star of the narrative."
       schemas: [ "intent/narrative.intent.schema.yaml" ]
     - id: knowledge
-      description: "Concepts, claims, evidence, delivery assets with the pictures and words a deck shows for them, characters, their appearances and dramatic profiles, character relationships, story events, their order in story time, story objects with their holders, the locations scenes are set in, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
+      description: "Concepts, claims, evidence, delivery assets with the pictures and words a deck shows for them, credited visual references and the moodboards that collect them, characters with their portraits, their stages of life, their story roles, archetypes, dramatic arcs or steadfast states, appearances and dramatic profiles, character relationships including kinship, story events told by scenes or untold, dreamed or imagined, their order in story time and fixture uses, story facts and which events reveal or require them for the audience and for characters, story objects with their holders and pictures, storyworld locations with their pictures, owned fixed scenic elements, optional single-parent spatial containment, and optional directed physical connections, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
       schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml", "knowledge/narrative.infographics.schema.yaml" ]
     - id: orchestration
-      description: "Scene order, arc and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
+      description: "Scene order, arc, scene places, locations, times of day and scene-wide scenic element uses, dramatic promises and their basis, plot threads, scene tension levels and their basis, scene playback durations, cover asset bindings, and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments with optional playback durations, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
       schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml", "orchestration/narrative.screenplay.schema.yaml" ]
     - id: delivery
-      description: "Per-language scripts and per-occasion variants, including how a variant is cut as a film, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics."
+      description: "Per-language scripts with localized record titles, including scenic element names, whole sentences for character relations and statements of story facts, closed per-kind record overlays for reader-facing prose including scenic element summaries, ending label and outcome summary translations, and each character's age wording, pronouns and grammatical agreement with their basis, and per-occasion variants with optional sequence groups, including how a variant is cut as a film and the material a cut holds outside its scenes, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics."
       schemas: [ "delivery/narrative.script.schema.yaml", "delivery/narrative.variants.schema.yaml" ]
     - id: assurance
       description: "Questions and answers, rehearsal checklists and view contracts."
@@ -148,14 +204,19 @@ x-gdsm:
     CLM: { schema: "knowledge/narrative.claims.schema.yaml", entity: "Claim", description: "A statement the narrative makes." }
     E: { schema: "knowledge/narrative.evidence.schema.yaml", entity: "Evidence", description: "A source that backs a claim." }
     A: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Asset", description: "A delivery building block, including a picture." }
+    MBD: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Moodboard", description: "An ordered collection of pictures that sets the visual direction of the whole narrative, one variant or a run of scenes, with pins to the story elements each picture hangs beside." }
     CHR: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character", description: "A person or personified agent whose presence the story tracks." }
     CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed dramatic assertion between two characters, optionally anchored to the scene that shows a shift." }
-    EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells." }
+    EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells, or that no scene tells because it is backstory or happens off screen." }
     OBJ: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story object", description: "A thing whose holder or availability the story's events change." }
-    LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A place the story's scenes are set in." }
+    LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A named storyworld place that may host scenes or events, contain another place, or own fixed scenic elements." }
+    SCE: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Scenic element", description: "A fixed fixture owned by one storyworld location." }
+    FCT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story fact", description: "A statement that is true in the story, which events reveal to the audience or to characters and which an event can require to be known." }
     IG: { schema: "knowledge/narrative.infographics.schema.yaml", entity: "Infographic", description: "A picture that names things, their grouping and what leads to what, illustrates scenes and is worded per language." }
     SC: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Scene", description: "One step in the telling of an argument or story." }
     SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide a scene contributes to a deck, with its kind, pictures and trace subjects when the deck is generated from the model." }
+    PRM: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Dramatic promise", description: "A dramatic question or expectation opened in one scene and discharged in nominated later scenes or left deliberately open." }
+    THD: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Plot thread", description: "A named subplot or thematic thread grouping scenes across deliveries." }
     TR: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Transition", description: "An authored choice or default move between two scenes in an opt-in branching story graph." }
     PTH: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Path", description: "A named route through a branching story, written as the transitions taken from the entry scene." }
     LN: { schema: "orchestration/narrative.film.schema.yaml", entity: "Line", description: "One sentence or one idea of a film, worded per language." }
@@ -174,6 +235,7 @@ x-gdsm:
     VW: { schema: "assurance/narrative.views.schema.yaml", entity: "View", description: "A view contract." }
     MU: { schema: null, entity: "Music cue", description: "Reserved identifier prefix for music cues." }
   non_goals:
+    - "Spatial geometry, coordinates, distances, inferred travel itineraries, or stored graph canvas layout"
     - "Publishing, scheduling and analytics of posts; channel length limits and hashtag counts; a post without a scene"
     - "For an infographic: picture shapes other than a square, pixel sizes, custom palettes, explicit colours, fonts, icons, positions, rows and routes; a brand mark with a logo; node kinds beyond step, output, source and layer"
     - "Shot headings, dual dialogue, page locks, revision marks, runtime estimates, and act or sequence headings in a screenplay"

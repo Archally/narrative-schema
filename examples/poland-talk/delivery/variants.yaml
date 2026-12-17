@@ -3,6 +3,7 @@ variants:
   - id: DLV001
     name: Poland and the core of Europe’s economy
     language: en-US
+    sequence_group: conference-talk
     confidentiality: public
     duration_minutes: 22
     scene_selection:
@@ -35,6 +36,7 @@ variants:
   - id: DLV002
     name: Polska w centrum gospodarki Europy?
     language: pl-PL
+    sequence_group: conference-talk
     confidentiality: public
     duration_minutes: 22
     scene_selection:

@@ -1,12 +1,11 @@
 // @ts-check
 // Source-loading and schema-availability classification for Narrative validation.
 // Separates hard load failures (exit 2) from loaded-source validation findings (exit 1).
-// Read-only slides are checked for readability. They have no schema binding.
+// Declared slides are checked for read and parse errors. They have no schema binding.
 
 import path from 'node:path';
 import { NarrativeReadError, readNarrativeSource } from './reader.mjs';
 import { NarrativeSchemaRegistryError, loadNarrativeSchemaRegistry } from './native-schema.mjs';
-import { hasDeckProjection } from './deck-bindings.mjs';
 
 /**
  * Load schemas and authored Narrative source for validation, returning a structured
@@ -93,15 +92,7 @@ export function loadValidationInputs(modelInputPath, schemasInputDir) {
     (pointer) => !pointer.readOnly && pointer.schemaUrn !== null,
   );
 
-  const scenes = source.pointers.find((pointer) => pointer.role === 'scenes');
-  const optedIn = hasDeckProjection(scenes?.content);
   for (const pointer of source.pointers) {
-    if (optedIn && pointer.role === 'slides') {
-      continue;
-    }
-    if (pointer.readOnly && pointer.status === 'parse_error') {
-      continue;
-    }
     if (pointer.status === 'unreadable' || pointer.status === 'parse_error') {
       const diag = source.diagnostics.find(
         (d) =>

@@ -17,7 +17,7 @@ properties:
   variants:
     type: array
     minItems: 1
-    description: "Every occasion this narrative is delivered on."
+    description: "Ordered list of delivery occasions tailored from the shared narrative scenes for specific rooms, formats, or languages."
     items:
       type: object
       additionalProperties: false
@@ -104,7 +104,7 @@ properties:
                     description: "Minutes this scene runs for in this variant, replacing its target. Fractions are allowed."
                   note:
                     type: string
-                    description: "Why this scene runs differently here."
+                    description: "Concise explanation of why this scene's timing budget differs in this delivery occasion."
                 required: [ scene_ref ]
           required: [ scene_ids ]
 
@@ -124,10 +124,10 @@ properties:
                 description: "Identify the shared asset to replace in this room."
               with_ref:
                 type: string
-                description: "The asset this room sees instead."
+                description: "Identifier (`A###`) of the replacement catalog asset presented in this room instead of the shared default."
               why:
                 type: string
-                description: "Why the substitution is needed here."
+                description: "Editorial or audience suitability rationale explaining why this room uses the substitute asset."
             required: [ replace_ref, with_ref ]
 
         film:
@@ -139,7 +139,7 @@ properties:
             voice:
               type: object
               additionalProperties: false
-              description: "The voice track of this cut."
+              description: "Configuration of the vocal track for this film cut, selecting recorded, synthesized, or silent on-screen delivery."
               properties:
                 source:
                   type: string
@@ -153,8 +153,42 @@ properties:
             max_seconds:
               type: integer
               minimum: 1
-              description: "The longest acceptable running time of this cut, in seconds."
+              description: "The longest acceptable running time of this cut, in seconds, counting the material outside its scenes."
               examples: [ 180 ]
+            outside_scenes:
+              type: array
+              minItems: 1
+              title: "Material outside the scenes"
+              description: >
+                Material this cut holds besides its selected scenes, such as an opening card, an end card or the end credits, in screen order, each with its measured length. It counts toward the cut's running time. Tools that render the cut draw none of it; a card a rendered film shows belongs to a scene's shots.
+              items:
+                type: object
+                additionalProperties: false
+                description: "One stretch of the cut outside its scenes, with its kind, its position and its measured length."
+                properties:
+                  kind:
+                    type: string
+                    enum: [ card, credits, other ]
+                    description: "`card` shows a title, a dedication or an end mark; `credits` list the people and sources of the cut; `other` is described in `note`."
+                    examples: [ "credits" ]
+                  after_scene_ref:
+                    $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref"
+                    description: "The selected scene this material follows. Omit it for material before the first scene. Several entries after one scene play in list order."
+                    examples: [ "SC012" ]
+                  seconds:
+                    $ref: "urn:narrative:metamodel:1.0.0#/$defs/playback_seconds"
+                    description: "Measured length of this material in the cut, in seconds."
+                    examples: [ 40.5 ]
+                  note:
+                    type: string
+                    pattern: '\S'
+                    description: "What the material shows, in the authoring language."
+                required: [ kind, seconds ]
+                if: { required: [ kind ], properties: { kind: { const: other } } }
+                then: { required: [ note ] }
+              examples:
+                - - { kind: card, seconds: 5.0 }
+                  - { kind: credits, after_scene_ref: SC012, seconds: 40.0 }
           required: [ voice ]
           examples:
             - { voice: { source: "none" }, max_seconds: 180 }
@@ -183,7 +217,21 @@ properties:
           type: string
           description: "Anything about this occasion that the fields above do not hold."
 
+        sequence_group:
+          type: string
+          pattern: "^[a-z][a-z0-9-]*$"
+          description: >
+            Optional model-local key explicitly pairing language variants of the same narrative sequence (such as a translated talk or cut), using lowercase letters, digits, and hyphens. Grouped variants require a hyphen-separated `language` tag and may carry different scene selections or paths; omit for ungrouped variants.
+          examples: [ "main", "short-cut" ]
+
       required: [ id, name, scene_selection ]
+      dependentSchemas:
+        sequence_group:
+          required: [ language ]
+          properties:
+            language:
+              type: string
+              pattern: "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
       if:
         required: [ posts ]
       then:
@@ -197,11 +245,11 @@ properties:
 required: [ version, variants ]
 
 x-gdsm:
-  version: "1.3.0"
+  version: "1.4.1"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen. A variant of a branching story names the path it delivers, so one selection gives both the edition and its route. Its `posts` block says that the occasion is a series of written posts and names the channel by an id; a post is a selected scene, so the selection order is the post order and there is no post record.
+    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen. A variant of a branching story names the path it delivers, so one selection gives both the edition and its route. Its `posts` block says that the occasion is a series of written posts and names the channel by an id; a post is a selected scene, so the selection order is the post order and there is no post record. Optional `sequence_group` pairs translated editions explicitly by `(sequence_group, language)` in an isolated namespace separate from ungrouped `scene_ids`-equality grouping.
   non_goals:
     - "Voice takes, timing by recording, captions, output frame shapes and music, which arrive with their producers"
     - "A closed list of channels, channel length limits and hashtag counts, which belong to the post rendering tooling"

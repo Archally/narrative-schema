@@ -1,12 +1,43 @@
 version: 1.0.0
 narrative_arc: journey
 structure_framework: three_act
+dramatic_promises:
+  - id: PRM001
+    prompt: "Will the girl reach her grandmother safely on the errand?"
+    opened_in_scene_ref: SC002
+    expectation: answer
+    closed_in_scene_refs: [SC008]
+  - id: PRM002
+    prompt: "Will the girl survive the errand and heed her mother’s warning about the path?"
+    opened_in_scene_ref: SC003
+    expectation: answer
+    closed_in_scene_refs: [SC015]
+    basis: The mother warns the girl to stay on the path, and the girl recalls that warning after the rescue.
+    evidence: [E003]
+  - id: PRM003
+    prompt: "How do the two tellings end after the girl meets the wolf?"
+    opened_in_scene_ref: SC017
+    expectation: answer
+    closed_in_scene_refs: [SC026]
+plot_threads:
+  - id: THD001
+    label: "Perrault’s errand and warning"
+    scene_refs: [SC001, SC002, SC004, SC005, SC006, SC007, SC008, SC016, SC018, SC019, SC020, SC021]
+  - id: THD002
+    label: "Grimm’s errand and rescue"
+    scene_refs: [SC001, SC003, SC004, SC009, SC010, SC011, SC012, SC013, SC014, SC015, SC022, SC023, SC024, SC025, SC026]
+  - id: THD003
+    label: "Comparing the tellings and tracing the rescue"
+    scene_refs: [SC017, SC027, SC028, SC029, SC030, SC031, SC032, SC033, SC034]
 scenes:
   - id: SC001
     title: A red head covering
     idea: A grandmother’s gift gives the girl her familiar name.
     beat: setup
     role: hook
+    place: interior
+    time: morning
+    cover_asset: A001
     timebox:
       target: 1
     supports_goals:
@@ -17,6 +48,9 @@ scenes:
     idea: Her mother sends her to visit the ill grandmother with custard and butter.
     beat: setup
     role: setup
+    place: interior
+    time: morning
+    tension_level: 1
     timebox:
       target: 1
     supports_goals:
@@ -28,6 +62,10 @@ scenes:
     idea: Her mother sends her with cake and wine and tells her to stay on the path.
     beat: setup
     role: setup
+    place: interior
+    time: morning
+    tension_level: 1
+    cover_asset: A006
     timebox:
       target: 1
     supports_goals:
@@ -40,6 +78,10 @@ scenes:
     idea: The girl tells the wolf she is going to her grandmother.
     beat: confrontation
     role: turn
+    place: exterior
+    time: day
+    tension_level: 2
+    cover_asset: A002
     timebox:
       target: 1
     supports_goals:
@@ -52,6 +94,10 @@ scenes:
     idea: Nearby woodcutters deter an immediate attack, and the wolf proposes separate routes and takes the shorter one.
     beat: confrontation
     role: deepen
+    place: exterior
+    time: day
+    tension_level: 3
+    cover_asset: A003
     timebox:
       target: 1
     supports_goals:
@@ -62,6 +108,10 @@ scenes:
     idea: The wolf imitates the girl, gains entry, eats the grandmother and waits in her bed.
     beat: confrontation
     role: deepen
+    place: interior
+    time: day
+    tension_level: 4
+    cover_asset: A004
     timebox:
       target: 1
     supports_goals:
@@ -72,6 +122,9 @@ scenes:
     idea: The girl explains away the strange voice and follows the hidden wolf’s instruction to open the door.
     beat: confrontation
     role: deepen
+    place: exterior
+    time: day
+    tension_level: 4
     timebox:
       target: 1
     supports_goals:
@@ -82,6 +135,10 @@ scenes:
     idea: The girl joins the wolf in bed, questions his appearance and is eaten.
     beat: resolution
     role: payoff
+    place: interior
+    time: day
+    tension_level: 5
+    cover_asset: A005
     timebox:
       target: 1
     supports_goals:
@@ -99,6 +156,10 @@ scenes:
     idea: The wolf points out flowers, drawing the girl off the path while he goes straight to the house.
     beat: confrontation
     role: deepen
+    place: exterior
+    time: day
+    tension_level: 3
+    cover_asset: A007
     timebox:
       target: 1
     supports_goals:
@@ -109,6 +170,9 @@ scenes:
     idea: The wolf gains entry by claiming to be the girl, swallows the grandmother and puts on her clothes.
     beat: confrontation
     role: deepen
+    place: interior
+    time: day
+    tension_level: 4
     timebox:
       target: 1
     supports_goals:
@@ -119,6 +183,10 @@ scenes:
     idea: The girl comes through the open door, draws back the curtains and is swallowed after questioning the disguise.
     beat: confrontation
     role: turn
+    place: interior
+    time: day
+    tension_level: 5
+    cover_asset: A008
     timebox:
       target: 1
     supports_goals:
@@ -129,6 +197,10 @@ scenes:
     idea: A passing huntsman hears the hidden wolf snoring and stops to investigate.
     beat: resolution
     role: turn
+    place: exterior
+    time: day
+    tension_level: 4
+    cover_asset: A009
     timebox:
       target: 1
     supports_goals:
@@ -139,6 +211,11 @@ scenes:
     idea: The huntsman opens the wolf and frees the girl and her grandmother alive.
     beat: resolution
     role: payoff
+    place: interior
+    time: day
+    tension_level: 3
+    tension_basis: The huntsman opens the wolf before he knows whether either victim is alive.
+    tension_evidence: [E003]
     timebox:
       target: 1
     supports_goals:
@@ -157,6 +234,8 @@ scenes:
     idea: The girl brings stones to fill the wolf, and he falls dead when he tries to get away.
     beat: resolution
     role: payoff
+    place: interior
+    tension_level: 2
     timebox:
       target: 1
     supports_goals:
@@ -167,6 +246,9 @@ scenes:
     idea: The huntsman takes the pelt, the grandmother eats and drinks, and the girl resolves to heed her mother.
     beat: resolution
     role: close
+    place: interior
+    tension_level: 1
+    cover_asset: A010
     timebox:
       target: 1
     supports_goals:
@@ -179,6 +261,8 @@ scenes:
     idea: Perrault steps out of the story and warns young readers that the gentlest wolves are the most dangerous.
     beat: resolution
     role: close
+    place: exterior
+    time: dusk
     timebox:
       target: 1
     supports_goals:
@@ -191,6 +275,7 @@ scenes:
     idea: A red hood, an errand and a wolf. Two tellings of the same tale.
     beat: setup
     role: hook
+    cover_asset: A001
     timebox:
       target: 0.5
     supports_goals:
@@ -217,6 +302,8 @@ scenes:
     idea: A gift of custard and butter. The wolf hears where she is going.
     beat: setup
     role: setup
+    tension_level: 2
+    cover_asset: A002
     timebox:
       target: 0.5
     supports_goals:
@@ -245,6 +332,8 @@ scenes:
     idea: He proposes two ways to the house. She lingers along the longer way.
     beat: confrontation
     role: turn
+    tension_level: 3
+    cover_asset: A003
     timebox:
       target: 0.5
     supports_goals:
@@ -271,6 +360,8 @@ scenes:
     idea: The wolf pretends to be the girl. He eats Grandmother and waits in her bed.
     beat: confrontation
     role: deepen
+    tension_level: 4
+    cover_asset: A004
     timebox:
       target: 0.5
     supports_goals:
@@ -297,6 +388,8 @@ scenes:
     idea: The girl mistakes the strange voice for illness. The wolf eats her too.
     beat: resolution
     role: payoff
+    tension_level: 5
+    cover_asset: A005
     timebox:
       target: 0.5
     supports_goals:
@@ -328,6 +421,8 @@ scenes:
     idea: Cake and wine for Grandmother. Mother says to stay on the path.
     beat: setup
     role: setup
+    tension_level: 1
+    cover_asset: A006
     timebox:
       target: 0.5
     supports_goals:
@@ -355,6 +450,8 @@ scenes:
     idea: The girl stops to pick a bunch. The wolf goes straight to the house.
     beat: confrontation
     role: turn
+    tension_level: 3
+    cover_asset: A007
     timebox:
       target: 0.5
     supports_goals:
@@ -381,6 +478,8 @@ scenes:
     idea: The wolf swallows Grandmother and puts on her clothes. The girl comes in and the wolf swallows her too.
     beat: confrontation
     role: deepen
+    tension_level: 5
+    cover_asset: A008
     timebox:
       target: 0.5
     supports_goals:
@@ -408,6 +507,8 @@ scenes:
     idea: Loud snoring draws him into the house. The girl and Grandmother come out alive.
     beat: resolution
     role: payoff
+    tension_level: 3
+    cover_asset: A009
     timebox:
       target: 0.5
     supports_goals:
@@ -439,6 +540,8 @@ scenes:
     idea: The weight of the stones brings the wolf down. Grandmother recovers over cake and wine.
     beat: resolution
     role: close
+    tension_level: 1
+    cover_asset: A010
     timebox:
       target: 0.5
     supports_goals:
@@ -489,6 +592,7 @@ scenes:
     idea: A rescue scene pays off three earlier scenes.
     beat: confrontation
     role: teach
+    cover_asset: A011
     timebox:
       target: 0.5
     supports_goals:
@@ -509,6 +613,7 @@ scenes:
     idea: The claim explains why rescue is possible.
     beat: confrontation
     role: teach
+    cover_asset: A012
     timebox:
       target: 0.5
     supports_goals:
@@ -529,6 +634,7 @@ scenes:
     idea: A character can be heard before he is seen.
     beat: confrontation
     role: teach
+    cover_asset: A013
     timebox:
       target: 0.5
     supports_goals:
@@ -550,6 +656,7 @@ scenes:
     idea: The source identifies which Grimm ending we mean.
     beat: confrontation
     role: proof
+    cover_asset: A014
     timebox:
       target: 0.5
     supports_goals:

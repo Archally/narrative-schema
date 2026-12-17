@@ -637,3 +637,125 @@ test('emits semantic_facts v1 for untimed stories and film/storyworld/screenplay
     DLV002: { scene_ids: ['SC002', 'SC001'], language: 'pl-PL' },
   });
 });
+
+test('extracts 1.8.7 scenic elements, inverse ownership, containment, physical connections, and scene/event uses without altering 1.8.6 counts', (context) => {
+  const dir = createSampleModel(context);
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+
+  // 1.8.6 baseline storyworld (locations without scenic_elements, part_of_location_ref, physical_connections).
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Red', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    locations: [
+      { id: 'LOC001', name: 'Village' },
+      { id: 'LOC002', name: 'Forest Path' },
+      { id: 'LOC003', name: 'Grandmother House' },
+      { id: 'LOC004', name: 'Bedroom' },
+    ],
+    story_events: [{ id: 'EVT001', title: 'Arrival', occurs_in: 'SC001', location_ref: 'LOC004' }],
+  }));
+
+  const baseline186 = loadAndBuildNarrativeModel(dir).model;
+  assert.equal(baseline186.metadata.entityTypeCounts.scenic_element, undefined);
+  assert.equal(baseline186.metadata.relationTypeCounts.location_part_of, undefined);
+  assert.equal(baseline186.metadata.relationTypeCounts.location_contains, undefined);
+  assert.equal(baseline186.metadata.relationTypeCounts.physical_connection, undefined);
+  const baselineHouse = baseline186.entities.find((e) => e.id === 'LOC003');
+  assert.equal(Object.hasOwn(baselineHouse, 'scenicElementIds'), false);
+  assert.equal(Object.hasOwn(baselineHouse, 'childLocationIds'), false);
+  assert.equal(Object.hasOwn(baselineHouse, 'ancestorLocationIds'), false);
+  assert.equal(Object.hasOwn(baselineHouse, 'parentLocationId'), false);
+
+  // Now upgrade the same model with 1.8.7 fields.
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Red', appearances: [{ scene: 'SC001', presence: 'on_screen' }] }],
+    locations: [
+      { id: 'LOC001', name: 'Village' },
+      { id: 'LOC002', name: 'Forest Path', part_of_location_ref: 'LOC001' },
+      {
+        id: 'LOC003',
+        name: 'Grandmother House',
+        part_of_location_ref: 'LOC001',
+        scenic_elements: [
+          { id: 'SCE001', name: 'Canopy bed', summary: 'Heavy wooden bed.', picture_asset: 'A001' },
+          { id: 'SCE002', name: 'Shutters', summary: 'Dark wooden shutters.' },
+        ],
+      },
+      { id: 'LOC004', name: 'Bedroom', part_of_location_ref: 'LOC003' },
+    ],
+    physical_connections: [
+      { name: 'Forest shortcut', from_location_ref: 'LOC002', to_location_ref: 'LOC003' },
+      { name: 'Mill road', from_location_ref: 'LOC002', to_location_ref: 'LOC003' },
+      { name: 'Forest shortcut', from_location_ref: 'LOC003', to_location_ref: 'LOC002' },
+    ],
+    story_events: [
+      {
+        id: 'EVT001',
+        title: 'Arrival',
+        occurs_in: 'SC001',
+        location_ref: 'LOC004',
+        scenic_element_refs: ['SCE001'],
+      },
+    ],
+  }));
+  put(dir, 'orchestration/scenes.yaml', YAML.stringify({
+    version: '1.0.0',
+    scenes: [
+      {
+        id: 'SC001',
+        title: 'Opening',
+        role: 'hook',
+        timebox: { target: 3 },
+        location_ref: 'LOC003',
+        scenic_element_refs: ['SCE002'],
+        covers: { concepts: ['C001'], assets: ['A001'] },
+        anticipated_questions: ['AQ001'],
+      },
+    ],
+  }));
+
+  const { model } = loadAndBuildNarrativeModel(dir);
+  assert.equal(model.metadata.entityTypeCounts.scenic_element, 2);
+
+  // SCE entities carry parentId and exact nested YAML location paths.
+  const sce1 = model.entities.find((e) => e.id === 'SCE001');
+  assert.equal(sce1.type, 'scenic_element');
+  assert.equal(sce1.parentId, 'LOC003');
+  assert.deepEqual(sce1.location, { file: 'knowledge/storyworld.yaml', path: 'locations[2].scenic_elements[0]' });
+
+  // Inverse ownership & containment metadata on location entities.
+  const village = model.entities.find((e) => e.id === 'LOC001');
+  const house = model.entities.find((e) => e.id === 'LOC003');
+  const bedroom = model.entities.find((e) => e.id === 'LOC004');
+  assert.deepEqual(village.childLocationIds, ['LOC002', 'LOC003']);
+  assert.deepEqual(house.scenicElementIds, ['SCE001', 'SCE002']);
+  assert.equal(house.parentLocationId, 'LOC001');
+  assert.deepEqual(house.childLocationIds, ['LOC004']);
+  assert.deepEqual(house.ancestorLocationIds, ['LOC001']);
+  assert.equal(bedroom.parentLocationId, 'LOC003');
+  assert.deepEqual(bedroom.ancestorLocationIds, ['LOC003', 'LOC001']);
+
+  // Relations: ownership + inverse ownership + picture + containment + inverse containment + parallel/directed physical ways + scene/event uses.
+  assert.ok(model.relations.some((r) => r.id === 'LOC003--location_owns_scenic_element--SCE001'));
+  assert.ok(model.relations.some((r) => r.id === 'SCE001--scenic_element_owned_by_location--LOC003'));
+  assert.ok(model.relations.some((r) => r.id === 'SCE001--scenic_element_picture_asset--A001'));
+  assert.ok(model.relations.some((r) => r.id === 'LOC004--location_part_of--LOC003'));
+  assert.ok(model.relations.some((r) => r.id === 'LOC003--location_contains--LOC004'));
+  assert.ok(model.relations.some((r) => r.id === 'SC001--scene_uses_scenic_element--SCE002'));
+  assert.ok(model.relations.some((r) => r.id === 'EVT001--event_uses_scenic_element--SCE001'));
+
+  const physicalRels = model.relations.filter((r) => r.type === 'physical_connection');
+  assert.equal(physicalRels.length, 3);
+  assert.deepEqual(
+    physicalRels.map((r) => `${r.source}->${r.target}:${r.name}`).sort(),
+    [
+      'LOC002->LOC003:Forest shortcut',
+      'LOC002->LOC003:Mill road',
+      'LOC003->LOC002:Forest shortcut',
+    ],
+  );
+});

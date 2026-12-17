@@ -2,7 +2,32 @@ version: 1.0.0
 characters:
 - id: CHR001
   name: Little Red Riding Hood
+  portrait_asset: A015
   summary: The girl visiting her sick grandmother. Grimm’s telling calls her Little Red-Cap.
+  story_role: protagonist
+  life_stage: child
+  traits:
+  - trusting
+  - curious
+  - dutiful
+  stated_goals:
+  - Deliver food to her sick grandmother
+  hidden_goals:
+  - Linger along the forest road to gather flowers
+  stakes: Her own safety and her grandmother's recovery
+  flaw: Treats polite strangers in the woods as harmless
+  vulnerability: Easily drawn off the path by pleasant detours
+  acting_cues:
+    silhouette: Small hooded cloak carrying a covered basket
+    posture: Brisk stride that slows whenever a flower catches her eye
+    gaze: Open and inquisitive, scanning the trees
+    prop: Holds the basket close until distracted by wildflowers
+  visual_role: Anchors the viewer's focus in red against the green forest and dim cottage
+  arc:
+    start_state: "A dutiful but trusting girl about to bring provisions to her grandmother."
+    end_state: "Resolves to heed her mother’s warning after the rescue."
+    buildup_event_refs: [EVT003, EVT009, EVT013, EVT014]
+    turn_event_ref: EVT015
   appearances:
   - scene: SC001
     presence: on_screen
@@ -30,7 +55,21 @@ characters:
     presence: on_screen
 - id: CHR002
   name: Grandmother
+  portrait_asset: A016
   summary: Her gift gives the girl her name, and her illness prompts the visit.
+  story_role: supporting
+  life_stage: older_adult
+  traits:
+  - affectionate
+  - frail
+  stated_goals:
+  - Recover her strength with the provisions from home
+  hidden_goals:
+  - Welcome her granddaughter without leaving bed
+  stakes: Her life when the wolf imitates her granddaughter at the latch
+  flaw: Relies on a familiar voice through a closed door to grant entry
+  vulnerability: Confined to bed in an isolated cottage
+  visual_role: Frames domestic warmth at the end of the forest path
   appearances:
   - scene: SC001
     presence: mentioned
@@ -54,7 +93,22 @@ characters:
     presence: on_screen
 - id: CHR003
   name: Mother
+  portrait_asset: A017
   summary: Asks her daughter to visit the grandmother.
+  story_role: catalyst
+  traits:
+  - caring
+  - cautious
+  stated_goals:
+  - Send provisions safely to her ill mother
+  hidden_goals:
+  - Teach her daughter discipline along the forest road
+  stakes: The safety of both her daughter and her mother
+  flaw: Assumes a spoken rule will hold once the girl enters the woods alone
+  vulnerability: Cannot see or intervene after the girl leaves the kitchen
+  visual_role: Establishes the domestic threshold and the rule the journey tests
+  steadfast:
+    state: Believes her daughter is safest when she stays on the path.
   appearances:
   - scene: SC002
     presence: on_screen
@@ -65,7 +119,27 @@ characters:
     note: The girl recalls her mother’s warning.
 - id: CHR004
   name: Wolf
+  portrait_asset: A018
   summary: Uses two disguises to get close to his victims.
+  story_role: antagonist
+  character_archetype: shapeshifter
+  traits:
+  - calculating
+  - persuasive
+  - patient
+  stated_goals:
+  - Greet the girl kindly and suggest a pleasant detour or race
+  hidden_goals:
+  - Reach the grandmother's house first and devour both victims
+  stakes: His meal and his survival if discovered in the cottage
+  flaw: Overconfidence leads him to sleep loudly after the feast in Grimm
+  vulnerability: Exposed whenever armed forest workers or a huntsman are near
+  acting_cues:
+    silhouette: Tall dark figure hunched beneath a cap and bedclothes
+    posture: Leans smoothly toward the girl on the path, then coils under the quilt
+    gaze: Fixed on the basket and the door latch
+    prop: Pulls the grandmother's nightcap low over his ears
+  visual_role: Shadows the girl from the edge of the trees before occupying the cottage frame
   appearances:
   - scene: SC004
     presence: on_screen
@@ -95,7 +169,26 @@ characters:
     presence: on_screen
 - id: CHR005
   name: Huntsman
+  portrait_asset: A019
   summary: Investigates the snoring and frees both victims in Grimm.
+  story_role: ally
+  traits:
+  - observant
+  - decisive
+  - restrained
+  stated_goals:
+  - Check whether the old woman inside the cottage needs help
+  hidden_goals:
+  - Track down the wolf he has long sought without harming any captive inside
+  stakes: The lives of both victims if he shoots instead of cutting open the wolf
+  flaw: Arrives only after the wolf has already swallowed both victims
+  vulnerability: Must judge in one moment whether the grandmother is still alive
+  acting_cues:
+    silhouette: Broad coat with slung rifle and shears at the belt
+    posture: Pauses outside the window, then steps briskly across the threshold
+    gaze: Scans the bed curtains before lowering the gun
+    prop: Sets aside his rifle and opens the shears
+  visual_role: Reverses the closed-room tension by bringing daylight through the cottage door
   appearances:
   - scene: SC012
     presence: on_screen
@@ -106,41 +199,116 @@ characters:
 - id: CHR006
   name: Woodcutters
   summary: Their presence deters the first attack in Perrault.
+  story_role: supporting
+  traits:
+  - steady
+  - watchful
+  stated_goals:
+  - Work the timber along the forest clearing
+  stakes: Order along the public stretch of the road
+  visual_role: Background silhouettes whose axes force the wolf to switch from force to guile
   appearances:
   - scene: SC005
     presence: on_screen
 - id: CHR007
   name: Narrator
   summary: Introduces the girl and speaks Perrault's closing moral.
+  story_role: narrator
+  traits:
+  - observant
+  - cautionary
+  stated_goals:
+  - Frame the tale and warn listeners about charming predators
+  stakes: Whether young listeners recognize gentle disguises before danger strikes
+  visual_role: Off-screen guiding voice framing the opening gift and closing moral
   appearances:
   - scene: SC001
     presence: heard
   - scene: SC016
     presence: heard
+character_relations:
+- id: CRL001
+  from_character_ref: CHR004
+  to_character_ref: CHR001
+  kind: hides_from
+  tension: Polite guidance and borrowed clothes mask predatory intent until the girl steps beside the bed.
+  basis: The wolf conceals his true aim along the forest path and disguises himself inside the cottage.
+  shifts_in_scene_ref: SC008
+- id: CRL002
+  from_character_ref: CHR001
+  to_character_ref: CHR002
+  kind: trusts
+  tension: Affection for her ill grandmother lowers the girl's guard when she hears an unfamiliar voice.
+  basis: The girl brings provisions to her grandmother and expects safety behind the cottage curtains.
+  shifts_in_scene_ref: SC011
+- id: CRL003
+  from_character_ref: CHR003
+  to_character_ref: CHR001
+  kind: mentors
+  tension: The mother's instruction to stay on the path competes with the wolf's suggestion to pick flowers.
+  basis: Mother sends cake and wine in Grimm with an explicit warning not to leave the road.
+  shifts_in_scene_ref: SC015
+- id: CRL004
+  from_character_ref: CHR005
+  to_character_ref: CHR004
+  kind: opposes
+  tension: Unusually loud snoring betrays the wolf's hiding place inside the grandmother's bed.
+  basis: The huntsman recognizes the wolf he has hunted and intervenes with shears instead of firing.
+  shifts_in_scene_ref: SC013
+- id: CRL005
+  from_character_ref: CHR004
+  to_character_ref: CHR006
+  kind: distrusts
+  tension: Nearby woodcutters make an open attack on the path too risky, pushing the wolf toward a race.
+  basis: In Perrault, the wolf refrains from attacking in the woods because woodcutters are working nearby.
+  shifts_in_scene_ref: SC005
+- id: CRL006
+  from_character_ref: CHR001
+  to_character_ref: CHR005
+  kind: allies_with
+  tension: Rescue turns the girl from deceived visitor into an active partner stopping the wolf's escape.
+  basis: After the huntsman frees her in Grimm, the girl fetches heavy stones to bring the wolf down.
+  shifts_in_scene_ref: SC014
 locations:
 - id: LOC001
   name: Kitchen at the Girl’s House
+  picture_asset: A020
+  summary: The girl's mother packs food for the visit to Grandmother.
 - id: LOC002
   name: Forest Path
+  picture_asset: A021
+  summary: The woodland path where the girl meets the wolf.
 - id: LOC003
   name: Grandmother’s House Beyond the Mill
+  picture_asset: A022
+  summary: The first house in the next village, past the mill.
+  scenic_elements:
+    - id: SCE001
+      name: Grandmother's canopy bed
+      summary: A curtained bed with a quilt the wolf slips under.
+    - id: SCE002
+      name: Cottage oak window
+      picture_asset: A022
+      summary: An oak-framed window set into the cottage wall.
 - id: LOC004
   name: Grandmother’s House by the Oaks
+  picture_asset: A023
+  summary: The house beneath three oaks, with hazels growing beside it.
+  scenic_elements:
+    - id: SCE003
+      name: Wooden door latch
+      summary: A wooden latch that lifts to open the cottage door.
 story_events:
 - id: EVT001
   title: A gift gives the girl her name
   summary: The grandmother provides the red head covering that gives the girl her nickname.
   occurs_in: SC001
-  required_characters:
-  - CHR001
-  - CHR002
 - id: EVT002
   title: Mother sends custard and butter
   summary: Concern for the grandmother sends the girl to the other village.
   occurs_in: SC002
   required_characters:
   - CHR001
-  - CHR003
 - id: EVT003
   title: Mother sends cake and wine
   summary: The girl agrees to her mother’s instructions before setting out for the house in the woods.
@@ -154,7 +322,6 @@ story_events:
   occurs_in: SC004
   required_characters:
   - CHR001
-  - CHR004
 - id: EVT005
   title: The wolf takes the short road
   summary: The girl identifies the house beyond the mill. With woodcutters nearby, the wolf proposes
@@ -163,7 +330,6 @@ story_events:
   required_characters:
   - CHR001
   - CHR004
-  - CHR006
   requires_events:
   - EVT002
   - EVT004
@@ -174,8 +340,8 @@ story_events:
   summary: The ill grandmother lets the wolf in after he imitates the girl; he eats her and hides
     in her bed.
   occurs_in: SC006
+  scenic_element_refs: [SCE001]
   required_characters:
-  - CHR002
   - CHR004
   requires_events:
   - EVT005
@@ -215,6 +381,7 @@ story_events:
   title: The wolf swallows the grandmother
   summary: The wolf tricks her into letting him lift the latch and then puts on her clothes and cap.
   occurs_in: SC010
+  scenic_element_refs: [SCE003]
   required_characters:
   - CHR002
   - CHR004
@@ -237,7 +404,6 @@ story_events:
   occurs_in: SC012
   required_characters:
   - CHR004
-  - CHR005
   requires_events:
   - EVT011
 - id: EVT013

@@ -5,11 +5,19 @@ const owns = (record, field) => isRecord(record) && Object.hasOwn(record, field)
 export const storyTimeFields = ['before', 'overlaps', 'recounts_events'];
 
 const conditionalPathsByResource = new Map([
-  ['urn:narrative:scenes:1.0.0', new Set(['#/if'])],
-  ['urn:narrative:scenes:1.1.0', new Set(['#/if'])],
+  ['urn:narrative:scenes:1.0.0', new Set(['#/if', '#/properties/dramatic_promises/items/if', '#/else/properties/scenes/items/if'])],
+  ['urn:narrative:scenes:1.1.0', new Set(['#/if', '#/properties/dramatic_promises/items/if', '#/else/properties/scenes/items/if'])],
   ['urn:narrative:intent:1.0.0', new Set(['#/properties/constraints/if'])],
   ['urn:narrative:storyworld:1.0.0',
-    new Set([0, 1, 2, 3, 4].map((index) => `#/$defs/object_effect/allOf/${index}/if`))],
+    new Set([
+      ...[0, 1, 2, 3, 4].map((index) => `#/$defs/object_effect/allOf/${index}/if`),
+      ...[0, 1, 2, 3].map((index) => `#/$defs/story_event/allOf/${index}/if`),
+      ...[0, 1, 2, 3].map((index) => `#/allOf/${index}/if`),
+    ])],
+  ['urn:narrative:script:1.0.0', new Set([
+    '#/properties/script/properties/record_overlays/items/if',
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => `#/properties/script/properties/record_overlays/items/allOf/${index}/if`),
+  ])],
 ]);
 
 export function suppressConditionalWrapper(error, resource) {

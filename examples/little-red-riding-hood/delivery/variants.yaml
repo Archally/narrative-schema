@@ -4,6 +4,7 @@ variants:
   name: Perrault's version (1697)
   confidentiality: public
   language: en-US
+  sequence_group: perrault
   duration_minutes: 8
   scene_selection:
     scene_ids:
@@ -21,6 +22,7 @@ variants:
   name: Brothers Grimm version (1812), the rescue
   confidentiality: public
   language: en-US
+  sequence_group: grimm
   duration_minutes: 10
   scene_selection:
     scene_ids:
@@ -39,6 +41,7 @@ variants:
   name: Little Red Riding Hood
   confidentiality: public
   language: en-US
+  sequence_group: presentation
   duration_minutes: 9
   scene_selection:
     scene_ids:
@@ -65,6 +68,7 @@ variants:
   name: Czerwony Kapturek
   confidentiality: public
   language: pl-PL
+  sequence_group: presentation
   duration_minutes: 9
   scene_selection:
     scene_ids:
@@ -91,6 +95,7 @@ variants:
   name: Wersja Perraulta (1697)
   confidentiality: public
   language: pl-PL
+  sequence_group: perrault
   scene_selection:
     scene_ids: [SC001, SC002, SC004, SC005, SC006, SC007, SC008, SC016]
   notes: Polish screenplay of the Perrault edition, through the closing moral.
@@ -98,6 +103,7 @@ variants:
   name: Wersja braci Grimm (1812), ocalenie
   confidentiality: public
   language: pl-PL
+  sequence_group: grimm
   scene_selection:
     scene_ids: [SC001, SC003, SC004, SC009, SC010, SC011, SC012, SC013, SC014, SC015]
   notes: Polish screenplay of the first episode, through the girl's resolution.

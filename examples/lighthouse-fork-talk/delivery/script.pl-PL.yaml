@@ -18,7 +18,8 @@ script:
     - scene_id: SC003
       spoken_text: >-
         Pogoda się zmienia. Soczewka pęka i światło gaśnie. W porcie Mara słyszy przez radio głos
-        Tomasza. Czeka na nią na klifie.
+        Tomasza. Mówi, że czeka na nią na klifie. Publiczność dowiaduje się, że zabrał tam zapasową
+        soczewkę.
 
     - scene_id: SC004
       spoken_text: >-
@@ -28,6 +29,10 @@ script:
         minie, opcja Zostań w porcie prowadzi od razu do zakończenia, w którym latarnia pozostaje
         ciemna.
 
+    - scene_id: SC017
+      spoken_text: Mara biegnie pomostem prosto do latarni. Ręce ma puste.
+    - scene_id: SC018
+      spoken_text: Na klifie Tomasz podaje Marze zapasową soczewkę i schodzi za nią w stronę latarni.
     - scene_id: SC005
       spoken_text: >-
         Zatrzymajcie się przy latarni. Mara dociera tu obiema drogami. Zapasową soczewkę przynosi tylko
@@ -36,7 +41,7 @@ script:
     - scene_id: SC006
       spoken_text: >-
         Zapytaj, co Mara może zrobić przy latarni. Po przejściu pomostem może tylko czekać. Po przejściu
-        przez klif może też zamontować zapasową soczewkę.
+        przez klif może zamontować zapasową soczewkę.
 
     - scene_id: SC007
       spoken_text: >-
@@ -44,33 +49,32 @@ script:
 
     - scene_id: SC008
       spoken_text: >-
-        Idźcie prosto pomostem i przeczekajcie sztorm przy latarni. Gdy sztorm słabnie, port wciąż tonie
-        w ciemności.
+        Bez zapasowej soczewki Mara może tylko czekać. Gdy sztorm słabnie, port wciąż tonie w ciemności.
 
     - scene_id: SC009
-      spoken_text: Ta strzałka pochodzi z wygenerowanej mapy. Sztorm prowadzi Marę z SC001 do SC002. Za chwilę zobaczymy
+      spoken_text: Ta strzałka pochodzi z wygenerowanej mapy. Sztorm prowadzi Marę z SC002 do SC003. Za chwilę zobaczymy
         obie drogi. Pełna mapa z angielskimi podpisami jest w dołączonym pliku Play.
     - scene_id: SC010
       spoken_text: >-
-        Pokaż publiczności pięć identyfikatorów scen opowieści. Historia zaczyna się w SC001. Od
-        ostrzeżenia w porcie w SC002 obie drogi prowadzą do latarni w SC003. SC004 i SC005 to dwa
-        zakończenia.
+        Pokaż publiczności identyfikatory scen opowieści. Historia zaczyna się w SC002. Na rozdrożu w
+        SC004 drogi się rozchodzą: pomost w SC017, klif w SC018. Obie prowadzą do latarni w SC005.
+        SC007 i SC008 to dwa zakończenia.
 
     - scene_id: SC011
       spoken_text: >-
-        W opowieści obie strzałki prowadzą do SC003 przy latarni. Na drodze przez klif TR003 zapisuje
+        W opowieści obie drogi prowadzą do latarni w SC005. Na drodze przez klif TR003 zapisuje
         przekazanie soczewki, ustawiając has_lens na true. Na drodze prosto pomostem TR002 zostawia
         początkową wartość has_lens, czyli false.
 
     - scene_id: SC012
       spoken_text: >-
         Przy latarni TR004 udostępnia opcję Zamontuj zapasową soczewkę tylko wtedy, gdy has_lens ma
-        wartość true. Przeczekaj sztorm to domyślna opcja tego wyboru, dostępna po obu drogach.
+        wartość true. Przeczekaj sztorm to opcja domyślna. Zostaje wybrana, gdy Mara nie ma soczewki do zamontowania.
 
     - scene_id: SC013
       spoken_text: >-
-        Na mapie opowieści EVT003 oznacza przekazanie soczewki na klifie podczas TR003. EVT002, czyli
-        ponowne zapalenie lampy w latarni, wymaga tego przekazania.
+        Na mapie opowieści EVT003 oznacza przekazanie soczewki na klifie w SC018, do którego prowadzi
+        TR003. EVT002, czyli ponowne zapalenie lampy w SC007, wymaga tego przekazania.
 
     - scene_id: SC014
       spoken_text: Obie wersje przechodzą przez tę samą mapę opowieści. Każda ma własne teksty na slajdach i
@@ -103,6 +107,7 @@ script:
         - Nad port nadciąga sztorm.
         - Soczewka pęka i światło gaśnie.
         - W porcie Mara słyszy przez radio głos Tomasza.
+        - Publiczność dowiaduje się, że Tomasz zabrał zapasową soczewkę na klif.
     - slide_ref: SL004
       title: Którędy do latarni?
       bullets:
@@ -129,19 +134,19 @@ script:
     - slide_ref: SL008
       title: Port pozostaje w ciemności
       bullets:
-        - Mara poszła prosto pomostem i dotarła bez zapasowej soczewki.
-        - Przy latarni przeczekuje sztorm.
+        - Mara nie ma zapasowej soczewki.
+        - Może tylko przeczekać sztorm.
         - Światło nie wraca do końca opowieści.
     - slide_ref: SL009
       title: Od świtu do ostrzeżenia
     - slide_ref: SL010
-      title: Pięć scen, dwa zakończenia
+      title: Dziewięć scen, dwa zakończenia
       bullets:
-        - Port o świcie `SC001`
-        - Ostrzeżenie `SC002` → Przy latarni `SC003`
-        - Światło wraca `SC004` / Port pozostaje w ciemności `SC005`
+        - Port o świcie `SC002` → Soczewka pęka `SC003` → Rozdroże `SC004`
+        - Pomost `SC017` lub klif `SC018` → Przy latarni `SC005` → Co teraz? `SC006`
+        - Światło wraca `SC007` / Port pozostaje w ciemności `SC008`
     - slide_ref: SL011
-      title: Przy latarni `SC003`
+      title: Przy latarni `SC005`
     - slide_ref: SL012
       title: Co umożliwia zapasowa soczewka
     - slide_ref: SL013
@@ -165,7 +170,26 @@ script:
       bullets:
         - Otwórz dołączony plik Play.
         - Idź przez klif i zapal lampę. Zacznij od nowa, idź pomostem i przeczekaj sztorm.
+    - slide_ref: SL017
+      title: Prosto pomostem
+      bullets:
+        - Mara biegnie pomostem prosto do latarni.
+        - Ręce ma puste.
+    - slide_ref: SL018
+      title: Tomasz na klifie
+      bullets:
+        - Na klifie Tomasz podaje Marze zapasową soczewkę.
+        - Schodzi za nią w stronę latarni.
+  character_wording:
+    - { character_ref: CHR001, grammatical_agreement: { gender: feminine, number: singular } }
+    - { character_ref: CHR002, grammatical_agreement: { gender: masculine, number: singular } }
   record_titles:
+    - target_ref: FCT001
+      title: Tomasz przyniósł zapasową soczewkę na klif.
+    - target_ref: EVT005
+      title: Publiczność dowiaduje się, gdzie jest zapasowa soczewka
+    - target_ref: EVT006
+      title: Tomasz zabiera zapasową soczewkę na klif
     - target_ref: G001
       title: Przejdź z Marą przez sztorm
     - target_ref: G002
@@ -178,6 +202,10 @@ script:
       title: Soczewka pęka
     - target_ref: SC004
       title: Którędy do latarni?
+    - target_ref: SC017
+      title: Prosto pomostem
+    - target_ref: SC018
+      title: Tomasz na klifie
     - target_ref: SC005
       title: Drogi schodzą się przy latarni
     - target_ref: SC006
@@ -189,7 +217,7 @@ script:
     - target_ref: SC009
       title: Od świtu do ostrzeżenia
     - target_ref: SC010
-      title: Pięć scen, dwa zakończenia
+      title: Dziewięć scen, dwa zakończenia
     - target_ref: SC011
       title: Przy latarni
     - target_ref: SC012
@@ -202,7 +230,141 @@ script:
       title: Przewidź, co się zmieni po resecie
     - target_ref: SC016
       title: Rozegraj „Rozdroże przy latarni”
+    - target_ref: TR001
+      title: Nadciąga sztorm
+    - target_ref: TR002
+      title: Idź prosto pomostem
+    - target_ref: TR003
+      title: Spotkaj się z Tomaszem na klifie
+    - target_ref: TR004
+      title: Zamontuj zapasową soczewkę
+    - target_ref: TR005
+      title: Przeczekaj sztorm
+    - target_ref: TR006
+      title: Zostań w porcie
+    - target_ref: TR007
+      title: Wyrusz do latarni
+    - target_ref: TR008
+      title: Dotrzyj do latarni
+    - target_ref: TR009
+      title: Zejdź do latarni
+    - target_ref: TR010
+      title: Wejdź do lampy
+    - target_ref: PTH001
+      title: Prosto pomostem
+    - target_ref: PTH002
+      title: Droga przez klif
+    - target_ref: PTH003
+      title: Zostań w porcie
+    - target_ref: LOC001
+      title: Port
+    - target_ref: LOC002
+      title: Latarnia morska
+    - target_ref: LOC003
+      title: Klif
+    - target_ref: LOC004
+      title: Pomost przy latarni
     - target_ref: CLM001
       title: Przekazanie soczewki na klifie pozwala ponownie zapalić lampę w latarni
     - target_ref: E001
       title: Przekazanie soczewki na klifie, warunek jej montażu i domyślne ciemne zakończenie
+    - target_ref: CHR001
+      title: Mara
+    - target_ref: CHR002
+      title: Tomasz
+    - target_ref: CHR003
+      title: Załoga portu
+    - target_ref: CHR004
+      title: Przewodnik po opowieści
+    - target_ref: EVT001
+      title: Soczewka lampy pęka
+    - target_ref: EVT002
+      title: Latarnia znów świeci dzięki zapasowej soczewce
+    - target_ref: EVT003
+      title: Tomasz przekazuje zapasową soczewkę
+    - target_ref: EVT004
+      title: Mara przeczekuje sztorm
+    - target_ref: THD001
+      title: Mara pilnuje światła nad portem
+    - target_ref: THD002
+      title: Prosto pomostem, bez zapasowej soczewki
+    - target_ref: THD003
+      title: Droga przez klif i zapasowa soczewka
+    - target_ref: THD004
+      title: Pozostanie w porcie
+    - target_ref: PRM001
+      title: Czy Mara przywróci światło nad portem, zanim minie sztorm?
+    - target_ref: C001
+      title: Ponowne połączenie ścieżek
+    - target_ref: C002
+      title: Wybór warunkowy
+    - target_ref: A012
+      title: Portret Mary
+    - target_ref: A013
+      title: Portret Tomasza
+    - target_ref: A014
+      title: Portret załogi portu
+    - target_ref: A015
+      title: Ilustracja portu
+    - target_ref: A016
+      title: Ilustracja latarni morskiej
+    - target_ref: A017
+      title: Ilustracja klifu
+    - target_ref: A018
+      title: Ilustracja pomostu przy latarni
+    - target_ref: SCE001
+      title: Żelazne schody kręcone
+    - target_ref: SCE002
+      title: Wbudowany stół nawigacyjny
+  record_overlays:
+    - target_ref: EVT003
+      summary: Na klifie, dłuższą drogą do latarni, Tomasz daje Marze zapasową soczewkę i schodzi za nią.
+    - target_ref: EVT004
+      summary: Bez zapasowej soczewki Mara może tylko czekać, a port pozostaje ciemny.
+    - target_ref: C001
+      definition: Dwie ścieżki prowadzą do tej samej sceny.
+    - target_ref: C002
+      definition: Możliwość wyboru pojawia się, gdy wcześniejsze działanie spełni warunek. Mara może zamontować zapasową soczewkę tylko wtedy, gdy ma ją przy sobie.
+    - target_ref: A005
+      deck_picture:
+        alt: Na klifie Tomasz podaje Marze zapasową soczewkę. W oddali widać latarnię.
+        caption: Droga przez klif
+    - target_ref: A007
+      deck_picture:
+        alt: Latarnia rzuca złoty snop światła na fale. Obok wieży stoją dwie osoby.
+    - target_ref: A012
+      media:
+        alt: Mara trzyma radio obiema rękami. Jasny kaptur sztormiaka ocienia jej twarz.
+    - target_ref: A013
+      media:
+        alt: Tomasz stoi na klifie w ciemnej kurtce i jasnej czapce. W jednej ręce unosi radio, w drugiej trzyma walizkę.
+    - target_ref: A014
+      media:
+        alt: Dwoje członków załogi w ciemnych płaszczach i czapkach stoi w łodzi, a snop światła latarni pada na fale.
+    - target_ref: A015
+      media:
+        alt: Osłonięty kamienny basen portowy przed sztormem z dwiema ciemnymi łodziami kołyszącymi się za falochronem pod ciężkimi chmurami.
+    - target_ref: A016
+      media:
+        alt: Kamienna wieża latarni w pasy na postrzępionej skale morskiej, o którą rozbijają się sztormowe fale pod ciemnymi chmurami.
+    - target_ref: A017
+      media:
+        alt: Jasna ścieżka wspinająca się po ciemnych półkach klifu nad wzburzonym morzem, z pojedynczą odległą sylwetką latarni na horyzoncie i ukośnym deszczem.
+    - target_ref: A018
+      media:
+        alt: Długi prosty drewniany pomost z ciemnymi palami biegnący przez sztormowe fale wprost ku ciemnej latarni na odległej skale.
+    - target_ref: SCE001
+      summary: Żelazne stopnie wiją się w górę wieży aż do pomieszczenia z lampą.
+  state_labels:
+    - variable: has_lens
+      value: true
+      text: Mara ma zapasową soczewkę
+    - variable: has_lens
+      value: false
+      text: Mara nie ma zapasowej soczewki
+  ending_labels:
+    - ending_code: relit
+      text: Latarnia znów świeci
+      outcome_summary: Mara zakłada zapasową soczewkę, a światło latarni wskazuje łodziom drogę powrotną do portu.
+    - ending_code: dark
+      text: Port w ciemności

@@ -154,18 +154,40 @@ function suggestIds(model, prefix, allowedPrefixes, count) {
   const occupiedIds = new Set();
   let maximum = 0;
 
+  /** @param {unknown} candidate */
+  const recordOccupiedId = (candidate) => {
+    if (typeof candidate !== 'string') {
+      return;
+    }
+    const match = pattern.exec(candidate);
+    if (match) {
+      occupiedIds.add(candidate);
+      maximum = Math.max(maximum, Number(match[1]));
+    }
+  };
+
   for (const entity of entities) {
     if (!entity || typeof entity !== 'object' || Array.isArray(entity)) {
       throw new Error('Malformed built model: every entry in entities must be an object');
     }
-    const id = /** @type {Record<string, unknown>} */ (entity).id;
+    const entityRecord = /** @type {Record<string, unknown>} */ (entity);
+    const id = entityRecord.id;
     if (typeof id !== 'string') {
       throw new Error('Malformed built model: every entity must carry a string id');
     }
-    const match = pattern.exec(id);
-    if (match) {
-      occupiedIds.add(id);
-      maximum = Math.max(maximum, Number(match[1]));
+    recordOccupiedId(id);
+    if (prefix === 'SCE' && entityRecord.type === 'location') {
+      const data = entityRecord.data;
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const scenicElements = /** @type {Record<string, unknown>} */ (data).scenic_elements;
+        if (Array.isArray(scenicElements)) {
+          for (const rawElement of scenicElements) {
+            if (rawElement && typeof rawElement === 'object' && !Array.isArray(rawElement)) {
+              recordOccupiedId(/** @type {Record<string, unknown>} */ (rawElement).id);
+            }
+          }
+        }
+      }
     }
   }
 

@@ -5,6 +5,87 @@ description: "Catalog reusable demos, illustrations, and exercises with the cont
 type: object
 additionalProperties: false
 
+$defs:
+  https_uri:
+    type: string
+    pattern: "^https://[^/?#@:\\s][^/?#@\\s]*([/?#][^\\s]*)?$"
+    description: "Absolute HTTPS address with a host and without user credentials."
+    examples: [ "https://example.org/pictures/mira.png" ]
+
+  moodboard:
+    type: object
+    additionalProperties: false
+    description: >
+      An ordered collection of pictures that sets the visual direction of the narrative. A board without `scope` applies to every telling; a scoped board applies to one variant, one film variant or a contiguous run of scenes in the selected telling.
+    properties:
+      id:
+        type: string
+        pattern: "^MBD[0-9]{3}$"
+        description: "Stable moodboard identifier (`MBD###`), unique across the model."
+        examples: [ "MBD001" ]
+      name:
+        type: string
+        minLength: 1
+        pattern: "\\S"
+        description: "Name that identifies the board wherever its pictures are listed."
+        examples: [ "Harbour palette" ]
+      scope:
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        maxProperties: 1
+        description: >
+          The tellings this board applies to: exactly one of a variant, a film variant or an ordered run of scenes that a telling visits one after another, repeated visits included.
+        properties:
+          variant_ref:
+            type: string
+            pattern: "^DLV[0-9]{3}$"
+            description: "Variant (`DLV###`) whose telling this board applies to."
+            examples: [ "DLV001" ]
+          film_variant_ref:
+            type: string
+            pattern: "^DLV[0-9]{3}$"
+            description: "Variant (`DLV###`) that declares a film cut; the board applies to that film."
+            examples: [ "DLV002" ]
+          scene_refs:
+            type: array
+            minItems: 1
+            items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref" }
+            description: "Ordered scenes (`SC###`); the board applies where a telling visits them consecutively in this order."
+            examples: [ [ "SC002", "SC003" ] ]
+        examples:
+          - { scene_refs: [ "SC002", "SC003" ] }
+      entries:
+        type: array
+        minItems: 1
+        description: "Pictures on the board, in the order they are shown."
+        items:
+          type: object
+          additionalProperties: false
+          description: "One picture on the board and the story elements it hangs beside."
+          properties:
+            asset_ref:
+              $ref: "urn:narrative:metamodel:1.0.0#/$defs/asset_ref"
+              description: "Asset (`A###`) that must resolve to a declared picture."
+              examples: [ "A011" ]
+            pin_to:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              description: >
+                Characters, story objects, locations, scenes and story events this picture hangs beside. Every pin resolves to a declared record of the type its prefix names. An entry without pins belongs to the board only.
+              items:
+                type: string
+                pattern: "^(CHR|OBJ|LOC|SC|EVT)[0-9]{3}$"
+                description: "Typed identifier of a character, story object, location, scene or story event."
+              examples: [ [ "CHR001", "EVT003" ] ]
+          required: [ asset_ref ]
+    required: [ id, name, entries ]
+    examples:
+      - id: "MBD001"
+        name: "Harbour palette"
+        entries: [ { asset_ref: "A011", pin_to: [ "CHR001", "EVT003" ] } ]
+
 properties:
   version:
     description: "Document version used for this library of delivery assets."
@@ -23,9 +104,9 @@ properties:
         title: { type: string, description: "Short label that helps a speaker recognize the asset." }
         kind:
           type: string
-          enum: [ example, war_story, analogy, exercise, question, humor, demo, counterexample ]
+          enum: [ example, war_story, analogy, exercise, question, humor, demo, counterexample, visual_reference ]
           description: >
-            What the asset is. An `analogy` shown as a picture names, in `illustrates.claims`, the claim it stands for.
+            What the asset is. An `analogy` shown as a picture names, in `illustrates.claims`, the claim it stands for. A `visual_reference` is a picture used as visual direction or as a likeness, even when it illustrates no claim; it requires `media` with a local file or a preview link, alternative text and credit.
         summary: { type: string, description: "Explain what the audience will see or do." }
 
         content:
@@ -115,10 +196,10 @@ properties:
           type: object
           additionalProperties: false
           description: >
-            Where this asset's picture comes from when it is shown in a film. The picture is resolved when the film is generated and never copied into the narrative, so a re-rendered source reaches every film that shows it.
+            Where this asset's picture comes from when it is shown in a film. The picture is resolved when the film is generated and never copied into the narrative, so a re-rendered source reaches every film that shows it. A visual reference may instead name a preview link, which a delivery cannot use until a local copy is recorded.
           properties:
             source:
-              description: "Exactly one source of the picture: a file in the narrative, or a model projection's output."
+              description: "Exactly one source of the picture: a file in the narrative, a model projection's output, or a preview link for a visual reference."
               oneOf:
                 - type: object
                   additionalProperties: false
@@ -167,6 +248,15 @@ properties:
                           examples: [ "svg" ]
                       required: [ project, target, view, format ]
                   required: [ render ]
+                - type: object
+                  additionalProperties: false
+                  properties:
+                    uri:
+                      $ref: "#/$defs/https_uri"
+                      description: >
+                        A preview link to a picture held elsewhere, allowed only for a visual reference. It is shown for preview and never fetched by validation; a delivery needs a local copy in the media folder.
+                      examples: [ "https://example.org/pictures/mira.png" ]
+                  required: [ uri ]
               examples:
                 - { file: "media/checkout-model.txt" }
                 - { render: { project: "ecommerce", target: "arch-map", scope: "checkout", view: "context", theme: "light", format: "svg" } }
@@ -174,6 +264,36 @@ properties:
               type: string
               description: "What the picture shows, for a viewer who cannot see it."
               examples: [ "The checkout context and the three contexts it depends on" ]
+            credit:
+              type: object
+              additionalProperties: false
+              description: >
+                Who made the picture, under which licence it is recorded, and whether it is the author's own work or taken from elsewhere. `unknown` may be written for an author or licence not yet established; it records the reference and grants no permission to deliver it. A local copy of an external picture keeps its original address in `origin_uri`; a preview link omits it because the link itself is the origin.
+              properties:
+                author:
+                  type: string
+                  minLength: 1
+                  pattern: "\\S"
+                  description: "Person or organisation credited as the picture's author, or `unknown`."
+                  examples: [ "A. Example" ]
+                licence:
+                  type: string
+                  minLength: 1
+                  pattern: "\\S"
+                  description: "Licence terms or permission reference under which the picture is recorded, or `unknown`."
+                  examples: [ "CC BY 4.0" ]
+                origin:
+                  type: string
+                  enum: [ original, external ]
+                  description: "`original` for the author's own work, `external` for a picture taken from elsewhere."
+                  examples: [ "external" ]
+                origin_uri:
+                  $ref: "#/$defs/https_uri"
+                  description: "Original address of an external picture saved as a local copy."
+                  examples: [ "https://example.org/pictures/mira.png" ]
+              required: [ author, licence, origin ]
+              examples:
+                - { author: "A. Example", licence: "CC BY 4.0", origin: "external", origin_uri: "https://example.org/pictures/mira.png" }
             shows:
               type: object
               additionalProperties: false
@@ -290,6 +410,39 @@ properties:
                   subjects:
                     - { id: "place-order", kind: "file_range", file_ref: { path: "checkout/domain.yaml", lines: "12-40" } }
           required: [ source ]
+          allOf:
+            - if:
+                required: [ source, credit ]
+                properties:
+                  source:
+                    required: [ file ]
+                    description: "Applies when the picture is a local file in the media folder."
+                  credit:
+                    required: [ origin ]
+                    description: "Applies when the credit records where the picture came from."
+                    properties:
+                      origin:
+                        const: external
+                        description: "Applies when the picture was taken from elsewhere."
+              then:
+                properties:
+                  credit:
+                    required: [ origin_uri ]
+                    description: "A local copy of an external picture keeps its original address."
+            - if:
+                required: [ source ]
+                properties:
+                  source:
+                    required: [ uri ]
+                    description: "Applies when the picture is a preview link."
+              then:
+                properties:
+                  credit:
+                    description: "A preview link is its own origin, so the credit names no other address."
+                    properties:
+                      origin_uri:
+                        description: "Not allowed beside a preview link, whose address already records the origin."
+                        not: {}
           examples:
             - source: { render: { project: "ecommerce", target: "arch-map", scope: "checkout", view: "context", format: "svg" } }
               alt: "The checkout context and the three contexts it depends on"
@@ -325,17 +478,67 @@ properties:
           items: { type: string, format: uri }
 
       required: [ id, title, kind, illustrates ]
+      allOf:
+        - if:
+            required: [ kind ]
+            properties: { kind: { const: visual_reference } }
+          then:
+            required: [ media ]
+            properties:
+              media:
+                required: [ source, alt, credit ]
+                description: "A visual reference states its picture source, alternative text and credit."
+                properties:
+                  source:
+                    description: "A visual reference is a local file or a preview link, never a projection output."
+                    not: { required: [ render ] }
+                  alt:
+                    description: "Alternative text for a visual reference must contain visible characters."
+                    minLength: 1
+                    pattern: "\\S"
+          else:
+            properties:
+              media:
+                description: "Assets other than visual references keep their existing picture sources."
+                properties:
+                  source:
+                    description: "Only a visual reference may name a preview link."
+                    not: { required: [ uri ] }
+      examples:
+        - id: "A011"
+          title: "Mira study"
+          kind: "visual_reference"
+          illustrates: {}
+          media:
+            source: { file: "media/mira.png" }
+            alt: "Mira in profile"
+            credit: { author: "A. Example", licence: "CC BY 4.0", origin: "external", origin_uri: "https://example.org/pictures/mira.png" }
+
+  moodboards:
+    type: array
+    minItems: 1
+    description: >
+      Boards of pictures that set the narrative's visual direction. Exactly one board has no `scope` and is the default; other boards apply to one variant, one film variant or a run of scenes. A telling shows the default first, then each matching board in list order.
+    items: { $ref: "#/$defs/moodboard" }
+    contains:
+      not: { required: [ scope ] }
+    minContains: 1
+    maxContains: 1
+    examples:
+      - - { id: "MBD001", name: "Harbour palette", entries: [ { asset_ref: "A011", pin_to: [ "CHR001" ] } ] }
+        - { id: "MBD002", name: "Cliff sequence", scope: { scene_refs: [ "SC002", "SC003" ] }, entries: [ { asset_ref: "A013", pin_to: [ "LOC003" ] } ] }
 
 required: [ version, assets ]
 
 x-gdsm:
-  version: "1.3.0"
+  version: "1.4.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >
-    A picture asset says where its picture comes from: a file in the narrative's media folder or an output of a model projection addressed by what it is. The picture is resolved at generation and never copied in. An analogy shown as a picture names its claim through `illustrates.claims`. What a picture shows is data under `media.shows`: its subjects, each a model element, a relation, a file range, a screen, a control, a result or a text, with the state, tool and project they are shown in. How a picture was recorded or cut is not part of this model. A deck picture gives the file a deck uses for the asset, per language where the files differ, and its words in the authoring language, so a slide names the asset and repeats neither.
+    A picture asset says where its picture comes from: a file in the narrative's media folder or an output of a model projection addressed by what it is. The picture is resolved at generation and never copied in. An analogy shown as a picture names its claim through `illustrates.claims`. What a picture shows is data under `media.shows`: its subjects, each a model element, a relation, a file range, a screen, a control, a result or a text, with the state, tool and project they are shown in. How a picture was recorded or cut is not part of this model. A deck picture gives the file a deck uses for the asset, per language where the files differ, and its words in the authoring language, so a slide names the asset and repeats neither. A visual reference is an asset kept for visual direction or a likeness, credited with author, licence and origin; it is a local file or a preview link, and only a local file can be delivered. Moodboards collect pictures in order, with one default board and boards scoped to a variant, a film variant or a run of scenes, and pin each picture to the story elements it hangs beside.
   non_goals:
     - "A review or approval state per picture"
+    - "A decision that a recorded licence permits a particular use; delivery and publication review decide it"
     - "Clip and recorded-model sources, which arrive with their producers"
     - "How a picture is recorded or cut: actions, key presses, selectors, trims and crops"
   status: review

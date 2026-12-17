@@ -3,9 +3,13 @@
 // Extracts schema-defined authored entities, typed local references, duplicate definitions,
 // and external model links with exact file and YAML path provenance.
 
+import { KINSHIP_RELATION_KINDS } from './wave2-checks.mjs';
 import { GRAPH_PICTURE_RELATION, graphPictureBindings } from './graph-pictures.mjs';
-import { recordTitleKind } from './record-titles.mjs';
+import { recordOverlayKind, recordTitleKind } from './record-titles.mjs';
 import { deckPictureBindings, hasDeckProjection } from './deck-bindings.mjs';
+
+/** Screenplay speaker, location, choice, path, packet, or segment named in record_titles. */
+const SCREENPLAY_NAME_TARGET = /^(CHR|LOC|TR|PTH|PKT|SEG)[0-9]{3}$/;
 
 const CHARACTER_RELATION_KINDS = new Set([
   'opposes',
@@ -17,6 +21,7 @@ const CHARACTER_RELATION_KINDS = new Set([
   'mentors',
   'blames',
   'reports_to',
+  ...KINSHIP_RELATION_KINDS,
 ]);
 
 /** @type {readonly (readonly [string, string])[]} */
@@ -490,6 +495,40 @@ function extractAssets(collector, pointer) {
       });
     }
   });
+
+  asArray(pointer.content.moodboards).forEach((rawBoard, boardIndex) => {
+    if (!isRecord(rawBoard)) {
+      return;
+    }
+    const id = asNonEmptyString(rawBoard.id);
+    if (!id) {
+      return;
+    }
+    const basePath = `moodboards[${boardIndex}]`;
+    addEntity(collector, {
+      id,
+      entityType: 'moodboard',
+      plane: 'knowledge',
+      pointerLabel: pointer.label,
+      name: asNonEmptyString(rawBoard.name) ?? id,
+      location: { file, path: basePath },
+      data: rawBoard,
+    });
+    const scope = rawBoard.scope;
+    if (isRecord(scope)) {
+      addRef(collector, id, scope.variant_ref, 'moodboard_scope_variant', 'scope.variant_ref', 'knowledge', pointer.label, file, `${basePath}.scope.variant_ref`);
+      addRef(collector, id, scope.film_variant_ref, 'moodboard_scope_film_variant', 'scope.film_variant_ref', 'knowledge', pointer.label, file, `${basePath}.scope.film_variant_ref`);
+      addRefArray(collector, id, scope.scene_refs, 'moodboard_scope_scene', 'scope.scene_refs', 'knowledge', pointer.label, file, `${basePath}.scope.scene_refs`);
+    }
+    asArray(rawBoard.entries).forEach((rawEntry, entryIndex) => {
+      if (!isRecord(rawEntry)) {
+        return;
+      }
+      const entryPath = `${basePath}.entries[${entryIndex}]`;
+      addRef(collector, id, rawEntry.asset_ref, 'moodboard_entry_asset', 'entries.asset_ref', 'knowledge', pointer.label, file, `${entryPath}.asset_ref`);
+      addRefArray(collector, id, rawEntry.pin_to, 'moodboard_pin', 'entries.pin_to', 'knowledge', pointer.label, file, `${entryPath}.pin_to`);
+    });
+  });
 }
 
 /**
@@ -520,6 +559,7 @@ function extractStoryworld(collector, pointer) {
       location: { file, path: basePath },
       data: rawCharacter,
     });
+    addRef(collector, id, rawCharacter.portrait_asset, 'character_portrait_asset', 'portrait_asset', 'knowledge', pointer.label, file, `${basePath}.portrait_asset`);
     asArray(rawCharacter.appearances).forEach((rawAppearance, appIdx) => {
       if (!isRecord(rawAppearance)) {
         return;
@@ -558,6 +598,31 @@ function extractStoryworld(collector, pointer) {
       `${basePath}.external_characters`,
       rawCharacter.external_characters,
     );
+    const arc = rawCharacter.arc;
+    if (isRecord(arc)) {
+      addRefArray(
+        collector,
+        id,
+        arc.buildup_event_refs,
+        'character_arc_buildup_event',
+        'arc.buildup_event_refs',
+        'knowledge',
+        pointer.label,
+        file,
+        `${basePath}.arc.buildup_event_refs`,
+      );
+      addRef(
+        collector,
+        id,
+        arc.turn_event_ref,
+        'character_arc_turn_event',
+        'arc.turn_event_ref',
+        'knowledge',
+        pointer.label,
+        file,
+        `${basePath}.arc.turn_event_ref`,
+      );
+    }
   });
 
   asArray(pointer.content.character_relations).forEach((rawRelation, index) => {
@@ -634,6 +699,7 @@ function extractStoryworld(collector, pointer) {
       location: { file, path: `story_objects[${index}]` },
       data: object,
     });
+    addRef(collector, id, object.picture_asset, 'story_object_picture_asset', 'picture_asset', 'knowledge', pointer.label, file, `story_objects[${index}].picture_asset`);
   });
 
   asArray(pointer.content.locations).forEach((location, index) => {
@@ -644,15 +710,66 @@ function extractStoryworld(collector, pointer) {
     if (!id) {
       return;
     }
+    const basePath = `locations[${index}]`;
     addEntity(collector, {
       id,
       entityType: 'location',
       plane: 'knowledge',
       pointerLabel: pointer.label,
       name: asNonEmptyString(location.name) ?? id,
-      location: { file, path: `locations[${index}]` },
+      location: { file, path: basePath },
       data: location,
     });
+    addRef(collector, id, location.picture_asset, 'location_picture_asset', 'picture_asset', 'knowledge', pointer.label, file, `${basePath}.picture_asset`);
+    addRef(collector, id, location.part_of_location_ref, 'location_part_of', 'part_of_location_ref', 'knowledge', pointer.label, file, `${basePath}.part_of_location_ref`);
+
+    asArray(location.scenic_elements).forEach((rawElement, elementIndex) => {
+      if (!isRecord(rawElement)) {
+        return;
+      }
+      const elementId = asNonEmptyString(rawElement.id);
+      if (!elementId) {
+        return;
+      }
+      const elementPath = `${basePath}.scenic_elements[${elementIndex}]`;
+      addEntity(collector, {
+        id: elementId,
+        entityType: 'scenic_element',
+        plane: 'knowledge',
+        pointerLabel: pointer.label,
+        name: asNonEmptyString(rawElement.name) ?? elementId,
+        parentId: id,
+        location: { file, path: elementPath },
+        data: rawElement,
+      });
+      addRef(collector, id, elementId, 'location_owns_scenic_element', 'scenic_elements', 'knowledge', pointer.label, file, elementPath);
+      addRef(collector, elementId, id, 'scenic_element_owned_by_location', 'scenic_elements', 'knowledge', pointer.label, file, elementPath);
+      addRef(collector, elementId, rawElement.picture_asset, 'scenic_element_picture_asset', 'picture_asset', 'knowledge', pointer.label, file, `${elementPath}.picture_asset`);
+    });
+  });
+
+  asArray(pointer.content.physical_connections).forEach((rawConnection, connIndex) => {
+    if (!isRecord(rawConnection)) {
+      return;
+    }
+    const connPath = `physical_connections[${connIndex}]`;
+    const fromRef = asNonEmptyString(rawConnection.from_location_ref);
+    const toRef = asNonEmptyString(rawConnection.to_location_ref);
+    const rawName = typeof rawConnection.name === 'string' ? rawConnection.name.trim() : '';
+    addRef(collector, null, rawConnection.from_location_ref, 'physical_connection_from_location', 'from_location_ref', 'knowledge', pointer.label, file, `${connPath}.from_location_ref`);
+    addRef(collector, null, rawConnection.to_location_ref, 'physical_connection_to_location', 'to_location_ref', 'knowledge', pointer.label, file, `${connPath}.to_location_ref`);
+    if (fromRef && toRef && fromRef !== toRef) {
+      collector.rawReferences.push({
+        sourceId: fromRef,
+        targetId: toRef,
+        relationType: 'physical_connection',
+        field: 'physical_connections',
+        plane: 'knowledge',
+        pointerLabel: pointer.label,
+        ...(rawName.length > 0 ? { connectionName: rawName } : {}),
+        location: { file, path: connPath },
+      });
+    }
   });
 
   asArray(pointer.content.story_events).forEach((rawEvent, index) => {
@@ -698,6 +815,17 @@ function extractStoryworld(collector, pointer) {
     addRefArray(
       collector,
       id,
+      rawEvent.scenic_element_refs,
+      'event_uses_scenic_element',
+      'scenic_element_refs',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.scenic_element_refs`,
+    );
+    addRefArray(
+      collector,
+      id,
       rawEvent.on_transitions,
       'occurs_on_transition',
       'on_transitions',
@@ -728,6 +856,42 @@ function extractStoryworld(collector, pointer) {
       file,
       `${basePath}.requires_events`,
     );
+    for (const [field, relation] of [
+      ['reveals_facts', 'reveals_fact'],
+      ['requires_known_facts', 'requires_known_fact'],
+    ]) {
+      asArray(rawEvent[field]).forEach((entry, entryIndex) => {
+        if (!isRecord(entry)) {
+          return;
+        }
+        const entryPath = `${basePath}.${field}[${entryIndex}]`;
+        addRef(collector, id, entry['fact_ref'], relation, `${field}.fact_ref`, 'knowledge', pointer.label, file, `${entryPath}.fact_ref`);
+        addRefArray(collector, id, entry['character_refs'], 'fact_learner_character', `${field}.character_refs`, 'knowledge', pointer.label, file, `${entryPath}.character_refs`);
+      });
+    }
+  });
+
+  asArray(pointer.content['story_facts']).forEach((fact, index) => {
+    if (!isRecord(fact)) {
+      return;
+    }
+    const id = asNonEmptyString(fact['id']);
+    if (!id) {
+      return;
+    }
+    addEntity(collector, {
+      id,
+      entityType: 'story_fact',
+      plane: 'knowledge',
+      pointerLabel: pointer.label,
+      name: asNonEmptyString(fact['statement']) ?? id,
+      location: { file, path: `story_facts[${index}]` },
+      data: fact,
+    });
+    const start = isRecord(fact['known_from_start']) ? fact['known_from_start'] : undefined;
+    if (start) {
+      addRefArray(collector, id, start['character_refs'], 'fact_known_from_start_by', 'known_from_start.character_refs', 'knowledge', pointer.label, file, `story_facts[${index}].known_from_start.character_refs`);
+    }
   });
 }
 
@@ -763,6 +927,9 @@ function extractScenes(collector, pointer) {
       location: { file, path: basePath },
       data: rawScene,
     });
+    addRef(collector, id, rawScene['location_ref'], 'scene_at_location', 'location_ref', 'orchestration', pointer.label, file, `${basePath}.location_ref`);
+    addRefArray(collector, id, rawScene['scenic_element_refs'], 'scene_uses_scenic_element', 'scenic_element_refs', 'orchestration', pointer.label, file, `${basePath}.scenic_element_refs`);
+    addRefArray(collector, id, rawScene['tension_evidence'], 'tension_backed_by_evidence', 'tension_evidence', 'orchestration', pointer.label, file, `${basePath}.tension_evidence`);
     addRefArray(collector, id, rawScene.pays_off, 'pays_off', 'pays_off', 'orchestration', pointer.label, file, `${basePath}.pays_off`);
     addRefArray(collector, id, rawScene.supports_goals, 'supports_goal', 'supports_goals', 'orchestration', pointer.label, file, `${basePath}.supports_goals`);
     addRefArray(collector, id, rawScene.anticipated_questions, 'has_anticipated_question', 'anticipated_questions', 'orchestration', pointer.label, file, `${basePath}.anticipated_questions`);
@@ -772,6 +939,7 @@ function extractScenes(collector, pointer) {
       addRef(collector, id, sequence.next, 'precedes_scene', 'sequence.next', 'orchestration', pointer.label, file, `${basePath}.sequence.next`);
     }
     addRefObject(collector, id, rawScene.covers, COVERS_CATEGORY_RELATION, 'orchestration', pointer.label, file, `${basePath}.covers`);
+    addRef(collector, id, rawScene.cover_asset, 'scene_cover_asset', 'cover_asset', 'orchestration', pointer.label, file, `${basePath}.cover_asset`);
 
     const slideHooks = rawScene.slide_hooks;
     if (isRecord(slideHooks)) {
@@ -809,6 +977,78 @@ function extractScenes(collector, pointer) {
         }
       });
     }
+  });
+
+  asArray(pointer.content.dramatic_promises).forEach((rawPromise, index) => {
+    if (!isRecord(rawPromise)) {
+      return;
+    }
+    const basePath = `dramatic_promises[${index}]`;
+    const id = asNonEmptyString(rawPromise.id) ?? null;
+    if (id) {
+      addEntity(collector, {
+        id,
+        entityType: 'dramatic_promise',
+        plane: 'orchestration',
+        pointerLabel: pointer.label,
+        name: asNonEmptyString(rawPromise.prompt) ?? id,
+        location: { file, path: basePath },
+        data: rawPromise,
+      });
+    }
+    addRefArray(collector, id, rawPromise['evidence'], 'promise_backed_by_evidence', 'evidence', 'orchestration', pointer.label, file, `${basePath}.evidence`);
+    addRef(
+      collector,
+      id,
+      rawPromise.opened_in_scene_ref,
+      'promise_opens_in_scene',
+      'opened_in_scene_ref',
+      'orchestration',
+      pointer.label,
+      file,
+      `${basePath}.opened_in_scene_ref`,
+    );
+    addRefArray(
+      collector,
+      id,
+      rawPromise.closed_in_scene_refs,
+      'promise_closes_in_scene',
+      'closed_in_scene_refs',
+      'orchestration',
+      pointer.label,
+      file,
+      `${basePath}.closed_in_scene_refs`,
+    );
+  });
+
+  asArray(pointer.content.plot_threads).forEach((rawThread, index) => {
+    if (!isRecord(rawThread)) {
+      return;
+    }
+    const basePath = `plot_threads[${index}]`;
+    const id = asNonEmptyString(rawThread.id) ?? null;
+    if (id) {
+      addEntity(collector, {
+        id,
+        entityType: 'plot_thread',
+        plane: 'orchestration',
+        pointerLabel: pointer.label,
+        name: asNonEmptyString(rawThread.label) ?? id,
+        location: { file, path: basePath },
+        data: rawThread,
+      });
+    }
+    addRefArray(
+      collector,
+      id,
+      rawThread.scene_refs,
+      'thread_includes_scene',
+      'scene_refs',
+      'orchestration',
+      pointer.label,
+      file,
+      `${basePath}.scene_refs`,
+    );
   });
 
   if (Object.prototype.hasOwnProperty.call(pointer.content, 'graph')) {
@@ -1447,11 +1687,50 @@ function extractScript(collector, pointer, optedIn) {
   asArray(script.record_titles).forEach((entry, index) => {
     if (!isRecord(entry)) return;
     const target = entry.target_ref;
+    if (typeof target === 'string' && SCREENPLAY_NAME_TARGET.test(target)) {
+      addRef(
+        collector, null, target, 'script_names_record', 'target_ref', 'delivery',
+        pointer.label, file, `script.record_titles[${index}].target_ref`, language,
+      );
+      return;
+    }
     if (typeof target !== 'string' || !recordTitleKind(target)) return;
     addRef(
       collector, null, target, 'script_titles_record', 'target_ref', 'delivery',
       pointer.label, file, `script.record_titles[${index}].target_ref`, language,
     );
+  });
+
+  asArray(script.record_overlays).forEach((entry, index) => {
+    if (!isRecord(entry)) return;
+    const target = entry.target_ref;
+    if (typeof target !== 'string' || !recordOverlayKind(target)) return;
+    addRef(
+      collector, null, target, 'script_overlays_record', 'target_ref', 'delivery',
+      pointer.label, file, `script.record_overlays[${index}].target_ref`, language,
+    );
+  });
+
+  asArray(script.character_wording).forEach((entry, index) => {
+    if (!isRecord(entry)) return;
+    addRef(
+      collector, null, entry.character_ref, 'script_words_character', 'character_ref', 'delivery',
+      pointer.label, file, `script.character_wording[${index}].character_ref`, language,
+    );
+    asArray(entry['evidence']).forEach((evidenceRef, evidenceIndex) => {
+      addRef(
+        collector,
+        null,
+        evidenceRef,
+        'wording_backed_by_evidence',
+        'evidence',
+        'delivery',
+        pointer.label,
+        file,
+        `script.character_wording[${index}].evidence[${evidenceIndex}]`,
+        language,
+      );
+    });
   });
 }
 

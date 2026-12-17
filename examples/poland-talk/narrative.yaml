@@ -10,6 +10,7 @@ planes:
     concepts: knowledge/concepts.yaml
     claims: knowledge/claims.yaml
     evidence: knowledge/evidence.yaml
+    storyworld: knowledge/storyworld.yaml
     assets: knowledge/assets.yaml
   orchestration:
     folder: orchestration

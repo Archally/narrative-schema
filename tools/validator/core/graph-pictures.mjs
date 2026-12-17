@@ -1,9 +1,26 @@
 // @ts-check
 
-import { extname } from 'node:path';
-
 export const GRAPH_PICTURE_RELATION = 'shows_graph_picture';
 const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+
+/**
+ * Extract the POSIX file extension matching Node's `path.posix.extname`.
+ * @param {string} filePath
+ * @returns {string}
+ */
+export function posixExtname(filePath) {
+  let end = filePath.length;
+  while (end > 0 && filePath.charCodeAt(end - 1) === 47) {
+    end -= 1;
+  }
+  const slashIndex = filePath.lastIndexOf('/', end - 1);
+  const basename = filePath.slice(slashIndex + 1, end);
+  if (basename === '' || basename === '.' || basename === '..') {
+    return '';
+  }
+  const dotIndex = basename.lastIndexOf('.');
+  return dotIndex <= 0 ? '' : basename.slice(dotIndex);
+}
 
 /**
  * @typedef {Record<string, unknown>} Row
@@ -94,7 +111,7 @@ export function graphPictureFindings(occurrences) {
       report('reference', 'ambiguous_reference', `Ambiguous reference '${targetId}' (asset) at ${field}`);
     } else {
       const file = record(record(assets[0].data.media)?.source)?.file;
-      if (typeof file !== 'string' || !RASTER_EXTENSIONS.has(extname(file).toLowerCase())) {
+      if (typeof file !== 'string' || !RASTER_EXTENSIONS.has(posixExtname(file).toLowerCase())) {
         report('graph', 'graph_picture_asset_requires_local_raster', `Graph: picture asset '${targetId}' at ${field} requires a local PNG, JPEG, or WebP file`);
       }
     }

@@ -45,7 +45,7 @@ const SNAPSHOT_ENTITY_TYPES = new Set([
   'asset', 'audio_cue', 'authored_slide', 'callout', 'character', 'character_relation',
   'claim', 'concept', 'evidence', 'goal', 'infographic', 'interaction', 'line',
   'location', 'narrative', 'on_screen_text', 'packet', 'question', 'rehearsal_check',
-  'scene', 'scene_segment', 'screenplay_block', 'shot', 'silence_window',
+  'scene', 'scene_segment', 'scenic_element', 'screenplay_block', 'shot', 'silence_window',
   'story_event', 'story_object', 'story_path', 'suggested_slide', 'transition', 'variant', 'view',
 ]);
 
