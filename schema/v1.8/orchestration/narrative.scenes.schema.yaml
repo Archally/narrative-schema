@@ -273,6 +273,12 @@ properties:
           pattern: '\S'
           description: "Non-blank human-readable name for this plot thread in the authoring language."
           examples: [ "Lantern repair arc" ]
+        theme_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
+          description: "Authored themes this record concerns. The referenced theme's choice and consequence pairs remain its evidence. Omit when there is no theme link."
         scene_refs:
           type: array
           minItems: 1
@@ -292,6 +298,12 @@ properties:
       properties:
         id: { type: string, pattern: "^SC[0-9]{3}$", description: "Stable scene identifier reused by scripts, shots, and variants." }
         title: { type: string, description: "Short scene label for authors and outline readers." }
+        theme_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
+          description: "Authored themes this record concerns. The referenced theme's choice and consequence pairs remain its evidence. Omit when there is no theme link."
 
         idea:
           type: string
@@ -560,7 +572,7 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.5.4"
+  version: "1.6.0"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >

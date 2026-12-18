@@ -125,6 +125,11 @@ $defs:
     description: "Typed reference to a declared asset identifier (`A###`) within the narrative's asset catalog."
     examples: [ "A001" ]
 
+  theme_id:
+    type: string
+    pattern: "^THM[0-9]{3}$"
+    description: "Stable identifier of a thematic throughline declared in this storyworld."
+    examples: [ "THM001" ]
   event_ref:
     type: string
     pattern: "^EVT[0-9]{3}$"
@@ -170,7 +175,7 @@ $defs:
     examples: [ "dawn" ]
 
 x-gdsm:
-  version: "1.8.8"
+  version: "1.8.9"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >
@@ -207,6 +212,7 @@ x-gdsm:
     MBD: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Moodboard", description: "An ordered collection of pictures that sets the visual direction of the whole narrative, one variant or a run of scenes, with pins to the story elements each picture hangs beside." }
     CHR: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character", description: "A person or personified agent whose presence the story tracks." }
     CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed dramatic assertion between two characters, optionally anchored to the scene that shows a shift." }
+    THM: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Thematic throughline", description: "A proposition about the story supported by attributed choices and consequences." }
     EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells, or that no scene tells because it is backstory or happens off screen." }
     OBJ: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story object", description: "A thing whose holder or availability the story's events change." }
     LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A named storyworld place that may host scenes or events, contain another place, or own fixed scenic elements." }

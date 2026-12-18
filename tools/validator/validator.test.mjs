@@ -1414,7 +1414,7 @@ for (const { description, referencePath, infographic, screenplayScene } of [
   });
 }
 
-test('warns when two screenplay scenes declare the same segment ID', (context) => {
+test('rejects duplicate screenplay segment IDs even without a branching graph', (context) => {
   const modelPath = createMinimalModel(context);
   putScreenplayFixture(modelPath, ['SC001', 'SC002'].map((scene) => ({
     scene_ref: scene,
@@ -1422,17 +1422,15 @@ test('warns when two screenplay scenes declare the same segment ID', (context) =
   })));
 
   const report = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+  assert.equal(report.exit_code, 1);
   assert.deepEqual(report.findings.map(({ code, severity, file, path, message }) => ({
     code, severity, file, path, message,
   })), [{
-    code: 'duplicate_id',
-    severity: 'warning',
+    code: 'screenplay_duplicate_segment_id',
+    severity: 'error',
     file: 'orchestration/screenplay.yaml',
-    path: 'scenes[0].segments[0]',
-    message: "Potential duplicate ID 'SEG001' in: " + [
-      'orchestration.screenplay.scenes.[0].segments.[0]',
-      'orchestration.screenplay.scenes.[1].segments.[0]',
-    ].join(', '),
+    path: 'scenes[1].segments[0].id',
+    message: "orchestration.screenplay.scenes[1].segments[0].id: duplicate segment ID 'SEG001'; it is already declared at scenes[0].segments[0]",
   }]);
 });
 

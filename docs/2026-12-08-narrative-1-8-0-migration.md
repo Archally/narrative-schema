@@ -20,9 +20,9 @@ See the [scenes schema](../schema/v1.8/orchestration/narrative.scenes.schema.yam
 From the repository root, preview the conversion and review the reported changes.
 
 ```sh
-npm run schema:update -- <model-root> --dry-run
-npm run schema:update -- <model-root> --dry-run --json
-npm run schema:update -- <model-root> --output <new-root>
+npm run schema:update -- <model-root> --from 1.7 --dry-run
+npm run schema:update -- <model-root> --from 1.7 --dry-run --json
+npm run schema:update -- <model-root> --from 1.7 --output <new-root>
 ```
 
 Replace the placeholders with your paths. Choose a new directory under an existing parent. The preview lists the files to review and any blocking findings. The updater validates the new copy before making it available at the output path.
@@ -40,4 +40,4 @@ npm run check:semantic -- <new-root>
 npm run schema:update -- <new-root> --dry-run
 ```
 
-The last command reports that the model already declares a derived deck. See the [schema updater](../tools/schema-update/README.md) for the report fields and exit codes.
+The last command reports that the model uses the current schema release. See the [schema updater](../tools/schema-update/README.md) for the report fields and exit codes.

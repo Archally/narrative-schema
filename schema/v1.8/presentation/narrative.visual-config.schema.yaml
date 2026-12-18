@@ -15,9 +15,9 @@ $defs:
     type: object
     additionalProperties: false
     properties:
-      family: { type: string }
-      size_pt: { type: number, exclusiveMinimum: 0 }
-      weight: { type: integer, minimum: 1, maximum: 1000 }
+      family: { type: string, description: "Font family selected for the text styled by this specification." }
+      size_pt: { type: number, exclusiveMinimum: 0, description: "Font size, measured in points, for text using this specification." }
+      weight: { type: integer, minimum: 1, maximum: 1000, description: "Font weight applied to the selected face when drawing this text." }
     required: [ family, size_pt ]
 
   film_text_style:
@@ -49,6 +49,7 @@ $defs:
         items: { type: string }
         minItems: 1
       align:
+        description: "Alignment of content within the space allotted to this layout."
         type: string
         enum: [ left, center, right ]
       max_bullets:
@@ -59,42 +60,46 @@ $defs:
 
 properties:
   theme:
+    description: "Visual choices that govern how the renderer styles each delivery."
     type: object
     additionalProperties: false
     properties:
-      name: { type: string }
+      name: { type: string, description: "Human-readable name used to identify this visual theme to authors." }
       aspect_ratio:
+        description: "Preferred width to height ratio for the theme's output canvas."
         type: string
         enum: [ "16:9", "4:3", "16:10" ]
         default: "16:9"
       type_scale:
+        description: "Font specifications for the named text roles used by the theme."
         type: object
         additionalProperties: false
         properties:
-          title: { $ref: "#/$defs/font_spec" }
-          heading: { $ref: "#/$defs/font_spec" }
-          body: { $ref: "#/$defs/font_spec" }
-          caption: { $ref: "#/$defs/font_spec" }
-          code: { $ref: "#/$defs/font_spec" }
+          title: { $ref: "#/$defs/font_spec", description: "Font specification for the main title in the themed output." }
+          heading: { $ref: "#/$defs/font_spec", description: "Font specification for headings within the themed content layout." }
+          body: { $ref: "#/$defs/font_spec", description: "Font specification for ordinary body text in the themed output." }
+          caption: { $ref: "#/$defs/font_spec", description: "Font specification for captions accompanying pictures or supporting material." }
+          code: { $ref: "#/$defs/font_spec", description: "Font specification for code and other fixed-width text in the theme." }
         required: [ title, body ]
       colors:
         type: object
         description: "Color tokens. bg/fg/accent are required; additional tokens (muted, code_bg, quote_accent, …) are allowed."
         properties:
-          bg: { $ref: "#/$defs/hex_color" }
-          fg: { $ref: "#/$defs/hex_color" }
-          accent: { $ref: "#/$defs/hex_color" }
-          muted: { $ref: "#/$defs/hex_color" }
-          code_bg: { $ref: "#/$defs/hex_color" }
-          quote_accent: { $ref: "#/$defs/hex_color" }
+          bg: { $ref: "#/$defs/hex_color", description: "Background color used as the base fill for the themed canvas." }
+          fg: { $ref: "#/$defs/hex_color", description: "Foreground color used for the theme's ordinary text and marks." }
+          accent: { $ref: "#/$defs/hex_color", description: "Accent color for elements that need emphasis against the usual palette." }
+          muted: { $ref: "#/$defs/hex_color", description: "Subdued color used for secondary material that should draw less attention." }
+          code_bg: { $ref: "#/$defs/hex_color", description: "Background color used behind code blocks when a separate fill is wanted." }
+          quote_accent: { $ref: "#/$defs/hex_color", description: "Accent color used to set quotations apart from surrounding prose." }
         additionalProperties: { $ref: "#/$defs/hex_color" }
         required: [ bg, fg, accent ]
       spacing:
+        description: "Spacing values for gaps between elements in the themed layout."
         type: object
         additionalProperties: false
         properties:
-          slide_padding_pt: { type: number, minimum: 0 }
-          bullet_gap_pt: { type: number, minimum: 0 }
+          slide_padding_pt: { type: number, minimum: 0, description: "Padding in points between the slide edge and its content." }
+          bullet_gap_pt: { type: number, minimum: 0, description: "Vertical space in points between successive bullet items in a list." }
       film:
         type: object
         additionalProperties: false
@@ -108,17 +113,17 @@ properties:
             description: >
               The type and color used for each kind of text in a film: a line shown on screen, and each on-screen text role. A kind left out is drawn in the theme's body style.
             properties:
-              line: { $ref: "#/$defs/film_text_style" }
-              title: { $ref: "#/$defs/film_text_style" }
-              subtitle: { $ref: "#/$defs/film_text_style" }
-              statement: { $ref: "#/$defs/film_text_style" }
-              label: { $ref: "#/$defs/film_text_style" }
-              call_to_action: { $ref: "#/$defs/film_text_style" }
-              link: { $ref: "#/$defs/film_text_style" }
-              credit: { $ref: "#/$defs/film_text_style" }
-              source_note: { $ref: "#/$defs/film_text_style" }
-              keyword: { $ref: "#/$defs/film_text_style" }
-              quote: { $ref: "#/$defs/film_text_style" }
+              line: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a film line displayed on screen." }
+              title: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a title displayed in the film." }
+              subtitle: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a film subtitle displayed on screen." }
+              statement: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for an assertion displayed in the film." }
+              label: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a label in the film." }
+              call_to_action: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a film's call to action." }
+              link: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for link text displayed in the film." }
+              credit: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for an on-screen film credit." }
+              source_note: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a source note in the film." }
+              keyword: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for a keyword emphasized in the film." }
+              quote: { $ref: "#/$defs/film_text_style", description: "Typography and color overrides for quoted wording in the film." }
             examples:
               - line: { font: { family: "Inter", size_pt: 44, weight: 600 }, color: "fg" }
                 keyword: { font: { family: "Inter", size_pt: 32, weight: 700 }, color: "accent" }
@@ -126,6 +131,7 @@ properties:
           - text_styles:
               line: { font: { family: "Inter", size_pt: 44, weight: 600 }, color: "fg" }
       logo:
+        description: "Author-supplied logo placement and source configuration for this theme."
         type: object
         additionalProperties: false
         properties:
@@ -141,10 +147,12 @@ properties:
     minProperties: 1
 
   render:
+    description: "Render settings for the output page, fonts and PDF production."
     type: object
     additionalProperties: false
     properties:
       page:
+        description: "Page geometry and margins the renderer uses to place slide content."
         type: object
         additionalProperties: false
         properties:
@@ -152,7 +160,7 @@ properties:
             type: string
             pattern: "^[0-9]+x[0-9]+$"
             description: "Pixel canvas, e.g. 1280x720. The PDF page is derived from aspect_ratio."
-          margins_pt: { type: number, minimum: 0 }
+          margins_pt: { type: number, minimum: 0, description: "Page edge insets in points, when the render supplies explicit margins." }
         required: [ size ]
       fonts:
         type: array
@@ -161,11 +169,12 @@ properties:
           type: object
           additionalProperties: false
           properties:
-            family: { type: string }
-            path: { type: string, description: "Relative path to a bundled woff2/ttf." }
+            family: { type: string, description: "Family name used in the theme to select this bundled typeface." }
+            path: { type: string, description: "Path to the bundled WOFF2 or TTF file, relative to the configuration." }
           required: [ family, path ]
         minItems: 1
       pdf:
+        description: "Settings that control how the renderer emits a PDF artifact."
         type: object
         additionalProperties: false
         properties:
@@ -174,6 +183,7 @@ properties:
             default: true
             description: "Fix CreationDate/producer to reduce diff noise (does not make Chromium bytes identical)."
           print_background:
+            description: "Tells the PDF renderer whether to include background graphics and fills."
             type: boolean
             default: true
     required: [ page, fonts ]

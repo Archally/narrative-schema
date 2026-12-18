@@ -145,6 +145,12 @@ test('descriptions improve the approved fields while preserving validation keywo
       assert.notEqual(hash(field.description).slice(0, 16), baseline[file].descriptions[index], `${file}${pointer}`);
       delete field.description;
     }
+    if (file === 'knowledge/narrative.claims.schema.yaml' && schema.properties.claims.items.properties.theme_refs) {
+      // The next additive release lets a claim cite a theme. Compare the original Wave 3 shape.
+      delete schema.properties.claims.items.properties.theme_refs;
+      assert.equal(schema['x-gdsm'].version, '1.1.0');
+      schema['x-gdsm'].version = '1.0.0';
+    }
     assert.equal(hash(schema), baseline[file].schema, file);
   }
 });

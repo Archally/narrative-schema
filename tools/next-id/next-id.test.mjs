@@ -54,6 +54,7 @@ const EXPECTED_ACTIVE_PREFIXES = [
   'SH',
   'SL',
   'THD',
+  'THM',
   'TR',
   'VW',
 ];

@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import YAML from 'yaml';
+import { schemaVersionFinding } from './core/suite-releases.mjs';
 import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import { extractNarrativeOccurrences } from './core/occurrences.mjs';
 import { readNarrativeSource } from './core/reader.mjs';
@@ -239,13 +240,15 @@ const ASSETS = 'knowledge/assets.yaml';
 const WORLD = 'knowledge/storyworld.yaml';
 const SCENES = 'orchestration/scenes.yaml';
 
-test('the picture fixture and selected examples validate without findings', (context) => {
+test('the picture fixture and selected examples validate without picture findings', (context) => {
   const dir = createPictureFixture(context);
   assert.deepEqual(verdict(dir), []);
   for (const example of ['poland-talk', 'little-red-riding-hood', 'lighthouse-fork-talk']) {
     const report = validateNarrative({ modelPath: path.join(EXAMPLES_DIR, example), schemasPath: SCHEMAS_DIR });
     assert.equal(report.valid, true, example);
-    assert.equal(report.findings.length, 0, example);
+    const manifest = YAML.parse(fs.readFileSync(path.join(path.join(EXAMPLES_DIR, example), 'narrative.yaml'), 'utf8'));
+    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml');
+    assert.deepEqual(report.findings, releaseFinding ? [releaseFinding] : []);
   }
 });
 

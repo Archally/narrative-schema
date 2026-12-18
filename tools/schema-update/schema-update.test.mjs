@@ -199,7 +199,7 @@ test('requires a source release for undeclared models and skips a model on the c
     delete value.schemaVersion;
   });
   assert.match(report(run(root, '--dry-run', '--json'), 2).issues[0].message, /--from/);
-  assert.equal(report(run(root, '--from', '1.8.7', '--dry-run', '--json')).links.length, 1);
+  assert.equal(report(run(root, '--from', upgradeReleases.at(-2), '--dry-run', '--json')).links.length, 1);
   change(root, 'narrative.yaml', (value) => { value.schemaVersion = currentRelease; });
   assert.equal(report(run(root, '--output', output, '--json')).outcome, 'already-updated');
   assert.equal(fs.existsSync(output), false);
@@ -449,6 +449,27 @@ for (const [index, to] of upgradeReleases.slice(1).entries()) {
     assert.equal(link(to), to);
   });
 }
+
+test('updates a declared Wave 3 graph fixture through the final additive link', (context) => {
+  const { root, output } = fixture(context, true);
+  const previous = upgradeReleases.at(-2);
+  change(root, 'narrative.yaml', (value) => {
+    value.schemaVersion = previous;
+    delete value.planes.delivery.slides;
+  });
+  change(root, 'scenes.yaml', (value) => {
+    value.scenes[0].viewpoint = { mode: 'external' };
+  });
+  const original = hashTree(root);
+  const result = updateNarrative(root, { output });
+  assert.equal(result.status, 0, JSON.stringify(result.report));
+  assert.deepEqual(result.report.links.map(({ from, to, changed }) => ({ from, to, changed })), [
+    { from: previous, to: currentRelease, changed: ['narrative.yaml'] },
+  ]);
+  assert.equal(read(output, 'narrative.yaml').schemaVersion, currentRelease);
+  assert.deepEqual(read(output, 'scenes.yaml'), read(root, 'scenes.yaml'));
+  assert.equal(hashTree(root), original);
+});
 
 test('resumes at each declared release and changes only the root release on additive links', (context) => {
   const { root, parent } = fixture(context);

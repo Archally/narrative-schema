@@ -1,0 +1,10 @@
+version: 1.0.0
+evidence:
+  - id: E002
+    title: Mother’s warning
+    kind: internal
+    citation: At the fork, Mother tells Red that a stranger may misdirect her.
+  - id: E004
+    title: Tracks in the clearing
+    kind: internal
+    citation: On the detour Red sees the wolf’s tracks heading toward the cottage.

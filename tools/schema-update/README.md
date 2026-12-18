@@ -1,6 +1,6 @@
 # Narrative Schema Update
 
-Upgrade a Narrative model from the 1.7 line or any release from 1.8.0 through 1.8.8. The updater applies each successive suite release through the current release, 1.8.8.
+Upgrade a Narrative model from the 1.7 line or any release from 1.8.0 through 1.8.9. The updater applies each successive suite release through the current release, 1.8.9.
 
 Declare the input suite as `schemaVersion` in `narrative.yaml`, for example `schemaVersion: 1.8.7`. Supply `--from <release>` when the declaration is absent. Use `--from 1.7` for the legacy 1.7 line. If you supply both, they must agree. The `version` in `narrative.yaml` describes the manifest document and is independent of the suite release.
 

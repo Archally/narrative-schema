@@ -1,0 +1,5 @@
+version: 1.0.0
+concepts:
+  - id: C001
+    term: Trust
+    definition: Willingness to rely on what another character says.

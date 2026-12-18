@@ -12,7 +12,7 @@ Narrative is a YAML format for modeling talks, presentations, films, and reading
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.8) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.9) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git

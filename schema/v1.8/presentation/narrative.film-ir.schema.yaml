@@ -25,6 +25,7 @@ $defs:
         description: "The shot's `transition_in`, or `cut` when the film file omits it."
         examples: [ "crossfade" ]
       length_ms:
+        description: "Duration of the transition in milliseconds on the cut timeline."
         $ref: "#/$defs/milliseconds"
       start_ms:
         $ref: "#/$defs/milliseconds"
@@ -39,13 +40,13 @@ $defs:
     description: >
       The model projection output a picture was resolved from: the asset's render source, the project's render manifest whose output tree held it (its delivery manifest or its film manifest; exactly one output across both trees resolves an address), the stamp that manifest declared, and the build id the output's own provenance names, when one parses.
     properties:
-      project: { type: string, description: "The project whose render manifest was read.", examples: [ "ecommerce" ] }
-      target: { type: string, description: "The render target id.", examples: [ "arch-map" ] }
-      scope: { type: string, description: "The slice; omitted for a whole-model output.", examples: [ "checkout" ] }
-      view: { type: string, description: "The view of the target.", examples: [ "context" ] }
-      theme: { type: string, enum: [ light, dark ], description: "The theme, when the address names one.", examples: [ "light" ] }
-      format: { type: string, enum: [ svg, png ], description: "The file format.", examples: [ "svg" ] }
-      stamp: { type: string, description: "The stamp of the render manifest the output was found under.", examples: [ "2026-10-01" ] }
+      project: { type: string, description: "Identifier of the project whose render manifest supplied this picture.", examples: [ "ecommerce" ] }
+      target: { type: string, description: "Identifier of the render target that produced the output consumed by this cut.", examples: [ "arch-map" ] }
+      scope: { type: string, description: "Slice of the source model covered by this render. Omit for a whole-model output.", examples: [ "checkout" ] }
+      view: { type: string, description: "Named view within the render target that supplied the selected output.", examples: [ "context" ] }
+      theme: { type: string, enum: [ light, dark ], description: "Visual theme used for the rendered output, when the render address specifies one.", examples: [ "light" ] }
+      format: { type: string, enum: [ svg, png ], description: "File format of the selected output in the render manifest.", examples: [ "svg" ] }
+      stamp: { type: string, description: "Stamp identifying the render manifest that supplied the selected output.", examples: [ "2026-10-01" ] }
       manifest:
         type: string
         description: "The render manifest the output was found under, relative to the project directory."
@@ -62,12 +63,12 @@ $defs:
       kind:
         type: string
         enum: [ card, image, text, terminal, video ]
-        description: "How a template draws the picture."
+        description: "Template operation that determines how this shot draws the selected picture."
         examples: [ "image" ]
       origin:
         type: string
         enum: [ card, render, manifest, authored ]
-        description: "Where the picture comes from."
+        description: "Identifies whether the picture comes from a local asset or a rendered artifact."
         examples: [ "render" ]
       asset_ref:
         type: string
@@ -85,11 +86,11 @@ $defs:
       sha256:
         type: string
         pattern: "^[0-9a-f]{64}$"
-        description: "The sha256 of the picture file's bytes as the IR was generated."
+        description: "SHA-256 digest of the resolved picture bytes at the time the IR was generated."
       bytes:
         type: integer
         minimum: 0
-        description: "The picture file's size in bytes."
+        description: "Size of the resolved picture file in bytes, recorded with its digest for verification."
         examples: [ 214 ]
       duration_ms:
         $ref: "#/$defs/milliseconds"
@@ -118,6 +119,7 @@ $defs:
             examples: [ "media/sc221-bp-node-prestashop-bd014.txt" ]
         required: [ manifest, output ]
       render:
+        description: "Resolved artifact address used to locate this picture when it comes from a render."
         $ref: "#/$defs/render_address"
       substitution:
         type: object
@@ -131,18 +133,18 @@ $defs:
           with_ref:
             type: string
             pattern: "^A[0-9]{3}$"
-            description: "The asset this cut shows instead."
+            description: "Identifier of the replacement asset actually shown in this cut."
         required: [ replace_ref, with_ref ]
     required: [ kind, origin ]
     if:
-      properties: { kind: { const: card } }
+      properties: { kind: { const: card, description: "Applies the generated card requirements when this picture uses a card template." } }
     then:
       required: [ layout ]
     else:
       required: [ asset_ref, path, sha256, bytes ]
     allOf:
       - if:
-          properties: { kind: { const: video } }
+          properties: { kind: { const: video, description: "Applies the clip requirements when this picture uses a video source." } }
         then:
           required: [ duration_ms ]
         else:
@@ -165,12 +167,12 @@ $defs:
       line_ref:
         type: string
         pattern: "^LN[0-9]{3}$"
-        description: "The film line, when `role` is `line`."
+        description: "Identifier of the authored film line used for this line of on-screen text."
         examples: [ "LN003" ]
       text_ref:
         type: string
         pattern: "^OT[0-9]{3}$"
-        description: "The on-screen text, for every other role."
+        description: "Identifier of the authored on-screen text used for a role other than line."
         examples: [ "OT003" ]
       words:
         type: string
@@ -190,8 +192,8 @@ $defs:
         description: "The model element the text names, as the film file declares it."
     required: [ role, words, start_ms, end_ms ]
     oneOf:
-      - { properties: { role: { const: line } }, required: [ line_ref ] }
-      - { properties: { role: { not: { const: line } } }, required: [ text_ref ] }
+      - { properties: { role: { const: line, description: "Identifies on-screen text that displays the wording of a film line." } }, required: [ line_ref ] }
+      - { properties: { role: { not: { const: line }, description: "Identifies the display role of standalone text authored for the screen." } }, required: [ text_ref ] }
 
   shot:
     type: object
@@ -202,36 +204,38 @@ $defs:
       shot_ref:
         type: string
         pattern: "^SH[0-9]{3}$"
-        description: "The shot in the film file."
+        description: "Identifier of the authored film shot from which this timeline entry was projected."
         examples: [ "SH004" ]
       scene_ref:
         type: string
         pattern: "^SC[0-9]{3}$"
-        description: "The shot's scene."
+        description: "Identifier of the authored scene containing this shot in the selected cut."
         examples: [ "SC003" ]
       order:
         type: integer
         minimum: 1
         description: "The shot's position in the cut, from 1."
-      start_ms: { $ref: "#/$defs/milliseconds" }
-      end_ms: { $ref: "#/$defs/milliseconds" }
+      start_ms: { $ref: "#/$defs/milliseconds", description: "Time on the cut timeline when this shot starts, in milliseconds." }
+      end_ms: { $ref: "#/$defs/milliseconds", description: "Time on the cut timeline when the shot finishes, measured in milliseconds." }
       lead_in_ms:
         $ref: "#/$defs/milliseconds"
         description: "The scene lead-in held before the shot's first text; 0 unless the shot opens its scene."
       length_ms:
         $ref: "#/$defs/milliseconds"
-        description: "The shot's own length, set by `length_rule`."
+        description: "Duration of the shot itself in milliseconds, as established by its length rule."
       tail_ms:
         $ref: "#/$defs/milliseconds"
         description: "The scene tail held after the shot's last text; 0 unless the shot closes its scene."
       length_rule:
         type: string
         enum: [ reading, recognise, silent_beat, end_card, minimum, clip ]
-        description: "The rule that set `length_ms`."
+        description: "Identifies the timing source used to compute this shot's duration."
         examples: [ "reading" ]
       transition_in:
+        description: "Transition leading into the shot. Leave it out when there is no incoming transition."
         $ref: "#/$defs/transition"
       picture:
+        description: "Picture selected for this shot. Omission leaves the shot without a picture."
         $ref: "#/$defs/picture"
       busy:
         type: boolean
@@ -257,6 +261,7 @@ $defs:
         description: "The texts the shot shows, in reading order."
         items: { $ref: "#/$defs/text" }
       provenance:
+        description: "Source records used to trace this shot and the material selected for it."
         $ref: "urn:narrative:presentation:1.0.0#/$defs/provenance"
     required: [ shot_ref, scene_ref, order, start_ms, end_ms, lead_in_ms, length_ms, tail_ms, length_rule, transition_in, picture, busy, silent_beat, texts, provenance ]
 
@@ -266,38 +271,40 @@ properties:
     additionalProperties: false
     description: "Resolved audio recipe on the film clock. Omitted for legacy silent films."
     properties:
-      sample_rate_hz: { type: integer, const: 48000 }
-      envelope_rule: { type: string, const: "per-cue linear fades; named bus silence mutes the sum after cue fades; buses sum without normalization" }
+      sample_rate_hz: { type: integer, const: 48000, description: "Audio mix sample rate in samples per second for the projected cut." }
+      envelope_rule: { type: string, const: "per-cue linear fades; named bus silence mutes the sum after cue fades; buses sum without normalization", description: "Identifies the envelope policy used to realize the cue fades and silence windows." }
       cues:
+        description: "Audio entries scheduled on the cut timeline, with their sources and playback ranges."
         type: array
         items:
           type: object
           additionalProperties: false
           properties:
-            id: { type: string, pattern: "^AC[0-9]{3}$" }
-            role: { type: string, enum: [ music, sfx ] }
-            purpose: { type: string, minLength: 1 }
-            library_ref: { type: string, minLength: 1 }
-            asset_ref: { type: string, minLength: 1 }
-            stem_ref: { type: string, minLength: 1 }
-            anchor: { $ref: "urn:narrative:film:1.0.0#/$defs/audio_anchor" }
-            start_ms: { $ref: "#/$defs/milliseconds" }
-            end_ms: { $ref: "#/$defs/milliseconds" }
-            offset_ms: { type: integer }
-            source_start_ms: { $ref: "#/$defs/milliseconds" }
-            duration_ms: { type: integer, minimum: 1 }
-            gain_db: { type: number, minimum: -60, maximum: 0 }
-            fade_in_ms: { $ref: "#/$defs/milliseconds" }
-            fade_out_ms: { $ref: "#/$defs/milliseconds" }
+            id: { type: string, pattern: "^AC[0-9]{3}$", description: "Stable identifier used to trace this cue back to its authored declaration." }
+            role: { type: string, enum: [ music, sfx ], description: "Mix role that identifies how the cue contributes to the soundtrack." }
+            purpose: { type: string, minLength: 1, description: "Authored purpose for using this sound at this point in the film." }
+            library_ref: { type: string, minLength: 1, description: "Identifier of a library entry selected as the cue's audio source." }
+            asset_ref: { type: string, minLength: 1, description: "Identifier of the Narrative asset that supplies the cue's audio." }
+            stem_ref: { type: string, minLength: 1, description: "Identifier of the authored soundtrack stem selected for this cue." }
+            anchor: { $ref: "urn:narrative:film:1.0.0#/$defs/audio_anchor", description: "Authored timeline anchor used to place the cue before applying its offset." }
+            start_ms: { $ref: "#/$defs/milliseconds", description: "Time on the cut timeline when the cue begins playback, in milliseconds." }
+            end_ms: { $ref: "#/$defs/milliseconds", description: "Time on the cut timeline when cue playback ends, measured in milliseconds." }
+            offset_ms: { type: integer, description: "Signed displacement in milliseconds from the resolved cue anchor." }
+            source_start_ms: { $ref: "#/$defs/milliseconds", description: "Position in the source audio file where playback begins, measured in milliseconds." }
+            duration_ms: { type: integer, minimum: 1, description: "Number of milliseconds the cue plays on the cut timeline." }
+            gain_db: { type: number, minimum: -60, maximum: 0, description: "Relative playback level in decibels applied to the cue during mixing." }
+            fade_in_ms: { $ref: "#/$defs/milliseconds", description: "Number of milliseconds over which the cue fades in from silence." }
+            fade_out_ms: { $ref: "#/$defs/milliseconds", description: "Number of milliseconds over which the cue fades out to silence." }
             source:
+              description: "Resolved audio source with the path and provenance used to verify playback input."
               type: object
               additionalProperties: false
               properties:
                 library_root: { type: string, description: "Explicit compiler-bound library root, relative to the IR directory." }
-                manifest: { type: string }
-                path: { type: string }
-                sha256: { type: string, pattern: "^[0-9a-f]{64}$" }
-                source_duration_ms: { type: integer, minimum: 1 }
+                manifest: { type: string, description: "Manifest that resolved this source when the audio was selected from a library." }
+                path: { type: string, description: "Path of the resolved audio file, relative to the IR where applicable." }
+                sha256: { type: string, pattern: "^[0-9a-f]{64}$", description: "SHA-256 digest of the resolved audio file used to verify the source bytes." }
+                source_duration_ms: { type: integer, minimum: 1, description: "Full duration of the resolved audio source in milliseconds when known." }
               required: [ library_root, manifest, path, sha256, source_duration_ms ]
           required: [ id, role, purpose, library_ref, asset_ref, anchor, source_start_ms, duration_ms, gain_db, fade_in_ms, fade_out_ms, source ]
           oneOf:
@@ -306,18 +313,20 @@ properties:
             - required: [ offset_ms ]
               not: { anyOf: [ { required: [ start_ms ] }, { required: [ end_ms ] } ] }
       silence_windows:
+        description: "Intervals where one or more mix buses are intentionally silenced."
         type: array
         items:
           type: object
           additionalProperties: false
           properties:
-            id: { type: string, pattern: "^AW[0-9]{3}$" }
-            anchor: { $ref: "urn:narrative:film:1.0.0#/$defs/audio_anchor" }
-            start_ms: { $ref: "#/$defs/milliseconds" }
-            end_ms: { $ref: "#/$defs/milliseconds" }
-            offset_ms: { type: integer }
-            duration_ms: { type: integer, minimum: 1 }
+            id: { type: string, pattern: "^AW[0-9]{3}$", description: "Stable identifier linking the silence interval to its authored declaration." }
+            anchor: { $ref: "urn:narrative:film:1.0.0#/$defs/audio_anchor", description: "Authored timeline anchor used to place this silence interval." }
+            start_ms: { $ref: "#/$defs/milliseconds", description: "Start of the silence interval on the cut timeline, measured in milliseconds." }
+            end_ms: { $ref: "#/$defs/milliseconds", description: "End of the silence interval on the cut timeline, measured in milliseconds." }
+            offset_ms: { type: integer, description: "Signed displacement in milliseconds from the resolved silence anchor." }
+            duration_ms: { type: integer, minimum: 1, description: "Number of milliseconds the selected mix buses remain silent." }
             buses:
+              description: "Mix buses to silence during this interval on the cut timeline."
               type: array
               minItems: 1
               uniqueItems: true
@@ -336,11 +345,11 @@ properties:
     properties:
       title:
         type: string
-        description: "The narrative's name."
+        description: "Title from the source narrative, used to identify the cut."
       narrative_id:
         type: string
         pattern: "^N[0-9]{3}$"
-        description: "The narrative's id."
+        description: "Stable identifier of the source narrative, when one is declared."
         examples: [ "N001" ]
       version:
         type: integer
@@ -354,7 +363,7 @@ properties:
         examples: [ "DLV001" ]
       language:
         type: string
-        description: "The cut's language, which selected the script."
+        description: "Language of the cut that selected the script and its authored wording."
         examples: [ "pl-PL" ]
       voice_source:
         type: string
@@ -370,19 +379,19 @@ properties:
       timing:
         type: object
         additionalProperties: false
-        description: "How the cut was timed."
+        description: "Timing method and design token provenance for the projected cut."
         properties:
           method:
             type: string
             enum: [ reading_time ]
-            description: "Reading time from the film's design tokens."
+            description: "Identifies the reading-time method that uses the film's design tokens."
           tokens:
             type: object
             additionalProperties: false
             description: "The token file the lengths were read from."
             properties:
-              path: { type: string, description: "Relative to the IR file." }
-              version: { type: string, description: "The token file's own version." }
+              path: { type: string, description: "Path to the timing token file, resolved relative to this IR file." }
+              version: { type: string, description: "Version declared by the timing token file used for this cut." }
             required: [ path, version ]
         required: [ method, tokens ]
       provenance:
@@ -391,18 +400,20 @@ properties:
         description: "Where the IR comes from, and which pictures it shows."
         properties:
           source_narrative:
+            description: "Source Narrative model from which the selected cut was projected."
             type: object
             additionalProperties: false
             properties:
-              id: { type: string, pattern: "^N[0-9]{3}$" }
+              id: { type: string, pattern: "^N[0-9]{3}$", description: "Identifier declared by the source narrative when that model has one." }
               path: { type: string, description: "The narrative root, relative to the IR file." }
             required: [ id, path ]
           generated_by:
+            description: "Identity and mode of the generator that produced this resolved film plan."
             type: object
             additionalProperties: false
             properties:
-              tool: { type: string, description: "The generator that wrote the IR." }
-              mode: { type: string, enum: [ projection ], description: "Always a deterministic projection." }
+              tool: { type: string, description: "Name or version of the generator that wrote the film IR." }
+              mode: { type: string, enum: [ projection ], description: "Identifies the plan as a deterministic projection of the authored source." }
             required: [ tool, mode ]
           media_digest:
             type: string
@@ -423,11 +434,11 @@ properties:
       type: object
       additionalProperties: false
       properties:
-        scene_ref: { type: string, pattern: "^SC[0-9]{3}$" }
-        start_ms: { $ref: "#/$defs/milliseconds" }
-        end_ms: { $ref: "#/$defs/milliseconds" }
-        lead_in_ms: { $ref: "#/$defs/milliseconds" }
-        tail_ms: { $ref: "#/$defs/milliseconds" }
+        scene_ref: { type: string, pattern: "^SC[0-9]{3}$", description: "Identifier of the authored scene selected at this position in the cut." }
+        start_ms: { $ref: "#/$defs/milliseconds", description: "Start of this scene's span on the cut timeline, in milliseconds." }
+        end_ms: { $ref: "#/$defs/milliseconds", description: "End of this scene's span on the cut timeline, in milliseconds." }
+        lead_in_ms: { $ref: "#/$defs/milliseconds", description: "Milliseconds reserved at the start of the scene before its shots." }
+        tail_ms: { $ref: "#/$defs/milliseconds", description: "Milliseconds reserved at the end of the scene after its shots." }
       required: [ scene_ref, start_ms, end_ms, lead_in_ms, tail_ms ]
 
   shots:

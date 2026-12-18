@@ -10,6 +10,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { schemaVersionFinding } from './core/suite-releases.mjs';
 import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import {
   ALL_OVERLAY_FIELDS,
@@ -1052,10 +1053,12 @@ test('frozen legacy title/idea/summary resolutions remain byte-identical on the 
   }
 
   for (const expected of frozen) {
-    // Verify each fixture also passes portable validation with zero findings.
+    // Verify each unchanged fixture also passes portable validation.
     const validation = validateNarrative({ modelPath: expected.dir, schemasPath: SCHEMAS_DIR });
     assert.equal(validation.valid, true, `${expected.name} validation failed`);
-    assert.equal(validation.findings.length, 0, `${expected.name} unexpected findings: ${JSON.stringify(validation.findings)}`);
+    const manifest = YAML.parse(fs.readFileSync(path.join(expected.dir, 'narrative.yaml'), 'utf8'));
+    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml');
+    assert.deepEqual(validation.findings, releaseFinding ? [releaseFinding] : []);
 
     const intent = YAML.parse(fs.readFileSync(path.join(expected.dir, 'intent/intent.yaml'), 'utf8'));
     const authoringLanguage = intent.constraints?.language ?? 'en-US';

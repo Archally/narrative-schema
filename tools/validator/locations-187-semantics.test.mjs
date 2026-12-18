@@ -11,6 +11,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { schemaVersionFinding } from './core/suite-releases.mjs';
 import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import { extractNarrativeOccurrences } from './core/occurrences.mjs';
 import { readNarrativeSource } from './core/reader.mjs';
@@ -896,7 +897,7 @@ test('CQ-LOC08: world physical_connections with parallel names, directed reverse
     f.code === 'storyworld_duplicate_physical_connection' && f.severity === 'error' && f.path === 'physical_connections[1]'));
 });
 
-test('example models pass 1.8.7 validation with zero regressions', () => {
+test('example models retain their validation verdicts across patch releases', () => {
   const examples = ['little-red-riding-hood', 'lighthouse-fork-talk', 'poland-talk'];
   if (MONOREPO_LAYOUT) {
     examples.push(path.join('mfs-wave-1', 'wave1'));
@@ -905,6 +906,8 @@ test('example models pass 1.8.7 validation with zero regressions', () => {
     const modelDir = path.join(EXAMPLES_DIR, relDir);
     const report = validateNarrative({ modelPath: modelDir, schemasPath: SCHEMAS_DIR });
     assert.equal(report.valid, true, `${relDir} failed: ${JSON.stringify(report.findings)}`);
-    assert.equal(report.findings.length, 0, `${relDir} unexpected findings: ${JSON.stringify(report.findings)}`);
+    const manifest = YAML.parse(fs.readFileSync(path.join(modelDir, 'narrative.yaml'), 'utf8'));
+    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml');
+    assert.deepEqual(report.findings, releaseFinding ? [releaseFinding] : []);
   }
 });

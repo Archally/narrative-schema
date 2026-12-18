@@ -22,6 +22,7 @@ import { createFilesystemPictureDimensionsProbe, createFilesystemPictureProbe } 
 import { checkPictureContract, PICTURE_CONTRACT_REFERENCE_RELATIONS } from './picture-contract.mjs';
 import { collectDeckSourceFindings } from './deck-source.mjs';
 import { checkKinshipRelations, checkSceneAnnotations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
+import { collectWave4Findings, isWave4SchemaPath } from './wave4-checks.mjs';
 import { checkWave1Static, WAVE1_REFERENCE_RELATIONS } from './wave1-checks.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
@@ -276,7 +277,7 @@ function collectStructureFindings(pointerMap, scenesSchema, findings) {
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {any[]} findings
  */
-export function collectGraphFindings(pointerMap, findings) {
+export function collectGraphFindings(pointerMap, findings, allowChoiceConsequences = true) {
   const scenesDoc = getDoc(pointerMap, 'orchestration.scenes');
   if (!scenesDoc || !hasOwn(scenesDoc, 'graph')) {
     return;
@@ -634,6 +635,7 @@ export function collectGraphFindings(pointerMap, findings) {
       return;
     }
     for (const key of Object.keys(rawTr)) {
+      if (key === 'consequence_event_refs' && allowChoiceConsequences) continue;
       if (!GRAPH_TRANSITION_ALLOWED_KEYS.has(key)) {
         pushGraphError(
           'graph_unknown_property',
@@ -1256,6 +1258,68 @@ function createDeliveryGraph(graph, screenplay) {
  */
 function applyDeliveryEffects(state, effects) {
   return new Map([...state, ...Object.entries(isRecord(effects) ? effects : {})]);
+}
+
+const MAX_CONSEQUENCE_CONFIGURATIONS = 10_000;
+
+/**
+ * Prove that a legal route prefix contains both the choice and the event, in either telling order.
+ * @param {ReturnType<typeof createDeliveryGraph>} engine
+ * @param {string} entry
+ * @param {string} choice
+ * @param {Record<string, unknown>} event
+ */
+function proveChoiceConsequence(engine, entry, choice, event) {
+  /** @typedef {{scene: string, segment: unknown, arrival: string | null, state: Map<string, unknown>,
+   *   choiceSeen: boolean, eventSeen: boolean}} Position */
+  /** @type {Position[]} */
+  const pending = [];
+  const seen = new Set();
+  const stateKeys = [...engine.initial.keys()].sort();
+  let cutoff = false;
+  /** @param {Position} position @param {string | null} departure */
+  const occurrences = (position, departure) => locateEventOnRoute(event, [{
+    scene_id: position.scene, arrival: position.arrival, departure, visitNumber: 1,
+  }]);
+  /** @param {Position} position */
+  const enqueue = (position) => {
+    const key = JSON.stringify([
+      position.scene, position.segment, position.arrival, position.choiceSeen, position.eventSeen,
+      stateKeys.map((name) => position.state.get(name)),
+    ]);
+    if (seen.has(key)) return;
+    if (seen.size >= MAX_CONSEQUENCE_CONFIGURATIONS) {
+      cutoff = true;
+      return;
+    }
+    seen.add(key);
+    pending.push(position);
+  };
+  const initial = {
+    scene: entry, segment: null, arrival: null, state: engine.initial, choiceSeen: false, eventSeen: false,
+  };
+  if (occurrences(initial, null) === null) return 'unplaced_off_screen';
+  enqueue(initial);
+  for (let cursor = 0; cursor < pending.length; cursor += 1) {
+    const position = pending[cursor];
+    const eventSeen = position.eventSeen || Boolean(occurrences(position, null)?.length);
+    if (position.choiceSeen && eventSeen) return 'witnessed';
+    for (const move of engine.moves(position.scene, position.segment, position.state)) {
+      if (typeof move.id !== 'string' || typeof move.to !== 'string') continue;
+      const choiceSeen = position.choiceSeen || move.id === choice;
+      const eventSeenOnDeparture = eventSeen || Boolean(occurrences(position, move.id)?.length);
+      const next = {
+        scene: move.to, segment: move.to_segment ?? null,
+        // A self-loop counts as the departure of the visit it leaves.
+        arrival: move.to === position.scene ? null : move.id,
+        state: applyDeliveryEffects(position.state, move.effects),
+        choiceSeen, eventSeen: eventSeenOnDeparture,
+      };
+      if (choiceSeen && (eventSeenOnDeparture || occurrences(next, null)?.length)) return 'witnessed';
+      enqueue(next);
+    }
+  }
+  return cutoff ? 'configuration_limit' : 'unreachable';
 }
 
 /**
@@ -2855,6 +2919,8 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     pointers: [...schemaBackedPointers],
   };
   const occurrences = extractNarrativeOccurrences(validationSource);
+  const graphTransitionProps = registry.getScenesSchema('urn:narrative:scenes:1.1.0').$defs?.graph_transition?.properties;
+  const supportsWave4 = isRecord(graphTransitionProps) && hasOwn(graphTransitionProps, 'consequence_event_refs');
 
   for (const duplicate of occurrences.duplicates) {
     if (!ID_RE.test(duplicate.id)) {
@@ -2864,6 +2930,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
       continue;
     }
     if (duplicate.occurrences.every((occ) => PLANE_SPECIFIC_DUPLICATE_TYPES.has(occ.entityType))) {
+      continue;
+    }
+    if (supportsWave4 && duplicate.occurrences.every((occ) => occ.entityType === 'scene_segment')) {
       continue;
     }
     if (optedIn && duplicate.occurrences.every((occurrence) => occurrence.entityType === 'suggested_slide')) {
@@ -2918,11 +2987,21 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   }
 
   collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
-  collectGraphFindings(pointerMap, otherFindings);
+  collectGraphFindings(pointerMap, otherFindings, supportsWave4);
   for (const finding of graphPictureFindings(occurrences)) {
     otherFindings.push(finding);
   }
   collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, occurrences.references, otherFindings);
+  const storyworldDoc = getDoc(pointerMap, 'knowledge.storyworld');
+  if (supportsWave4) {
+    const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
+    const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
+    const engine = isRecord(graph) && entry !== undefined
+      ? createDeliveryGraph(graph, getDoc(pointerMap, 'orchestration.screenplay'))
+      : undefined;
+    collectWave4Findings(pointerMap, otherFindings, schemaFindings,
+      engine && entry !== undefined ? (choice, event) => proveChoiceConsequence(engine, entry, choice, event) : undefined);
+  }
   otherFindings.push(...checkLocationSemantics({
     occurrences,
     storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
@@ -3019,7 +3098,13 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const finalFindings = [];
   if (mode === 'compat' && schemaFindings.length > 0) {
     finalFindings.push(...otherFindings);
+    let downgraded = false;
     for (const schemaErr of schemaFindings) {
+      if (supportsWave4 && isWave4SchemaPath(schemaErr.pointerLabel, schemaErr.path, storyworldDoc)) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
+      downgraded = true;
       finalFindings.push({
         ...schemaErr,
         code: 'compat_schema_warning',
@@ -3028,16 +3113,18 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
         message: `Compat schema warning: ${schemaErr.message}`,
       });
     }
-    finalFindings.push({
-      layer: 'schema',
-      code: 'compat_mode_active',
-      severity: 'warning',
-      file: source.manifestFile,
-      path: 'root',
-      pointerLabel: 'root',
-      section: 'warnings',
-      message: 'Compat mode active: schema violations are non-fatal.',
-    });
+    if (downgraded) {
+      finalFindings.push({
+        layer: 'schema',
+        code: 'compat_mode_active',
+        severity: 'warning',
+        file: source.manifestFile,
+        path: 'root',
+        pointerLabel: 'root',
+        section: 'warnings',
+        message: 'Compat mode active: schema violations are non-fatal.',
+      });
+    }
   } else {
     finalFindings.push(...schemaFindings, ...otherFindings);
   }

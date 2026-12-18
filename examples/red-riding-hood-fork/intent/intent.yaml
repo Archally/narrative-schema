@@ -1,0 +1,17 @@
+version: 1.0.0
+topic_statement: A branching retelling of Little Red Riding Hood.
+audience:
+  level: intermediate
+  roles:
+    - viewer
+goals:
+  - id: G001
+    statement: Trace what Red learns and whom she trusts on each route.
+    priority: must
+constraints:
+  duration_minutes: 4
+  language: en-US
+  format: lecture
+north_star:
+  statement: Explain what Red’s choice changes at the clearing and on the way to
+    the cottage.

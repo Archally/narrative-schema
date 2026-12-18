@@ -1,0 +1,120 @@
+version: 1.1.0
+narrative_arc: journey
+scenes:
+  - id: SC001
+    title: A warning at the fork
+    role: hook
+    timebox:
+      target: 1
+    covers: {}
+    supports_goals:
+      - G001
+    theme_refs:
+      - THM001
+  - id: SC002
+    title: The clearing
+    role: teach
+    timebox:
+      target: 1
+    covers: {}
+    supports_goals:
+      - G001
+  - id: SC003
+    title: The footbridge
+    role: teach
+    timebox:
+      target: 1
+    covers: {}
+    supports_goals:
+      - G001
+  - id: SC004
+    title: Grandmother’s cottage
+    role: teach
+    timebox:
+      target: 1
+    covers: {}
+    supports_goals:
+      - G001
+graph:
+  entry: SC001
+  endings:
+    - scene_id: SC004
+      code: done
+      label: The story ends
+  state:
+    detour:
+      type: boolean
+      initial: false
+    returned:
+      type: boolean
+      initial: false
+  transitions:
+    - id: TR001
+      from: SC001
+      to: SC002
+      kind: choice
+      label: Take the detour
+      effects:
+        detour: true
+      consequence_event_refs:
+        - EVT002
+        - EVT004
+    - id: TR002
+      from: SC001
+      to: SC002
+      kind: choice
+      label: Take the direct trail
+      consequence_event_refs:
+        - EVT005
+    - id: TR003
+      from: SC002
+      to: SC003
+      kind: choice
+      label: Follow the tracks to the bridge
+      when:
+        detour: true
+    - id: TR006
+      from: SC002
+      to: SC003
+      kind: default
+      label: Cross the footbridge
+    - id: TR004
+      from: SC003
+      to: SC002
+      kind: choice
+      label: Return to the clearing once
+      when:
+        returned: false
+      effects:
+        returned: true
+    - id: TR005
+      from: SC003
+      to: SC004
+      kind: choice
+      label: Go to the cottage
+  paths:
+    - id: PTH001
+      name: Detour
+      transitions:
+        - TR001
+        - TR003
+        - TR004
+        - TR003
+        - TR005
+    - id: PTH002
+      name: Direct
+      transitions:
+        - TR002
+        - TR006
+        - TR004
+        - TR006
+        - TR005
+  main_path: PTH001
+plot_threads:
+  - id: THD001
+    label: Taking a shortcut
+    scene_refs:
+      - SC001
+      - SC002
+    theme_refs:
+      - THM001

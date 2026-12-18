@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.9] - 2026-12-17
+
+- Relationship shifts can name the transitions that enter or leave their scene. The shift appears
+  on the matching visit, and an unscoped shift still appears on every visit to its scene.
+- An event marked `causal_expectation: prerequisite_expected` needs an authored prerequisite
+  in `requires_events`. Existing reference and continuity rules still apply.
+- A graph choice can attribute consequences to named story events. Core checks that the choice
+  and event can occur on one legal route, including when a scene tells the event before the
+  choice. It reports uncertainty when the proof cannot finish or an off-screen event is unplaced.
+- `thematic_throughlines` gives each theme a `THM###` identity, a statement and exact choice and
+  consequence evidence. Scene, plot thread and claim records can cite those themes.
+- Expanded property descriptions for presentation, visual configuration and film IR without
+  changing their validation keywords.
+- The additions are optional and existing models require no migration. Use 1.8.9 tools for
+  opted-in fields. The updater can advance a declared 1.8.8 model by changing only
+  `schemaVersion` in `narrative.yaml`.
+
 ## [1.8.8]
 
 - Give a character a scene objective, name opposing characters and describe their inner conflict.

@@ -1,0 +1,59 @@
+version: 1.0.0
+characters:
+  - id: CHR001
+    name: Red
+  - id: CHR002
+    name: Wolf
+character_relations:
+  - id: CRL001
+    from_character_ref: CHR001
+    to_character_ref: CHR002
+    kind: distrusts
+    shifts_in_scene_ref: SC002
+    on_transitions:
+      - TR001
+    basis: Red recognizes the wolf’s tracks toward the cottage.
+story_events:
+  - id: EVT001
+    title: Mother warns Red
+    occurs_in: SC001
+  - id: EVT002
+    title: Red spots the wolf’s tracks toward the cottage
+    occurs_in: SC002
+    on_transitions:
+      - TR001
+    causal_expectation: prerequisite_expected
+    requires_events:
+      - EVT001
+    reveals_facts:
+      - &a1
+        fact_ref: FCT001
+        audience: true
+        character_refs:
+          - CHR001
+  - id: EVT003
+    title: Red uses the tracks to anticipate the wolf
+    occurs_in: SC003
+    on_transitions:
+      - TR003
+    requires_known_facts:
+      - *a1
+  - id: EVT004
+    title: The wolf slips ahead
+    untold: off_screen
+    on_transitions:
+      - TR001
+  - id: EVT005
+    title: A woodcutter points Red toward the footbridge
+    occurs_in: SC002
+    on_transitions:
+      - TR002
+story_facts:
+  - id: FCT001
+    statement: The wolf knows the way to the cottage.
+thematic_throughlines:
+  - id: THM001
+    statement: Heeding a warning makes deception easier to spot.
+    realizations:
+      - choice_transition_ref: TR001
+        consequence_event_ref: EVT002

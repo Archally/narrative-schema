@@ -26,6 +26,7 @@ export const releaseLinks = new Map([
   ['1.8.6', declarationOnly('1.8.5', '1.8.6')],
   ['1.8.7', declarationOnly('1.8.6', '1.8.7')],
   ['1.8.8', declarationOnly('1.8.7', '1.8.8')],
+  ['1.8.9', declarationOnly('1.8.8', '1.8.9')],
 ]);
 
 /** @param {string} release */

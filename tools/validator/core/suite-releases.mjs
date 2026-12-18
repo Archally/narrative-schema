@@ -10,9 +10,10 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.8.6',
   '1.8.7',
   '1.8.8',
+  '1.8.9',
 ]);
 
-export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.8';
+export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.9';
 
 const bundledComponents = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE.split('.').map(BigInt);
 
