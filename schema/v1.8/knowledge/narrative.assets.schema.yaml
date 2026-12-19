@@ -475,7 +475,7 @@ properties:
         x-sources:
           type: array
           description: "External URLs for further reading or preparation."
-          items: { type: string, format: uri }
+          items: { type: string, format: uri, description: "Absolute URI, including a URN, for an external source used for further reading or preparation." }
 
       required: [ id, title, kind, illustrates ]
       allOf:

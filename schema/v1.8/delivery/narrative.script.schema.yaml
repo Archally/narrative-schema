@@ -579,8 +579,8 @@ properties:
           prompt_ref: { type: string, description: "Optional identifier or path of the prompt template used to draft the script." }
           model: { type: string, description: "Identifier of the language model used when generating script wording, omitted for hand-authored scripts." }
         required: [ name ]
-      created_at: { type: string, format: date-time, description: "ISO 8601 date-time timestamp recording when this script file was initially created." }
-      updated_at: { type: string, format: date-time, description: "ISO 8601 date-time timestamp recording the most recent update to this script file." }
+      created_at: { type: string, format: date-time, description: "Instant when the script file was created, using a T separator and Z or an explicit signed HH:MM offset." }
+      updated_at: { type: string, format: date-time, description: "Instant of the most recent script update, using a T separator and Z or an explicit signed HH:MM offset." }
     required: [ status ]
 
   voice:
@@ -1227,7 +1227,7 @@ properties:
                 url:
                   type: string
                   format: uri
-                  description: "Address of the page in this script's language."
+                  description: "Absolute HTTP or HTTPS address with a valid authority, for a page in the script's language."
                   examples: [ "https://example.org/pilot/" ]
               required: [ url ]
           required: [ scene_ref, body ]

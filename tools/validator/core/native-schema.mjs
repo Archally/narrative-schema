@@ -1,8 +1,8 @@
 // @ts-check
 // Narrative Ajv2020 schema registry for native `$id` URNs (`urn:narrative:*`).
-// Preserves the schema suite's format policy (Ajv2020 without `ajv-formats`) so
-// strict and compat validation verdicts remain deterministic across layouts.
+// Format warnings use a separate check from structural validation.
 
+import { createNarrativeFormatChecks, NARRATIVE_FORMAT_ANNOTATIONS } from './format-warnings.mjs';
 import { suppressConditionalWrapper } from './story-time.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -223,11 +223,13 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
     : undefined;
   const useMillisecondPrecision = isVersionAtLeast(metamodelVersion, MILLISECOND_PRECISION_MIN_VERSION);
 
+  const checkFormats = createNarrativeFormatChecks(metamodelVersion, parsedSchemas.map(({ parsed }) => parsed));
   const ajv = new Ajv2020({
     allErrors: true,
     strict: false,
     allowUnionTypes: true,
     validateSchema: false,
+    ...(checkFormats ? { formats: NARRATIVE_FORMAT_ANNOTATIONS } : {}),
     // Precision 6 (1e-6) covers IEEE-754 residuals across 0.001..86400 millisecond values
     // while rejecting off-grid fractions such as 1.0001 and 86399.9111.
     ...(useMillisecondPrecision ? { multipleOfPrecision: 6 } : {}),
@@ -264,6 +266,8 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
   return {
     suiteDir,
     schemaRoot,
+    releaseVersion: metamodelVersion,
+    checkFormats,
     /** @param {string} urn */
     getValidator(urn) {
       return validators.get(urn);

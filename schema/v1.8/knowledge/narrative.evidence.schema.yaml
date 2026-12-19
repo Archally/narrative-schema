@@ -37,7 +37,7 @@ properties:
         accessed_on:
           type: string
           format: date
-          description: "The day the linked source was read. A page can change after it."
+          description: "Exact calendar day when the linked source was read, in YYYY-MM-DD form. Omit when the exact day is unknown."
           examples: [ "2026-12-06" ]
 
         excerpt:

@@ -49,10 +49,11 @@ node tools/validator/cli.mjs --model path/to/model --compat
 
 ## Format Validation Policy
 
-The validator runs Ajv draft-2020-12 with `{ allErrors: true, strict: false, allowUnionTypes: true, validateSchema: false }` and without `ajv-formats`.
+The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- All structural keywords (`type`, `required`, `additionalProperties`, `enum`, `pattern`, `minLength`, `minimum`, `maximum`, `$ref`, `oneOf`, `anyOf`, `allOf`) are strictly enforced.
-- JSON Schema `format` keywords (`uri`, `date-time`, `date`) are advisory annotations rather than hard failures. Ajv emits `unknown format "<name>" ignored in schema at path "..."` lines to `stderr` while compiling the schemas; these stderr lines are expected and do not change the exit code.
+- Suite 1.8.10 checks supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
+- Earlier schema suites use annotation-only format handling. Ajv identifies unrecognized format declarations on stderr.
 
 ## Exit Codes
 
@@ -70,6 +71,7 @@ The validator runs Ajv draft-2020-12 with `{ allErrors: true, strict: false, all
 | `index.mjs` | Programmatic exports, CLI argument parser, default schema discovery, text report formatter. |
 | `core/reader.mjs` | Manifest and plane pointer reader plus presence-dispatched `resolveScenesSchemaUrn`. |
 | `core/native-schema.mjs` | Ajv2020 schema registry loader for native `$id` URNs and flexible schema directory resolution. |
+| `core/format-warnings.mjs` | Release-specific format checks and advisory findings. |
 | `core/source-status.mjs` | Separates exit-2 load failures from exit-1 validation findings. |
 | `core/occurrences.mjs` | Pure entity, reference, duplicate, and external-link occurrence extractor. |
 | `core/baseline.mjs` | Schema, cross-reference, structure, branching-graph, variant, film, picture, link, and gap checks. |

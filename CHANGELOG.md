@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.10] - 2026-12-18
+
+- The standalone validator warns about malformed access and variant dates, script generation
+  timestamps, call-to-action links, and source identifiers on claims, assets and concepts.
+  Each warning names the file and field. These warnings do not change strict or compatibility
+  validation exits, and existing models require no migration.
+
 ## [1.8.9] - 2026-12-17
 
 - Relationship shifts can name the transitions that enter or leave their scene. The shift appears

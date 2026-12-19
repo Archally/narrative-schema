@@ -20,7 +20,7 @@ import {
   validateNarrative,
 } from './index.mjs';
 import { deckPartGoals } from './core/record-titles.mjs';
-import { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE, NARRATIVE_SUPPORTED_SUITE_RELEASES } from './core/suite-releases.mjs';
+import { NARRATIVE_CURRENT_SUITE_RELEASE, NARRATIVE_DISK_SUITE_RELEASES } from './core/suite-releases.mjs';
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
@@ -42,8 +42,8 @@ function put(root, relPath, content) {
 test('distinguishes the declared suite release from the document version', (context) => {
   const modelPath = createMinimalModel(context);
   const manifest = fs.readFileSync(path.join(modelPath, 'narrative.yaml'), 'utf8');
-  const current = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE;
-  const supported = NARRATIVE_SUPPORTED_SUITE_RELEASES;
+  const current = NARRATIVE_CURRENT_SUITE_RELEASE;
+  const supported = NARRATIVE_DISK_SUITE_RELEASES;
   const older = supported.at(-2);
   const [major, minor, patch] = current.split('.').map(Number);
   const newer = [`${major}.${minor}.${patch + 1}`, `${major}.${minor}.${patch + 2}`, `${major}.${minor + 1}.0`];
@@ -236,6 +236,220 @@ function editYaml(dir, relPath, mutate) {
   mutate(doc);
   fs.writeFileSync(filePath, YAML.stringify(doc), 'utf8');
 }
+
+/**
+ * @param {unknown} value
+ * @returns {Record<string | number, unknown>}
+ */
+function fixtureRecord(value) {
+  assert.ok(value !== null
+    && typeof value === 'object');
+  return /** @type {Record<string | number, unknown>} */ (value);
+}
+
+/**
+ * @param {Record<string, unknown>} doc
+ * @param {readonly [...(string | number)[], string | number]} segments
+ * @param {string} value
+ */
+function setFixtureValue(doc, segments, value) {
+  let parent = fixtureRecord(doc);
+  for (const [index, segment] of segments.slice(0, -1).entries()) {
+    parent[segment] ??= typeof segments[index + 1] === 'number' ? [] : {};
+    parent = fixtureRecord(parent[segment]);
+  }
+  parent[segments[segments.length - 1]] = value;
+}
+
+/** @typedef {ReturnType<typeof validateNarrative>} ValidationReport */
+/** @typedef {[file: string, segments: readonly [...(string | number)[], string | number], valid: string, malformed: string]} FormatField */
+
+test('checks eight declared format sites in strict and compat with advisory findings', (context) => {
+  const modelPath = createMinimalModel(context);
+  /** @type {FormatField[]} */
+  const fields = [
+    ['knowledge/evidence.yaml', ['evidence', 0, 'accessed_on'], '2024-02-29', '2026-02-29'],
+    ['delivery/variants.yaml', ['variants', 0, 'date'], '2024-02-29', '2026'],
+    ['delivery/script.yaml', ['generation', 'created_at'], '2026-12-18T09:30:00Z', '2026-12-18T09:30:00'],
+    ['delivery/script.yaml', ['generation', 'updated_at'], '2026-12-18T04:30:00-05:00', '2026-12-18 09:30:00Z'],
+    ['delivery/script.yaml', ['script', 'posts', 0, 'call_to_action', 'url'], 'https://example.org/pilot/', 'urn:isbn:9780132350884'],
+    ['knowledge/claims.yaml', ['claims', 0, 'x-sources', 0], 'urn:isbn:9780132350884', 'Workshop notes'],
+    ['knowledge/assets.yaml', ['assets', 0, 'x-sources', 0], 'https://example.org/report.pdf', '../sources/report.pdf'],
+    ['knowledge/concepts.yaml', ['concepts', 0, 'x-sources', 0], 'https://xn--bcher-kva.example/report', 'https://bücher.example/report'],
+  ];
+  editYaml(modelPath, 'narrative.yaml', (doc) => {
+    doc.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    const planes = fixtureRecord(doc.planes);
+    fixtureRecord(planes.knowledge).assets = 'knowledge/assets.yaml';
+    fixtureRecord(planes.delivery).script = 'delivery/script.yaml';
+  });
+  put(modelPath, 'knowledge/assets.yaml', YAML.stringify({
+    version: '1.0.0',
+    assets: [{ id: 'A001', title: 'Source', kind: 'example', illustrates: { concepts: ['C001'] } }],
+  }));
+  put(modelPath, 'delivery/script.yaml', YAML.stringify({
+    version: '1.0.0',
+    generation: { status: 'draft' },
+    voice: { language: 'en-US' },
+    script: { posts: [{ scene_ref: 'SC001', body: 'Try the example.' }] },
+  }));
+
+  /** @param {boolean} compat */
+  const results = (compat) => validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR, compat });
+  /** @param {ValidationReport} report */
+  const warnings = (report) => report.findings.filter(({ code }) => code === 'schema_format_warning');
+  /** @param {ValidationReport} report */
+  const verdict = (report) => [
+    report.exit_code, report.valid, report.findings.filter(({ code }) => code !== 'schema_format_warning'),
+  ];
+  const omitted = [false, true].map(results);
+  for (const report of omitted) {
+    assert.equal(warnings(report).length, 0);
+    assert.equal(report.exit_code, 0);
+  }
+
+  for (const malformed of [false, true]) {
+    for (const [file, segments, valid, invalid] of fields) {
+      editYaml(modelPath, file, (doc) => setFixtureValue(doc, segments, malformed ? invalid : valid));
+    }
+    for (const [index, compat] of [false, true].entries()) {
+      const report = results(compat);
+      assert.deepEqual(verdict(report), verdict(omitted[index]));
+      const actual = warnings(report).map(({ file, path, severity }) => [file, path, severity]).sort();
+      const expected = malformed ? fields.map(([file, segments]) => [
+        file, `/${segments.join('/')}`, 'warning',
+      ]).sort() : [];
+      assert.deepEqual(actual, expected);
+    }
+  }
+
+  editYaml(modelPath, 'knowledge/claims.yaml', (doc) => {
+    const claims = fixtureRecord(doc.claims);
+    fixtureRecord(claims[0])['x-sources'] = [false, '../relative'];
+  });
+  editYaml(modelPath, 'delivery/script.yaml', (doc) => {
+    fixtureRecord(doc.generation).status = 'other';
+    setFixtureValue(doc, ['script', 'posts', 0, 'call_to_action', 'url'], 'https:///pilot/');
+  });
+  const strict = results(false);
+  const compat = results(true);
+  assert.equal(strict.exit_code, 1);
+  assert.equal(compat.exit_code, 0);
+  /** @type {[ValidationReport, string][]} */
+  const reportCases = [[strict, 'schema_violation'], [compat, 'compat_schema_warning']];
+  for (const [report, code] of reportCases) {
+    assert.ok(report.findings.some((finding) => finding.path === '/generation/status'
+      && finding.code === code));
+    assert.ok(report.findings.some((finding) => finding.path === '/claims/0/x-sources/0'
+      && finding.code === code));
+    assert.ok(warnings(report).some((finding) => finding.path === '/claims/0/x-sources/1'));
+    assert.equal(warnings(report).length, 8);
+  }
+});
+
+for (const compat of [false, true]) {
+  test(`warns on out-of-range authored clock values with compat=${compat}`, (context) => {
+    const modelPath = createMinimalModel(context);
+    editYaml(modelPath, 'narrative.yaml', (doc) => {
+      doc.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+      fixtureRecord(fixtureRecord(doc.planes).delivery).script = 'delivery/script.yaml';
+    });
+    const script = {
+      version: '1.0.0',
+      generation: {
+        status: 'draft',
+        created_at: '2026-12-18T23:59:60Z',
+        updated_at: '2026-12-19T00:59:60+01:00',
+      },
+      voice: { language: 'en-US' },
+      script: { posts: [{ scene_ref: 'SC001', body: 'Try the example.' }] },
+    };
+    put(modelPath, 'delivery/script.yaml', YAML.stringify(script));
+    const options = { modelPath, schemasPath: SCHEMAS_DIR, compat };
+    const valid = validateNarrative(options);
+    assert.equal(valid.exit_code, 0);
+
+    script.generation.created_at = '2026-12-18T24:59:00+01:00';
+    script.generation.updated_at = '2026-12-18T23:60:00+00:01';
+    put(modelPath, 'delivery/script.yaml', YAML.stringify(script));
+    const malformed = validateNarrative(options);
+    const warnings = malformed.findings.filter(({ code }) => code === 'schema_format_warning');
+    assert.deepEqual(warnings.map(({ file, path, severity }) => [file, path, severity]).sort(), [
+      ['delivery/script.yaml', '/generation/created_at', 'warning'],
+      ['delivery/script.yaml', '/generation/updated_at', 'warning'],
+    ]);
+    assert.deepEqual({
+      valid: malformed.valid,
+      exit: malformed.exit_code,
+      findings: malformed.findings.filter(({ code }) => code !== 'schema_format_warning'),
+    }, { valid: valid.valid, exit: valid.exit_code, findings: valid.findings });
+  });
+}
+
+const currentRelease = NARRATIVE_CURRENT_SUITE_RELEASE;
+/** @type {[label: string, selected: string, authored: string, warns: boolean, strictVersion: string[], compatVersion: string[], strictExit: number, compatExit: number][]} */
+const dispatchCases = [
+  ['explicit 1.8.8', '1.8.8', '1.8.8', false, [], [], 0, 0],
+  ['explicit 1.8.9', '1.8.9', '1.8.9', false, [], [], 0, 0],
+  ['current and matching', currentRelease, currentRelease, true, [], [], 0, 0],
+  ['current with older manifest', currentRelease, '1.8.8', true,
+    ['schema_version_outdated', 'warning'], ['schema_version_outdated', 'warning'], 0, 0],
+  ['current with future manifest', currentRelease, '9.0.0', true,
+    ['schema_version_unknown', 'error'], ['compat_schema_warning', 'warning'], 1, 0],
+  ['unavailable explicit selection', 'unavailable', '1.8.9', false, [], [], 2, 2],
+];
+
+for (const [label, selected, authored, warns, strictVersion, compatVersion, strictExit, compatExit] of dispatchCases) {
+  for (const compat of [false, true]) {
+    test(`dispatches malformed formats for ${label} with compat=${compat}`, (context) => {
+      const modelPath = createMinimalModel(context);
+      editYaml(modelPath, 'narrative.yaml', (doc) => { doc.schemaVersion = authored; });
+      editYaml(modelPath, 'knowledge/evidence.yaml', (doc) => {
+        setFixtureValue(doc, ['evidence', 0, 'accessed_on'], '2026-02-29');
+      });
+
+      let schemasPath = SCHEMAS_DIR;
+      if (selected !== currentRelease) {
+        schemasPath = path.join(modelPath, `schema-${selected}`);
+        if (selected !== 'unavailable') {
+          // Keep the format declaration fixed so the selected release alone determines policy.
+          fs.cpSync(SCHEMAS_DIR, schemasPath, { recursive: true });
+          editYaml(schemasPath, 'narrative.metamodel.schema.yaml', (doc) => {
+            fixtureRecord(doc['x-gdsm']).version = selected;
+          });
+        }
+      }
+
+      const report = validateNarrative({ modelPath, schemasPath, compat });
+      const formatWarnings = report.findings.filter(({ code }) => code === 'schema_format_warning');
+      const versionFindings = report.findings.filter(({ path }) => path === '/schemaVersion');
+      const version = compat ? compatVersion : strictVersion;
+      const exit = compat ? compatExit : strictExit;
+      assert.deepEqual(formatWarnings.map(({ file, path, severity }) => [file, path, severity]),
+        warns ? [['knowledge/evidence.yaml', '/evidence/0/accessed_on', 'warning']] : []);
+      assert.deepEqual(versionFindings.map(({ code, severity }) => [code, severity]), version.length ? [version] : []);
+      assert.equal(report.load_status, exit === 2 ? 'load_error' : 'loaded');
+      assert.equal(report.valid, exit === 0);
+      assert.equal(report.exit_code, exit);
+    });
+  }
+}
+
+test('surfaces an unrecognized format declaration in the current suite', (context) => {
+  const modelPath = createMinimalModel(context);
+  const localSchemas = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-unknown-format-'));
+  context.after(() => fs.rmSync(localSchemas, { recursive: true, force: true }));
+  fs.cpSync(SCHEMAS_DIR, localSchemas, { recursive: true });
+  const evidenceSchema = 'knowledge/narrative.evidence.schema.yaml';
+  editYaml(localSchemas, evidenceSchema, (doc) => {
+    setFixtureValue(doc, ['properties', 'evidence', 'items', 'properties', 'accessed_on', 'format'],
+      'unregistered-format');
+  });
+  const result = runCli(['--model', modelPath, '--schemas', localSchemas, '--json']);
+  assert.equal(result.status, 0);
+  assert.match(result.stderr, /unknown format "unregistered-format" ignored/);
+  assert.doesNotMatch(result.stderr, /unknown format "(?:date|date-time|uri)" ignored/);
+});
 
 /**
  * @param {string[]} args
@@ -450,9 +664,7 @@ test('passes valid linear and branching 1.1.0 models via CLI positional path, --
   const linearPositional = runCli([linearDir, '--schemas', SCHEMAS_DIR]);
   assert.equal(linearPositional.status, 0, linearPositional.stdout + linearPositional.stderr);
   assert.match(linearPositional.stdout, /PASSED with 0 warning\(s\)\./);
-  assert.match(linearPositional.stderr, /unknown format "uri" ignored/);
-  assert.match(linearPositional.stderr, /unknown format "date-time" ignored/);
-  assert.match(linearPositional.stderr, /unknown format "date" ignored/);
+  assert.doesNotMatch(linearPositional.stderr, /unknown format .* ignored/);
 
   const linearJson = runCli(['--model', linearDir, '--schemas', SCHEMAS_DIR, '--json']);
   assert.equal(linearJson.status, 0, linearJson.stderr);
@@ -563,8 +775,10 @@ test('broken cross-file reference exits 1 in both strict and compat modes', (con
   const compat = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat: true });
   assert.equal(strict.exit_code, 1);
   assert.equal(compat.exit_code, 1);
-  assert.ok(strict.findings.some((f) => f.code === 'missing_reference' && f.message.includes('E999')));
-  assert.ok(compat.findings.some((f) => f.code === 'missing_reference' && f.message.includes('E999')));
+  assert.ok(strict.findings.some((f) => f.code === 'missing_reference'
+    && f.message.includes('E999')));
+  assert.ok(compat.findings.some((f) => f.code === 'missing_reference'
+    && f.message.includes('E999')));
 });
 
 test('malformed branching graph exits 1 in both strict and compat modes', (context) => {
@@ -634,7 +848,9 @@ test('malformed branching graph exits 1 in both strict and compat modes', (conte
     assert.equal(strict.exit_code, 1, `${testCase.name} strict`);
     assert.equal(compat.exit_code, 1, `${testCase.name} compat`);
     assert.ok(
-      compat.findings.some((f) => f.layer === 'graph' && f.code === testCase.code && f.severity === 'error'),
+      compat.findings.some((f) => f.layer === 'graph'
+        && f.code === testCase.code
+        && f.severity === 'error'),
       `${testCase.name} expected ${testCase.code}`,
     );
   }
@@ -892,7 +1108,8 @@ test('validates storyworld and audience assumptions in strict and compat modes',
     const compat = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat: true });
     assert.equal(strict.exit_code, 1, `${m.name} strict`);
     assert.equal(compat.exit_code, 1, `${m.name} compat`);
-    assert.ok(compat.findings.some((f) => f.code === m.code && f.severity === 'error'), `${m.name} expected ${m.code}`);
+    assert.ok(compat.findings.some((f) => f.code === m.code
+      && f.severity === 'error'), `${m.name} expected ${m.code}`);
   }
 });
 
@@ -916,7 +1133,9 @@ function validateSlideWords(context, onSlide, options = {}) {
   editYaml(dir, 'delivery/variants.yaml', (doc) => {
     const [variant] = /** @type {any[]} */ (doc.variants);
     variant.language = options.language ?? 'pl-PL';
-    if (options.film) variant.film = { voice: { source: 'none' } };
+    if (options.film) {
+      variant.film = { voice: { source: 'none' } };
+    }
   });
   put(dir, 'delivery/script.pl-PL.yaml', YAML.stringify({
     version: '1.0.0', generation: { status: 'draft' }, voice: { language: 'pl-PL' },
@@ -983,7 +1202,8 @@ test('slide wording requires a title and exactly one target', (context) => {
   for (const entry of [{ title: 'No target' }, { slide_ref: 'SL001', scene_ref: 'SC002', title: 'Two targets' },
     { slide_ref: 'SL001', bullets: ['Missing title'] }]) {
     const findings = validateSlideWords(context, [entry]);
-    assert.ok(findings.some(({ code, path }) => code === 'schema_violation' && path === '/script/on_slide/0'));
+    assert.ok(findings.some(({ code, path }) => code === 'schema_violation'
+      && path === '/script/on_slide/0'));
   }
 });
 
@@ -1018,7 +1238,9 @@ function validateRecordTitles(context, recordTitles, options = {}) {
   editYaml(dir, 'narrative.yaml', (doc) => {
     const planes = /** @type {any} */ (doc.planes);
     planes.delivery.scripts = ['delivery/script.pl-PL.yaml'];
-    if (options.authoringScript) planes.delivery.script = 'delivery/script.en-US.yaml';
+    if (options.authoringScript) {
+      planes.delivery.script = 'delivery/script.en-US.yaml';
+    }
   });
   editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
     const [subject, trace] = /** @type {any[]} */ (doc.scenes);
@@ -1038,7 +1260,9 @@ function validateRecordTitles(context, recordTitles, options = {}) {
   editYaml(dir, 'delivery/variants.yaml', (doc) => {
     const [variant] = /** @type {any[]} */ (doc.variants);
     variant.language = options.language ?? 'pl-PL';
-    if (options.film) variant.film = { voice: { source: 'none' } };
+    if (options.film) {
+      variant.film = { voice: { source: 'none' } };
+    }
   });
   if (options.wrongKind) {
     editYaml(dir, 'knowledge/concepts.yaml', (doc) => {
@@ -1121,7 +1345,8 @@ test('record titles require a supported target and a nonblank title', (context) 
   ]) {
     const findings = validateRecordTitles(context, [/** @type {Record<string, unknown>} */ (entry)]);
     assert.ok(findings.some(({ code, path }) =>
-      code === 'schema_violation' && path === `/script/record_titles/0/${field}`));
+      code === 'schema_violation'
+        && path === `/script/record_titles/0/${field}`));
     assert.ok(findings.every(({ path }) => !path?.startsWith('script.record_titles')));
   }
 });
@@ -1440,7 +1665,8 @@ test('graphless scenes cannot name a graph picture', (context) => {
     doc.scenes[0].arrival_picture_ref = 'A002';
   });
   const { findings } = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR });
-  assert.ok(findings.some(({ code, path }) => code === 'schema_violation' && path === '/scenes/0'));
+  assert.ok(findings.some(({ code, path }) => code === 'schema_violation'
+    && path === '/scenes/0'));
 });
 
 
@@ -1569,8 +1795,10 @@ function assertCoreDeckCorrespondence(directory, report, compat = false) {
   const core = spawnSync(process.execPath, args, { encoding: 'utf8' });
   assert.equal(core.status, report.exit_code, core.stdout + core.stderr);
   const normalize = (findings) => findings
-    .filter(({ code, path }) => deckCodes.test(code) || code === 'deck_variant_scene_unknown' ||
-      code.startsWith('script_slide_cue') || path.startsWith('script.on_slide'))
+    .filter(({ code, path }) => deckCodes.test(code)
+      || code === 'deck_variant_scene_unknown'
+      || code.startsWith('script_slide_cue')
+      || path.startsWith('script.on_slide'))
     .map(({ code, severity, file, path, message }) => [code, severity, file, path, message])
     .sort();
   assert.deepEqual(normalize(report.findings), normalize(JSON.parse(core.stdout).findings));
@@ -1639,7 +1867,8 @@ test('opted-in conflict reports the declaration when the legacy file is missing'
   const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
   assert.equal(report.load_status, 'loaded');
   assert.equal(report.exit_code, 1);
-  assert.ok(report.findings.some(({ code, path }) => code === 'slide_source_conflict' && path === 'deck_projection'));
+  assert.ok(report.findings.some(({ code, path }) => code === 'slide_source_conflict'
+    && path === 'deck_projection'));
   assert.ok(!report.findings.some(({ code }) => code === 'missing_model_file'));
   assertCoreDeckCorrespondence(directory, report);
 });
@@ -1671,8 +1900,10 @@ test('derived deck picture paths reject unsupported files and symlinks outside t
   const report = validateNarrative({ modelPath: directory, schemasPath: SCHEMAS_DIR });
   const picturePaths = report.findings.filter(({ code }) => code === 'slide_picture_path_invalid')
     .map(({ path, severity }) => [path, severity]);
-  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[0].deck_picture.uri' && severity === 'error'));
-  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[1].deck_picture.uri' && severity === 'error'));
+  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[0].deck_picture.uri'
+    && severity === 'error'));
+  assert.ok(picturePaths.some(([path, severity]) => path === 'assets[1].deck_picture.uri'
+    && severity === 'error'));
   assert.ok(!report.findings.some(({ code }) => code === 'slide_picture_file_missing'));
   assertCoreDeckCorrespondence(directory, report);
 });
@@ -1685,13 +1916,17 @@ test('extended scene hooks require opt-in in both scenes resources', (context) =
     });
     const options = { modelPath: directory, schemasPath: SCHEMAS_DIR };
     const strict = validateNarrative(options);
-    assert.ok(strict.findings.some(({ code, path }) => code === 'schema_violation' && path.includes('suggested_slides')));
+    assert.ok(strict.findings.some(({ code, path }) => code === 'schema_violation'
+      && path.includes('suggested_slides')));
     assert.ok(!strict.findings.some(({ code, path, message }) =>
-      code === 'schema_violation' && path === '/' && message.includes('must match "else" schema')));
+      code === 'schema_violation'
+        && path === '/'
+        && message.includes('must match "else" schema')));
     const compat = validateNarrative({ ...options, compat: true });
     assert.equal(compat.exit_code, 1);
     assert.ok(compat.findings.some(({ code, path }) =>
-      code === 'slide_projection_not_enabled' && path === 'scenes[0].slide_hooks.suggested_slides[0].visual'));
+      code === 'slide_projection_not_enabled'
+        && path === 'scenes[0].slide_hooks.suggested_slides[0].visual'));
   }
 });
 
@@ -1706,8 +1941,11 @@ test('ordinary hook typos remain schema warnings in compat mode', (context) => {
 
   assert.equal(report.exit_code, 0);
   assert.ok(report.findings.some(({ code, severity, file, path, message }) =>
-    code === 'compat_schema_warning' && severity === 'warning' && file === 'orchestration/scenes.yaml' &&
-    path === '/scenes/0/slide_hooks/suggested_slides/0' && message.includes('must NOT have additional properties')));
+    code === 'compat_schema_warning'
+      && severity === 'warning'
+      && file === 'orchestration/scenes.yaml'
+      && path === '/scenes/0/slide_hooks/suggested_slides/0'
+      && message.includes('must NOT have additional properties')));
   assert.deepEqual(deckLocations(report.findings), []);
   assertCoreDeckCorrespondence(directory, report, true);
 });
@@ -1755,7 +1993,8 @@ test('derived graph, semantic check and next-ID agree on authored slide IDs', (c
   assert.equal(builder.status, 0, builder.stderr);
   const model = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
   assert.deepEqual(model.entities.filter(({ id }) => id.startsWith('SL')).map(({ id }) => id), ['SL001', 'SL002']);
-  assert.deepEqual(model.relations.filter(({ source, target }) => source.startsWith('SL') && /^(SL|A)/u.test(target))
+  assert.deepEqual(model.relations.filter(({ source, target }) => source.startsWith('SL')
+    && /^(SL|A)/u.test(target))
     .map(({ location }) => location.path).sort(), [
     'scenes[0].slide_hooks.suggested_slides[0].visual.trace_refs[0]',
     'scenes[1].slide_hooks.suggested_slides[0].body_blocks[0].asset_ref',

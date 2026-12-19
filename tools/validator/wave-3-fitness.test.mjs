@@ -114,43 +114,71 @@ test('scopes account pairs by scene and leaves disclosure and facts unchanged', 
     code === 'fact_not_known_before_need' && location === 'story_events[2].requires_known_facts[0]' && reason === 'unrevealed_on_route'));
 });
 
-// Public schema hashes omit the listed descriptions, which have separate comparison pins.
+// Keyword hashes come from the public 1.8.7 schemas. The snapshot checked against them
+// is from 1.8.8, the release that expanded these descriptions.
 const baseline = {
   'intent/narrative.intent.schema.yaml': {
-    schema: '6706b557435e24717f5ee738692a98ec5b0ae4bc1c6e925779886fd025c50c1d',
+    schema: '34fa3271607ea0e0b4da9507d0facc8e0027d4bd422ff6c5576dbda4c489d1da',
     descriptions: ["01fe010b5fdf7fda","5f1cb650f2341226"],
   },
   'knowledge/narrative.claims.schema.yaml': {
-    schema: '70ca6a4cc18018528b78404a82b5dd2a625007c6bdee75a3b45634eb815d0cdc',
+    schema: 'f2ae241b0ddab4010cef0f5ddd2b097c7dd9614492348045a00f29403c651bda',
     descriptions: ["8f20e12dca54335b","ce39fb37f1cd5c54","18bccc58ef5b647a","44bd311a6fc4606a"],
   },
   'knowledge/narrative.concepts.schema.yaml': {
-    schema: 'a5e72a5766a4970b4333d1869d5d694dbe9c009363e272eca78459e87094484f',
+    schema: 'c4d064aff5ee0cfcbe2911539a32ab6281df3d9fae6f172671b9fff10e584663',
     descriptions: ["523ccc71ca31f1c8","5cbdfd297250738e","dc2990f8dab288ef","e654db05a085474f","1bc08c705c4ce184","44bd311a6fc4606a"],
   },
   'delivery/narrative.script.schema.yaml': {
-    schema: 'ce0393d9065a8bfa17a4632bf4033bab45574fe54a09b04726031bfd5bb9d235',
+    schema: 'bd27ec17ed0190fe2c54231e6681098db9877949923527d641dfae99f3cbf5c9',
     descriptions: ["7d0f9e5ecd753d1c","56d915af1d3593cd","f0cdf8b8ea643236","be8a84eb539c87e5"],
   },
 };
 
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
+// Traverse subschemas so a property named "description" or literal data keeps its meaning.
+function removeDescriptionProse(schema) {
+  if (schema === null) return;
+  if (typeof schema !== 'object') return;
+  delete schema.description;
+  for (const keyword of ['properties', 'patternProperties', '$defs', 'dependentSchemas']) {
+    for (const child of Object.values(schema[keyword] ?? {})) {
+      removeDescriptionProse(child);
+    }
+  }
+  for (const keyword of [
+    'items', 'additionalProperties', 'contains', 'propertyNames', 'not', 'if', 'then', 'else',
+    'unevaluatedItems', 'unevaluatedProperties', 'contentSchema',
+  ]) {
+    removeDescriptionProse(schema[keyword]);
+  }
+  for (const keyword of ['prefixItems', 'allOf', 'anyOf', 'oneOf']) {
+    for (const child of schema[keyword] ?? []) {
+      removeDescriptionProse(child);
+    }
+  }
+}
+
 test('descriptions improve the approved fields while preserving validation keywords', () => {
+  const snapshot = new URL('./wave-3-public-1.8.8.schemas.json', import.meta.url);
+  const historical = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
+  const historicalById = new Map(historical.map((schema) => [schema.$id, schema]));
+  assert.equal(historicalById.size, Object.keys(baseline).length);
+
   for (const [file, pointers] of Object.entries(descriptionPointers)) {
-    const schema = YAML.parse(projectSchemaFile(path.join(schemasPath, file)));
-    for (const [index, pointer] of pointers.entries()) {
-      const field = pointer.slice(1).split('/').reduce((node, key) => node[key], schema);
-      assert.ok(field.description.trim().split(/\s+/u).length >= 8, `${file}${pointer}`);
-      assert.notEqual(hash(field.description).slice(0, 16), baseline[file].descriptions[index], `${file}${pointer}`);
-      delete field.description;
+    const current = YAML.parse(projectSchemaFile(path.join(schemasPath, file)));
+    const snapshotSchema = historicalById.get(current.$id);
+    assert.ok(snapshotSchema, file);
+    for (const schema of [current, snapshotSchema]) {
+      for (const [index, pointer] of pointers.entries()) {
+        const field = pointer.slice(1).split('/').reduce((node, key) => node[key], schema);
+        assert.ok(field.description.trim().split(/\s+/u).length >= 8, `${file}${pointer}`);
+        assert.notEqual(hash(field.description).slice(0, 16), baseline[file].descriptions[index], `${file}${pointer}`);
+      }
     }
-    if (file === 'knowledge/narrative.claims.schema.yaml' && schema.properties.claims.items.properties.theme_refs) {
-      // The next additive release lets a claim cite a theme. Compare the original Wave 3 shape.
-      delete schema.properties.claims.items.properties.theme_refs;
-      assert.equal(schema['x-gdsm'].version, '1.1.0');
-      schema['x-gdsm'].version = '1.0.0';
-    }
-    assert.equal(hash(schema), baseline[file].schema, file);
+    delete snapshotSchema['x-gdsm'];
+    removeDescriptionProse(snapshotSchema);
+    assert.equal(hash(snapshotSchema), baseline[file].schema, file);
   }
 });

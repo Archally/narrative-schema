@@ -15,10 +15,15 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
 
 export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.9';
 
-const bundledComponents = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE.split('.').map(BigInt);
+export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.10';
+export const NARRATIVE_DISK_SUITE_RELEASES = Object.freeze([
+  ...NARRATIVE_SUPPORTED_SUITE_RELEASES,
+  NARRATIVE_CURRENT_SUITE_RELEASE,
+]);
 
-/** @param {string} release */
-function targetsNewerRelease(release) {
+/** @param {string} release @param {string} currentRelease */
+function targetsNewerRelease(release, currentRelease) {
+  const bundledComponents = currentRelease.split('.').map(BigInt);
   const components = release.split('.').map(BigInt);
   for (const [index, bundledComponent] of bundledComponents.entries()) {
     if (components[index] !== bundledComponent) {
@@ -28,23 +33,30 @@ function targetsNewerRelease(release) {
   return false;
 }
 
-/** @param {{schemaVersion?: unknown}} root @param {string} manifestFile */
-export function schemaVersionFinding(root, manifestFile) {
+/**
+ * @param {{schemaVersion?: unknown}} root
+ * @param {string} manifestFile
+ * @param {string} [currentRelease]
+ */
+export function schemaVersionFinding(root, manifestFile, currentRelease = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE) {
+  const supported = currentRelease === NARRATIVE_CURRENT_SUITE_RELEASE
+    ? NARRATIVE_DISK_SUITE_RELEASES
+    : NARRATIVE_SUPPORTED_SUITE_RELEASES;
   const release = root.schemaVersion;
   if (typeof release !== 'string' || !/^\d+\.\d+\.\d+$/u.test(release)) {
     return undefined;
   }
-  if (release === NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE) {
+  if (release === currentRelease) {
     return undefined;
   }
-  const known = NARRATIVE_SUPPORTED_SUITE_RELEASES.includes(release);
+  const known = supported.includes(release);
   let message;
   if (known) {
-    message = `Narrative schema release ${release} is older than ${NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE}. Run schema-update to upgrade the model.`;
-  } else if (targetsNewerRelease(release)) {
-    message = `Narrative model targets ${release}. This validator knows up to ${NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE}. Update the tools.`;
+    message = `Narrative schema release ${release} is older than ${currentRelease}. Run schema-update to upgrade the model.`;
+  } else if (targetsNewerRelease(release, currentRelease)) {
+    message = `Narrative model targets ${release}. This validator knows up to ${currentRelease}. Update the tools.`;
   } else {
-    message = `Unknown Narrative schema release ${release}. Supported releases: ${NARRATIVE_SUPPORTED_SUITE_RELEASES.join(', ')}.`;
+    message = `Unknown Narrative schema release ${release}. Supported releases: ${supported.join(', ')}.`;
   }
   return {
     layer: 'schema',

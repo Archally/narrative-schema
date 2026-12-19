@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { schemaVersionFinding } from './core/suite-releases.mjs';
-import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
+import { loadNarrativeSchemaRegistry, resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import { extractNarrativeOccurrences } from './core/occurrences.mjs';
 import { readNarrativeSource } from './core/reader.mjs';
 import {
@@ -902,12 +902,14 @@ test('example models retain their validation verdicts across patch releases', ()
   if (MONOREPO_LAYOUT) {
     examples.push(path.join('mfs-wave-1', 'wave1'));
   }
+  const { releaseVersion } = loadNarrativeSchemaRegistry(SCHEMAS_DIR);
+  assert.ok(typeof releaseVersion === 'string', 'Loaded schema release');
   for (const relDir of examples) {
     const modelDir = path.join(EXAMPLES_DIR, relDir);
     const report = validateNarrative({ modelPath: modelDir, schemasPath: SCHEMAS_DIR });
     assert.equal(report.valid, true, `${relDir} failed: ${JSON.stringify(report.findings)}`);
     const manifest = YAML.parse(fs.readFileSync(path.join(modelDir, 'narrative.yaml'), 'utf8'));
-    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml');
+    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml', releaseVersion);
     assert.deepEqual(report.findings, releaseFinding ? [releaseFinding] : []);
   }
 });

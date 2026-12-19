@@ -92,7 +92,7 @@ properties:
         x-sources:
           type: array
           description: "List external URLs for further reading or preparation related to this assertion."
-          items: { type: string, format: uri }
+          items: { type: string, format: uri, description: "Absolute URI, including a URN, for an external source related to this assertion." }
 
       required: [ id, title, strength, supports_goals ]
 

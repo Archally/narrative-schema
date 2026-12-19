@@ -34,7 +34,7 @@ properties:
         date:
           type: string
           format: date
-          description: "Calendar date scheduled or recorded for this delivery occasion."
+          description: "Exact scheduled or recorded calendar day in YYYY-MM-DD form. Omit when the exact day is unknown."
 
         duration_minutes:
           type: integer

@@ -1,8 +1,8 @@
 // @ts-check
 // SPDX-License-Identifier: FSL-1.1-Apache-2.0
 import {
-  NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE,
-  NARRATIVE_SUPPORTED_SUITE_RELEASES,
+  NARRATIVE_CURRENT_SUITE_RELEASE,
+  NARRATIVE_DISK_SUITE_RELEASES,
 } from '../validator/core/suite-releases.mjs';
 
 /** @param {string} from @param {string} to */
@@ -11,7 +11,7 @@ function declarationOnly(from, to) {
   return (release) => release === from ? to : release;
 }
 
-const [legacy, ...later] = NARRATIVE_SUPPORTED_SUITE_RELEASES;
+const [legacy, ...later] = NARRATIVE_DISK_SUITE_RELEASES;
 export const legacyLine = legacy.split('.').slice(0, 2).join('.');
 export const upgradeReleases = [legacyLine, ...later];
 
@@ -27,6 +27,7 @@ export const releaseLinks = new Map([
   ['1.8.7', declarationOnly('1.8.6', '1.8.7')],
   ['1.8.8', declarationOnly('1.8.7', '1.8.8')],
   ['1.8.9', declarationOnly('1.8.8', '1.8.9')],
+  ['1.8.10', declarationOnly('1.8.9', '1.8.10')],
 ]);
 
 /** @param {string} release */
@@ -34,4 +35,4 @@ export function normalizeUpgradeRelease(release) {
   return release === legacy ? legacyLine : release;
 }
 
-export { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE as currentRelease };
+export { NARRATIVE_CURRENT_SUITE_RELEASE as currentRelease };

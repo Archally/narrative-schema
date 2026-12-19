@@ -3,7 +3,7 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
-import { schemaVersionFinding } from './suite-releases.mjs';
+import { NARRATIVE_CURRENT_SUITE_RELEASE, NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
 import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
 import { checkRecordOverlays, checkRecordTitles } from './record-titles.mjs';
 import { checkCharacterWording, checkHeadingPlaces } from './scene-heading.mjs';
@@ -2823,7 +2823,14 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
 
-  const releaseFinding = schemaVersionFinding(source.root, source.manifestFile);
+  const compatibilityRelease = registry.releaseVersion === NARRATIVE_CURRENT_SUITE_RELEASE
+    ? NARRATIVE_CURRENT_SUITE_RELEASE
+    : undefined;
+  const matchingRelease = source.root.schemaVersion === registry.releaseVersion
+    && NARRATIVE_DISK_SUITE_RELEASES.includes(registry.releaseVersion);
+  const releaseFinding = matchingRelease
+    ? undefined
+    : schemaVersionFinding(source.root, source.manifestFile, compatibilityRelease);
   if (releaseFinding) {
     (releaseFinding.severity === 'error' ? schemaFindings : otherFindings).push(releaseFinding);
   }
@@ -2843,6 +2850,8 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
       });
     }
   }
+
+  registry.checkFormats?.(source.rootSchemaUrn, source.root, source.manifestFile, 'root', otherFindings);
 
   for (const pointer of source.pointers) {
     if (pointer.status === 'missing' && !(optedIn && pointer.role === 'slides')) {
@@ -2897,6 +2906,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     }
 
     filesChecked += 1;
+    registry.checkFormats?.(pointer.schemaUrn, pointer.content, pointer.location.file, pointer.label, otherFindings);
     const validatePlane = registry.getValidator(pointer.schemaUrn);
     if (!validatePlane(pointer.content)) {
       for (const err of formatAjvErrors(validatePlane.errors, pointer.schemaUrn)) {
