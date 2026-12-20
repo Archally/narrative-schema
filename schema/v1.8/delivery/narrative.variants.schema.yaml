@@ -42,6 +42,15 @@ properties:
           description: >
             Minutes available for content, excluding questions. The validator compares the sum of the variant's effective scene timeboxes against this number, so a cut that does not fit its slot is an error rather than a discovery made in the room. For a spoken film cut it is also the budget its running-time estimate is compared with, in place of the narrative-wide intent duration. Not allowed when the scenes file sets timing to untimed.
 
+        duration_basis:
+          type: string
+          enum: [ estimate, measured, booked ]
+          description: "How the delivery time budget was set. Omit when its basis is unknown."
+
+        duration_basis_note:
+          type: string
+          description: "Explain how the stated basis was used to set the delivery time budget."
+
         language:
           type: string
           description: "Delivery language as a BCP 47 tag, for example pl-PL."
@@ -101,7 +110,7 @@ properties:
                   timebox_minutes:
                     type: number
                     minimum: 0
-                    description: "Minutes this scene runs for in this variant, replacing its target. Fractions are allowed."
+                    description: "Replacement scene budget in fractional minutes for this variant. The authored basis applies to the shared budget only."
                   note:
                     type: string
                     description: "Concise explanation of why this scene's timing budget differs in this delivery occasion."
@@ -225,6 +234,9 @@ properties:
           examples: [ "main", "short-cut" ]
 
       required: [ id, name, scene_selection ]
+      dependentRequired:
+        duration_basis: [ duration_minutes ]
+        duration_basis_note: [ duration_basis, duration_minutes ]
       dependentSchemas:
         sequence_group:
           required: [ language ]

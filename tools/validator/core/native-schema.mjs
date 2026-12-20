@@ -2,6 +2,7 @@
 // Narrative Ajv2020 schema registry for native `$id` URNs (`urn:narrative:*`).
 // Format warnings use a separate check from structural validation.
 
+import { filterEventDependencySchemaErrors } from './event-dependencies.mjs';
 import { createNarrativeFormatChecks, NARRATIVE_FORMAT_ANNOTATIONS } from './format-warnings.mjs';
 import { suppressConditionalWrapper } from './story-time.mjs';
 import fs from 'node:fs';
@@ -132,7 +133,7 @@ export function formatAjvErrors(errors, resource) {
   if (!errors || errors.length === 0) {
     return [];
   }
-  const findings = errors.filter((error) => {
+  const findings = filterEventDependencySchemaErrors(errors, resource).filter((error) => {
     if ((resource === 'urn:narrative:scenes:1.0.0' || resource === 'urn:narrative:scenes:1.1.0')
       && error.keyword === 'if' && error.schemaPath === '#/allOf/0/if') {
       return false;
@@ -229,7 +230,7 @@ export function loadNarrativeSchemaRegistry(schemasInputDir) {
     strict: false,
     allowUnionTypes: true,
     validateSchema: false,
-    ...(checkFormats ? { formats: NARRATIVE_FORMAT_ANNOTATIONS } : {}),
+    formats: NARRATIVE_FORMAT_ANNOTATIONS,
     // Precision 6 (1e-6) covers IEEE-754 residuals across 0.001..86400 millisecond values
     // while rejecting off-grid fractions such as 1.0001 and 86399.9111.
     ...(useMillisecondPrecision ? { multipleOfPrecision: 6 } : {}),

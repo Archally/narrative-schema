@@ -47,13 +47,23 @@ node tools/validator/cli.mjs --model path/to/model --compat
 8. **Picture and external links**: rejects duplicate `media.shows.subjects[].id` per asset and duplicate external entity links on goals, concepts, or characters.
 9. **Gap analysis (warnings only)**: reports goals uncovered by any scene, `strong` claims without `evidence_refs`, and evidence records unreferenced by any claim.
 
+## Stage performance and event prerequisites
+
+The validator reports an error when the minimum audience age exceeds the maximum. A delivery
+variant's minutes override supplies the effective scene budget and clears the scene's timing
+basis and note. An event marked as expecting a prerequisite needs an authored dependency.
+A bare event reference or a typed dependency satisfies that expectation. Typed entries require
+a Narrative 1.8.11 model declaration. When the declaration is missing or names an older supported release, the
+validator reports `release_feature_unsupported` for the typed entry. The optional file-order
+advisory compares runs of bare references.
+
 ## Format Validation Policy
 
 The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- Suite 1.8.10 checks supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- Suites 1.8.10 and 1.8.11 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
 - A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
-- Earlier schema suites use annotation-only format handling. Ajv identifies unrecognized format declarations on stderr.
+- Earlier schema suites treat date, date-time and URI formats as annotations.
 
 ## Exit Codes
 

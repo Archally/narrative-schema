@@ -12,4 +12,6 @@ The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definit
 - [Upgrade from Narrative 1.7.3 to 1.7.8 and use screenplays, posts, infographics and choice pictures](2026-12-07-narrative-1-7-8-migration.md).
 - [Author model-derived decks and update 1.7 decks to 1.8.0](2026-12-08-narrative-1-8-0-migration.md).
 
+- [Model a stage performance and update to Narrative 1.8.11](2026-12-20-narrative-1-8-11-stage-performance.md).
+
 See the [tool commands](../tools/README.md) to check a model locally.

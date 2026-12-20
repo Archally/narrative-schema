@@ -298,7 +298,7 @@ $defs:
         type: string
         enum: [ prerequisite_expected ]
         description: >
-          Mark an event whose cause the author expects to name in requires_events. A marked event needs an authored prerequisite. Omit for events with no declared expectation.
+          Mark an event whose dependency the author expects to name in requires_events. A marked event needs an authored prerequisite. Omit for events with no declared expectation.
       required_characters:
         type: array
         uniqueItems: true
@@ -307,8 +307,24 @@ $defs:
       requires_events:
         type: array
         uniqueItems: true
-        description: "Earlier events this event depends on. A required event comes earlier in story time. Event dependencies must be acyclic."
-        items: { type: string, pattern: "^EVT[0-9]{3}$" }
+        description: >
+          Earlier events this event depends on, as bare event references (`EVT###`) or closed typed dependency objects (`event_ref` and `kind`). A required event comes earlier in story time. Event dependencies must be acyclic.
+        items:
+          oneOf:
+            - $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+            - type: object
+              additionalProperties: false
+              required: [ event_ref, kind ]
+              properties:
+                event_ref:
+                  $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+                  description: >
+                    The earlier event this event depends on (`EVT###`). It must come earlier in story time than this event.
+                kind:
+                  type: string
+                  enum: [ cause, necessary_condition, motivation ]
+                  description: >
+                    Why this event depends on the earlier event: `cause` contributes to producing it, `necessary_condition` makes it possible without naming the producing cause, and `motivation` supplies an agent's reason for a decision or action.
       recorded_by:
         type: array
         minItems: 1

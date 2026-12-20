@@ -22,9 +22,9 @@ properties:
         title: { type: string, description: "Short source label for reviewers scanning the evidence." }
 
         kind:
-          description: "Classify the source so reviewers know what to inspect. `first_party_page` is a public page on which the party the narrative speaks for describes its own product or service; it shows what that party states and is no independent confirmation, and it needs a url and an author."
+          description: "Classify the source so reviewers know what to inspect. A `web_page` requires a URL and a nonblank publisher. A `first_party_page` is a public page on which the party the narrative speaks for describes its own product or service; it shows what that party states and is no independent confirmation, and it needs a URL and an author."
           type: string
-          enum: [ paper, book, blog, dataset, benchmark, internal, quote, demo, standard, law, first_party_page ]
+          enum: [ paper, book, blog, dataset, benchmark, internal, quote, demo, standard, law, first_party_page, web_page ]
         citation:
           examples:
             - Synthetic workshop team, Rollback drill notes (2026), section 2.
@@ -33,6 +33,7 @@ properties:
 
         url: { type: string, description: "Direct link where a reader can inspect the cited source." }
         author: { type: string, description: "Person or organization credited with producing the source." }
+        publisher: { type: string, description: "Person or organization that published the source, such as a book or web page. Assess credibility separately." }
         year: { type: integer, description: "Year the cited edition or result was published." }
         accessed_on:
           type: string
@@ -79,6 +80,14 @@ properties:
         properties: { kind: { const: first_party_page } }
       then:
         required: [ url, author ]
+      allOf:
+        - if:
+            required: [ kind ]
+            properties: { kind: { const: web_page } }
+          then:
+            required: [ url, publisher ]
+            properties:
+              publisher: { pattern: "\\S" }
 
 required: [ version, evidence ]
 

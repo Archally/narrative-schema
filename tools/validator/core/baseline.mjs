@@ -3,7 +3,7 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
-import { NARRATIVE_CURRENT_SUITE_RELEASE, NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
+import { NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
 import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
 import { checkRecordOverlays, checkRecordTitles } from './record-titles.mjs';
 import { checkCharacterWording, checkHeadingPlaces } from './scene-heading.mjs';
@@ -24,6 +24,18 @@ import { collectDeckSourceFindings } from './deck-source.mjs';
 import { checkKinshipRelations, checkSceneAnnotations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
 import { collectWave4Findings, isWave4SchemaPath } from './wave4-checks.mjs';
 import { checkWave1Static, WAVE1_REFERENCE_RELATIONS } from './wave1-checks.mjs';
+import {
+  collectDependencyEndpoints,
+  collectTypedEventDependencyReleaseFindings,
+  isTypedEventDependencySchemaPath,
+  readEventDependencies,
+  readValidEventDependencyRefs,
+  schemaSupportsTypedEventDependencies,
+} from './event-dependencies.mjs';
+import {
+  collectAudienceAgeRangeFindings,
+  resolveEffectiveSceneBudget,
+} from './stage-metadata.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
 
@@ -1050,20 +1062,21 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
     });
 
     /** @type {string[]} */
-    const resolvedReqEvents = [];
-    const rawReqEvents = Array.isArray(rawEvent.requires_events) ? rawEvent.requires_events : [];
-    rawReqEvents.forEach((reqRef, rIdx) => {
-      const resolved = checkTypedRef(
-        reqRef,
+    const resolvedReqEvents = collectDependencyEndpoints(
+      readEventDependencies(rawEvent.requires_events),
+      (dependency) => checkTypedRef(
+        dependency.rawEventRef,
         'story_event',
         swFile,
-        `story_events[${eIdx}].requires_events[${rIdx}]`,
+        `story_events[${eIdx}].requires_events[${dependency.index}]${dependency.refPathSuffix}`,
         'knowledge.storyworld',
-      );
-      if (resolved !== null) {
-        resolvedReqEvents.push(resolved);
-      }
-    });
+      ),
+      (dependency, resolved) => pushSwError(
+        'duplicate_event_dependency',
+        `story_events[${eIdx}].requires_events[${dependency.index}]`,
+        `event '${eventLabel}' lists dependency '${resolved}' more than once`,
+      ),
+    );
     if (typeof eventId === 'string' && eventId.length > 0 && !eventDeps.has(eventId)) {
       eventDeps.set(eventId, { reqs: resolvedReqEvents, index: eIdx });
     }
@@ -1337,8 +1350,14 @@ function evaluateUntoldGraphRequirements(events, graph, screenplay) {
     if (typeof event.occurs_in !== 'string') {
       return [];
     }
-    const dependencies = Array.isArray(event.requires_events) ? event.requires_events : [];
-    return dependencies.flatMap((id) => {
+    const dependencies = readValidEventDependencyRefs(event.requires_events);
+    return dependencies.flatMap(/** @returns {Array<{
+      event_id: unknown,
+      required_event_id: string,
+      status: string,
+      reason?: string,
+      witness?: { transitionIds: unknown[] },
+    }>} */ (id) => {
       const required = untoldById.get(id);
       if (!required) {
         return [];
@@ -1511,7 +1530,7 @@ function evaluateDeliveryEventRequirements(events, visits) {
     if (typeof event.occurs_in !== 'string') {
       return [];
     }
-    const dependencies = Array.isArray(event.requires_events) ? event.requires_events : [];
+    const dependencies = readValidEventDependencyRefs(event.requires_events);
     const needIndex = visits.findIndex((visit) => visit.scene_id === event.occurs_in);
     return dependencies.flatMap((id) => {
       const required = eventById.get(id);
@@ -1691,19 +1710,9 @@ function collectVariantFindings(pointerMap, findings) {
     /** @type {string[]} */
     const missingTimeboxes = [];
     for (const id of seen) {
-      const override = overrides.get(id);
-      if (typeof override?.timebox_minutes === 'number') {
-        sum += override.timebox_minutes;
-        continue;
-      }
-      const scene = scenes.get(id);
-      const timebox = isRecord(scene?.timebox) ? scene.timebox : undefined;
-      const target = timebox?.target;
-      const measured = scene?.duration_seconds;
-      if (typeof target === 'number') {
-        sum += target;
-      } else if (typeof measured === 'number') {
-        sum += measured / 60;
+      const budget = resolveEffectiveSceneBudget(scenes.get(id), overrides.get(id));
+      if (budget.effective.minutes !== null) {
+        sum += budget.effective.minutes;
       } else {
         missingTimeboxes.push(id);
       }
@@ -2823,9 +2832,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
 
-  const compatibilityRelease = registry.releaseVersion === NARRATIVE_CURRENT_SUITE_RELEASE
-    ? NARRATIVE_CURRENT_SUITE_RELEASE
-    : undefined;
+  const compatibilityRelease = registry.checkFormats ? registry.releaseVersion : undefined;
   const matchingRelease = source.root.schemaVersion === registry.releaseVersion
     && NARRATIVE_DISK_SUITE_RELEASES.includes(registry.releaseVersion);
   const releaseFinding = matchingRelease
@@ -3002,7 +3009,24 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     otherFindings.push(finding);
   }
   collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, occurrences.references, otherFindings);
+  otherFindings.push(
+    ...collectAudienceAgeRangeFindings(
+      getDoc(pointerMap, 'intent'),
+      getFile(pointerMap, 'intent'),
+    ),
+  );
   const storyworldDoc = getDoc(pointerMap, 'knowledge.storyworld');
+  const storyworldSchema = registry.getValidator('urn:narrative:storyworld:1.0.0')?.schema;
+  const supportsTypedEventDependencies = schemaSupportsTypedEventDependencies(storyworldSchema);
+  if (storyworldDoc) {
+    otherFindings.push(
+      ...collectTypedEventDependencyReleaseFindings(
+        source.root,
+        storyworldDoc,
+        getFile(pointerMap, 'knowledge.storyworld'),
+      ),
+    );
+  }
   if (supportsWave4) {
     const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
     const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
@@ -3111,6 +3135,12 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     let downgraded = false;
     for (const schemaErr of schemaFindings) {
       if (supportsWave4 && isWave4SchemaPath(schemaErr.pointerLabel, schemaErr.path, storyworldDoc)) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
+      if (isTypedEventDependencySchemaPath(
+        schemaErr.pointerLabel, schemaErr.path, storyworldDoc, supportsTypedEventDependencies,
+      )) {
         finalFindings.push(schemaErr);
         continue;
       }

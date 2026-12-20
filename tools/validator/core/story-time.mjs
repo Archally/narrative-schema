@@ -1,3 +1,5 @@
+import { extractValidEventDependencyRef } from './event-dependencies.mjs';
+
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const rows = (value) => Array.isArray(value) ? value : [];
 const owns = (record, field) => isRecord(record) && Object.hasOwn(record, field);
@@ -28,7 +30,10 @@ export function suppressConditionalWrapper(error, resource) {
     conditionalPathsByResource.get(resource)?.has(error.schemaPath) === true;
 }
 
-export function storyPrecedence(events, resolve = (target) => target) {
+export function storyPrecedence(
+  events,
+  resolve = (target, _path, field) => (field === 'requires_events' ? extractValidEventDependencyRef(target) : target),
+) {
   const indexes = new Map();
   events.forEach((event, index) => {
     if (isRecord(event) && typeof event.id === 'string' && !indexes.has(event.id)) indexes.set(event.id, index);
@@ -149,7 +154,7 @@ export function checkStoryTime(doc, transitions, checkRef, issue) {
     }
   });
   const precedence = resolvedTargets.size > 0 ? storyPrecedence(events, (target, path, field) =>
-    field === 'requires_events' ? target : resolvedTargets.get(path)) : undefined;
+    field === 'requires_events' ? extractValidEventDependencyRef(target) : resolvedTargets.get(path)) : undefined;
   if (precedence) reportCycles(precedence, issue);
 
   const positioned = new Map();

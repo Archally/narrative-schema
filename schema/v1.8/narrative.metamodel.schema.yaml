@@ -70,7 +70,16 @@ $defs:
       min: { type: number, minimum: 0, examples: [ 0.5 ], description: "Shortest useful run time for this material, in minutes." }
       target: { type: number, minimum: 0, examples: [ 1.5 ], description: "Planned run time in minutes for the authored material." }
       max: { type: number, minimum: 0, examples: [ 2 ], description: "Longest useful run time for this material, in minutes." }
+      basis:
+        type: string
+        enum: [ estimate, measured, booked ]
+        description: "How the time budget was set. Omit when its basis is unknown. A measurement can inform the budget, while elapsed playback time is recorded separately."
+      basis_note:
+        type: string
+        description: "Explain how the stated basis was used to set the budget."
     required: [ target ]
+    dependentRequired:
+      basis_note: [ basis ]
 
   external_link:
     type: object
@@ -175,7 +184,7 @@ $defs:
     examples: [ "dawn" ]
 
 x-gdsm:
-  version: "1.8.10"
+  version: "1.8.11"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >

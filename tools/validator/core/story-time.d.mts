@@ -8,7 +8,10 @@ export function suppressConditionalWrapper(error: {
   schemaPath: string;
   params: { failingKeyword?: string };
 }, resource?: string): boolean;
-export function storyPrecedence(events: readonly unknown[]): {
+export function storyPrecedence(
+  events: readonly unknown[],
+  resolve?: (target: unknown, path: string, field: 'before' | 'recounts_events' | 'requires_events') => unknown,
+): {
   precedes(from: string, to: string): boolean;
 };
 export function checkStoryTime(

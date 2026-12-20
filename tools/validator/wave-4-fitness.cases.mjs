@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE, NARRATIVE_SUPPORTED_SUITE_RELEASES } from './core/suite-releases.mjs';
+import { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE } from './core/suite-releases.mjs';
 import { buildModel } from './wave-2-fitness.cases.mjs';
 
-export const previousRelease = NARRATIVE_SUPPORTED_SUITE_RELEASES.at(-2);
+export const previousRelease = '1.8.8';
 export const sceneFile = 'orchestration/scenes.yaml';
 export const storyFile = 'knowledge/storyworld.yaml';
 const screenplayFile = 'orchestration/screenplay.yaml';

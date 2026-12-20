@@ -24,6 +24,18 @@ properties:
         description: "Choose a starting level that fits the intended audience."
         type: string
         enum: [ beginner, intermediate, advanced, mixed ]
+      age_range:
+        description: "Inclusive audience age range in months or years. Supply either bound or both. The audience level does not imply an age."
+        type: object
+        additionalProperties: false
+        properties:
+          min: { type: integer, minimum: 0, description: "Youngest age included." }
+          max: { type: integer, minimum: 0, description: "Oldest age included." }
+          unit: { type: string, enum: [ months, years ], description: "Unit shared by both age bounds." }
+        required: [ unit ]
+        anyOf:
+          - required: [ min ]
+          - required: [ max ]
       roles:
         description: "Name the roles readers or listeners typically occupy."
         type: array
@@ -91,10 +103,10 @@ properties:
       tone: { type: string, enum: [ serious, pragmatic, playful, inspirational, mixed ], description: "Describe the intended manner of addressing the audience." }
       format:
         type: string
-        enum: [ lecture, workshop, keynote, internal_update, film, mixed, reading_outline, post_series ]
+        enum: [ lecture, workshop, keynote, internal_update, film, mixed, reading_outline, post_series, stage_performance ]
         description: >
-          How the narrative is delivered. `film` is a recorded film rather than a live session. `reading_outline` is a scene outline a reader follows; with untimed scenes it carries no duration. `post_series` is a series of written posts, one per scene; its scenes are untimed and it carries no duration.
-        examples: [ "film", "reading_outline", "post_series" ]
+          How the narrative is delivered. `film` is a recorded film rather than a live session. `reading_outline` is a scene outline a reader follows; with untimed scenes it carries no duration. `post_series` is a series of written posts, one per scene; its scenes are untimed and it carries no duration. `stage_performance` is a live stage show with a delivery time budget and language.
+        examples: [ "film", "reading_outline", "post_series", "stage_performance" ]
       environment:
         description: "Describe the setting and conditions expected for delivery."
         type: string

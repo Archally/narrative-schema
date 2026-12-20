@@ -733,7 +733,7 @@ properties:
             - min: 0.5
               target: 1.5
               max: 2
-          description: "Shared scene budget in fractional minutes. Keep the authored target here and put a room-specific adjustment in the variant override. Required unless the scenes file sets timing to untimed, where it is not allowed, or the scene states a measured `duration_seconds`. When both are present, the budget counts in a variant's time sum."
+          description: "Shared scene budget in fractional minutes, with an optional basis for how it was set. Use a variant override for an occasion-specific budget. Timed scenes require a budget or elapsed `duration_seconds`. Untimed scenes omit the budget. When both values are present, the budget counts in the variant's time sum."
           $ref: "urn:narrative:metamodel:1.0.0#/$defs/timebox"
 
         covers:
@@ -811,7 +811,7 @@ properties:
         duration_seconds:
           $ref: "urn:narrative:metamodel:1.0.0#/$defs/playback_seconds"
           description: >
-            Optional elapsed playback time for one complete play of this scene in seconds, with whole-millisecond precision (0.001 through 86400). Must match the exact sum of segment durations when every segment is timed; omit to keep manual traversal or rely on complete segment timing.
+            Optional elapsed playback time for one complete play of this scene in seconds, with whole-millisecond precision (0.001 through 86400). Record the planned budget separately in the timebox. Must match the exact sum of segment durations when every segment is timed; omit to keep manual traversal or rely on complete segment timing.
           examples: [ 30.5 ]
 
         cover_asset:

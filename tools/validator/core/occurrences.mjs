@@ -7,6 +7,7 @@ import { KINSHIP_RELATION_KINDS } from './wave2-checks.mjs';
 import { GRAPH_PICTURE_RELATION, graphPictureBindings } from './graph-pictures.mjs';
 import { recordOverlayKind, recordTitleKind } from './record-titles.mjs';
 import { deckPictureBindings, hasDeckProjection } from './deck-bindings.mjs';
+import { readEventDependencies } from './event-dependencies.mjs';
 
 /** Screenplay speaker, location, choice, path, packet, or segment named in record_titles. */
 const SCREENPLAY_NAME_TARGET = /^(CHR|LOC|TR|PTH|PKT|SEG)[0-9]{3}$/;
@@ -845,17 +846,37 @@ function extractStoryworld(collector, pointer) {
       file,
       `${basePath}.required_characters`,
     );
-    addRefArray(
-      collector,
-      id,
-      rawEvent.requires_events,
-      'requires_event',
-      'requires_events',
-      'knowledge',
-      pointer.label,
-      file,
-      `${basePath}.requires_events`,
-    );
+    for (const dependency of readEventDependencies(rawEvent.requires_events)) {
+      if (dependency.form === 'bare') {
+        addRef(
+          collector,
+          id,
+          dependency.rawEventRef,
+          'requires_event',
+          'requires_events',
+          'knowledge',
+          pointer.label,
+          file,
+          `${basePath}.requires_events[${dependency.index}]`,
+        );
+        continue;
+      }
+      if (dependency.form === 'typed') {
+        if (dependency.isValidShape) {
+          addRef(
+            collector,
+            id,
+            dependency.eventRef,
+            'requires_event',
+            'requires_events.event_ref',
+            'knowledge',
+            pointer.label,
+            file,
+            `${basePath}.requires_events[${dependency.index}].event_ref`,
+          );
+        }
+      }
+    }
     for (const [field, relation] of [
       ['reveals_facts', 'reveals_fact'],
       ['requires_known_facts', 'requires_known_fact'],

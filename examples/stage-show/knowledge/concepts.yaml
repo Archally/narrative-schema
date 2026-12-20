@@ -1,0 +1,5 @@
+version: 1.0.0
+concepts:
+- id: C001
+  term: Telling
+  definition: A source-specific sequence of scenes from opening to resolution.

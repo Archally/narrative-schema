@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.11';
+export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.11';
+
 export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.7.8',
   '1.8.0',
@@ -11,15 +14,11 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.8.7',
   '1.8.8',
   '1.8.9',
-]);
-
-export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.9';
-
-export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.10';
-export const NARRATIVE_DISK_SUITE_RELEASES = Object.freeze([
-  ...NARRATIVE_SUPPORTED_SUITE_RELEASES,
+  '1.8.10',
   NARRATIVE_CURRENT_SUITE_RELEASE,
 ]);
+
+export const NARRATIVE_DISK_SUITE_RELEASES = NARRATIVE_SUPPORTED_SUITE_RELEASES;
 
 /** @param {string} release @param {string} currentRelease */
 function targetsNewerRelease(release, currentRelease) {
@@ -39,9 +38,7 @@ function targetsNewerRelease(release, currentRelease) {
  * @param {string} [currentRelease]
  */
 export function schemaVersionFinding(root, manifestFile, currentRelease = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE) {
-  const supported = currentRelease === NARRATIVE_CURRENT_SUITE_RELEASE
-    ? NARRATIVE_DISK_SUITE_RELEASES
-    : NARRATIVE_SUPPORTED_SUITE_RELEASES;
+  const supported = NARRATIVE_SUPPORTED_SUITE_RELEASES;
   const release = root.schemaVersion;
   if (typeof release !== 'string' || !/^\d+\.\d+\.\d+$/u.test(release)) {
     return undefined;

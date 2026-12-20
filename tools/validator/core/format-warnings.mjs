@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import formats from 'ajv-formats';
-import { NARRATIVE_CURRENT_SUITE_RELEASE } from './suite-releases.mjs';
+
+const ADVISORY_FORMAT_RELEASES = new Set(['1.8.10', '1.8.11']);
 
 const predicates = new Map([
   ['date', asPredicate(formats.get('date'))],
@@ -104,7 +105,7 @@ function compileChecks(schema, schemaAddress) {
 }
 
 export function createNarrativeFormatChecks(release, schemas) {
-  if (release !== NARRATIVE_CURRENT_SUITE_RELEASE) {
+  if (!ADVISORY_FORMAT_RELEASES.has(release)) {
     return undefined;
   }
   const byUrn = new Map();

@@ -4,6 +4,8 @@
 // fact known finds it known in time.
 // Intentionally contains ZERO node:* imports so browser bundles and Node validators share one implementation.
 
+import { readValidEventDependencyRefs } from './event-dependencies.mjs';
+
 /** Relation kinds that hold in both directions, so one entry states the pair. */
 export const SYMMETRIC_RELATION_KINDS = Object.freeze(new Set(['sibling_of', 'partner_of', 'relative_of']));
 
@@ -453,7 +455,7 @@ function buildStoryTimePredecessors(eventsById) {
     for (const target of stringRows(eventDoc.before)) {
       link(eventId, target);
     }
-    for (const required of stringRows(eventDoc.requires_events)) {
+    for (const required of readValidEventDependencyRefs(eventDoc.requires_events)) {
       link(required, eventId);
     }
     for (const recounted of stringRows(eventDoc.recounts_events)) {

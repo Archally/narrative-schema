@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.11]
+
+- **Stage performance** records the delivery format and the audience's age range. Give the
+  youngest or oldest age, or both. The youngest age cannot exceed the oldest.
+- **Timing and booking** record the basis of a scene timebox or a delivery variant's duration,
+  with room for a note. When a variant overrides a scene's minutes, the new budget drops the
+  basis and note from the original timebox.
+- **Web page evidence** records a page's title, citation, publisher and URL. Edit its details on
+  the evidence record.
+- **Typed event dependencies** mark an earlier event as a cause, a necessary condition or a
+  motivation. A bare event reference also satisfies a declared prerequisite. The file-order
+  advisory applies to runs of bare references.
+- The [stage performance walkthrough](docs/2026-12-20-narrative-1-8-11-stage-performance.md)
+  shows the booking and evidence fields and how to author a typed dependency. Existing models
+  require no migration. The updater can advance a declared 1.8.10 model to 1.8.11 by changing
+  its release declaration.
+
 ## [1.8.10] - 2026-12-18
 
 - The standalone validator warns about malformed access and variant dates, script generation

@@ -6,13 +6,13 @@
 
 # Archally Narrative Schema
 
-Narrative is a YAML format for modeling talks, presentations, films, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.8/) describe the format.
+Narrative is a YAML format for modeling talks, presentations, films, stage performances, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.8/) describe the format.
 
 **Website:** [narrative.archally.pro](https://narrative.archally.pro) · [Archally](https://archally.pro)
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.9) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.11) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
@@ -36,6 +36,10 @@ npm run next-id -- "$SNAPSHOT_DIR/model.json" CLM
 Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md). See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md) to work with model-derived decks.
 
 [Lighthouse Ladder](examples/storyworld-linear/narrative.yaml) is a four-scene example with two characters and two story events. The [reading outline walkthrough](docs/2026-11-27-author-a-reading-outline.md) uses it to show how to track story time, visible entrances, and who holds an object. See the [1.7 migration notes](docs/2026-11-27-narrative-1-7-migration.md) for compatibility and timing requirements.
+
+[Little Red Riding Hood on stage](docs/2026-12-20-narrative-1-8-11-stage-performance.md)
+shows how to record audience ages, booking and timing, cite a web page, and name an event
+dependency.
 
 ## Use it with your agent
 

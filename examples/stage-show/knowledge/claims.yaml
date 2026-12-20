@@ -1,0 +1,31 @@
+version: 1.0.0
+claims:
+- id: CLM001
+  title: Perrault brings the wolf’s deception to a fatal conclusion.
+  strength: strong
+  supports_goals:
+  - G004
+  key_terms:
+  - C001
+  evidence_refs:
+  - E001
+  - E002
+- id: CLM002
+  title: In Grimm, the fact that both victims are swallowed alive makes the huntsman’s rescue possible.
+  strength: strong
+  supports_goals:
+  - G005
+  key_terms:
+  - C001
+  evidence_refs:
+  - E003
+  - E004
+- id: CLM003
+  title: Perrault’s moral warns that a charming stranger can be the most dangerous wolf.
+  strength: strong
+  supports_goals:
+  - G004
+  key_terms:
+  - C001
+  evidence_refs:
+  - E002
