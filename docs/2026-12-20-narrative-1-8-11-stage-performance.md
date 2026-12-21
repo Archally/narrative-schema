@@ -30,14 +30,14 @@ same cast and story events for two tellings, with delivery scripts in English an
 ## Validate or update a model
 
 Run `npm run validate -- --model examples/stage-show` from the package checkout. The stage-show example
-declares 1.8.11. A model using typed dependencies must declare 1.8.11.
-The 1.8.11 validator reports `release_feature_unsupported` for a typed entry when the
-model lacks a release declaration or declares an older supported release. Use the 1.8.11 tools when adding these fields.
+declares 1.8.12. A model using typed dependencies must declare 1.8.11 or newer.
+The validator reports `release_feature_unsupported` for a typed entry when the
+model lacks a release declaration or declares a release older than 1.8.11.
 
-With the 1.8.11 tools installed, run `npm run schema:update -- <model-root> --dry-run` to
-preview an update. A 1.8.10 model needs only a release declaration change to move to 1.8.11.
+Run `npm run schema:update -- <model-root> --dry-run` to preview an update. A 1.8.10 model
+needs only a release declaration change to move to the installed release.
 Specify `--output <new-root>` to write the validated copy.
 
-In both 1.8.10 and 1.8.11, malformed dates, timestamps and URLs in fields with those format
+From 1.8.10, malformed dates, timestamps and URLs in fields with those format
 requirements produce warnings with a file and field location. Those warnings leave strict
 and compatibility validation exits unchanged.

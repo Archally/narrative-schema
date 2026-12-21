@@ -355,6 +355,12 @@ script:
         alt: Długi prosty drewniany pomost z ciemnymi palami biegnący przez sztormowe fale wprost ku ciemnej latarni na odległej skale.
     - target_ref: SCE001
       summary: Żelazne stopnie wiją się w górę wieży aż do pomieszczenia z lampą.
+    - target_ref: TR002
+      feedback: Bez zapasowej soczewki nie da się naprawić lampy.
+    - target_ref: TR003
+      feedback: Tylko Tomasz ma zapasową soczewkę, więc objazd ratuje światło.
+    - target_ref: TR006
+      feedback: Czekanie zostawia port w ciemności dla łodzi wciąż będących na morzu.
   state_labels:
     - variable: has_lens
       value: true

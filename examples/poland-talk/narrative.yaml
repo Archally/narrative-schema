@@ -1,5 +1,5 @@
 version: 1.0.0
-schemaVersion: 1.8.11
+schemaVersion: 1.8.12
 id: N003
 name: Poland and the core of Europe’s economy
 planes:
@@ -13,6 +13,7 @@ planes:
     evidence: knowledge/evidence.yaml
     storyworld: knowledge/storyworld.yaml
     assets: knowledge/assets.yaml
+    infographics: knowledge/infographics.yaml
   orchestration:
     folder: orchestration
     scenes: orchestration/scenes.yaml

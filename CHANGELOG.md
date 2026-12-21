@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.8.12]
+
+- **Audience participation.** A script interaction can be a collective answer, a quiz, a
+  join-in or physical involvement. A quiz states the expected answer, and a collective answer
+  may state one. A join-in names how participants join in (chant, sing or clap) and who joins
+  in. An interaction with an `INT###` identifier can cause story events told in its scene, and
+  a story event can credit the audience as an agent with `audience_agent: true`.
+- **Script annotations and sound cues.** A screenplay action can carry a music or sound effect
+  cue, and a speech can be marked as sung. Script words for a speech can record the source's
+  speaker label and how it was attributed, editorial wording options and a production note. Only
+  the block's text is performed. A character can list name forms by language.
+- **Anchored interactions.** An interaction can take place after a screenplay block. It takes
+  its instruction from a prompt, from a direction at an action block, or from the words of the
+  anchored speech in the delivery's language.
+- **Joint speech, off-stage presence and doubling.** A speech can name several speakers in
+  order. It is one turn with one duration and credits every speaker. A character can be present
+  in the story off stage without making an entrance. A delivery variant can assign characters to
+  performer tracks, each acting, puppetry or voice.
+- **Passage edits.** A delivery variant can omit or replace consecutive blocks of a scene. The
+  base screenplay and other deliveries keep the authored blocks, and the script selected by the
+  delivery words the replacement blocks.
+- **Assessed choices.** A choice in a branching story can be marked expected, acceptable or
+  wrong, with feedback that scripts can translate. A delivery variant can hide the assessments.
+- A model using these fields must declare `schemaVersion: 1.8.12`. With an older or missing
+  declaration, the validator reports `release_feature_unsupported` for each field in strict and
+  compatibility modes. Existing models require no migration. The updater can advance a declared
+  1.8.10 or 1.8.11 model by changing its release declaration. The
+  [stage interactions walkthrough](docs/2026-12-21-narrative-1-8-12-stage-interactions.md)
+  shows each change on the stage example and explains what a return to 1.8.11 requires.
+
 ## [1.8.11]
 
 - **Stage performance** records the delivery format and the audience's age range. Give the

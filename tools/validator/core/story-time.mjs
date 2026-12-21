@@ -123,7 +123,7 @@ export function checkStoryTime(doc, transitions, checkRef, issue) {
     rows(character?.appearances).forEach((appearance, appearanceIndex) => {
       const sequence = appearance?.presence_sequence;
       if (!Array.isArray(sequence) || sequence.length < 2) return;
-      const summary = ['on_screen', 'heard', 'mentioned'].find((presence) => sequence.includes(presence));
+      const summary = ['on_screen', 'heard', 'in_story_off_stage', 'mentioned'].find((presence) => sequence.includes(presence));
       if (summary && summary !== appearance.presence) {
         issue('storyworld_presence_summary_mismatch', `characters[${characterIndex}].appearances[${appearanceIndex}].presence`,
           `presence sequence summarizes to ${summary}`);

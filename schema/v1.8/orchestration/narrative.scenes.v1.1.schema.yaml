@@ -467,7 +467,7 @@ $defs:
   graph_transition:
     type: object
     additionalProperties: false
-    description: "Authored directed move between two scenes with a stable transition identifier, kind, label, optional guard, and optional effects."
+    description: "Authored directed move between two scenes with a stable transition identifier, kind, label, optional guard, optional effects, and, for a choice, an optional assessment with feedback."
     examples:
       - id: TR001
         from: SC001
@@ -478,7 +478,11 @@ $defs:
           checked_logs: false
         effects:
           checked_logs: true
+        assessment: expected
+        feedback: "The logs show the disk filled up before the crash. Restarting first would have hidden the cause."
     required: [ id, from, to, kind, label ]
+    dependentRequired:
+      feedback: [ assessment ]
     properties:
       id:
         type: string
@@ -533,6 +537,16 @@ $defs:
         pattern: "^SEG[0-9]{3}$"
         description: "The segment of the destination scene at which this move enters it. Without it the scene plays from its first segment."
         examples: [ "SEG002" ]
+      assessment:
+        title: "Choice assessment"
+        enum: [ expected, acceptable, wrong ]
+        description: "How the story judges this choice. Expected is the choice the decision is meant to draw, acceptable is a reasonable alternative, and wrong is a choice to learn from. At a decision either every choice has an assessment or none does, and an assessed decision has at least one expected choice. A decision without assessments is an ordinary story choice and readers show no judgement. The assessment applies whenever the choice is taken, including when it is taken without input."
+        examples: [ "expected", "wrong" ]
+      feedback:
+        $ref: "#/$defs/graph_text"
+        title: "Choice feedback"
+        description: "What the viewer is told about this choice after taking it, in the authoring language. Requires an assessment. A script can translate it in its record overlays."
+        examples: [ "The logs show the disk filled up before the crash. Restarting first would have hidden the cause." ]
     if:
       properties:
         kind: { const: default }
@@ -543,6 +557,8 @@ $defs:
           - required: [ from_segment ]
       properties:
         consequence_event_refs: false
+        assessment: false
+        feedback: false
 
 properties:
   version:
@@ -981,11 +997,12 @@ x-gdsm:
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
-    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Graph-absent decks and films use `urn:narrative:scenes:1.0.0`. A decision belongs to the scene or segment that offers choices. Its optional entry states the picture shown there, what silence does there, or both. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme. Optional dramatic promises (`PRM###`), plot threads (`THD###`), ordinal tension levels (`1..5`), scene playback `duration_seconds`, and independent `cover_asset` (`A###`) match the linear scenes contract and preserve visit-aware replay across repeated scene visits. A scene may state its place and time of day, as in the linear contract; a screenplay heading prints them unless the screenplay setting states its own, field by field. Optional scene-wide `scenic_element_refs` records fixed fixtures directly used on every delivered visit to the scene, while event-specific or route-scoped fixture use lives on the story event.
+    Separate closed sibling contract for opt-in branching stories, dispatched by own-property presence of `graph` on the parsed scenes document. Graph-absent decks and films use `urn:narrative:scenes:1.0.0`. A decision belongs to the scene or segment that offers choices. Its optional entry states the picture shown there, what silence does there, or both. The fallback of a scene and the no-input choice of a decision are separate facts, because the first applies when no choice is eligible and the second when one is. A path lists transitions rather than scenes, since two choices can lead to the same scene with different state. Segments are declared by the screenplay, which owns their blocks; the graph only names them. A statement belongs to one value of one variable, because a page prints a guard or an arrival state as pairs and never a variable alone; it sits beside the variable in the authoring language, and each script translates it. A file with `deck_projection` states what a deck cannot derive: which slides it holds, their kinds, pictures and trace subjects. Slide words stay in the scripts, picture files and their words in the asset catalog, and layout, typefaces and colours with the theme. Optional dramatic promises (`PRM###`), plot threads (`THD###`), ordinal tension levels (`1..5`), scene playback `duration_seconds`, and independent `cover_asset` (`A###`) match the linear scenes contract and preserve visit-aware replay across repeated scene visits. A scene may state its place and time of day, as in the linear contract; a screenplay heading prints them unless the screenplay setting states its own, field by field. Optional scene-wide `scenic_element_refs` records fixed fixtures directly used on every delivered visit to the scene, while event-specific or route-scoped fixture use lives on the story event. A choice may carry an assessment and feedback. The assessment judges the choice against what the story teaches and the feedback explains it right after the choice; both are separate from the choice's consequences and from the outcome of an ending, which describe what happens in the story. A decision is assessed when any of its choices is, and then all are.
   non_goals:
     - "Shots and lines, which belong to the film file"
     - "Unbounded runtime expressions or arbitrary scripting inside transitions"
     - "An outcome of silence that is never offered as a choice, choices shown but unavailable, and group voting"
     - "A fallback that leaves from a segment"
     - "Slide layout, typefaces, colours and geometry, which belong to the theme"
+    - "Scores, pass marks and totals across decisions, and whether a delivery reveals assessments"
   status: review

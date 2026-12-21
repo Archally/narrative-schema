@@ -8,6 +8,8 @@ import { GRAPH_PICTURE_RELATION, graphPictureBindings } from './graph-pictures.m
 import { recordOverlayKind, recordTitleKind } from './record-titles.mjs';
 import { deckPictureBindings, hasDeckProjection } from './deck-bindings.mjs';
 import { readEventDependencies } from './event-dependencies.mjs';
+import { collectStageLinks } from './stage-links.mjs';
+import { isLocalizedStageInteraction, supportsStageAnnotations } from './stage-metadata.mjs';
 
 /** Screenplay speaker, location, choice, path, packet, or segment named in record_titles. */
 const SCREENPLAY_NAME_TARGET = /^(CHR|LOC|TR|PTH|PKT|SEG)[0-9]{3}$/;
@@ -1997,6 +1999,8 @@ export function extractNarrativeOccurrences(source) {
     rawReferences: /** @type {any[]} */ ([]),
     externalLinks: /** @type {any[]} */ ([]),
   };
+  const stageSupported = supportsStageAnnotations(source.root.schemaVersion);
+  const seenScripts = new Set();
   const optedIn = hasDeckProjection(source.pointers.find((pointer) => pointer.role === 'scenes')?.content);
 
   if (typeof source.id === 'string' && source.id.length > 0) {
@@ -2048,6 +2052,12 @@ export function extractNarrativeOccurrences(source) {
         break;
       case 'script':
       case 'scripts':
+        if (stageSupported) {
+          if (seenScripts.has(pointer.location.file)) {
+            break;
+          }
+          seenScripts.add(pointer.location.file);
+        }
         extractScript(collector, pointer, optedIn);
         break;
       case 'slides':
@@ -2083,6 +2093,7 @@ export function extractNarrativeOccurrences(source) {
 
   const duplicates = [...occurrencesById.entries()]
     .filter(([, list]) => list.length > 1)
+    .filter(([, list]) => !stageSupported || !isLocalizedStageInteraction(list))
     .map(([id, occurrences]) => ({ id, occurrences }))
     .sort((a, b) => a.id.localeCompare(b.id));
 
@@ -2099,6 +2110,8 @@ export function extractNarrativeOccurrences(source) {
     };
   });
 
+  const stage = stageSupported ? collectStageLinks(source, collector.entityOccurrences) : undefined;
+  references.push(...(stage?.references ?? []));
   const unresolvedReferences = references.filter((ref) => !ref.resolved && !ref.ambiguous);
   const ambiguousReferences = references.filter((ref) => ref.ambiguous);
 
@@ -2109,5 +2122,6 @@ export function extractNarrativeOccurrences(source) {
     unresolvedReferences,
     ambiguousReferences,
     externalLinks: collector.externalLinks,
+    ...(stage ? { stageFindings: stage.findings } : {}),
   };
 }

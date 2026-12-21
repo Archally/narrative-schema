@@ -183,8 +183,133 @@ $defs:
     description: "Time of day of a scene, or its relation to the scene told before it (`continuous`, `later`), as a screenplay heading prints it."
     examples: [ "dawn" ]
 
+  screenplay_block:
+    title: "Screenplay Block"
+    description: >
+      One printed block of a scene. Blocks print in list order. Consecutive speech and parenthetical blocks with the same ordered speakers in one delivery form a single turn under one cue. Every block needs an identifier and a kind. A speech names one speaker or an ordered list of joint speakers, and a transition needs its transition name. Speaker, delivery and line fields apply to a speech only. A transition or an action block may name the story transitions it closes the scene for. A decision block marks where the choices of a branching story appear and carries no other field.
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SB[0-9]{3}$"
+        description: "Stable identifier that each language's script uses to word the block."
+        examples: [ "SB004" ]
+      kind:
+        type: string
+        enum: [ action, speech, parenthetical, transition, decision ]
+        description: "What the block prints: action prose, one speech by one or more characters, a direction placed before a speech, a transition between scenes, or the point where the choices of a branching story appear. Blocks after a decision block play while the choices are shown, except a block that names the story transitions it closes the scene for. A script may word a decision block as the prompt; without words it prints the choices only."
+        examples: [ "speech" ]
+      speaker_ref:
+        type: string
+        pattern: "^CHR[0-9]{3}$"
+        description: "The character who speaks a speech block. A narrator is a character."
+        examples: [ "CHR002" ]
+      speaker_refs:
+        type: array
+        minItems: 2
+        uniqueItems: true
+        description: "Ordered references to the characters who speak this block together. The speech is one turn with one duration and credits each speaker's participation. Use this list in place of speaker_ref and supply the words through the script."
+        items:
+          type: string
+          pattern: "^CHR[0-9]{3}$"
+        examples: [ [ "CHR003", "CHR001" ] ]
+      delivery:
+        type: string
+        enum: [ off_screen, voice_over ]
+        description: "How a speech is heard when its speaker is not seen speaking: off_screen for a speaker present in the scene but out of view, voice_over for a voice from outside the scene. Omit it when the speaker is seen speaking."
+        examples: [ "voice_over" ]
+      line_ref:
+        type: string
+        pattern: "^LN[0-9]{3}$"
+        description: "A film line of the same scene whose words a speech block prints. The block then has no entry of its own in the scripts."
+        examples: [ "LN004" ]
+      stage_cue:
+        title: "Stage Sound Cue"
+        description: "A music or sound effect cue placed at this action. The script supplies the printed action words."
+        type: object
+        additionalProperties: false
+        properties:
+          number:
+            type: string
+            pattern: '\S'
+            description: "The cue label used on the run sheet."
+            examples: [ "4" ]
+          title:
+            type: string
+            pattern: '\S'
+            description: "The name of the cue."
+            examples: [ "Basket theme" ]
+          role: { type: string, enum: [ music, sfx ], description: "Whether the cue is music or a sound effect." }
+          source: { type: string, enum: [ recorded, live ], description: "Whether the sound is recorded or made live." }
+          start: { type: string, enum: [ on_action, on_call ], description: "Whether the sound starts at the action or on a call." }
+          stop: { type: string, enum: [ auto, on_call, fade ], description: "Whether the sound ends automatically, on a call, or with a fade." }
+          started_by_ref:
+            type: string
+            pattern: "^CHR[0-9]{3}$"
+            description: "Optional reference to the character who starts the cue."
+            examples: [ "CHR003" ]
+        required: [ number, title, role, source, start, stop ]
+      sung:
+        const: true
+        description: "Marks that the words of this speech are sung."
+      transition:
+        type: string
+        enum: [ cut_to, match_cut_to, smash_cut_to, dissolve_to, fade_in, fade_out ]
+        description: "The transition a transition block prints. The standard name of the delivery language is printed unless a script words the block."
+        examples: [ "match_cut_to" ]
+      story_transition_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "The story transitions this block closes the scene for. The block plays and prints only when one of them is taken: a screenplay of the whole story prints it with that choice, and a screenplay of one route prints it only if the route takes the transition. A block without the list belongs to every way out of the scene. Use it on a transition block, or on an action block that closes the scene."
+        items:
+          type: string
+          pattern: "^TR[0-9]{3}$"
+        examples: [ [ "TR002" ] ]
+    required: [ id, kind ]
+    dependentSchemas:
+      story_transition_refs:
+        properties: { kind: { enum: [ transition, action ] } }
+      speaker_ref:
+        properties: { kind: { const: speech } }
+      speaker_refs:
+        properties:
+          kind: { const: speech }
+          speaker_ref: false
+          line_ref: false
+      delivery:
+        properties: { kind: { const: speech } }
+      line_ref:
+        properties: { kind: { const: speech } }
+      stage_cue:
+        properties: { kind: { const: action } }
+      sung:
+        properties: { kind: { const: speech } }
+      transition:
+        properties: { kind: { const: transition } }
+    allOf:
+      - if:
+          properties: { kind: { const: speech } }
+          required: [ kind ]
+          not: { required: [ speaker_refs ] }
+        then:
+          required: [ speaker_ref ]
+      - if:
+          properties: { kind: { const: transition } }
+          required: [ kind ]
+        then:
+          required: [ transition ]
+    examples:
+      - { id: "SB003", kind: action }
+      - { id: "SB004", kind: speech, speaker_ref: "CHR002", delivery: voice_over }
+      - { id: "SB009", kind: parenthetical }
+      - { id: "SB011", kind: transition, transition: match_cut_to }
+      - { id: "SB012", kind: decision }
+      - { id: "SB013", kind: transition, transition: cut_to, story_transition_refs: [ "TR003" ] }
+
 x-gdsm:
-  version: "1.8.11"
+  version: "1.8.12"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   suite_name: "narrative"
   suite_description: >

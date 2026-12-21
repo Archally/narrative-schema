@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.11';
-export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.11';
+export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.12';
+export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.12';
 
 export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.7.8',
@@ -15,6 +15,7 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.8.8',
   '1.8.9',
   '1.8.10',
+  '1.8.11',
   NARRATIVE_CURRENT_SUITE_RELEASE,
 ]);
 
@@ -30,6 +31,17 @@ function targetsNewerRelease(release, currentRelease) {
     }
   }
   return false;
+}
+
+/** @param {unknown} release @param {string} minimum */
+export function releaseAtLeast(release, minimum) {
+  if (typeof release !== 'string') {
+    return false;
+  }
+  if (!/^\d+\.\d+\.\d+$/u.test(release)) {
+    return false;
+  }
+  return !targetsNewerRelease(minimum, release);
 }
 
 /**

@@ -16,7 +16,7 @@ properties:
     description: "Released Narrative schema suite that this model targets."
     type: string
     pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
-    examples: [ "1.8.11" ]
+    examples: [ "1.8.12" ]
 
   name: { type: string, description: "Human-readable name for the complete narrative across deliveries." }
   id: { type: string, pattern: "^N[0-9]{3}$", description: "Optional narrative identifier for references within the modeling toolkit." }

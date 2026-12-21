@@ -53,15 +53,38 @@ The validator reports an error when the minimum audience age exceeds the maximum
 variant's minutes override supplies the effective scene budget and clears the scene's timing
 basis and note. An event marked as expecting a prerequisite needs an authored dependency.
 A bare event reference or a typed dependency satisfies that expectation. Typed entries require
-a Narrative 1.8.11 model declaration. When the declaration is missing or names an older supported release, the
+a Narrative 1.8.11 or newer model declaration. When the declaration is missing or names an older supported release, the
 validator reports `release_feature_unsupported` for the typed entry. The optional file-order
 advisory compares runs of bare references.
+
+## Stage interactions, cues, joint speech and passage edits
+
+Interaction kinds `collective_answer`, `quiz`, `join_in` and `physical_involvement`, expected
+answers, join-in fields, caused events, block anchors and directions, `audience_agent`, sound
+cues, sung speech, name forms, source cue labels, wording options, production notes, joint
+speakers, off-stage story presence, performer tracks, passage edits, choice assessments and
+`choice_assessments` require a Narrative 1.8.12 model declaration. When the declaration is
+missing or names an older release, the validator reports `release_feature_unsupported` for each
+field as an error in strict and compatibility modes.
+
+The validator checks these fields across files. Each interaction has one instruction source, and
+an anchor belongs to the interaction's scene. A direction sits at an action block, and an
+anchor without a prompt or direction names a speech block. Every language version of an
+identified interaction agrees on its kind, anchor, caused events and whether it has an expected
+answer. Caused events are told in the interaction's scene. A wording option that repeats the
+performed text is an error. A character belongs to one performer track per delivery, and the
+validator warns when one track's characters may be needed at the same time. For each selected
+delivery, the validator applies passage edits to the authored blocks in their original order.
+It reports targets that are out of order, discontinuous, overlapping, recursive, in another
+scene or segment, or that empty a scene, and replacement identifiers that collide. It also
+reports an interaction anchor that an edit removes and deliveries in one sequence group that
+play different blocks.
 
 ## Format Validation Policy
 
 The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- Suites 1.8.10 and 1.8.11 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- Suites 1.8.10, 1.8.11 and 1.8.12 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
 - A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
 - Earlier schema suites treat date, date-time and URI formats as annotations.
 
@@ -84,5 +107,9 @@ The validator uses Ajv draft 2020-12 for structural validation. The selected sch
 | `core/format-warnings.mjs` | Release-specific format checks and advisory findings. |
 | `core/source-status.mjs` | Separates exit-2 load failures from exit-1 validation findings. |
 | `core/occurrences.mjs` | Pure entity, reference, duplicate, and external-link occurrence extractor. |
+| `core/stage-annotations.mjs` | Release gate and local checks for stage interactions, annotations, cues and performer tracks. |
+| `core/stage-links.mjs` | Typed stage links between interactions, anchors, events, characters and cues. |
+| `core/stage-block-edits.mjs` | Passage edit spans and the effective block order of a selected delivery. |
+| `core/stage-performance.mjs` | Selected visits, joint turns, presence and performer-track overlap. |
 | `core/baseline.mjs` | Schema, cross-reference, structure, branching-graph, variant, film, picture, link, and gap checks. |
 | `validator.test.mjs` | Self-contained conformance test suite (`node --test tools/validator/validator.test.mjs`). |

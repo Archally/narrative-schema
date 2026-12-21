@@ -392,6 +392,7 @@ const dispatchCases = [
   ['explicit 1.8.8', '1.8.8', '1.8.8', false, [], [], 0, 0],
   ['explicit 1.8.9', '1.8.9', '1.8.9', false, [], [], 0, 0],
   ['explicit 1.8.10', '1.8.10', '1.8.10', true, [], [], 0, 0],
+  ['explicit 1.8.11', '1.8.11', '1.8.11', true, [], [], 0, 0],
   ['current and matching', currentRelease, currentRelease, true, [], [], 0, 0],
   ['current with older manifest', currentRelease, '1.8.8', true,
     ['schema_version_outdated', 'warning'], ['schema_version_outdated', 'warning'], 0, 0],

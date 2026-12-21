@@ -4,7 +4,7 @@ title: "Narrative Delivery Variants"
 description: >
   Delivery variants for one narrative. A narrative describes a single argument; a variant describes one occasion on which that argument is delivered, as a selection over the base scene set plus narrow overrides. Editing a scene therefore reaches every variant that still includes it.
 
-  Use variants when the same material is delivered to several rooms with different slot lengths, audiences or confidentiality regimes. A variant never restates a scene's content: a variant that needs different content needs a different scene.
+  Use variants when the same material is delivered to several rooms with different slot lengths, audiences or confidentiality regimes. A variant can select a passage to omit or replace in its screenplay while preserving the shared scene and its blocks.
 type: object
 additionalProperties: false
 
@@ -76,10 +76,51 @@ properties:
           description: "The named path of a branching story that this variant delivers. The variant's scenes are the scenes of that path, and a reading copy selected by the variant follows exactly that path. Only allowed when the scenes file declares a story graph."
           examples: [ "PTH002" ]
 
+        choice_assessments:
+          type: string
+          title: "Choice assessments"
+          enum: [ shown, hidden ]
+          default: shown
+          description: >
+            Whether this delivery shows the assessments of a branching story's choices. With `shown`, or when the field is absent, readers show each assessed choice's assessment and feedback. With `hidden`, readers of this delivery show neither, and the choices, their consequences and the endings are unchanged. The assessments stay in the story graph for every other delivery.
+          examples: [ "hidden" ]
+
+        cast_tracks:
+          type: array
+          description: "Performer assignments for this delivery. Each track represents one performer's duties. Track identifiers are unique within the variant, and each character may be assigned only once across its tracks."
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                pattern: "^TRK[0-9]{3}$"
+                description: "Identifier of the performer track within this delivery."
+                examples: [ "TRK901" ]
+              assignments:
+                type: array
+                minItems: 1
+                description: "Characters this performer handles and the mode of each assignment."
+                items:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    character_ref:
+                      type: string
+                      pattern: "^CHR[0-9]{3}$"
+                      description: "Character handled by this performer."
+                      examples: [ "CHR003" ]
+                    mode:
+                      type: string
+                      enum: [ acting, puppetry, voice ]
+                      description: "How the performer presents this character."
+                  required: [ character_ref, mode ]
+            required: [ id, assignments ]
+
         scene_selection:
           type: object
           additionalProperties: false
-          description: "Which scenes this variant delivers, in the order it delivers them."
+          description: "Which scenes this variant delivers, in what order, and with which timing or passage edits."
           properties:
             scene_ids:
               examples:
@@ -115,6 +156,51 @@ properties:
                     type: string
                     description: "Concise explanation of why this scene's timing budget differs in this delivery occasion."
                 required: [ scene_ref ]
+
+            block_edits:
+              type: array
+              description: "Passage edits for this delivery. Each edit identifies a span in the original screenplay and leaves its authored blocks intact."
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  scene_ref:
+                    type: string
+                    pattern: "^SC[0-9]{3}$"
+                    description: "The scene that owns the original span."
+                  target_refs:
+                    type: array
+                    minItems: 1
+                    uniqueItems: true
+                    description: "The IDs of consecutive original blocks in one scene or segment, in their authored order."
+                    items:
+                      type: string
+                      pattern: "^SB[0-9]{3}$"
+                  operation:
+                    type: string
+                    enum: [ omit, replace ]
+                    description: "Remove the span from this delivery, or play the supplied blocks in its place."
+                  blocks:
+                    type: array
+                    minItems: 1
+                    description: >
+                      Replacement blocks in performed order. Their identifiers are fresh. Translated variants in one sequence group can share an identifier when the block and its original span match. The script selected by the delivery supplies the words.
+                    items:
+                      $ref: "urn:narrative:metamodel:1.0.0#/$defs/screenplay_block"
+                required: [ scene_ref, target_refs, operation ]
+                if:
+                  properties: { operation: { const: replace } }
+                  required: [ operation ]
+                then:
+                  required: [ blocks ]
+                else:
+                  properties: { blocks: false }
+              examples:
+                - - { scene_ref: SC002, target_refs: [ SB003 ], operation: omit }
+                  - scene_ref: SC002
+                    target_refs: [ SB004 ]
+                    operation: replace
+                    blocks: [ { id: SB901, kind: speech, speaker_ref: CHR003 } ]
           required: [ scene_ids ]
 
         asset_substitutions:
@@ -261,7 +347,7 @@ x-gdsm:
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen. A variant of a branching story names the path it delivers, so one selection gives both the edition and its route. Its `posts` block says that the occasion is a series of written posts and names the channel by an id; a post is a selected scene, so the selection order is the post order and there is no post record. Optional `sequence_group` pairs translated editions explicitly by `(sequence_group, language)` in an isolated namespace separate from ungrouped `scene_ids`-equality grouping.
+    A variant is one occasion. Its `film` block says that the occasion is a film, whose voice it has, and its longest acceptable running time; the variant's language selects the script. A cut with no voice shows its lines on screen. A variant of a branching story names the path it delivers, so one selection gives both the edition and its route. Its `posts` block says that the occasion is a series of written posts and names the channel by an id; a post is a selected scene, so the selection order is the post order and there is no post record. Optional `sequence_group` pairs translated editions explicitly by `(sequence_group, language)` in an isolated namespace separate from ungrouped `scene_ids`-equality grouping. A variant can hide the assessments of a branching story's choices, so one graph is delivered both as an assessed training story and as a plain story.
   non_goals:
     - "Voice takes, timing by recording, captions, output frame shapes and music, which arrive with their producers"
     - "A closed list of channels, channel length limits and hashtag counts, which belong to the post rendering tooling"

@@ -331,3 +331,66 @@ script:
       title: CVVM • How Czechs rate other countries, 1991–2023
     - target_ref: E052
       title: EU • When the compared countries joined
+  infographics:
+    - infographic_ref: IG001
+      title: Poland's path to Europe's economic core
+      caption: Reforms and EU entry lifted output per person from 44 to 81; reaching the core by 2035 depends on faster catch-up.
+      alt: Market reforms in 1990 and EU entry in 2004 lead to output per person rising from 44 to 81 on the EU-27 scale, which leads to sustaining faster catch-up to 2035, resulting in EU-average output per person and deeper European reach and regional trade, with a check back to the three tests.
+      texts:
+        - target_ref: reforms
+          text: 1990 reforms and 2004 EU entry
+        - target_ref: catch-up
+          text: Output per person rises from 44 to 81
+        - target_ref: conditions
+          text: Sustain faster catch-up to 2035
+        - target_ref: core-parity
+          text: EU-average output per person (100)
+        - target_ref: regional-role
+          text: Deeper reach and regional trade
+        - target_ref: role-to-conditions
+          text: Re-check the three tests
+    - infographic_ref: IG002
+      title: What faster catch-up depends on
+      caption: Three groups of conditions shape whether Poland can beat its 1.47% annual catch-up pace.
+      alt: Six conditions arranged in three groups - people and skills covers a shrinking working-age population and matching skills to jobs; business investment covers output per hour with technology adoption and access to funding; energy and funding covers grid connections for renewables and public finance pressures.
+      texts:
+        - target_ref: people
+          text: People and skills in a shrinking workforce
+          short_heading: People and skills
+        - target_ref: investment
+          text: Productivity and business investment
+          short_heading: Business investment
+        - target_ref: energy-finance
+          text: Energy grid and public funding
+          short_heading: Energy and funding
+        - target_ref: working-age
+          text: Shrinking working-age population
+        - target_ref: skill-match
+          text: Matching skills to jobs and participation
+        - target_ref: productivity
+          text: Output per hour and technology adoption
+        - target_ref: firm-funding
+          text: Access to funding for growing firms
+        - target_ref: power-grid
+          text: Grid connections for new renewable power
+        - target_ref: public-finances
+          text: Fading EU boost, defense and debt costs
+    - infographic_ref: IG003
+      title: How a slide stays tied to its source
+      caption: Every chart on a slide links back through a scene and a claim to its source table.
+      alt: An audience goal and Eurostat table prc_ppp_ind_1 feed into writing one checkable claim, assigning it to a scene, and keeping headline, numbers and source in one chart spec, which produces bilingual slides and a printed story map.
+      texts:
+        - target_ref: audience-goal
+          text: Audience goal
+        - target_ref: eurostat-source
+          text: Eurostat table prc_ppp_ind_1
+        - target_ref: claim-record
+          text: Write one checkable claim
+        - target_ref: scene-step
+          text: Assign the claim to a scene
+        - target_ref: chart-spec
+          text: Keep headline, numbers and source together
+        - target_ref: rendered-slide
+          text: Slide and chart in English and Polish
+        - target_ref: story-map
+          text: Printed story map to trace back

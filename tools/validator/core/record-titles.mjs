@@ -30,6 +30,7 @@ export const OVERLAY_KINDS = new Map([
   ['A', 'asset'],
   ['AQ', 'question'],
   ['SCE', 'scenic_element'],
+  ['TR', 'transition'],
 ]);
 
 const TRANSITION_ID_PATTERN = /^TR[0-9]{3}$/;
@@ -226,6 +227,7 @@ export const OVERLAY_FIELDS = Object.freeze([
   recordTextOverlayField('AQ', 'question', 'short_answer'),
   recordTextOverlayField('AQ', 'question', 'long_answer'),
   recordTextOverlayField('SCE', 'scenic_element', 'summary'),
+  recordTextOverlayField('TR', 'transition', 'feedback'),
   endingTextOverlayField('outcome_summary', ['ending_code']),
 ]);
 
@@ -254,7 +256,7 @@ export function recordTitleKind(id) {
 
 /** @param {string} id */
 export function recordOverlayKind(id) {
-  return OVERLAY_KINDS.get(/^(SCE|CLM|CHR|CRL|EVT|PRM|LOC|OBJ|SC|AQ|C|A)[0-9]{3}$/.exec(id)?.[1] ?? '');
+  return OVERLAY_KINDS.get(/^(SCE|CLM|CHR|CRL|EVT|PRM|LOC|OBJ|SC|AQ|TR|C|A)[0-9]{3}$/.exec(id)?.[1] ?? '');
 }
 
 /**

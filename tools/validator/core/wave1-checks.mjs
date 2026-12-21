@@ -701,7 +701,7 @@ export function checkWave1Static(context) {
  * @param {readonly any[]} visits
  * @returns {{ scene_id: string, arrival: string | null, departure: string | null, visitNumber: number, entry_segment: string | null, played_segments: readonly string[] | undefined }[]}
  */
-function normalizeVisits(visits) {
+export function normalizeVisits(visits) {
   const list = rows(visits);
   /** @type {{ scene_id: string, arrival: string | null, departure: string | null, visitNumber: number, entry_segment: string | null, played_segments: readonly string[] | undefined }[]} */
   const normalized = [];
@@ -2231,6 +2231,33 @@ function primaryLanguageSubtag(language) {
   }
   const primary = language.split(/[-_]/u)[0]?.trim().toLowerCase() ?? '';
   return primary.length > 0 ? primary : null;
+}
+
+/**
+ * Translated cuts with the same visit order must play the same block sequence.
+ * The visit sequence retains repeats, so two routes through the same set of
+ * scenes cannot be mistaken for translations of the same performance.
+ * @template {{ sequence_group: string | null, valid_edit_sequence: boolean,
+ *   visits: readonly { scene_id: string, blocks: readonly { id: string }[] }[] }} Delivery
+ * @param {readonly Delivery[]} deliveries
+ */
+export function checkEffectiveStageSequences(deliveries) {
+  /** @type {Map<string, { delivery: Delivery, order: string }>} */
+  const firstByGroup = new Map();
+  const mismatches = [];
+  for (const delivery of deliveries) {
+    if (!delivery.sequence_group) continue;
+    if (!delivery.valid_edit_sequence) continue;
+    const key = JSON.stringify([delivery.sequence_group, delivery.visits.map(visit => visit.scene_id)]);
+    const order = JSON.stringify(delivery.visits.map(visit => visit.blocks.map(block => block.id)));
+    const first = firstByGroup.get(key);
+    if (!first) {
+      firstByGroup.set(key, { delivery, order });
+    } else if (first.order !== order) {
+      mismatches.push({ delivery, first: first.delivery });
+    }
+  }
+  return mismatches;
 }
 
 /**

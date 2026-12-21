@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export declare const NARRATIVE_CURRENT_SUITE_RELEASE: '1.8.11';
-export declare const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE: '1.8.11';
+export declare const NARRATIVE_CURRENT_SUITE_RELEASE: '1.8.12';
+export declare const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE: '1.8.12';
 
 export declare const NARRATIVE_SUPPORTED_SUITE_RELEASES: readonly [
   '1.7.8',
@@ -15,10 +15,13 @@ export declare const NARRATIVE_SUPPORTED_SUITE_RELEASES: readonly [
   '1.8.8',
   '1.8.9',
   '1.8.10',
+  '1.8.11',
   typeof NARRATIVE_CURRENT_SUITE_RELEASE,
 ];
 
 export declare const NARRATIVE_DISK_SUITE_RELEASES: typeof NARRATIVE_SUPPORTED_SUITE_RELEASES;
+
+export declare function releaseAtLeast(release: unknown, minimum: string): boolean;
 
 export function schemaVersionFinding(root: { schemaVersion?: unknown }, manifestFile: string, currentRelease?: string): {
   layer: 'schema';

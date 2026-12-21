@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-check
 
+import { releaseAtLeast } from './suite-releases.mjs';
+
+export const STAGE_ANNOTATIONS_MIN_RELEASE = '1.8.12';
+
+/** @param {unknown} release */
+export function supportsStageAnnotations(release) {
+  return releaseAtLeast(release, STAGE_ANNOTATIONS_MIN_RELEASE);
+}
+
 export const TIMEBOX_BASIS_VALUES = /*#__PURE__*/ Object.freeze([
   'estimate',
   'measured',
@@ -212,4 +221,35 @@ export function resolveVariantSceneBudgets(scenesDoc, variantDoc) {
     entries.push({ scene_ref: sceneId, authored: resolved.authored, effective: resolved.effective });
   }
   return entries;
+}
+
+/**
+ * One authored interaction can have one occurrence per language under its owning scene.
+ * @param {readonly { id: string, entityType: string, parentId?: string, language?: string }[]} occurrences
+ */
+export function isLocalizedStageInteraction(occurrences) {
+  const first = occurrences[0];
+  if (!first?.parentId) {
+    return false;
+  }
+  if (!/^INT[0-9]{3}$/u.test(first.id)) {
+    return false;
+  }
+  const languages = new Set();
+  for (const occurrence of occurrences) {
+    if (occurrence.entityType !== 'interaction') {
+      return false;
+    }
+    if (occurrence.parentId !== first.parentId) {
+      return false;
+    }
+    if (!occurrence.language) {
+      return false;
+    }
+    if (languages.has(occurrence.language)) {
+      return false;
+    }
+    languages.add(occurrence.language);
+  }
+  return true;
 }

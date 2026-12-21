@@ -275,7 +275,8 @@ export type NarrativeRecordTextField =
   | 'deck_picture.caption'
   | 'question'
   | 'short_answer'
-  | 'long_answer';
+  | 'long_answer'
+  | 'feedback';
 
 export type NarrativeRecordListField =
   | 'traits'
@@ -484,3 +485,18 @@ export function resolveScenePictures(
   assets: readonly unknown[] | undefined,
   language?: string,
 ): ResolvedScenePicture[];
+
+export function normalizeVisits(visits: readonly unknown[]): {
+  scene_id: string;
+  arrival: string | null;
+  departure: string | null;
+  visitNumber: number;
+  entry_segment: string | null;
+  played_segments: readonly string[] | undefined;
+}[];
+
+export function checkEffectiveStageSequences<Delivery extends {
+  sequence_group: string | null;
+  valid_edit_sequence: boolean;
+  visits: readonly { scene_id: string; blocks: readonly { id: string }[] }[];
+}>(deliveries: readonly Delivery[]): { delivery: Delivery; first: Delivery }[];

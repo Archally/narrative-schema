@@ -101,7 +101,7 @@ function resolveFieldOnModel(files, spec, fixture, language) {
 
   const canonicalDoc = files[fixture.canonicalFile];
   const canonicalCollection = /** @type {Record<string, unknown>[]} */ (
-    canonicalDoc[fixture.canonicalCollection]
+    readOverlayFieldValue(canonicalDoc, fixture.canonicalCollection)
   );
   const baseRecord = canonicalCollection[fixture.canonicalIndex];
   const canonicalRecord = fixture.nestedCollection !== undefined
@@ -161,13 +161,15 @@ test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yam
   const defs = scriptSchema.$defs;
   const allOfBranches = scriptSchema.properties.script.properties.record_overlays.items.allOf;
 
-  assert.equal(OVERLAY_KINDS.size, 12);
+  assert.equal(OVERLAY_KINDS.size, 13);
   assert.equal(OVERLAY_KINDS.get('AQ'), 'question');
   assert.equal(OVERLAY_KINDS.get('SCE'), 'scenic_element');
+  assert.equal(OVERLAY_KINDS.get('TR'), 'transition');
   assert.equal(recordOverlayKind('AQ001'), 'question');
   assert.equal(recordOverlayKind('CRL001'), 'character_relation');
   assert.equal(recordOverlayKind('PRM001'), 'dramatic_promise');
   assert.equal(recordOverlayKind('SCE001'), 'scenic_element');
+  assert.equal(recordOverlayKind('TR001'), 'transition');
   assert.equal(recordOverlayKind('SC001'), 'scene');
   assert.equal(recordOverlayKind('G001'), undefined);
   assert.equal(recordTitleKind('AQ001'), undefined);
@@ -175,7 +177,7 @@ test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yam
   assert.equal(recordTitleKind('SC001'), 'scene');
   assert.equal(recordTitleKind('SCE001'), 'scenic_element');
 
-  assert.equal(allOfBranches.length, 12);
+  assert.equal(allOfBranches.length, 13);
 
   /** @type {Array<{ prefix: string, kind: string, branch: string, path: string, shape: string, requiredKeySelectors: string[], optionalKeySelectors: string[] }>} */
   const schemaPaths = [];
@@ -271,10 +273,10 @@ test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yam
     optionalKeySelectors: [],
   });
 
-  // Inventory counts: 35 approved + 3 legacy = 38 total.
-  assert.equal(OVERLAY_FIELDS.length, 35);
+  // Inventory counts: 36 approved + 3 legacy = 39 total.
+  assert.equal(OVERLAY_FIELDS.length, 36);
   assert.equal(LEGACY_OVERLAY_FIELDS.length, 3);
-  assert.equal(ALL_OVERLAY_FIELDS.length, 38);
+  assert.equal(ALL_OVERLAY_FIELDS.length, 39);
 
   // Explicit legacy path check for idea and legacy summaries vs the 6 newly eligible summary kinds.
   assert.deepEqual(
@@ -303,9 +305,10 @@ test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yam
   assert.deepEqual(normalize(ALL_OVERLAY_FIELDS), normalize(schemaPaths));
 });
 
-test('occurrence extractor maps all 12 overlay prefixes (including AQ -> question and SCE -> scenic_element) cleanly', (t) => {
+test('occurrence extractor maps all 13 overlay prefixes (including AQ -> question, SCE -> scenic_element, and TR -> transition) cleanly', (t) => {
   const files = buildOverlayBaseModel({
     includeScenicElement: true,
+    includeTransitionFeedback: true,
     plOverlays: [
       { target_ref: 'SC001', tension_basis: 'P1' },
       { target_ref: 'CHR001', stakes: 'P2' },
@@ -319,6 +322,7 @@ test('occurrence extractor maps all 12 overlay prefixes (including AQ -> questio
       { target_ref: 'A001', summary: 'P10' },
       { target_ref: 'AQ001', question: 'P11' },
       { target_ref: 'SCE001', summary: 'P12' },
+      { target_ref: 'TR001', feedback: 'P13' },
     ],
   });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-sol-occ-'));
@@ -331,7 +335,7 @@ test('occurrence extractor maps all 12 overlay prefixes (including AQ -> questio
   const source = readNarrativeSource(dir);
   const occurrences = extractNarrativeOccurrences(source);
   const overlayRefs = occurrences.references.filter((ref) => ref.relationType === 'script_overlays_record');
-  assert.equal(overlayRefs.length, 12);
+  assert.equal(overlayRefs.length, 13);
   for (const ref of overlayRefs) {
     const expectedKind = recordOverlayKind(ref.targetId);
     const matchingEntities = occurrences.entityOccurrences.filter(
@@ -346,9 +350,9 @@ test('occurrence extractor maps all 12 overlay prefixes (including AQ -> questio
   assert.equal(sceEntity?.parentId, 'LOC001');
 });
 
-test('35 x 5 = 175 generated script-overlay fitness cases execute with 0 skipped', (t) => {
+test('36 x 5 = 180 generated script-overlay fitness cases execute with 0 skipped', (t) => {
   const cases = buildScriptOverlayFitnessCases();
-  assert.equal(cases.length, 175);
+  assert.equal(cases.length, 180);
 
   let executed = 0;
   let m1MatchedFields = 0;
@@ -405,7 +409,10 @@ test('35 x 5 = 175 generated script-overlay fitness cases execute with 0 skipped
     }
 
     if (caseKind === 'authored_fallback_when_omitted') {
-      const files = buildOverlayBaseModel(fixture.includeScenicElement ? { includeScenicElement: true } : {});
+      const files = buildOverlayBaseModel({
+        ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
+        ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+      });
       const fallback = resolveFieldOnModel(files, spec, fixture, 'pl-PL');
       assert.deepEqual(fallback, {
         value: fixture.authoredValue,
@@ -483,8 +490,8 @@ test('35 x 5 = 175 generated script-overlay fitness cases execute with 0 skipped
     assert.fail(`Unexpected caseKind ${caseKind}`);
   }
 
-  assert.equal(executed, 175, 'All 175 generated fitness cases must execute');
-  assert.equal(m1MatchedFields, 35, 'All 35 approved fields must match M1 resolution checks');
+  assert.equal(executed, 180, 'All 180 generated fitness cases must execute');
+  assert.equal(m1MatchedFields, 36, 'All 36 approved fields must match M1 resolution checks');
 });
 
 test('cross-field rules: duplicates, dangling/wrong-kind refs, blank/empty shapes, and story-time wrapper suppression', (t) => {

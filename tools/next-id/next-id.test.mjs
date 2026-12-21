@@ -141,12 +141,13 @@ test('next-id source files contain zero workspace or tsx imports', () => {
   }
 });
 
-test('allowlist matches the schema-backed Narrative prefixes and excludes reserved MU', () => {
+test('allowlist matches model-wide schema-backed prefixes and excludes reserved and variant-local IDs', () => {
   const allowed = loadAllowedPrefixes(METAMODEL_PATH);
   assert.deepEqual([...allowed.keys()], EXPECTED_ACTIVE_PREFIXES);
   assert.equal(allowed.has('MU'), false, 'reserved prefix MU has schema: null and must be excluded');
+  assert.equal(allowed.has('TRK'), false, 'variant-local cast tracks are outside model-wide allocation');
 
-  // Every concrete ^<PREFIX>[0-9]{3}$ properties.id pattern in the shipped schemas must be in the allowlist.
+  // Every model-wide concrete ID pattern in the shipped schemas must be in the allowlist.
   const metamodelDoc = YAML.parse(fs.readFileSync(METAMODEL_PATH, 'utf8'));
   const metamodelDefs = metamodelDoc?.$defs && typeof metamodelDoc.$defs === 'object' && !Array.isArray(metamodelDoc.$defs)
     ? metamodelDoc.$defs
@@ -158,14 +159,22 @@ test('allowlist matches the schema-backed Narrative prefixes and excludes reserv
     const localDefs = doc?.$defs && typeof doc.$defs === 'object' && !Array.isArray(doc.$defs)
       ? doc.$defs
       : undefined;
-    collectConcreteIdPrefixes(doc, '', schemaPrefixes, localDefs, metamodelDefs);
+    const filePrefixes = new Set();
+    collectConcreteIdPrefixes(doc, '', filePrefixes, localDefs, metamodelDefs);
+    if (path.basename(file) === 'narrative.variants.schema.yaml') {
+      assert.equal(doc.properties.variants.items.properties.cast_tracks.items.properties.id.pattern, '^TRK[0-9]{3}$');
+      assert.equal(filePrefixes.delete('TRK'), true);
+    }
+    for (const prefix of filePrefixes) {
+      schemaPrefixes.add(prefix);
+    }
   }
   for (const prefix of schemaPrefixes) {
     assert.equal(allowed.has(prefix), true, `schema prefix ${prefix} missing from allowlist`);
   }
-  // INT uses ^[A-Z]{3}[0-9]{3}$ in narrative.script.schema.yaml and is declared in x-gdsm.schema_graph.
+  // Causal interactions refine the legacy three-letter identifier to INT in the script schema.
   assert.equal(allowed.get('INT')?.schema, 'delivery/narrative.script.schema.yaml');
-  assert.deepEqual([...schemaPrefixes].sort(), EXPECTED_ACTIVE_PREFIXES.filter((prefix) => prefix !== 'INT'));
+  assert.deepEqual([...schemaPrefixes].sort(), EXPECTED_ACTIVE_PREFIXES);
 });
 
 test('suggests max+1 with gaps, 001 when unused, handles duplicates, ignores reference-only IDs, and reports exhaustion', (context) => {

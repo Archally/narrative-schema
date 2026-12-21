@@ -13,5 +13,6 @@ The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definit
 - [Author model-derived decks and update 1.7 decks to 1.8.0](2026-12-08-narrative-1-8-0-migration.md).
 
 - [Model a stage performance and update to Narrative 1.8.11](2026-12-20-narrative-1-8-11-stage-performance.md).
+- [Model stage interactions, cues, joint speech and passage edits, and update to Narrative 1.8.12](2026-12-21-narrative-1-8-12-stage-interactions.md).
 
 See the [tool commands](../tools/README.md) to check a model locally.

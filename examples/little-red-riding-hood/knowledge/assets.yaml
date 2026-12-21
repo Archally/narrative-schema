@@ -252,6 +252,60 @@ assets:
           at e7b7dc27f91deacad38e78976d1f2b499d76a294.
           Recipe .artifacts/recipes/location-loc004.yaml.
         origin: original
+  - id: A024
+    title: sc027.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC002
+    deck_picture:
+      uri: media/sc027.png
+      alt: Mother packs a custard tart and butter for the girl in a red hood.
+  - id: A025
+    title: sc028.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC007
+    deck_picture:
+      uri: media/sc028.png
+      alt: The girl in a red hood listens at a closed cottage door, with her basket at her feet.
+  - id: A026
+    title: sc029.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC016
+    deck_picture:
+      uri: media/sc029.png
+      alt: A neatly dressed wolf bows on the forest path while two children watch warily from a distance.
+  - id: A027
+    title: sc030.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC010
+    deck_picture:
+      uri: media/sc030.png
+      alt: The wolf puts on a pale nightcap and blue dressing gown beside an empty bed.
+  - id: A028
+    title: sc031.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC013
+    deck_picture:
+      uri: media/sc031.png
+      alt: The huntsman welcomes the rescued girl and grandmother while the big wolf sleeps across the whole bed.
+  - id: A029
+    title: sc032.png
+    kind: example
+    illustrates: {}
+    used_in_scenes:
+      - SC014
+    deck_picture:
+      uri: media/sc032.png
+      alt: The girl holds a basket of stones while the wolf lies still beside the open door.
 moodboards:
   - id: MBD001
     name: Little Red Riding Hood visual direction

@@ -15,10 +15,10 @@ $defs:
 
   recordOverlayTargetRef:
     title: "Record overlay target reference"
-    description: "Typed identifier (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, or `SCE###`) selecting the record whose localized reader-facing prose this overlay provides."
+    description: "Typed identifier (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, `SCE###`, or `TR###`) selecting the record whose localized reader-facing prose this overlay provides."
     type: string
-    pattern: "^(SC|CHR|EVT|CRL|PRM|LOC|OBJ|CLM|C|A|AQ|SCE)[0-9]{3}$"
-    examples: [ "SC001", "CHR001", "EVT001", "CRL001", "PRM001", "LOC001", "OBJ001", "CLM001", "C001", "A001", "AQ001", "SCE001" ]
+    pattern: "^(SC|CHR|EVT|CRL|PRM|LOC|OBJ|CLM|C|A|AQ|SCE|TR)[0-9]{3}$"
+    examples: [ "SC001", "CHR001", "EVT001", "CRL001", "PRM001", "LOC001", "OBJ001", "CLM001", "C001", "A001", "AQ001", "SCE001", "TR001" ]
 
   overlay_text:
     title: "Localized overlay text"
@@ -549,6 +549,28 @@ $defs:
     examples:
       - { target_ref: "SCE001", summary: "Ciężkie drewniane łoże z baldachimem i ciemnymi kotarami pod ścianą chaty." }
 
+  transition_overlay:
+    title: "Choice prose overlay"
+    description: "Localized feedback for one choice (`TR###`) of a branching story, requiring the target identifier and the feedback."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref, feedback ]
+    properties:
+      target_ref:
+        title: "Choice target reference"
+        description: "Transition identifier (`TR###`) naming the choice whose feedback this overlay translates."
+        type: string
+        pattern: "^TR[0-9]{3}$"
+        examples: [ "TR001" ]
+      feedback:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized choice feedback"
+        description: "What the viewer is told about this choice after taking it, in this script's language."
+        examples: [ "Logi pokazują, że dysk zapełnił się przed awarią. Restart ukryłby przyczynę." ]
+    examples:
+      - { target_ref: "TR001", feedback: "Logi pokazują, że dysk zapełnił się przed awarią. Restart ukryłby przyczynę." }
+
 properties:
   version:
     type: string
@@ -627,7 +649,7 @@ properties:
 
       scenes:
         type: array
-        description: "Per-scene words: spoken text for a talk and line words for a film, each entry naming its scene. Omit the list when the script words only a screenplay, slides or titles."
+        description: "Localized entries naming the scene they supply with spoken text, film line words, or interactions anchored to screenplay blocks."
         items:
           type: object
           additionalProperties: false
@@ -716,21 +738,53 @@ properties:
 
             interactive:
               type: array
-              description: "Audience interaction moments tied to this scene, including prompts, expected timing, and fallbacks."
+              description: "Audience interactions in this scene. Each has one instruction source: a prompt, a direction at an action block, or the localized words of an anchored speech block."
               items:
                 type: object
                 additionalProperties: false
                 properties:
                   id:
                     type: string
-                    description: "Optional local identifier (for example `INT001`) referencing this audience interaction moment."
+                    description: "Optional local interaction identifier. An interaction that causes a story event requires an `INT###` identifier."
                     pattern: "^[A-Z]{3}[0-9]{3}$"
                   kind:
                     type: string
-                    enum: [ poll, hands_up, cold_call, pair_discussion, short_exercise, rhetorical ]
+                    enum: [ poll, hands_up, cold_call, pair_discussion, short_exercise, rhetorical, collective_answer, quiz, join_in, physical_involvement ]
                     description: "Format of audience participation used at this interaction moment, from quick polls to exercises."
                   prompt: { type: string, description: "Exact question or instruction posed to the audience in this script's language." }
-                  expected_duration_seconds: { type: integer, minimum: 0, description: "Planned duration in non-negative whole seconds allocated for audience participation on this prompt." }
+                  expected_answer:
+                    type: string
+                    pattern: '\S'
+                    title: "Expected answer"
+                    description: "The reply the audience is meant to give, in this script's language. A quiz requires one. A collective answer may carry the words the audience calls out together. No other kind carries one."
+                    examples: [ "The wolf!" ]
+                  response_mode:
+                    type: string
+                    enum: [ chant, sing, clap ]
+                    description: "How the participants join in."
+                  participants:
+                    type: string
+                    enum: [ audience, audience_and_cast ]
+                    description: "Who joins in."
+                  causes_event_refs:
+                    type: array
+                    minItems: 1
+                    uniqueItems: true
+                    items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref" }
+                    description: "Story events caused by this interaction and told in its scene. A transition-scoped event is caused on visits that take one of its listed transitions."
+                  block_ref:
+                    type: string
+                    pattern: "^SB[0-9]{3}$"
+                    description: "Screenplay block in this scene after which this interaction takes place. With no prompt or direction, the entire localized speech at the anchor supplies the prompt."
+                  direction:
+                    type: string
+                    pattern: '\S'
+                    description: "Instruction for the performer in this script's language, anchored to an action block."
+                  improvised:
+                    type: boolean
+                    const: true
+                    description: "Leaves execution of the authored direction to the performer."
+                  expected_duration_seconds: { type: integer, minimum: 0, description: "Planned duration in non-negative whole seconds allocated for audience participation at this interaction." }
                   fallback:
                     type: string
                     description: "Prepared speaker transition or summary to deliver if the audience gives no response."
@@ -751,7 +805,62 @@ properties:
                         type: array
                         description: "Asset identifiers (`A###`) displayed or exercised during this audience interaction moment."
                         items: { type: string, pattern: "^[A-Z]{1,5}[0-9]{3}$" }
-                required: [ kind, prompt ]
+                required: [ kind ]
+                dependentRequired:
+                  direction: [ block_ref ]
+                  improvised: [ direction ]
+                  causes_event_refs: [ id ]
+                oneOf:
+                  - required: [ prompt ]
+                    not: { required: [ direction ] }
+                  - required: [ direction ]
+                    not: { required: [ prompt ] }
+                  - required: [ block_ref ]
+                    properties:
+                      kind: { not: { const: physical_involvement } }
+                    not:
+                      anyOf:
+                        - required: [ prompt ]
+                        - required: [ direction ]
+                allOf:
+                  - if:
+                      properties:
+                        kind: { const: quiz }
+                      required: [ kind ]
+                    then:
+                      required: [ prompt, expected_answer ]
+                    else:
+                      if:
+                        properties:
+                          kind: { const: collective_answer }
+                        required: [ kind ]
+                      else:
+                        properties:
+                          expected_answer: false
+                  - if:
+                      properties:
+                        kind: { const: join_in }
+                      required: [ kind ]
+                    then:
+                      required: [ response_mode, participants ]
+                    else:
+                      properties:
+                        response_mode: false
+                        participants: false
+                  - if: { required: [ causes_event_refs ] }
+                    then:
+                      properties:
+                        id: { pattern: "^INT[0-9]{3}$" }
+                  - if:
+                      anyOf:
+                        - required: [ block_ref ]
+                        - required: [ causes_event_refs ]
+                        - properties:
+                            kind: { enum: [ collective_answer, quiz, join_in, physical_involvement ] }
+                          required: [ kind ]
+                    then:
+                      properties:
+                        prompt: { pattern: '\S' }
 
             slide_plan:
               type: object
@@ -796,6 +905,21 @@ properties:
           anyOf:
             - required: [ spoken_text ]
             - required: [ lines ]
+            - required: [ interactive ]
+              not:
+                anyOf:
+                  - required: [ spoken_text ]
+                  - required: [ lines ]
+              properties:
+                interactive:
+                  minItems: 1
+                  items: { required: [ block_ref ] }
+                cues:
+                  not:
+                    contains:
+                      properties:
+                        kind: { const: slide }
+                      required: [ kind ]
 
       appendix:
         type: object
@@ -919,7 +1043,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay file; this list only words it. A speech block that names a film line prints that line's words and has no entry here. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
+          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay or from a variant's passage replacement. Word replacement blocks in the script selected by the delivery that uses them. A speech block that names a film line prints that line's words and has no entry here. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
         items:
           type: object
           additionalProperties: false
@@ -934,7 +1058,37 @@ properties:
               pattern: '\S'
               description: "The block's words in this script's language, exactly as printed. A parenthetical is written without its brackets."
               examples: [ "Mara, are you there?" ]
+            wording_options:
+              type: array
+              uniqueItems: true
+              description: "Distinct editorial alternatives to the default text. The performed words come from text alone."
+              items: { type: string, pattern: '\S' }
+              examples: [ [ "Take this basket to Granny." ] ]
+            production_note:
+              type: string
+              pattern: '\S'
+              description: "A note for production staff. It contributes no performed words or duration."
+              examples: [ "Trim the silence before the song." ]
+            cue_as_written:
+              type: string
+              pattern: '\S'
+              description: "The literal speaker label in the source for this speech. The screenplay block still determines who speaks."
+              examples: [ "MAMA" ]
+            cue_attribution:
+              type: string
+              enum: [ explicit, inferred, corrected ]
+              description: "How the source cue for a speech relates to its speaker. Explicit and corrected cues carry the source label. An inferred cue has no source label."
           required: [ block_ref, text ]
+          dependentSchemas:
+            cue_as_written:
+              required: [ cue_attribution ]
+            cue_attribution:
+              if:
+                properties: { cue_attribution: { const: inferred } }
+              then:
+                properties: { cue_as_written: false }
+              else:
+                required: [ cue_as_written ]
         examples:
           - [ { block_ref: "SB004", text: "Mara, are you there?" }, { block_ref: "SB009", text: "whispers" } ]
 
@@ -971,7 +1125,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          Optional localized reader-facing prose overlays in this script's language, at most one entry per target record per script. Each entry names one record (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, or `SCE###`) and supplies at least one approved prose field under that record's own field names and nesting without altering canonical records. Omitted entries or omitted fields fall back to the authoring-language value and keep their authoring language; a script never falls back to another language's script. List overlays (`traits`, `stated_goals`, `hidden_goals`, `counterpoints`, `scope_conditions`, `misconceptions`) replace the whole authored list with one or more non-blank strings and may differ in length. Nested note overlays (`appearances[].note`, `object_effects[].note`) repeat their key fields and must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay in `record_titles`; language-only age wording, pronouns, and grammatical agreement stay in `character_wording`.
+          Optional localized reader-facing prose overlays in this script's language, at most one entry per target record per script. Each entry names one record (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, `SCE###`, or `TR###`) and supplies at least one approved prose field under that record's own field names and nesting without altering canonical records. An entry for a choice of a branching story supplies its feedback. Omitted entries or omitted fields fall back to the authoring-language value and keep their authoring language; a script never falls back to another language's script. List overlays (`traits`, `stated_goals`, `hidden_goals`, `counterpoints`, `scope_conditions`, `misconceptions`) replace the whole authored list with one or more non-blank strings and may differ in length. Nested note overlays (`appearances[].note`, `object_effects[].note`) repeat their key fields and must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay in `record_titles`; language-only age wording, pronouns, and grammatical agreement stay in `character_wording`.
         items:
           type: object
           description: "One localized prose overlay pairing a typed target identifier with at least one approved prose field of that record kind."
@@ -979,7 +1133,7 @@ properties:
           properties:
             target_ref:
               $ref: "#/$defs/recordOverlayTargetRef"
-              description: "Typed identifier naming the scene, character, story event, character relation, dramatic promise, location, story object, scenic element, claim, concept, asset, or prepared question localized by this overlay."
+              description: "Typed identifier naming the scene, character, story event, character relation, dramatic promise, location, story object, scenic element, claim, concept, asset, prepared question, or choice localized by this overlay."
           allOf:
             - if:
                 required: [ target_ref ]
@@ -1041,6 +1195,11 @@ properties:
                 properties:
                   target_ref: { type: string, pattern: "^SCE[0-9]{3}$" }
               then: { $ref: "#/$defs/scenic_element_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^TR[0-9]{3}$" }
+              then: { $ref: "#/$defs/transition_overlay" }
         examples:
           - - { target_ref: "SC016", idea: "Perrault zwraca się do młodych czytelników.", tension_basis: "Bezpośrednia przestroga zamyka wersję Perraulta." }
             - target_ref: "CHR003"
@@ -1293,7 +1452,7 @@ x-gdsm:
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >
-    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text or film lines. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces and story views use typed references (including story events `EVT###`) so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading. Screenplay blocks are worded by reference in the same way as film lines. A script words every authored prose field of an identified record that the work presents to a reader, under the record's own field names; it does not word text bound to a source, machine strings, maker-facing notes, or inputs the script itself answers. Optional `record_overlays` holds at most one entry per target record per script across scenes (`SC###`), characters (`CHR###`), story events (`EVT###`), character relations (`CRL###`), dramatic promises (`PRM###`), locations (`LOC###`), story objects (`OBJ###`), scenic elements (`SCE###`), claims (`CLM###`), concepts (`C###`), assets (`A###`), and prepared questions (`AQ###`). Each entry requires `target_ref` and at least one approved prose field in a closed per-kind shape. Omitted fields resolve to the authored wording while retaining the authoring language, never borrowing from another language's script, and never altering canonical documents. List overlays replace the whole authored list with one or more non-blank entries and may differ in length. Nested notes (`appearances[].note` keyed by `scene` and optional unordered `on_transitions`, and `object_effects[].note` keyed by `object`, `action`, and optional `from`, `to`, or `by`) must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay exclusively in `record_titles`. Optional `character_wording` holds what only a language can state about a character: its age wording, its pronouns and the grammatical agreement of inflected words. Each language is read on its own, with no fallback to another script, because agreement and pronouns belong to a language's text rather than to the person, and neither is inferred from the other. A slide cue anchors a slide of the scene at an excerpt of the spoken text, per language like the words it anchors in; a slide without one appears at the start of the scene. A script translates the story graph's statements for state values and its ending labels and optional outcome summaries (`ending_labels[].outcome_summary`, keeping `text` required), keyed by the graph's own variable keys and ending codes, and states none of its own: what a value means is the story's logic. The scene list is optional, because a script may word only a screenplay, slides, titles, overlays, posts or infographics. A post is a scene delivered in writing: its copy has a hook, a body and a closing of its own and is never taken from the spoken text, because a text written to be read and a text written to be said are two wordings of one scene. An infographic is worded by reference like a film line: the script names a group, a node or a labeled connection by its local identifier and adds no structure. A group can carry a short heading beside its full one, for pictures that show the group through a detail link.
+    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text, film lines, or a nonempty list of interactions all anchored to screenplay blocks. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces and story views use typed references (including story events `EVT###`) so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading. Screenplay blocks are worded by reference in the same way as film lines. A script words every authored prose field of an identified record that the work presents to a reader, under the record's own field names; it does not word text bound to a source, machine strings, maker-facing notes, or inputs the script itself answers. Optional `record_overlays` holds at most one entry per target record per script across scenes (`SC###`), characters (`CHR###`), story events (`EVT###`), character relations (`CRL###`), dramatic promises (`PRM###`), locations (`LOC###`), story objects (`OBJ###`), scenic elements (`SCE###`), claims (`CLM###`), concepts (`C###`), assets (`A###`), prepared questions (`AQ###`), and choices (`TR###`). Each entry requires `target_ref` and at least one approved prose field in a closed per-kind shape. Omitted fields resolve to the authored wording while retaining the authoring language, never borrowing from another language's script, and never altering canonical documents. List overlays replace the whole authored list with one or more non-blank entries and may differ in length. Nested notes (`appearances[].note` keyed by `scene` and optional unordered `on_transitions`, and `object_effects[].note` keyed by `object`, `action`, and optional `from`, `to`, or `by`) must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay exclusively in `record_titles`. Optional `character_wording` holds what only a language can state about a character: its age wording, its pronouns and the grammatical agreement of inflected words. Each language is read on its own, with no fallback to another script, because agreement and pronouns belong to a language's text rather than to the person, and neither is inferred from the other. A slide cue anchors a slide of the scene at an excerpt of the spoken text, per language like the words it anchors in; a slide without one appears at the start of the scene. A script translates the story graph's statements for state values and its ending labels and optional outcome summaries (`ending_labels[].outcome_summary`, keeping `text` required), keyed by the graph's own variable keys and ending codes, and states none of its own: what a value means is the story's logic. The scene list is optional, because a script may word only a screenplay, slides, titles, overlays, posts or infographics. A post is a scene delivered in writing: its copy has a hook, a body and a closing of its own and is never taken from the spoken text, because a text written to be read and a text written to be said are two wordings of one scene. An infographic is worded by reference like a film line: the script names a group, a node or a labeled connection by its local identifier and adds no structure. A group can carry a short heading beside its full one, for pictures that show the group through a detail link.
   non_goals:
     - "Recordings, captions and pronunciation, which arrive with a voiced film"
     - "Publishing, scheduling and analytics of posts, and channel length limits and hashtag counts, which belong to the post rendering tooling"

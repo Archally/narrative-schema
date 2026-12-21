@@ -4,7 +4,14 @@
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
 import { NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
-import { graphPictureFindings, GRAPH_PICTURE_RELATION, checkPortablePictureDecisions } from './graph-pictures.mjs';
+import {
+  graphPictureFindings,
+  GRAPH_PICTURE_RELATION,
+  checkPortablePictureDecisions,
+  checkGraphChoiceAssessments,
+  checkGraphTransitionChoiceAssessment,
+  checkVariantChoiceAssessments,
+} from './graph-pictures.mjs';
 import { checkRecordOverlays, checkRecordTitles } from './record-titles.mjs';
 import { checkCharacterWording, checkHeadingPlaces } from './scene-heading.mjs';
 import { checkOutlineTiming, checkStoryTime, isUntimed } from './story-time.mjs';
@@ -23,6 +30,7 @@ import { checkPictureContract, PICTURE_CONTRACT_REFERENCE_RELATIONS } from './pi
 import { collectDeckSourceFindings } from './deck-source.mjs';
 import { checkKinshipRelations, checkSceneAnnotations, checkStoryFactsStatic, classifyCharacterChange, evaluateStoryKnowledge, locateEventOnRoute } from './wave2-checks.mjs';
 import { collectWave4Findings, isWave4SchemaPath } from './wave4-checks.mjs';
+import { applyDeliveryEffects, createDeliveryGraph, declaredPathVisits, orderDeliveryScenes } from './delivery-route.mjs';
 import { checkWave1Static, WAVE1_REFERENCE_RELATIONS } from './wave1-checks.mjs';
 import {
   collectDependencyEndpoints,
@@ -35,7 +43,10 @@ import {
 import {
   collectAudienceAgeRangeFindings,
   resolveEffectiveSceneBudget,
+  STAGE_ANNOTATIONS_MIN_RELEASE,
+  supportsStageAnnotations,
 } from './stage-metadata.mjs';
+import { collectStageAnnotationFindingsForSource, stageAnnotationSchemaErrorKeys } from './stage-annotations.mjs';
 
 const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
 
@@ -284,12 +295,41 @@ function collectStructureFindings(pointerMap, scenesSchema, findings) {
 }
 
 /**
+ * @param {string} key
+ * @param {boolean} allowChoiceConsequences
+ * @param {boolean} allowChoiceAssessments
+ * @returns {boolean}
+ */
+function isAllowedTransitionKey(key, allowChoiceConsequences, allowChoiceAssessments) {
+  if (GRAPH_TRANSITION_ALLOWED_KEYS.has(key)) {
+    return true;
+  }
+  if (key === 'consequence_event_refs') {
+    return allowChoiceConsequences;
+  }
+  if (key === 'assessment') {
+    return allowChoiceAssessments;
+  }
+  if (key === 'feedback') {
+    return allowChoiceAssessments;
+  }
+  return false;
+}
+
+/**
  * Validate opt-in branching graph invariants whenever `orchestration.scenes` declares `graph`.
  *
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {any[]} findings
+ * @param {boolean} [allowChoiceConsequences]
+ * @param {boolean} [allowChoiceAssessments]
  */
-export function collectGraphFindings(pointerMap, findings, allowChoiceConsequences = true) {
+export function collectGraphFindings(
+  pointerMap,
+  findings,
+  allowChoiceConsequences = true,
+  allowChoiceAssessments = true,
+) {
   const scenesDoc = getDoc(pointerMap, 'orchestration.scenes');
   if (!scenesDoc || !hasOwn(scenesDoc, 'graph')) {
     return;
@@ -647,8 +687,7 @@ export function collectGraphFindings(pointerMap, findings, allowChoiceConsequenc
       return;
     }
     for (const key of Object.keys(rawTr)) {
-      if (key === 'consequence_event_refs' && allowChoiceConsequences) continue;
-      if (!GRAPH_TRANSITION_ALLOWED_KEYS.has(key)) {
+      if (!isAllowedTransitionKey(key, allowChoiceConsequences, allowChoiceAssessments)) {
         pushGraphError(
           'graph_unknown_property',
           `${basePath}.${key}`,
@@ -727,7 +766,14 @@ export function collectGraphFindings(pointerMap, findings, allowChoiceConsequenc
     if (hasOwn(rawTr, 'effects')) {
       checkAssignments(rawTr.effects, `${basePath}.effects`, 'effects');
     }
+
+    if (allowChoiceAssessments) {
+      checkGraphTransitionChoiceAssessment(rawTr, index, pushGraphError);
+    }
   });
+  if (allowChoiceAssessments) {
+    checkGraphChoiceAssessments(rawGraph, pushGraphError);
+  }
   checkPortablePictureDecisions(rawGraph, getDoc(pointerMap, 'orchestration.screenplay'), pushGraphError);
 }
 
@@ -1216,63 +1262,6 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
   }
 }
 
-/**
- * @param {Record<string, unknown>} graph
- * @param {Record<string, unknown> | undefined} screenplay
- */
-function createDeliveryGraph(graph, screenplay) {
-  const transitions = (Array.isArray(graph.transitions) ? graph.transitions : []).filter(isRecord);
-  const endings = (Array.isArray(graph.endings) ? graph.endings : []).filter(isRecord);
-  const screenplayScenes = (Array.isArray(screenplay?.scenes) ? screenplay.scenes : []).filter(isRecord);
-  const segmentsByScene = new Map(screenplayScenes.map((scene) => [
-    scene.scene_ref,
-    (Array.isArray(scene.segments) ? scene.segments : []).filter(isRecord).map((segment) => segment.id),
-  ]));
-  const initial = new Map(Object.entries(isRecord(graph.state) ? graph.state : {}).map(([key, spec]) =>
-    [key, isRecord(spec) ? spec.initial : undefined],
-  ));
-
-  return {
-    transitions,
-    initial,
-    /**
-     * @param {unknown} scene
-     * @param {unknown} entrySegment
-     * @param {Map<string, unknown>} state
-     */
-    moves(scene, entrySegment, state) {
-      if (endings.some((ending) => ending.scene_id === scene)) {
-        return [];
-      }
-      const outgoing = transitions.filter((move) => move.from === scene);
-      const choices = outgoing.filter((move) => move.kind === 'choice' &&
-        Object.entries(isRecord(move.when) ? move.when : {}).every(([key, value]) => state.has(key) && state.get(key) === value));
-      const segments = segmentsByScene.get(scene) ?? [];
-      const start = segments.indexOf(entrySegment);
-      for (const segment of segments.slice(Math.max(start, 0))) {
-        const anchored = choices.filter((move) => move.from_segment === segment);
-        if (anchored.length > 0) {
-          return anchored;
-        }
-      }
-      const unanchored = choices.filter((move) => !segments.includes(move.from_segment));
-      if (unanchored.length > 0) {
-        return unanchored;
-      }
-      const fallback = outgoing.find((move) => move.kind === 'default' && move.when === undefined);
-      return fallback ? [fallback] : [];
-    },
-  };
-}
-
-/**
- * @param {Map<string, unknown>} state
- * @param {unknown} effects
- */
-function applyDeliveryEffects(state, effects) {
-  return new Map([...state, ...Object.entries(isRecord(effects) ? effects : {})]);
-}
-
 const MAX_CONSEQUENCE_CONFIGURATIONS = 10_000;
 
 /**
@@ -1425,41 +1414,6 @@ function searchUntoldRequirement(engine, entry, event, placements) {
 }
 
 /**
- * @param {Record<string, unknown> | undefined} scenesDoc
- * @param {unknown} pathId
- * @param {{ screenplay?: Record<string, unknown> | undefined }} [replay]
- */
-function declaredPathVisits(scenesDoc, pathId, replay) {
-  const graph = scenesDoc?.graph;
-  if (!isRecord(graph) || typeof graph.entry !== 'string' || typeof pathId !== 'string') {
-    return null;
-  }
-  const paths = Array.isArray(graph.paths) ? graph.paths : [];
-  const path = paths.find((candidate) => isRecord(candidate) && candidate.id === pathId);
-  if (!isRecord(path) || !Array.isArray(path.transitions)) {
-    return null;
-  }
-  const engine = createDeliveryGraph(graph, replay?.screenplay);
-  let state = engine.initial;
-  let entrySegment;
-  /** @type {Array<{ scene_id: string, arrival: string | null, departure: string | null, visitNumber: number }>} */
-  const visits = [{ scene_id: graph.entry, arrival: null, departure: null, visitNumber: 1 }];
-  for (const transitionId of path.transitions) {
-    const visit = visits[visits.length - 1];
-    const available = replay ? engine.moves(visit.scene_id, entrySegment, state) : engine.transitions;
-    const move = available.find((transition) => transition.id === transitionId);
-    if (!move || typeof move.id !== 'string' || typeof move.to !== 'string') {
-      return replay ? null : visits;
-    }
-    visit.departure = move.id;
-    visits.push({ scene_id: move.to, arrival: move.id, departure: null, visitNumber: visits.length + 1 });
-    state = applyDeliveryEffects(state, move.effects);
-    entrySegment = move.to_segment;
-  }
-  return visits;
-}
-
-/**
  * Evaluate authored deliveries. The structural report can still validate a model with no selected
  * route, while route verdicts carry the delivery that supplied their telling order.
  * @param {ReadonlyMap<string, any>} pointerMap
@@ -1505,19 +1459,6 @@ function collectWave2DeliveryResults(pointerMap) {
       };
     }),
   };
-}
-
-/** @param {Record<string, unknown>[]} scenes */
-function orderDeliveryScenes(scenes) {
-  const byId = new Map(scenes.map((scene) => [scene.id, scene]));
-  const first = scenes.find((scene) => !isRecord(scene.sequence) || !byId.has(scene.sequence.prev));
-  const ordered = new Set();
-  let scene = first ?? scenes[0];
-  while (scene && !ordered.has(scene.id)) {
-    ordered.add(scene.id);
-    scene = isRecord(scene.sequence) ? byId.get(scene.sequence.next) : undefined;
-  }
-  return [...new Set([...ordered, ...byId.keys()])].filter((id) => typeof id === 'string');
 }
 
 /**
@@ -1585,8 +1526,9 @@ function readOutsideScenes(variant) {
 /**
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {any[]} findings
+ * @param {boolean} [checkChoiceAssessments]
  */
-function collectVariantFindings(pointerMap, findings) {
+function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = false) {
   const variantsDoc = getDoc(pointerMap, 'delivery.variants');
   if (!variantsDoc) {
     return;
@@ -1594,6 +1536,20 @@ function collectVariantFindings(pointerMap, findings) {
 
   const file = getFile(pointerMap, 'delivery.variants');
   const scenesDoc = getDoc(pointerMap, 'orchestration.scenes');
+  if (checkChoiceAssessments) {
+    checkVariantChoiceAssessments(variantsDoc, scenesDoc, (code, fieldPath, message) => {
+      findings.push({
+        layer: 'variant',
+        code,
+        severity: 'warning',
+        file,
+        path: fieldPath,
+        pointerLabel: 'delivery.variants',
+        section: 'warnings',
+        message,
+      });
+    });
+  }
   /** @type {Map<string, Record<string, unknown>>} */
   const scenes = new Map();
   const rawScenes = Array.isArray(scenesDoc?.scenes) ? scenesDoc.scenes : [];
@@ -2825,12 +2781,15 @@ function collectGapFindings(pointerMap, findings) {
 function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, options = {}) {
   /** @type {any[]} */
   const schemaFindings = [];
+  const fatalStageSchemaFindings = new Set();
   /** @type {any[]} */
   const otherFindings = [];
   let filesChecked = 1;
   const pointerMap = getPointerMap(schemaBackedPointers);
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
+  const stageSupported = supportsStageAnnotations(source.root.schemaVersion);
+  const stagePolicy = { stageSupported, minimumRelease: STAGE_ANNOTATIONS_MIN_RELEASE };
 
   const compatibilityRelease = registry.checkFormats ? registry.releaseVersion : undefined;
   const matchingRelease = source.root.schemaVersion === registry.releaseVersion
@@ -2916,8 +2875,11 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     registry.checkFormats?.(pointer.schemaUrn, pointer.content, pointer.location.file, pointer.label, otherFindings);
     const validatePlane = registry.getValidator(pointer.schemaUrn);
     if (!validatePlane(pointer.content)) {
+      const fatalStageKeys = mode === 'compat'
+        ? stageAnnotationSchemaErrorKeys(stagePolicy, validatePlane.errors, pointer.content)
+        : undefined;
       for (const err of formatAjvErrors(validatePlane.errors, pointer.schemaUrn)) {
-        schemaFindings.push({
+        const finding = {
           layer: 'schema',
           code: 'schema_violation',
           severity: 'error',
@@ -2926,7 +2888,11 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
           pointerLabel: pointer.label,
           section: 'schema',
           message: `${pointer.label}: ${err.formatted}`,
-        });
+        };
+        schemaFindings.push(finding);
+        if (fatalStageKeys?.has(err.formatted)) {
+          fatalStageSchemaFindings.add(finding);
+        }
       }
     }
   }
@@ -2938,8 +2904,16 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const occurrences = extractNarrativeOccurrences(validationSource);
   const graphTransitionProps = registry.getScenesSchema('urn:narrative:scenes:1.1.0').$defs?.graph_transition?.properties;
   const supportsWave4 = isRecord(graphTransitionProps) && hasOwn(graphTransitionProps, 'consequence_event_refs');
+  const supportsChoiceAssessment = isRecord(graphTransitionProps) && hasOwn(graphTransitionProps, 'assessment');
 
   for (const duplicate of occurrences.duplicates) {
+    if (stageSupported) {
+      if (/^INT[0-9]{3}$/u.test(duplicate.id)) {
+        if (duplicate.occurrences.every((occ) => occ.entityType === 'interaction')) {
+          continue;
+        }
+      }
+    }
     if (!ID_RE.test(duplicate.id)) {
       continue;
     }
@@ -2970,6 +2944,9 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   }
 
   for (const ref of occurrences.unresolvedReferences) {
+    if (ref.targetEntityType) {
+      continue;
+    }
     if (!ID_RE.test(ref.targetId)) {
       continue;
     }
@@ -3004,7 +2981,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   }
 
   collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
-  collectGraphFindings(pointerMap, otherFindings, supportsWave4);
+  collectGraphFindings(pointerMap, otherFindings, supportsWave4, supportsChoiceAssessment);
   for (const finding of graphPictureFindings(occurrences)) {
     otherFindings.push(finding);
   }
@@ -3016,6 +2993,12 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     ),
   );
   const storyworldDoc = getDoc(pointerMap, 'knowledge.storyworld');
+  for (const { missingTargetId, ...finding } of occurrences.stageFindings ?? []) {
+    otherFindings.push(finding);
+  }
+  otherFindings.push(...collectStageAnnotationFindingsForSource(
+    source.root.schemaVersion, schemaBackedPointers, { ...stagePolicy, pointers: source.pointers },
+  ));
   const storyworldSchema = registry.getValidator('urn:narrative:storyworld:1.0.0')?.schema;
   const supportsTypedEventDependencies = schemaSupportsTypedEventDependencies(storyworldSchema);
   if (storyworldDoc) {
@@ -3060,7 +3043,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
       message,
     }),
   );
-  collectVariantFindings(pointerMap, otherFindings);
+  collectVariantFindings(pointerMap, otherFindings, stageSupported);
   collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings);
   otherFindings.push(
     ...checkRecordOverlays(
@@ -3134,6 +3117,10 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     finalFindings.push(...otherFindings);
     let downgraded = false;
     for (const schemaErr of schemaFindings) {
+      if (fatalStageSchemaFindings.has(schemaErr)) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
       if (supportsWave4 && isWave4SchemaPath(schemaErr.pointerLabel, schemaErr.path, storyworldDoc)) {
         finalFindings.push(schemaErr);
         continue;

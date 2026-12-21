@@ -43,6 +43,9 @@ export interface VariantSceneBudgetEntry {
 
 export declare function isTimeboxBasis(value: unknown): value is TimeboxBasis;
 
+export declare const STAGE_ANNOTATIONS_MIN_RELEASE: '1.8.12';
+export declare function supportsStageAnnotations(release: unknown): boolean;
+
 export declare function collectAudienceAgeRangeFindings(
   intentDoc: Record<string, unknown> | undefined,
   intentFile: string,
@@ -57,3 +60,7 @@ export declare function resolveVariantSceneBudgets(
   scenesDoc: Record<string, unknown> | undefined,
   variantDoc: Record<string, unknown> | undefined,
 ): VariantSceneBudgetEntry[];
+
+export declare function isLocalizedStageInteraction(
+  occurrences: readonly { id: string; entityType: string; parentId?: string; language?: string }[],
+): boolean;

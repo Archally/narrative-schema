@@ -1,0 +1,126 @@
+version: "1.0.0"
+infographics:
+  - id: IG001
+    scene_refs:
+      - SC001
+      - SC012
+    picture_edition: 1
+    renderer:
+      id: process-flow
+      version: 1
+    theme: light
+    nodes:
+      - id: reforms
+        kind: step
+        number: "1"
+      - id: catch-up
+        kind: step
+        number: "2"
+      - id: conditions
+        kind: step
+        number: "3"
+        emphasis: primary
+        detail_infographic_ref: IG002
+      - id: core-parity
+        kind: output
+        number: "4a"
+      - id: regional-role
+        kind: output
+        number: "4b"
+    connections:
+      - id: reforms-to-catch-up
+        from: reforms
+        to: catch-up
+      - id: catch-up-to-conditions
+        from: catch-up
+        to: conditions
+      - id: conditions-to-parity
+        from: conditions
+        to: core-parity
+      - id: conditions-to-role
+        from: conditions
+        to: regional-role
+      - id: role-to-conditions
+        from: regional-role
+        to: conditions
+        labeled: true
+
+  - id: IG002
+    scene_refs:
+      - SC011
+    picture_edition: 1
+    renderer:
+      id: layer-planes
+      version: 1
+    theme: dark
+    groups:
+      - id: people
+      - id: investment
+      - id: energy-finance
+    nodes:
+      - id: working-age
+        kind: layer
+        group_ref: people
+      - id: skill-match
+        kind: layer
+        group_ref: people
+      - id: productivity
+        kind: layer
+        group_ref: investment
+      - id: firm-funding
+        kind: layer
+        group_ref: investment
+      - id: power-grid
+        kind: layer
+        group_ref: energy-finance
+      - id: public-finances
+        kind: layer
+        group_ref: energy-finance
+
+  - id: IG003
+    scene_refs:
+      - SC019
+      - SC020
+      - SC023
+    picture_edition: 1
+    renderer:
+      id: trigger-chain
+      version: 1
+    theme: light
+    nodes:
+      - id: audience-goal
+        kind: source
+      - id: eurostat-source
+        kind: source
+      - id: claim-record
+        kind: step
+        number: "1"
+      - id: scene-step
+        kind: step
+        number: "2"
+      - id: chart-spec
+        kind: step
+        number: "3"
+      - id: rendered-slide
+        kind: output
+      - id: story-map
+        kind: output
+    connections:
+      - id: goal-to-claim
+        from: audience-goal
+        to: claim-record
+      - id: source-to-claim
+        from: eurostat-source
+        to: claim-record
+      - id: claim-to-scene
+        from: claim-record
+        to: scene-step
+      - id: scene-to-spec
+        from: scene-step
+        to: chart-spec
+      - id: spec-to-slide
+        from: chart-spec
+        to: rendered-slide
+      - id: spec-to-map
+        from: chart-spec
+        to: story-map

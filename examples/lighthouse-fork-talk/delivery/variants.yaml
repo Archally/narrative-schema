@@ -87,6 +87,7 @@ variants:
     status: planned
     duration_minutes: 4
     path_ref: PTH001
+    choice_assessments: hidden
     scene_selection:
       scene_ids:
         - SC002

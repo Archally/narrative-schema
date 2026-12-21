@@ -2,6 +2,7 @@
 
 export const GRAPH_PICTURE_RELATION = 'shows_graph_picture';
 const RASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+const CHOICE_ASSESSMENTS = new Set(['expected', 'acceptable', 'wrong']);
 
 /**
  * Extract the POSIX file extension matching Node's `path.posix.extname`.
@@ -270,4 +271,215 @@ export function checkPortablePictureDecisions(graph, screenplay, issue) {
     return checkGraphSegmentAnchor(segmentId, sceneId, path, role, sceneOfSegment, issue);
   };
   checkGraphDecisions(graph.decisions, transitions, choiceAnchors, checkSegment, issue, true);
+}
+
+/** @param {unknown} value */
+function isChoiceAssessment(value) {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  return CHOICE_ASSESSMENTS.has(value);
+}
+
+/** @param {unknown} value */
+function isNonBlankText(value) {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  return /\S/u.test(value);
+}
+
+/**
+ * Shared per-transition validation for choice assessment and feedback, used by both Portable and Core.
+ *
+ * @param {Row} transition
+ * @param {number} index
+ * @param {GraphIssue} issue
+ */
+export function checkGraphTransitionChoiceAssessment(transition, index, issue) {
+  const basePath = `graph.transitions[${index}]`;
+  const transitionId = String(transition.id ?? '?');
+  const hasAssessment = Object.hasOwn(transition, 'assessment');
+  const hasFeedback = Object.hasOwn(transition, 'feedback');
+  if (transition.kind === 'default') {
+    if (hasAssessment) {
+      issue(
+        'graph_default_with_assessment',
+        `${basePath}.assessment`,
+        `default transition '${transitionId}' must not carry an assessment or feedback; it is not a viewer choice`,
+      );
+      return;
+    }
+    if (hasFeedback) {
+      issue(
+        'graph_default_with_assessment',
+        `${basePath}.feedback`,
+        `default transition '${transitionId}' must not carry an assessment or feedback; it is not a viewer choice`,
+      );
+    }
+    return;
+  }
+  if (hasAssessment) {
+    if (!isChoiceAssessment(transition.assessment)) {
+      issue(
+        'graph_invalid_assessment',
+        `${basePath}.assessment`,
+        `transition assessment must be 'expected', 'acceptable' or 'wrong'`,
+      );
+    }
+  }
+  if (hasFeedback) {
+    if (!isNonBlankText(transition.feedback)) {
+      issue(
+        'graph_invalid_feedback',
+        `${basePath}.feedback`,
+        'transition feedback must be a non-empty non-whitespace string',
+      );
+    }
+    if (!hasAssessment) {
+      issue(
+        'graph_feedback_without_assessment',
+        `${basePath}.feedback`,
+        `transition '${transitionId}' gives feedback without an assessment; feedback explains an assessment`,
+      );
+    }
+  }
+}
+
+/**
+ * Check decision-level choice assessment completeness and expected-choice presence:
+ * once any choice at a decision carries an assessment, every choice offered at that same
+ * decision anchor must carry an assessment and at least one must be `expected`.
+ *
+ * @param {Row} graph
+ * @param {GraphIssue} issue
+ */
+export function checkGraphChoiceAssessments(graph, issue) {
+  /** @type {Map<string, { sceneId: string, afterSegment: string | undefined, choices: Array<{ index: number, id: string, hasAssessment: boolean, assessment: string | undefined }> }>} */
+  const groups = new Map();
+  rows(graph.transitions).forEach((value, index) => {
+    const transition = record(value);
+    if (!transition) {
+      return;
+    }
+    if (transition.kind !== 'choice') {
+      return;
+    }
+    const sceneId = text(transition.from);
+    if (sceneId === undefined) {
+      return;
+    }
+    const afterSegment = text(transition.from_segment);
+    const key = graphDecisionAnchorKey(sceneId, afterSegment);
+    let group = groups.get(key);
+    if (!group) {
+      group = { sceneId, afterSegment, choices: [] };
+      groups.set(key, group);
+    }
+    group.choices.push({
+      index,
+      id: text(transition.id) ?? `graph.transitions[${index}]`,
+      hasAssessment: Object.hasOwn(transition, 'assessment'),
+      assessment: text(transition.assessment),
+    });
+  });
+
+  for (const { sceneId, afterSegment, choices } of groups.values()) {
+    const assessed = choices.filter((choice) => choice.hasAssessment);
+    if (assessed.length === 0) {
+      continue;
+    }
+    const place = afterSegment ? `${sceneId} after ${afterSegment}` : `the end of ${sceneId}`;
+    const unassessed = choices.filter((choice) => !choice.hasAssessment);
+    const assessedIds = assessed.map((choice) => choice.id).join(', ');
+    const noun = assessed.length === 1 ? 'assessed choice' : 'assessed choices';
+    for (const choice of unassessed) {
+      issue(
+        'graph_assessment_incomplete',
+        `graph.transitions[${choice.index}]`,
+        `${choice.id} is offered at ${place} beside ${noun} ${assessedIds}; give it an assessment`,
+      );
+    }
+    const allValid = assessed.every((choice) => {
+      if (choice.assessment === undefined) {
+        return false;
+      }
+      return CHOICE_ASSESSMENTS.has(choice.assessment);
+    });
+    if (!allValid) {
+      continue;
+    }
+    const hasExpected = assessed.some((choice) => choice.assessment === 'expected');
+    if (!hasExpected) {
+      issue(
+        'graph_assessment_without_expected',
+        `graph.transitions[${assessed[0].index}].assessment`,
+        `the choices offered at ${place} are assessed but none is expected`,
+      );
+    }
+  }
+}
+
+/**
+ * Warn when a delivery variant sets `choice_assessments: hidden` while the variant is a posts
+ * delivery, the model has no story graph, or no choice in its story graph is assessed.
+ *
+ * @param {Row | undefined} variantsDoc
+ * @param {Row | undefined} scenesDoc
+ * @param {GraphIssue} issue
+ */
+export function checkVariantChoiceAssessments(variantsDoc, scenesDoc, issue) {
+  if (!variantsDoc) {
+    return;
+  }
+  if (!scenesDoc) {
+    return;
+  }
+  const hasGraph = Object.hasOwn(scenesDoc, 'graph');
+  const graph = hasGraph ? record(scenesDoc.graph) : undefined;
+  const hasAssessedChoice = graph !== undefined && rows(graph.transitions).some((value) => {
+    const transition = record(value);
+    if (!transition) {
+      return false;
+    }
+    if (transition.kind !== 'choice') {
+      return false;
+    }
+    return Object.hasOwn(transition, 'assessment');
+  });
+
+  rows(variantsDoc.variants).forEach((value, index) => {
+    const variant = record(value);
+    if (!variant) {
+      return;
+    }
+    if (variant.choice_assessments !== 'hidden') {
+      return;
+    }
+    const variantId = text(variant.id) ?? '?';
+    const fieldPath = `variants[${index}].choice_assessments`;
+    if (record(variant.posts) !== undefined) {
+      issue(
+        'variant_choice_assessments_without_effect',
+        fieldPath,
+        `${variantId} hides choice assessments, but a posts delivery presents no choices`,
+      );
+      return;
+    }
+    if (!hasGraph) {
+      issue(
+        'variant_choice_assessments_without_effect',
+        fieldPath,
+        `${variantId} hides choice assessments, but the scenes file declares no story graph`,
+      );
+      return;
+    }
+    if (!hasAssessedChoice) {
+      issue(
+        'variant_choice_assessments_without_effect',
+        fieldPath,
+        `${variantId} hides choice assessments, but no choice in the story graph is assessed`,
+      );
+    }
+  });
 }

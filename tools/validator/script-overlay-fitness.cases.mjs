@@ -39,9 +39,16 @@ export function cloneData(value) {
 /**
  * Build a clean, valid branching model authoring all overlayable entity kinds and
  * branching endings so every approved prose field has an authored English value.
- * Keeps `scenic_elements` opt-in via `includeScenicElement` so 1.8.6-only fixtures stay valid on 1.8.6.
+ * Keeps `scenic_elements` opt-in via `includeScenicElement` so 1.8.6-only fixtures stay valid on 1.8.6,
+ * and `includeTransitionFeedback` opt-in so pre-1.8.12 fixtures stay valid on their pins.
  *
- * @param {{ plOverlays?: Doc[], plEndingLabels?: Doc[], enOverlays?: Doc[], includeScenicElement?: boolean }} [options]
+ * @param {{
+ *   plOverlays?: Doc[],
+ *   plEndingLabels?: Doc[],
+ *   enOverlays?: Doc[],
+ *   includeScenicElement?: boolean,
+ *   includeTransitionFeedback?: boolean,
+ * }} [options]
  * @returns {ModelFiles}
  */
 export function buildOverlayBaseModel(options = {}) {
@@ -71,6 +78,7 @@ export function buildOverlayBaseModel(options = {}) {
   return {
     'narrative.yaml': {
       version: '1.0.0',
+      ...(options.includeTransitionFeedback ? { schemaVersion: '1.8.12' } : {}),
       id: 'N860',
       name: 'Harbour Beacon Overlay Fitness',
       planes: {
@@ -378,8 +386,24 @@ export function buildOverlayBaseModel(options = {}) {
           },
         ],
         transitions: [
-          { id: 'TR001', from: 'SC001', to: 'SC002', kind: 'choice', label: 'Take cliff road' },
-          { id: 'TR002', from: 'SC001', to: 'SC002', kind: 'choice', label: 'Take pier road' },
+          {
+            id: 'TR001',
+            from: 'SC001',
+            to: 'SC002',
+            kind: 'choice',
+            label: 'Take cliff road',
+            ...(options.includeTransitionFeedback
+              ? { assessment: 'expected', feedback: 'Authored choice feedback.' }
+              : {}),
+          },
+          {
+            id: 'TR002',
+            from: 'SC001',
+            to: 'SC002',
+            kind: 'choice',
+            label: 'Take pier road',
+            ...(options.includeTransitionFeedback ? { assessment: 'wrong' } : {}),
+          },
           { id: 'TR003', from: 'SC002', to: 'SC003', kind: 'choice', label: 'Fit spare lens' },
           { id: 'TR004', from: 'SC002', to: 'SC004', kind: 'choice', label: 'Wait out storm' },
         ],
@@ -493,6 +517,7 @@ function deleteDotPath(target, dotPath) {
  *   readonly nestedCollection?: string,
  *   readonly nestedIndex?: number,
  *   readonly includeScenicElement?: boolean,
+ *   readonly includeTransitionFeedback?: boolean,
  *   readonly canonicalPath: string,
  *   readonly authoredValue: string | readonly string[],
  *   readonly polishValue: string | readonly string[],
@@ -1007,6 +1032,23 @@ function createFieldFixtures() {
         delete elements[0].summary;
       },
     }),
+    entry('TR:feedback', {
+      targetId: 'TR001',
+      wrongKindTargetId: 'SC001',
+      canonicalFile: 'orchestration/scenes.yaml',
+      canonicalCollection: 'graph.transitions',
+      canonicalIndex: 0,
+      includeTransitionFeedback: true,
+      canonicalPath: 'graph.transitions[0].feedback',
+      authoredValue: 'Authored choice feedback.',
+      polishValue: 'Polska informacja zwrotna po wyborze.',
+      expectedScriptPath: 'script.record_overlays[0].feedback',
+      removeAuthoredField: (files) => {
+        const graph = /** @type {Doc} */ (files['orchestration/scenes.yaml'].graph);
+        const transitions = /** @type {Doc[]} */ (graph.transitions);
+        delete transitions[0].feedback;
+      },
+    }),
     entry('ending:outcome_summary', {
       targetId: 'relit',
       wrongKindTargetId: 'SC001',
@@ -1060,11 +1102,14 @@ export function buildScriptOverlayFitnessCases() {
  * @returns {ModelFiles}
  */
 export function buildModelWithFieldOverlay(fixture, spec) {
-  const scenicOpt = fixture.includeScenicElement ? { includeScenicElement: true } : {};
+  const baseOpts = {
+    ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
+    ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+  };
   if (spec.branch === 'ending_labels') {
-    return buildOverlayBaseModel({ ...scenicOpt, plEndingLabels: [fixture.buildValidEntry()] });
+    return buildOverlayBaseModel({ ...baseOpts, plEndingLabels: [fixture.buildValidEntry()] });
   }
-  return buildOverlayBaseModel({ ...scenicOpt, plOverlays: [fixture.buildValidEntry()] });
+  return buildOverlayBaseModel({ ...baseOpts, plOverlays: [fixture.buildValidEntry()] });
 }
 
 /**
@@ -1074,8 +1119,11 @@ export function buildModelWithFieldOverlay(fixture, spec) {
  * @returns {ModelFiles}
  */
 export function buildModelWithIneligibleFieldOverlay(fixture) {
-  const scenicOpt = fixture.includeScenicElement ? { includeScenicElement: true } : {};
-  return buildOverlayBaseModel({ ...scenicOpt, plOverlays: [fixture.buildWrongKindEntry()] });
+  const baseOpts = {
+    ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
+    ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+  };
+  return buildOverlayBaseModel({ ...baseOpts, plOverlays: [fixture.buildWrongKindEntry()] });
 }
 
 const POLISH_SCRIPT = 'delivery/script.pl-PL.yaml';

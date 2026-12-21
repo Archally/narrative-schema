@@ -12,7 +12,7 @@ Narrative is a YAML format for modeling talks, presentations, films, stage perfo
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.11) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.12) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
@@ -39,7 +39,8 @@ Explore the [worked examples](examples/README.md) and the [format and tools](doc
 
 [Little Red Riding Hood on stage](docs/2026-12-20-narrative-1-8-11-stage-performance.md)
 shows how to record audience ages, booking and timing, cite a web page, and name an event
-dependency.
+dependency. The [stage interactions walkthrough](docs/2026-12-21-narrative-1-8-12-stage-interactions.md)
+adds audience participation, sound cues, joint speech, performer tracks and passage edits.
 
 ## Use it with your agent
 

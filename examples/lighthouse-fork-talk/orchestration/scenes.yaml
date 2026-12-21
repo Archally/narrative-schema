@@ -425,6 +425,8 @@ graph:
       to: SC017
       kind: choice
       label: Go straight along the pier
+      assessment: wrong
+      feedback: Without the spare lens the lamp cannot be repaired.
     - id: TR003
       from: SC004
       to: SC018
@@ -432,11 +434,15 @@ graph:
       label: Meet Tomas on the cliff
       effects:
         has_lens: true
+      assessment: expected
+      feedback: Tomas has the only spare lens, so the detour saves the beam.
     - id: TR006
       from: SC004
       to: SC008
       kind: choice
       label: Stay in the harbour
+      assessment: wrong
+      feedback: Waiting leaves the harbour dark for the boats still at sea.
     - id: TR008
       from: SC017
       to: SC005

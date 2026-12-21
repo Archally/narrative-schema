@@ -56,3 +56,17 @@ export function checkPortablePictureDecisions(
   screenplay: unknown,
   issue: GraphIssue,
 ): void;
+export function checkGraphTransitionChoiceAssessment(
+  transition: Record<string, unknown>,
+  index: number,
+  issue: GraphIssue,
+): void;
+export function checkGraphChoiceAssessments(
+  graph: Record<string, unknown>,
+  issue: GraphIssue,
+): void;
+export function checkVariantChoiceAssessments(
+  variantsDoc: Record<string, unknown> | undefined,
+  scenesDoc: Record<string, unknown> | undefined,
+  issue: GraphIssue,
+): void;

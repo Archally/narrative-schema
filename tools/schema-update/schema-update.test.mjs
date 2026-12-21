@@ -9,6 +9,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { resolveDefaultSchemasDir } from '../validator/index.mjs';
 import { updateNarrative } from './index.mjs';
 import { currentRelease, releaseLinks, upgradeReleases } from './release-links.mjs';
 
@@ -519,4 +520,85 @@ test('refuses malformed, conflicting and unsupported schema declarations without
   assert.deepEqual(unsupported.links, []);
   assert.match(unsupported.issues[0].message, /Supported source releases/);
   assert.equal(fs.existsSync(output), false);
+});
+
+test('advances synthetic 1.8.10 and 1.8.11 copies via CLI with --from, stays idempotent on repeat, and refuses a future pin', (context) => {
+  const [major, minor, patch] = currentRelease.split('.').map(Number);
+  const nextPatch = `${major}.${minor}.${patch + 1}`;
+  for (const sourceRelease of ['1.8.10', '1.8.11']) {
+    const { root, output, parent } = fixture(context);
+    change(root, 'narrative.yaml', (value) => {
+      delete value.planes.delivery.slides;
+      value.schemaVersion = sourceRelease;
+    });
+    const before = hashTree(root);
+
+    const preview = report(run(root, '--from', sourceRelease, '--dry-run', '--json'));
+    assert.equal(preview.outcome, 'ready');
+    assert.equal(preview.from, sourceRelease);
+    assert.equal(preview.to, currentRelease);
+    assert.equal(hashTree(root), before);
+    assert.equal(fs.existsSync(output), false);
+
+    const applied = report(run(root, '--from', sourceRelease, '--output', output, '--json'));
+    assert.equal(applied.outcome, 'updated');
+    assert.equal(applied.from, sourceRelease);
+    assert.equal(applied.to, currentRelease);
+    assert.deepEqual(applied.links, preview.links);
+    assert.equal(hashTree(root), before);
+    assert.equal(read(output, 'narrative.yaml').schemaVersion, currentRelease);
+    assert.equal(read(output, 'narrative.yaml').version, '1.7.4');
+    assert.deepEqual(fs.readFileSync(path.join(output, 'scenes.yaml')), fs.readFileSync(path.join(root, 'scenes.yaml')));
+
+    const secondOutput = path.join(parent, `repeat-${sourceRelease}`);
+    const repeated = report(run(output, '--from', currentRelease, '--output', secondOutput, '--json'));
+    assert.equal(repeated.outcome, 'already-updated');
+    assert.deepEqual(repeated.links, []);
+    assert.equal(fs.existsSync(secondOutput), false);
+  }
+
+  const { root, output } = fixture(context);
+  change(root, 'narrative.yaml', (value) => {
+    delete value.planes.delivery.slides;
+    value.schemaVersion = nextPatch;
+  });
+  const futureDigest = hashTree(root);
+  const futurePreview = report(run(root, '--from', nextPatch, '--dry-run', '--json'), 1);
+  assert.equal(futurePreview.outcome, 'blocked');
+  assert.deepEqual(futurePreview.links, []);
+  const futureApplied = report(run(root, '--from', nextPatch, '--output', output, '--json'), 1);
+  assert.equal(futureApplied.outcome, 'blocked');
+  assert.equal(fs.existsSync(output), false);
+  assert.equal(hashTree(root), futureDigest);
+});
+
+test('rejects an installed metamodel declaring the wrong suite identity or version', (context) => {
+  const defaultSchemas = resolveDefaultSchemasDir();
+  const cases = [
+    { label: 'wrong version', mutate: (doc) => { doc['x-gdsm'].version = '1.8.11'; } },
+    { label: 'wrong suite_name', mutate: (doc) => { doc['x-gdsm'].suite_name = 'blueprint'; } },
+    { label: 'wrong $id', mutate: (doc) => { doc.$id = 'urn:blueprint:metamodel:1.0.0'; } },
+  ];
+  for (const { label, mutate } of cases) {
+    const { root, output, parent } = fixture(context);
+    change(root, 'narrative.yaml', (value) => {
+      delete value.planes.delivery.slides;
+      value.schemaVersion = '1.8.11';
+    });
+    const wrongSchemas = path.join(parent, `schemas-${label.replaceAll(' ', '-')}`);
+    fs.cpSync(defaultSchemas, wrongSchemas, { recursive: true });
+    change(wrongSchemas, 'narrative.metamodel.schema.yaml', mutate);
+
+    const before = hashTree(root);
+    const preview = updateNarrative(root, { from: '1.8.11', schemas: wrongSchemas });
+    assert.equal(preview.status, 2, label);
+    assert.equal(preview.report.outcome, 'error', label);
+    assert.match(preview.report.issues[0]?.message ?? '', /installed Narrative schema suite/u, label);
+
+    const applied = updateNarrative(root, { output, from: '1.8.11', schemas: wrongSchemas });
+    assert.equal(applied.status, 2, label);
+    assert.equal(applied.report.outcome, 'error', label);
+    assert.equal(fs.existsSync(output), false, label);
+    assert.equal(hashTree(root), before, label);
+  }
 });

@@ -343,3 +343,66 @@ script:
       title: CVVM • Jak Czesi oceniają inne kraje, 1991–2023
     - target_ref: E052
       title: UE • Kiedy porównywane kraje weszły do UE
+  infographics:
+    - infographic_ref: IG001
+      title: Droga Polski do gospodarczego centrum Europy
+      caption: Reformy i wejście do UE podniosły PKB na mieszkańca z 44 do 81; wejście do centrum do 2035 r. wymaga szybszego tempa.
+      alt: Reformy rynkowe z 1990 r. i wejście do UE w 2004 r. prowadzą do wzrostu PKB na mieszkańca z 44 do 81 przy średniej UE-27 równej 100, następnie do utrzymania szybszego tempa do 2035 r., co daje poziom średniej UE oraz szerszy zasięg firm i handel w regionie, z powrotem do sprawdzenia trzech testów.
+      texts:
+        - target_ref: reforms
+          text: Reformy 1990 i wejście do UE 2004
+        - target_ref: catch-up
+          text: PKB na mieszkańca rośnie z 44 do 81
+        - target_ref: conditions
+          text: Utrzymanie szybszego tempa do 2035
+        - target_ref: core-parity
+          text: Średni poziom UE na mieszkańca (100)
+        - target_ref: regional-role
+          text: Szerszy zasięg firm i handel w regionie
+        - target_ref: role-to-conditions
+          text: Sprawdź ponownie trzy testy
+    - infographic_ref: IG002
+      title: Od czego zależy szybsze nadrabianie dystansu
+      caption: Trzy grupy warunków decydują o tym, czy Polska pobije tempo 1,47% rocznie.
+      alt: Sześć warunków ułożonych w trzech grupach - ludzie i umiejętności obejmują malejącą liczbę osób w wieku produkcyjnym oraz dopasowanie umiejętności do pracy; inwestycje firm obejmują wydajność na godzinę z nowymi technologiami oraz dostęp do finansowania; energia i finanse obejmują przyłącza sieci dla nowych źródeł energii oraz obciążenia budżetu.
+      texts:
+        - target_ref: people
+          text: Ludzie i umiejętności przy kurczącej się grupie pracujących
+          short_heading: Ludzie i umiejętności
+        - target_ref: investment
+          text: Wydajność i inwestycje przedsiębiorstw
+          short_heading: Inwestycje firm
+        - target_ref: energy-finance
+          text: Sieć energetyczna i finanse publiczne
+          short_heading: Energia i finanse
+        - target_ref: working-age
+          text: Malejąca liczba osób w wieku produkcyjnym
+        - target_ref: skill-match
+          text: Dopasowanie umiejętności i aktywność zawodowa
+        - target_ref: productivity
+          text: Wydajność na godzinę i nowe technologie
+        - target_ref: firm-funding
+          text: Dostęp firm do finansowania rozwoju
+        - target_ref: power-grid
+          text: Przyłącza sieci dla nowych źródeł energii
+        - target_ref: public-finances
+          text: Słabnący impuls UE, obronność i obsługa długu
+    - infographic_ref: IG003
+      title: Jak slajd pozostaje powiązany ze źródłem
+      caption: Każdy wykres na slajdzie prowadzi przez scenę i tezę z powrotem do tabeli źródłowej.
+      alt: Cel dla odbiorców i tabela Eurostatu prc_ppp_ind_1 prowadzą do zapisania jednej tezy do sprawdzenia, przypisania jej do sceny oraz utrzymania nagłówka, liczb i źródła w jednym pliku wykresu, z którego powstają dwujęzyczne slajdy i wydrukowana mapa historii.
+      texts:
+        - target_ref: audience-goal
+          text: Cel dla odbiorców
+        - target_ref: eurostat-source
+          text: Tabela Eurostatu prc_ppp_ind_1
+        - target_ref: claim-record
+          text: Zapisz jedną tezę do sprawdzenia
+        - target_ref: scene-step
+          text: Przypisz tezę do sceny
+        - target_ref: chart-spec
+          text: Trzymaj nagłówek, liczby i źródło razem
+        - target_ref: rendered-slide
+          text: Slajd i wykres po angielsku i polsku
+        - target_ref: story-map
+          text: Wydrukowana mapa historii do weryfikacji

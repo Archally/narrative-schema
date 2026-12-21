@@ -543,6 +543,12 @@ function upgradeCopy(root, report, schemas, requestedFrom) {
     return 1;
   }
   const metamodel = readDocument(schemas, 'narrative.metamodel.schema.yaml').toJS();
+  if (metamodel?.$id !== 'urn:narrative:metamodel:1.0.0') {
+    throw new Error(`The installed Narrative schema suite must be ${currentRelease}.`);
+  }
+  if (metamodel?.['x-gdsm']?.suite_name !== 'narrative') {
+    throw new Error(`The installed Narrative schema suite must be ${currentRelease}.`);
+  }
   if (metamodel?.['x-gdsm']?.version !== currentRelease) {
     throw new Error(`The installed Narrative schema suite must be ${currentRelease}.`);
   }
@@ -581,12 +587,12 @@ function upgradeCopy(root, report, schemas, requestedFrom) {
   return validateCopy(report, root, schemas);
 }
 
-/** @param {string} input @param {{output?: string, from?: string}} options */
-export function updateNarrative(input, { output, from } = {}) {
+/** @param {string} input @param {{output?: string, from?: string, schemas?: string}} options */
+export function updateNarrative(input, { output, from, schemas: schemasOverride } = {}) {
   const report = createReport(output === undefined ? 'preview' : 'apply');
   let status = 0;
   try {
-    const schemas = resolveDefaultSchemasDir();
+    const schemas = schemasOverride ?? resolveDefaultSchemasDir();
     const root = inspectSourceTree(input);
     withStagedCopy(root, output, (staging) => {
       status = upgradeCopy(staging, report, schemas, from);

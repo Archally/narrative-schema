@@ -26,9 +26,15 @@ Preview lists each release link and the proposed changes, then validates the res
 
 Apply validates against the installed current suite before publishing the updated model to a fresh directory under an existing parent. The source and destination must be separate trees. Use regular files and directories reached without symbolic links. Keep the source as your original. When converting a 1.7 deck, the updater moves deck structure to scene hooks, uses delivery scripts for slide wording and binds pictures through the asset catalog. The updated copy retains the original slide file byte for byte and removes the manifest pointer to it.
 
-A declared 1.8.10 model can move to 1.8.11 with a release declaration change alone. Choose
-`--dry-run` to see the proposed change. Use the 1.8.11 validator when you opt into new stage
-performance fields or typed event dependencies.
+A declared 1.8.10 or 1.8.11 model can move to 1.8.12 with a release declaration change alone.
+Choose `--dry-run` to see the proposed change. A model that already uses 1.8.12 fields under an
+older declaration also moves to a copy that declares 1.8.12 and validates. Use the 1.8.12
+validator when you opt into stage interactions, cues, joint speech, performer tracks, passage
+edits or choice assessments.
+
+The updater only moves a model forward. A return to an older release is a manual edit of a copy.
+The [1.8.12 walkthrough](../../docs/2026-12-21-narrative-1-8-12-stage-interactions.md) lists what
+1.8.11 cannot express and why a passage cut must become authored scenes.
 
 Document versions and slide identities carry over. The updater retains delivery selections and notes, existing asset records, picture templates, and picture words files. Each additive link updates the release declaration alone. A valid model already on the current release succeeds without creating an output copy.
 
