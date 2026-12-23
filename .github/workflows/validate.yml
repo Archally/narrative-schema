@@ -197,9 +197,19 @@ jobs:
               checkBrokenPointer(broken, rejectedSnapshot, role, file, malformedCode, 2);
             }
 
-            fs.writeFileSync(path.join(extendedDeck, slides), 'slides: [unclosed');
-            checkLoop(extendedDeck, path.join(scratch, 'readable-slides.json'), { SL: 'SL001' });
-            console.log('OK: 5 authoring loops, 13 ID suggestions, 8 graph definitions, 10 broken-file controls, and validator help.');
+            const slidesPath = path.join(extendedDeck, slides);
+            const readableSlides = fs.readFileSync(slidesPath, 'utf8');
+            fs.writeFileSync(slidesPath, 'slides: [unclosed');
+            const brokenSlides = JSON.parse(runTool('validator', [extendedDeck, '--json'], [2]).stdout);
+            assert.equal(brokenSlides.valid, false);
+            assert.equal(brokenSlides.load_error?.code, 'plane_parse_error');
+            assert.equal(brokenSlides.load_error?.path, slidesPath);
+            assert.ok(brokenSlides.load_error.message.includes('delivery.slides'), brokenSlides.load_error.message);
+            fs.writeFileSync(slidesPath, readableSlides);
+            checkLoop(extendedDeck, path.join(scratch, 'repaired-slides.json'), { SL: 'SL002' }, [
+              ['SL001', slides, 'slides[0]'],
+            ]);
+            console.log('OK: 5 authoring loops, 13 ID suggestions, graph definitions, 11 broken-file controls, and validator help.');
           } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
           }
@@ -287,6 +297,11 @@ jobs:
             return result;
           }
 
+          const { version: currentRelease } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const { NARRATIVE_DISK_SUITE_RELEASES: [legacyRelease] } =
+            await import('./tools/validator/core/suite-releases.mjs');
+          assert.ok(legacyRelease && legacyRelease !== currentRelease, 'expected a supported legacy release');
+
           const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-ci-update-')));
           try {
             const legacyModel = path.join(scratch, 'legacy-deck');
@@ -294,6 +309,8 @@ jobs:
 
             const manifestPath = path.join(legacyModel, 'narrative.yaml');
             const manifest = parse(fs.readFileSync(manifestPath, 'utf8'));
+            assert.equal(manifest.schemaVersion, currentRelease, 'the shipped example must target the package release');
+            manifest.schemaVersion = legacyRelease;
             manifest.planes.delivery.slides = 'delivery/slides.yaml';
             fs.writeFileSync(manifestPath, stringify(manifest), 'utf8');
 
@@ -311,17 +328,23 @@ jobs:
             fs.writeFileSync(path.join(legacyModel, 'delivery/slides.yaml'), legacySlidesBody, 'utf8');
 
             const legacyValidation = JSON.parse(runTool('validator', [legacyModel, '--json']).stdout);
-            assert.equal(legacyValidation.valid, true, 'legacy 1.7 deck must remain valid on 1.8');
+            assert.equal(legacyValidation.valid, true, 'the supported legacy deck must validate');
 
             const preview = JSON.parse(runTool('schema-update', [legacyModel, '--dry-run', '--json']).stdout);
             assert.equal(preview.outcome, 'ready', JSON.stringify(preview));
+            assert.equal(preview.from, legacyRelease);
+            assert.equal(preview.to, currentRelease);
             assert.equal(preview.counts.slides, 1);
 
             const convertedModel = path.join(scratch, 'converted-deck');
             const applied = JSON.parse(runTool('schema-update', [legacyModel, '--output', convertedModel, '--json']).stdout);
             assert.equal(applied.outcome, 'updated', JSON.stringify(applied));
+            assert.equal(applied.from, legacyRelease);
+            assert.equal(applied.to, currentRelease);
+            assert.equal(applied.counts.slides, 1);
 
             const convertedManifest = parse(fs.readFileSync(path.join(convertedModel, 'narrative.yaml'), 'utf8'));
+            assert.equal(convertedManifest.schemaVersion, currentRelease);
             assert.equal(convertedManifest.planes?.delivery?.slides, undefined);
             assert.equal(fs.readFileSync(path.join(convertedModel, 'delivery/slides.yaml'), 'utf8'), legacySlidesBody);
 
@@ -425,7 +448,7 @@ jobs:
 
   # Contribution terms apply by path (see CONTRIBUTING.md and LICENSE):
   # DCO 1.1 sign-off applies to all commits. Any additional FSL consent applies
-  # exclusively to paths expressly designated as FSL tools in LICENSE (none in 1.5.0).
+  # exclusively to paths expressly designated as FSL tools in LICENSE.
   contribution-signoff:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
