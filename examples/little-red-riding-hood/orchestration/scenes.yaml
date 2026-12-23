@@ -134,6 +134,7 @@ scenes:
     covers: {}
   - id: SC008
     title: The wolf wins
+    theme_refs: [THM001]
     idea: The girl joins the wolf in bed, questions his appearance and is eaten.
     beat: resolution
     role: payoff

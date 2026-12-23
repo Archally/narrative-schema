@@ -1,0 +1,7 @@
+version: "1.0.0"
+topic_statement: Mira folds a paper boat and launches it in a rain puddle.
+audience: { level: beginner }
+goals: []
+constraints: { language: en-US, format: reading_outline }
+north_star:
+  statement: The reader shares Mira's delight when the boat floats.

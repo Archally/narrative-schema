@@ -246,7 +246,7 @@ script:
     - target_ref: CLM001
       title: U Perraulta podstęp wilka kończy się śmiercią babci i Kapturka
     - target_ref: CLM002
-      title: Wilk połyka obie bohaterki żywcem
+      title: Myśliwy może uratować dziewczynkę i babcię, bo wilk połknął je żywcem
     - target_ref: CLM003
       title: Morał Perraulta ostrzega, że miły nieznajomy może być najgroźniejszym wilkiem
     - target_ref: E001
@@ -365,6 +365,38 @@ script:
       title: Ilustracja domu babci za młynem
     - target_ref: A023
       title: Ilustracja domu babci pod dębami
+    - target_ref: A001
+      title: "Babcia daje dziewczynce czerwony kapturek"
+    - target_ref: A002
+      title: "Dziewczynka spotyka wilka w lesie"
+    - target_ref: A003
+      title: "Dziewczynka i wilk rozchodzą się na ścieżce"
+    - target_ref: A004
+      title: "Wilk przed drzwiami babci"
+    - target_ref: A005
+      title: "Wilk czeka, gdy dziewczynka wchodzi"
+    - target_ref: A006
+      title: "Mama podaje dziewczynce koszyk"
+    - target_ref: A007
+      title: "Dziewczynka zbiera kwiaty przy ścieżce"
+    - target_ref: A008
+      title: "Dziewczynka odkrywa wilka za kotarą łóżka"
+    - target_ref: A009
+      title: "Myśliwy znajduje śpiącego wilka"
+    - target_ref: A010
+      title: "Dziewczynka i babcia siedzą przy stole"
+    - target_ref: A024
+      title: "Mama pakuje tartę z kremem i masło"
+    - target_ref: A025
+      title: "Dziewczynka nasłuchuje pod drzwiami babci"
+    - target_ref: A026
+      title: "Wilk kłania się dwojgu dzieciom"
+    - target_ref: A027
+      title: "Wilk zakłada nocny czepek babci"
+    - target_ref: A028
+      title: "Myśliwy wita dziewczynkę i babcię po ratunku"
+    - target_ref: A029
+      title: "Dziewczynka z kamieniami obok powalonego wilka"
   record_overlays:
     - target_ref: SC001
       idea: "Podarunek od babci daje dziewczynce przydomek, pod którym wszyscy ją znają."

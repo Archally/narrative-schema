@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
+import { storyPointerRequired } from './story-release.mjs';
 
 export const NARRATIVE_ROOT_SCHEMA_URN = 'urn:narrative:talk:1.0.0';
 export const NARRATIVE_SCENES_SCHEMA_URN_V1 = 'urn:narrative:scenes:1.0.0';
@@ -513,6 +514,7 @@ export function readNarrativeSource(inputPath) {
     );
   }
 
+  const release = root.schemaVersion;
   const planes = isRecord(root.planes) ? root.planes : {};
   /** @type {any[]} */
   const diagnostics = [];
@@ -528,7 +530,11 @@ export function readNarrativeSource(inputPath) {
     return isRecord(section) ? section[fieldName] : undefined;
   };
 
-  for (const spec of SINGLE_POINTER_SPECS) {
+  const singlePointers = SINGLE_POINTER_SPECS.map(spec => ({
+    ...spec,
+    required: storyPointerRequired(spec.label, spec.required, release),
+  }));
+  for (const spec of singlePointers) {
     const rawValue = planeValue(spec.plane, spec.role);
     pointers.push(readPointerEntry(spec, rawValue, rootDir, manifestFile, diagnostics));
   }

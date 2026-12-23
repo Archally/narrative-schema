@@ -1,0 +1,10 @@
+version: "1.0.0"
+schemaVersion: "1.8.13"
+id: N001
+name: The Paper Boat
+planes:
+  intent: { folder: intent, intent: intent/intent.yaml }
+  knowledge: { folder: knowledge, storyworld: knowledge/storyworld.yaml }
+  orchestration: { folder: orchestration, scenes: orchestration/scenes.yaml }
+  delivery: { folder: delivery }
+  assurance: { folder: assurance }

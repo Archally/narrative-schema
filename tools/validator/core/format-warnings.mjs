@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import formats from 'ajv-formats';
 
-const ADVISORY_FORMAT_RELEASES = new Set(['1.8.10', '1.8.11', '1.8.12']);
+const ADVISORY_FORMAT_RELEASES = new Set(['1.8.10', '1.8.11', '1.8.12', '1.8.13']);
 
 const predicates = new Map([
   ['date', asPredicate(formats.get('date'))],

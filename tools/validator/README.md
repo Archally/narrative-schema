@@ -27,7 +27,7 @@ node tools/validator/cli.mjs --model path/to/model --compat
 | --- | --- | --- |
 | `[PATH]` / `--model`, `-m` | `.narrative/v1` | Narrative model directory (containing `narrative.yaml`) or direct path to `narrative.yaml`. |
 | `--schemas`, `-s` | Latest installed schema line | Run `node tools/validator/cli.mjs --help` to see the selected line, or pass a schema version folder such as `schema/v1.8` or a suite directory containing `schema/`. |
-| `--compat`, `-c` | `false` | Downgrade JSON Schema violations to warnings. Missing files and cross-file checks still fail validation. |
+| `--compat`, `-c` | `false` | Downgrade ordinary JSON Schema violations to warnings. Missing files and cross-file checks still fail validation. |
 | `--json` | `false` | Print the structured `NarrativeValidationReport` JSON to stdout. |
 | `--help`, `-h` | `false` | Print CLI usage and exit 0. |
 
@@ -80,11 +80,41 @@ scene or segment, or that empty a scene, and replacement identifiers that collid
 reports an interaction anchor that an edit removes and deliveries in one sequence group that
 play different blocks.
 
+## Story diagnostics
+
+Declare `schemaVersion: 1.8.13` in `narrative.yaml` to use `cause_event_ref`, `story_shape`
+or omit `knowledge.concepts` and `knowledge.claims`. The CLI uses the selected schema
+directory and applies release-specific rules from the model declaration. It reports
+`schema_version_outdated` for a known older declaration. An unknown declaration reports
+`schema_version_unknown` in strict mode and `compat_schema_warning` with `--compat`.
+Both point to `/schemaVersion`. Use strict mode to check release support.
+
+| Condition | Code and location | Strict and compatibility results |
+| --- | --- | --- |
+| Event cause or story shape under an older or missing declaration | `release_feature_unsupported` on each authored field | Error in both modes. |
+| Event cause fails to resolve uniquely | `theme_realization_cause_unresolved` on the realization’s `cause_event_ref` | Error in both modes. |
+| Consequence fails to resolve uniquely | `theme_realization_event_unresolved` on the realization’s `consequence_event_ref` | Error in both modes. |
+| Consequence has no authored dependency path to its event cause | `theme_realization_not_caused` on `consequence_event_ref` | Error in both modes. |
+| Choice realization has no branching graph | `theme_realization_requires_graph` on `thematic_throughlines` | Error in both modes. |
+| Choice fails to resolve, resolves to a transition of another kind, or has no attribution to that consequence | `theme_realization_choice_unresolved` or `theme_realization_requires_choice` on `choice_transition_ref`, or `theme_realization_not_attributed` on `consequence_event_ref` | Error in both modes. |
+| Scene, plot thread or claim refers to an unresolved theme | `theme_ref_unresolved` on the item in `theme_refs` | Error in both modes. |
+| Realization has both causes, lacks a cause or consequence, or contains an invalid event reference | `schema_violation` in the storyworld document | Error in both modes for a 1.8.13 declaration. |
+| Unsupported shape value | `schema_violation` at `/story_shape` or `/variants/<index>/story_shape` | Error in both modes for a 1.8.13 declaration. |
+| Omitted concepts or claims pointer under an older or missing declaration | `missing_required_pointer` at `planes.knowledge.concepts` or `planes.knowledge.claims` | Error in strict mode. Compatibility reports `compat_schema_warning`. |
+| Declared knowledge file is missing | `missing_model_file` at the manifest pointer | Exit 1 in both modes. |
+| Declared knowledge file is unreadable or malformed YAML | `plane_read_error` or `plane_parse_error` | Load error, exit 2 in both modes. |
+| Empty, whitespace-only or non-string concepts or claims pointer at 1.8.13 | `invalid_pointer` at the manifest pointer, with `schema_violation` at the JSON Pointer when it violates the manifest schema. An explicit YAML null reports `schema_violation`. | Error in both modes. |
+
+Omitting concepts or claims at 1.8.13 adds no finding by itself. A declared document still
+gets schema checks. A link to an absent concept or claim reports `missing_reference` at the
+referring field in both modes. Ordinary document
+schema violations become `compat_schema_warning` in compatibility mode.
+
 ## Format Validation Policy
 
 The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- Suites 1.8.10, 1.8.11 and 1.8.12 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- Suites 1.8.10 through 1.8.13 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
 - A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
 - Earlier schema suites treat date, date-time and URI formats as annotations.
 

@@ -120,7 +120,7 @@ script:
     - target_ref: CLM001
       title: U Perraulta podstęp wilka kończy się śmiercią babci i Kapturka
     - target_ref: CLM002
-      title: Wilk połyka obie bohaterki żywcem
+      title: Myśliwy może uratować dziewczynkę i babcię, bo wilk połknął je żywcem
     - target_ref: CLM003
       title: Morał Perraulta ostrzega, że miły nieznajomy może być najgroźniejszym wilkiem
     - target_ref: E001

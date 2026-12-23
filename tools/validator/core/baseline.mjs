@@ -5,6 +5,9 @@
 
 import { NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
 import {
+  collectStoryReleaseFindings, isStoryKnowledgePointer, isStoryShapeSchemaPath, supportsStoryFields,
+} from './story-release.mjs';
+import {
   graphPictureFindings,
   GRAPH_PICTURE_RELATION,
   checkPortablePictureDecisions,
@@ -2788,6 +2791,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const pointerMap = getPointerMap(schemaBackedPointers);
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
+  const storyFieldsSupported = supportsStoryFields(source.root.schemaVersion);
   const stageSupported = supportsStageAnnotations(source.root.schemaVersion);
   const stagePolicy = { stageSupported, minimumRelease: STAGE_ANNOTATIONS_MIN_RELEASE };
 
@@ -2852,6 +2856,20 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     }
 
     if (pointer.status === 'invalid_pointer') {
+      const invalidStoryKnowledge = storyFieldsSupported && isStoryKnowledgePointer(pointer.label);
+      if (invalidStoryKnowledge) {
+        otherFindings.push({
+          layer: 'schema',
+          code: 'invalid_pointer',
+          severity: 'error',
+          file: source.manifestFile,
+          path: pointer.pointerPath,
+          pointerLabel: pointer.label,
+          section: 'schema',
+          message: `Invalid file pointer at ${pointer.pointerPath}: expected a non-empty relative path string`,
+        });
+        continue;
+      }
       if (pointer.required && pointer.declaredFile === '') {
         schemaFindings.push({
           layer: 'schema',
@@ -3010,13 +3028,14 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
       ),
     );
   }
+  otherFindings.push(...collectStoryReleaseFindings(source.root.schemaVersion, pointerMap));
   if (supportsWave4) {
     const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
     const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
     const engine = isRecord(graph) && entry !== undefined
       ? createDeliveryGraph(graph, getDoc(pointerMap, 'orchestration.screenplay'))
       : undefined;
-    collectWave4Findings(pointerMap, otherFindings, schemaFindings,
+    collectWave4Findings(pointerMap, otherFindings, schemaFindings, storyFieldsSupported,
       engine && entry !== undefined ? (choice, event) => proveChoiceConsequence(engine, entry, choice, event) : undefined);
   }
   otherFindings.push(...checkLocationSemantics({
@@ -3118,6 +3137,13 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     let downgraded = false;
     for (const schemaErr of schemaFindings) {
       if (fatalStageSchemaFindings.has(schemaErr)) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
+      const storyFieldSchemaError = isStoryShapeSchemaPath(schemaErr.pointerLabel, schemaErr.path)
+        || (schemaErr.pointerLabel === 'root' && /^\/planes\/knowledge\/(?:concepts|claims)$/.test(schemaErr.path));
+      const fatalStorySchemaError = storyFieldsSupported && storyFieldSchemaError;
+      if (fatalStorySchemaError) {
         finalFindings.push(schemaErr);
         continue;
       }

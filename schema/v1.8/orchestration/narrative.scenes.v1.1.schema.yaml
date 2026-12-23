@@ -569,8 +569,14 @@ properties:
 
   narrative_arc:
     type: string
-    description: "The shape of the whole argument, such as problem and solution or a journey. It names no beats; `structure_framework` does."
+    description: "How the whole narrative is organised, such as problem and solution for an argument or a journey for a story. Use structure_framework for beats and story_shape for changes in the protagonist's fortune."
     enum: [ problem_solution, journey, debate, mystery, framework, case_driven, mixed ]
+
+  story_shape:
+    type: string
+    title: "Story shape"
+    enum: [ rise, fall, fall_rise, rise_fall, rise_fall_rise, fall_rise_fall ]
+    description: "How the protagonist's fortune changes across the telling. A delivery variant can supply its own value. The shape stays unspecified when neither file supplies a value."
 
   structure_framework:
     $ref: "#/$defs/structure_framework"
@@ -683,7 +689,7 @@ properties:
           minItems: 1
           uniqueItems: true
           items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
-          description: "Authored themes this record concerns. The referenced theme's choice and consequence pairs remain its evidence. Omit when there is no theme link."
+          description: "Themes this record concerns. Each theme supplies its own cause and consequence pairs. Omit when this record has no theme link."
         scene_refs:
           type: array
           minItems: 1
@@ -708,7 +714,7 @@ properties:
           minItems: 1
           uniqueItems: true
           items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
-          description: "Authored themes this record concerns. The referenced theme's choice and consequence pairs remain its evidence. Omit when there is no theme link."
+          description: "Themes this record concerns. Each theme supplies its own cause and consequence pairs. Omit when this record has no theme link."
 
         idea:
           type: string
@@ -993,7 +999,7 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.4.0"
+  version: "1.4.1"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >

@@ -76,6 +76,11 @@ properties:
           description: "The named path of a branching story that this variant delivers. The variant's scenes are the scenes of that path, and a reading copy selected by the variant follows exactly that path. Only allowed when the scenes file declares a story graph."
           examples: [ "PTH002" ]
 
+        story_shape:
+          type: string
+          title: "Story shape"
+          enum: [ rise, fall, fall_rise, rise_fall, rise_fall_rise, fall_rise_fall ]
+          description: "How the protagonist's fortune changes in this delivery. This value overrides the scenes file's story_shape for this delivery."
         choice_assessments:
           type: string
           title: "Choice assessments"
@@ -343,7 +348,7 @@ properties:
 required: [ version, variants ]
 
 x-gdsm:
-  version: "1.4.1"
+  version: "1.4.2"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >

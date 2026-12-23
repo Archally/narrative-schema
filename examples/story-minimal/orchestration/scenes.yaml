@@ -1,0 +1,14 @@
+version: "1.0.0"
+narrative_arc: journey
+timing: untimed
+scenes:
+  - id: SC001
+    title: The fold
+    idea: Mira folds a sheet of paper into a boat.
+    role: setup
+    covers: {}
+  - id: SC002
+    title: The launch
+    idea: Mira sets the boat on a rain puddle and watches it float.
+    role: payoff
+    covers: {}

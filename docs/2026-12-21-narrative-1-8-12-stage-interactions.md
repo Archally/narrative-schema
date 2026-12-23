@@ -1,7 +1,7 @@
 # Model stage interactions, cues, joint speech and passage edits in Narrative 1.8.12
 
 Open [Little Red Riding Hood on stage](../examples/stage-show/narrative.yaml). It declares
-`schemaVersion: 1.8.12`. Copy the example folder and try each change below in the copy. Each
+`schemaVersion: 1.8.13`. Copy the example folder and try each change below in the copy. Each
 change validates on its own, and all five validate together.
 
 ## 1. Let the audience take part
@@ -175,7 +175,7 @@ performed. A hidden assessment stays in the story graph for other deliveries.
 
 ## Which release to declare
 
-Declare `schemaVersion: 1.8.12` in `narrative.yaml` to use any of these fields. With the 1.8.12
+Keep the example’s `schemaVersion: 1.8.13` in `narrative.yaml`. These fields require a declaration of 1.8.12 or newer. With the 1.8.12
 validator, a model that has no declaration or declares an older release fails with
 `release_feature_unsupported` for each field, also with `--compat`. A model that declares 1.8.10
 or 1.8.11 and uses none of these fields passes with a `schema_version_outdated` warning. In

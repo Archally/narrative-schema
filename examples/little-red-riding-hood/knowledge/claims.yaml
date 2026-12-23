@@ -22,6 +22,7 @@ claims:
   - E004
 - id: CLM003
   title: Perrault’s moral warns that a charming stranger can be the most dangerous wolf.
+  theme_refs: [THM001]
   strength: strong
   supports_goals:
   - G004

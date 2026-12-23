@@ -15,6 +15,7 @@ import {
   resolveLocalizedRecordField,
   resolveLocalizedRecordList,
 } from './core/wave1-checks.mjs';
+import { NARRATIVE_CURRENT_SUITE_RELEASE } from './core/suite-releases.mjs';
 
 /**
  * @typedef {Record<string, unknown>} Doc
@@ -78,7 +79,7 @@ export function buildOverlayBaseModel(options = {}) {
   return {
     'narrative.yaml': {
       version: '1.0.0',
-      ...(options.includeTransitionFeedback ? { schemaVersion: '1.8.12' } : {}),
+      ...(options.includeTransitionFeedback ? { schemaVersion: NARRATIVE_CURRENT_SUITE_RELEASE } : {}),
       id: 'N860',
       name: 'Harbour Beacon Overlay Fitness',
       planes: {

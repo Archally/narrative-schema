@@ -1,0 +1,12 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Mira
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: on_screen }
+story_events:
+  - id: EVT001
+    title: Mira launches the boat
+    occurs_in: SC002
+    required_characters: [CHR001]

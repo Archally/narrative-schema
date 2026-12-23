@@ -462,3 +462,10 @@ story_events:
   requires_events:
   - EVT003
   - EVT004
+
+thematic_throughlines:
+- id: THM001
+  statement: Talking to strangers costs the child her life.
+  realizations:
+  - cause_event_ref: EVT004
+    consequence_event_ref: EVT008

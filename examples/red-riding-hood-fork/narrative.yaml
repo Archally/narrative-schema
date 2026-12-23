@@ -19,4 +19,4 @@ planes:
     variants: delivery/variants.yaml
   assurance:
     folder: assurance
-schemaVersion: 1.8.12
+schemaVersion: 1.8.13

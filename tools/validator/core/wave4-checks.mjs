@@ -2,6 +2,7 @@
 // @ts-check
 
 import { checkGraphSegmentAnchor } from './graph-pictures.mjs';
+import { checkThemeEventPair } from './story-release.mjs';
 
 /**
  * @typedef {Record<string, unknown>} Row
@@ -302,9 +303,10 @@ function checkChoiceConsequences(transitionRows, events, prove, invalidPlacement
  * @param {ReadonlyMap<string, { content: unknown, location: { file: string } }>} pointers
  * @param {Finding[]} findings
  * @param {readonly Finding[]} schemaFindings
+ * @param {boolean} storyFieldsSupported
  * @param {((choice: string, event: Row) => string) | undefined} prove
  */
-export function collectWave4Findings(pointers, findings, schemaFindings, prove) {
+export function collectWave4Findings(pointers, findings, schemaFindings, storyFieldsSupported, prove) {
   /** @param {string} label */
   const document = (label) => asRow(pointers.get(label)?.content);
   /** @param {string} label @param {'graph' | 'screenplay' | 'storyworld'} [layer] @returns {Issue} */
@@ -354,8 +356,17 @@ export function collectWave4Findings(pointers, findings, schemaFindings, prove) 
   checkChoiceConsequences(transitionRows, events, invalidDelivery ? undefined : prove,
     eventsWithInvalidPlacement(story, priorFindings), scenesIssue);
 
-  if (themes.length > 0 && !graph) {
-    storyIssue('theme_realization_requires_graph', 'thematic_throughlines', 'Thematic throughlines require a branching graph.');
+  if (!graph) {
+    const requiresGraph = storyFieldsSupported
+      ? themes.some(({ row }) => indexedRows(row['realizations']).some(({ row: pair }) =>
+          Object.hasOwn(pair, 'choice_transition_ref')))
+      : themes.length > 0;
+    if (requiresGraph) {
+      const message = storyFieldsSupported
+        ? 'A choice realization requires a branching graph.'
+        : 'Thematic throughlines require a branching graph.';
+      storyIssue('theme_realization_requires_graph', 'thematic_throughlines', message);
+    }
   }
   const themesById = uniqueRowsById(story?.['thematic_throughlines']);
   for (const { row, index } of themes) {
@@ -365,6 +376,11 @@ export function collectWave4Findings(pointers, findings, schemaFindings, prove) 
     }
     if (graph) {
       checkThemeEvidence(row, path, transitions, events, storyIssue);
+    }
+    if (storyFieldsSupported) {
+      for (const { row: pair, index: pairIndex } of indexedRows(row['realizations'])) {
+        checkThemeEventPair(pair, `${path}.realizations[${pairIndex}]`, events, storyIssue);
+      }
     }
   }
   for (const [label, collection] of [

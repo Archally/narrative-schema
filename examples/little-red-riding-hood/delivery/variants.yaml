@@ -2,6 +2,7 @@ version: 1.0.0
 variants:
 - id: DLV001
   name: Perrault's version (1697)
+  story_shape: fall
   confidentiality: public
   language: en-US
   sequence_group: perrault
@@ -20,6 +21,7 @@ variants:
     the action ends.
 - id: DLV002
   name: Brothers Grimm version (1812), the rescue
+  story_shape: fall_rise
   confidentiality: public
   language: en-US
   sequence_group: grimm
@@ -93,6 +95,7 @@ variants:
   notes: Two-part talk. Retellings followed by a walkthrough of the model.
 - id: DLV005
   name: Wersja Perraulta (1697)
+  story_shape: fall
   confidentiality: public
   language: pl-PL
   sequence_group: perrault
@@ -101,6 +104,7 @@ variants:
   notes: Polish screenplay of the Perrault edition, through the closing moral.
 - id: DLV006
   name: Wersja braci Grimm (1812), ocalenie
+  story_shape: fall_rise
   confidentiality: public
   language: pl-PL
   sequence_group: grimm

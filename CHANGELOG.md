@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.13]
+
+- **Theme evidence.** A thematic throughline can name a cause event and a consequence
+  event. The consequence must depend on the cause through one or more authored
+  `requires_events` links. A branching realization can name a choice transition that
+  attributes its consequence event.
+- **Story shape.** A scenes document can give the protagonist's fortune a shape. A delivery
+  variant can override it for that telling.
+- **Optional knowledge files.** The knowledge folder stays required. A story may omit
+  the concepts and claims pointers independently. Declared pointers still need readable,
+  valid documents, and authored references still need targets.
+- Use `schemaVersion: 1.8.13` for these features. The updater can write a validated
+  1.8.13 copy by changing the release declaration of a valid 1.8.12 model. See
+  [Author theme and shape](docs/2026-12-22-author-theme-and-shape.md) for examples and the
+  [validator diagnostics](tools/validator/README.md#story-diagnostics) for the exact codes.
+
 ## [1.8.12]
 
 - **Audience participation.** A script interaction can be a collective answer, a quiz, a

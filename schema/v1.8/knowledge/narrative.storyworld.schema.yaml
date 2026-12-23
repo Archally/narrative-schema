@@ -231,7 +231,7 @@ $defs:
   thematic_throughline:
     type: object
     additionalProperties: false
-    description: "An authored proposition about the story with evidence from exact choices and their consequences."
+    description: "A statement about the story supported by a choice or story event and its consequence."
     required: [ id, statement, realizations ]
     properties:
       id:
@@ -240,24 +240,30 @@ $defs:
       statement:
         type: string
         pattern: '\S'
-        description: "Put the theme into a proposition that the choice and its outcome express together."
+        description: "State what the cause and its consequence show about the story."
       realizations:
         type: array
         minItems: 1
         uniqueItems: true
-        description: "Distinct choice and consequence pairs. A route supports the theme when it realizes at least one pair."
+        description: "Distinct cause and consequence pairs. A route supports a choice pair when it contains the choice and its outcome. A telling supports an event pair when it tells both events."
         items:
           type: object
           additionalProperties: false
-          required: [ choice_transition_ref, consequence_event_ref ]
+          required: [ consequence_event_ref ]
+          oneOf:
+            - required: [ choice_transition_ref ]
+            - required: [ cause_event_ref ]
           properties:
             choice_transition_ref:
               type: string
               pattern: "^TR[0-9]{3}$"
-              description: "Exact choice in the story graph that expresses the theme with its outcome."
+              description: "Choice in the branching graph that expresses the theme with its outcome. Use this field for a choice cause."
+            cause_event_ref:
+              $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+              description: "Story event that expresses the theme with its outcome. The outcome must depend on this event through one or more requires_events links."
             consequence_event_ref:
               $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
-              description: "Event explicitly attributed to that choice in its consequence_event_refs."
+              description: "The event the choice lists in consequence_event_refs, or the event that depends on the named cause event through requires_events."
 
   story_event:
     title: "Story Event"
@@ -604,7 +610,7 @@ properties:
   thematic_throughlines:
     type: array
     minItems: 1
-    description: "Themes stated for this branching story and the choice outcomes that evidence them. Omit when no themes are authored."
+    description: "Themes of this story and the cause and consequence pairs that support them. Omit when the story has no authored themes."
     items: { $ref: "#/$defs/thematic_throughline" }
   story_facts:
     type: array
@@ -672,7 +678,7 @@ anyOf:
       story_events: { type: array, minItems: 1 }
 
 x-gdsm:
-  version: "1.7.0"
+  version: "1.7.1"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >

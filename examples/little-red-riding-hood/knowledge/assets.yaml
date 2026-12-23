@@ -1,7 +1,7 @@
 version: 1.0.0
 assets:
   - id: A001
-    title: sc017.png
+    title: "Grandmother gives the girl a red hood"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -9,7 +9,7 @@ assets:
     deck_picture:
       uri: media/sc017.png
   - id: A002
-    title: sc018.png
+    title: "The girl meets the wolf in the woods"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -17,7 +17,7 @@ assets:
     deck_picture:
       uri: media/sc018.png
   - id: A003
-    title: sc019.png
+    title: "The girl and the wolf part on the path"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -25,7 +25,7 @@ assets:
     deck_picture:
       uri: media/sc019.png
   - id: A004
-    title: sc020.png
+    title: "The wolf at Grandmother’s door"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -33,7 +33,7 @@ assets:
     deck_picture:
       uri: media/sc020.png
   - id: A005
-    title: sc021.png
+    title: "The wolf waits as the girl comes inside"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -41,7 +41,7 @@ assets:
     deck_picture:
       uri: media/sc021.png
   - id: A006
-    title: sc022.png
+    title: "Mother hands the girl a basket"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -49,7 +49,7 @@ assets:
     deck_picture:
       uri: media/sc022.png
   - id: A007
-    title: sc023.png
+    title: "The girl picks flowers beside the path"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -57,7 +57,7 @@ assets:
     deck_picture:
       uri: media/sc023.png
   - id: A008
-    title: sc024.png
+    title: "The girl finds the wolf behind the bed curtains"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -65,7 +65,7 @@ assets:
     deck_picture:
       uri: media/sc024.png
   - id: A009
-    title: sc025.png
+    title: "The huntsman finds the sleeping wolf"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -73,7 +73,7 @@ assets:
     deck_picture:
       uri: media/sc025.png
   - id: A010
-    title: sc026.png
+    title: "The girl and Grandmother sit at the table"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -253,7 +253,7 @@ assets:
           Recipe .artifacts/recipes/location-loc004.yaml.
         origin: original
   - id: A024
-    title: sc027.png
+    title: "Mother packs a custard tart and butter"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -262,7 +262,7 @@ assets:
       uri: media/sc027.png
       alt: Mother packs a custard tart and butter for the girl in a red hood.
   - id: A025
-    title: sc028.png
+    title: "The girl listens at Grandmother’s door"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -271,7 +271,7 @@ assets:
       uri: media/sc028.png
       alt: The girl in a red hood listens at a closed cottage door, with her basket at her feet.
   - id: A026
-    title: sc029.png
+    title: "The wolf bows to two children"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -280,7 +280,7 @@ assets:
       uri: media/sc029.png
       alt: A neatly dressed wolf bows on the forest path while two children watch warily from a distance.
   - id: A027
-    title: sc030.png
+    title: "The wolf puts on Grandmother’s nightcap"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -289,7 +289,7 @@ assets:
       uri: media/sc030.png
       alt: The wolf puts on a pale nightcap and blue dressing gown beside an empty bed.
   - id: A028
-    title: sc031.png
+    title: "The huntsman greets the girl and Grandmother after the rescue"
     kind: example
     illustrates: {}
     used_in_scenes:
@@ -298,7 +298,7 @@ assets:
       uri: media/sc031.png
       alt: The huntsman welcomes the rescued girl and grandmother while the big wolf sleeps across the whole bed.
   - id: A029
-    title: sc032.png
+    title: "The girl with the stones beside the fallen wolf"
     kind: example
     illustrates: {}
     used_in_scenes:

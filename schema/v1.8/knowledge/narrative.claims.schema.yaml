@@ -68,7 +68,7 @@ properties:
           minItems: 1
           uniqueItems: true
           items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
-          description: "Authored themes this record concerns. The referenced theme's choice and consequence pairs remain its evidence. Omit when there is no theme link."
+          description: "Themes this record concerns. Each theme supplies its own cause and consequence pairs. Omit when this record has no theme link."
         question_refs:
           type: array
           description: "Q&A entries that challenge or clarify this claim."
@@ -99,7 +99,7 @@ properties:
 required: [ version, claims ]
 
 x-gdsm:
-  version: "1.1.0"
+  version: "1.1.1"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >

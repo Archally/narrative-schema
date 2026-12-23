@@ -6,9 +6,11 @@
 
 [Lighthouse Ladder](storyworld-linear/narrative.yaml) is a four-scene example with two characters and two story events.
 
+[The Paper Boat](story-minimal/narrative.yaml) is an untimed reading outline with two scenes, one character and one story event. Its manifest declares intent, storyworld and scenes. It omits concepts and claims.
+
 [Poland and the core of Europe's economy](poland-talk/narrative.yaml) is a two-language talk whose claims each trace to public statistics. [Follow the catch-up chart to its source](poland-talk/2026-11-28-follow-the-catch-up-chart.md).
 
-[Little Red Riding Hood](little-red-riding-hood/narrative.yaml) models Perrault's 1697 telling and the Grimms' 1812 first episode as two variants of one storyworld. [Source coverage and act index](little-red-riding-hood/2026-11-27-source-coverage.md).
+[Little Red Riding Hood](little-red-riding-hood/narrative.yaml) models Perrault's 1697 telling and the Grimms' 1812 first episode as two tellings of one storyworld. The Perrault tellings show an event pair that supports a theme and use `fall`. The Grimm tellings use `fall_rise`. [Follow the theme and shapes](../docs/2026-12-22-author-theme-and-shape.md). [Source coverage and act index](little-red-riding-hood/2026-11-27-source-coverage.md).
 
 [Lighthouse Fork](storyworld-branching/narrative.yaml) is a branching story in which the reader chooses a route; each scene, arrival and decision names its picture. [The Lighthouse Fork talk](lighthouse-fork-talk/narrative.yaml) explains how its choices and endings work. It assesses the storm decision's choices with translated feedback, and one of its deliveries hides the assessments.
 

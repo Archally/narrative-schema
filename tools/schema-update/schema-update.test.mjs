@@ -522,10 +522,53 @@ test('refuses malformed, conflicting and unsupported schema declarations without
   assert.equal(fs.existsSync(output), false);
 });
 
-test('advances synthetic 1.8.10 and 1.8.11 copies via CLI with --from, stays idempotent on repeat, and refuses a future pin', (context) => {
+const previousRelease = upgradeReleases.at(-2);
+
+test(`updates only the declaration from ${previousRelease} to ${currentRelease}`, (context) => {
+  const { root, output, parent } = fixture(context);
+  change(root, 'narrative.yaml', (value) => {
+    delete value.planes.delivery.slides;
+    value.schemaVersion = previousRelease;
+  });
+  const inputDigest = hashTree(root);
+  assert.equal(spawnSync(process.execPath, [validator, root], { encoding: 'utf8' }).status, 0);
+
+  const preview = report(run(root, '--from', previousRelease, '--dry-run', '--json'));
+  assert.equal(preview.outcome, 'ready');
+  assert.deepEqual(preview.links, [
+    { from: previousRelease, to: currentRelease, changed: ['narrative.yaml'], created: [] },
+  ]);
+  assert.equal(hashTree(root), inputDigest);
+  assert.equal(fs.existsSync(output), false);
+
+  const applied = report(run(root, '--from', previousRelease, '--output', output, '--json'));
+  assert.equal(applied.outcome, 'updated');
+  assert.deepEqual(applied.links, preview.links);
+  assert.equal(hashTree(root), inputDigest);
+  const entries = fs.readdirSync(root).sort();
+  assert.deepEqual(fs.readdirSync(output).sort(), entries);
+  for (const file of entries) {
+    const original = fs.readFileSync(path.join(root, file));
+    const expected = file === 'narrative.yaml'
+      ? Buffer.from(original.toString('utf8').replace(`schemaVersion: ${previousRelease}\n`, `schemaVersion: ${currentRelease}\n`))
+      : original;
+    assert.deepEqual(fs.readFileSync(path.join(output, file)), expected, file);
+  }
+
+  const outputDigest = hashTree(output);
+  const repeatOutput = path.join(parent, 'repeat');
+  const repeated = report(run(output, '--output', repeatOutput, '--json'));
+  assert.equal(repeated.outcome, 'already-updated');
+  assert.deepEqual(repeated.links, []);
+  assert.equal(fs.existsSync(repeatOutput), false);
+  assert.equal(hashTree(output), outputDigest);
+  assert.equal(hashTree(root), inputDigest);
+});
+
+test('advances synthetic 1.8.10 through 1.8.12 copies via CLI with --from, stays idempotent on repeat, and refuses a future pin', (context) => {
   const [major, minor, patch] = currentRelease.split('.').map(Number);
   const nextPatch = `${major}.${minor}.${patch + 1}`;
-  for (const sourceRelease of ['1.8.10', '1.8.11']) {
+  for (const sourceRelease of ['1.8.10', '1.8.11', '1.8.12']) {
     const { root, output, parent } = fixture(context);
     change(root, 'narrative.yaml', (value) => {
       delete value.planes.delivery.slides;
@@ -566,8 +609,11 @@ test('advances synthetic 1.8.10 and 1.8.11 copies via CLI with --from, stays ide
   const futurePreview = report(run(root, '--from', nextPatch, '--dry-run', '--json'), 1);
   assert.equal(futurePreview.outcome, 'blocked');
   assert.deepEqual(futurePreview.links, []);
+  assert.equal(fs.existsSync(output), false);
+  assert.equal(hashTree(root), futureDigest);
   const futureApplied = report(run(root, '--from', nextPatch, '--output', output, '--json'), 1);
   assert.equal(futureApplied.outcome, 'blocked');
+  assert.deepEqual(futureApplied.links, []);
   assert.equal(fs.existsSync(output), false);
   assert.equal(hashTree(root), futureDigest);
 });
