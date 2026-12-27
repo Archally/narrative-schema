@@ -238,8 +238,10 @@ character_relations:
   from_character_ref: CHR001
   to_character_ref: CHR002
   kind: trusts
+  certainty: inferred
   tension: Affection for her ill grandmother lowers the girl's guard when she hears an unfamiliar voice.
-  basis: The girl brings provisions to her grandmother and expects safety behind the cottage curtains.
+  basis: Perrault never names her trust directly, but on pp. 80-82 the girl carries custard and butter across the woods, explains away the hoarse voice at the door as a cold, and enters the bed on her grandmother's word.
+  evidence: [E001]
   shifts_in_scene_ref: SC011
 - id: CRL003
   from_character_ref: CHR003
@@ -259,8 +261,10 @@ character_relations:
   from_character_ref: CHR004
   to_character_ref: CHR006
   kind: distrusts
+  certainty: stated
   tension: Nearby woodcutters make an open attack on the path too risky, pushing the wolf toward a race.
-  basis: In Perrault, the wolf refrains from attacking in the woods because woodcutters are working nearby.
+  basis: Perrault states on pp. 80-81 that the wolf dares not eat the girl in the woods because woodcutters are working nearby.
+  evidence: [E001]
   shifts_in_scene_ref: SC005
 - id: CRL006
   from_character_ref: CHR001

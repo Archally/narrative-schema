@@ -112,9 +112,19 @@ function buildPlaceLookup(scenesDoc, screenplayDoc, explicitTransitions) {
  * @param {unknown[]} transitions
  * @param {(code: string, path: string, message: string) => void} issue
  * @param {Row} [scenesDoc]
+ * @param {ReturnType<typeof indexLocationGeography>} [geography]
  */
-export function checkEventLocations(events, screenplay, transitions, issue, scenesDoc) {
+export function checkEventLocations(events, screenplay, transitions, issue, scenesDoc, geography) {
   const { screenplayScenes: scenes, sceneLocations, departures } = buildPlaceLookup(scenesDoc, screenplay, transitions);
+  /**
+   * @param {string} containerLocation
+   * @param {string} eventLocation
+   */
+  const containsOrEquals = (containerLocation, eventLocation) => (
+    geography
+      ? geography.locationContainsOrEquals(containerLocation, eventLocation)
+      : containerLocation === eventLocation
+  );
 
   events.forEach((event, eventIndex) => {
     if (!isRecord(event)) {
@@ -139,7 +149,7 @@ export function checkEventLocations(events, screenplay, transitions, issue, scen
         continue;
       }
       hasScreenplayLocation = true;
-      if (settingLocation === eventLocation) {
+      if (containsOrEquals(settingLocation, eventLocation)) {
         continue;
       }
       const eventId = isText(event.id) ? event.id : '?';
@@ -153,7 +163,7 @@ export function checkEventLocations(events, screenplay, transitions, issue, scen
       );
     }
     const sceneLocation = sceneLocations.get(sceneId);
-    if (!hasScreenplayLocation && sceneLocation !== undefined && sceneLocation !== eventLocation) {
+    if (!hasScreenplayLocation && sceneLocation !== undefined && !containsOrEquals(sceneLocation, eventLocation)) {
       const eventId = isText(event.id) ? event.id : '?';
       issue(
         'storyworld_event_location_mismatch',
@@ -383,7 +393,15 @@ export function indexLocationGeography(storyworldDoc, options = {}) {
     if (ancestorOrSameLocId === targetLocId) {
       return true;
     }
-    return ancestorsByLocation.get(targetLocId)?.includes(ancestorOrSameLocId) ?? false;
+    const targetAncestors = ancestorsByLocation.get(targetLocId);
+    if (!targetAncestors?.includes(ancestorOrSameLocId)) {
+      return false;
+    }
+    // Reject cyclic containment where both locations reach each other.
+    if (ancestorsByLocation.get(ancestorOrSameLocId)?.includes(targetLocId)) {
+      return false;
+    }
+    return true;
   }
 
   return {

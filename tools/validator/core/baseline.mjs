@@ -3,9 +3,15 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
+import { NARRATIVE_ENTITY_ID_PATTERN } from './id-format.mjs';
 import { NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
 import {
-  collectStoryReleaseFindings, isStoryKnowledgePointer, isStoryShapeSchemaPath, supportsStoryFields,
+  collectStoryReleaseFindings,
+  isCertaintySchemaError,
+  isStoryKnowledgePointer,
+  isStoryShapeSchemaPath,
+  supportsCertaintyFields,
+  supportsStoryFields,
 } from './story-release.mjs';
 import {
   graphPictureFindings,
@@ -22,9 +28,10 @@ import { checkAppearanceEntries } from './route-scope.mjs';
 import {
   checkEventLocations,
   checkLocationSemantics,
+  indexLocationGeography,
   LOCATION_SEMANTICS_REFERENCE_RELATIONS,
 } from './route-places.mjs';
-import { extractNarrativeOccurrences } from './occurrences.mjs';
+import { collectCitedEvidenceIds, extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
 import { DECK_REFERENCE_RELATIONS, hasDeckProjection } from './deck-bindings.mjs';
@@ -51,7 +58,7 @@ import {
 } from './stage-metadata.mjs';
 import { collectStageAnnotationFindingsForSource, stageAnnotationSchemaErrorKeys } from './stage-annotations.mjs';
 
-const ID_RE = /^[A-Z]{1,5}[0-9]{3}$/;
+const ID_RE = NARRATIVE_ENTITY_ID_PATTERN;
 
 const LEGACY_REF_KEYS = new Set([
   'prerequisites',
@@ -780,7 +787,7 @@ export function collectGraphFindings(
   checkPortablePictureDecisions(rawGraph, getDoc(pointerMap, 'orchestration.screenplay'), pushGraphError);
 }
 
-const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'story_object', 'story_fact', 'scenic_element']);
+const STORYWORLD_ENTITY_TYPES = new Set(['character', 'story_event', 'thematic_throughline', 'story_object', 'story_fact', 'scenic_element']);
 const PLANE_SPECIFIC_DUPLICATE_TYPES = new Set([
   'screenplay_block', 'packet', 'infographic', 'location', 'character_relation', 'story_path',
   'dramatic_promise', 'plot_thread', 'moodboard',
@@ -795,6 +802,12 @@ const WAVE2_REFERENCE_KINDS = new Map([
   ['tension_backed_by_evidence', 'evidence'],
   ['promise_backed_by_evidence', 'evidence'],
   ['wording_backed_by_evidence', 'evidence'],
+  ['event_backed_by_evidence', 'evidence'],
+  ['fact_backed_by_evidence', 'evidence'],
+  ['theme_backed_by_evidence', 'evidence'],
+  ['relation_backed_by_evidence', 'evidence'],
+  ['scene_intent_backed_by_evidence', 'evidence'],
+  ['scene_account_backed_by_evidence', 'evidence'],
 ]);
 
 const STORYWORLD_EXPLICIT_REF_RELATIONS = new Set([
@@ -1063,7 +1076,8 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
   const context = { file: swFile, pointerLabel: 'knowledge.storyworld' };
   findings.push(...checkStoryFactsStatic(rawFacts, rawEvents, context));
   findings.push(...checkKinshipRelations(rawRelations, context));
-  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError, scenesDoc);
+  const geography = indexLocationGeography(storyworldDoc, { storyworldFile: swFile });
+  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError, scenesDoc, geography);
   rawEvents.forEach((rawEvent, eIdx) => {
     if (!isRecord(rawEvent)) {
       return;
@@ -2660,10 +2674,12 @@ function collectLinkFindings(pointerMap, findings) {
 }
 
 /**
+ * @param {any} source
  * @param {ReadonlyMap<string, any>} pointerMap
+ * @param {any} occurrences
  * @param {any[]} findings
  */
-function collectGapFindings(pointerMap, findings) {
+function collectGapFindings(source, pointerMap, occurrences, findings) {
   const intent = getDoc(pointerMap, 'intent');
   const claims = getDoc(pointerMap, 'knowledge.claims');
   const scenes = getDoc(pointerMap, 'orchestration.scenes');
@@ -2739,18 +2755,7 @@ function collectGapFindings(pointerMap, findings) {
 
   if (evidence) {
     const evidenceFile = getFile(pointerMap, 'knowledge.evidence');
-    /** @type {Set<string>} */
-    const referenced = new Set();
-    for (const claim of Array.isArray(claims?.claims) ? claims.claims : []) {
-      if (!isRecord(claim)) {
-        continue;
-      }
-      for (const e of Array.isArray(claim.evidence_refs) ? claim.evidence_refs : []) {
-        if (typeof e === 'string') {
-          referenced.add(e);
-        }
-      }
-    }
+    const referenced = collectCitedEvidenceIds(occurrences, source?.pointers);
     (Array.isArray(evidence.evidence) ? evidence.evidence : []).forEach((item, idx) => {
       if (!isRecord(item) || typeof item.id !== 'string') {
         return;
@@ -2764,7 +2769,7 @@ function collectGapFindings(pointerMap, findings) {
           path: `evidence[${idx}]`,
           pointerLabel: 'knowledge.evidence',
           section: 'warnings',
-          message: `Gap: evidence ${item.id} is not referenced by any claim`,
+          message: `Gap: evidence ${item.id} is not cited by any record`,
         });
       }
     });
@@ -2792,6 +2797,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
   const storyFieldsSupported = supportsStoryFields(source.root.schemaVersion);
+  const certaintyFieldsSupported = supportsCertaintyFields(source.root.schemaVersion);
   const stageSupported = supportsStageAnnotations(source.root.schemaVersion);
   const stagePolicy = { stageSupported, minimumRelease: STAGE_ANNOTATIONS_MIN_RELEASE };
 
@@ -3128,7 +3134,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings);
   collectPictureFindings(pointerMap, otherFindings);
   collectLinkFindings(pointerMap, otherFindings);
-  collectGapFindings(pointerMap, otherFindings);
+  collectGapFindings(source, pointerMap, occurrences, otherFindings);
 
   /** @type {any[]} */
   const finalFindings = [];
@@ -3144,6 +3150,10 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
         || (schemaErr.pointerLabel === 'root' && /^\/planes\/knowledge\/(?:concepts|claims)$/.test(schemaErr.path));
       const fatalStorySchemaError = storyFieldsSupported && storyFieldSchemaError;
       if (fatalStorySchemaError) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
+      if (certaintyFieldsSupported && isCertaintySchemaError(schemaErr, pointerMap)) {
         finalFindings.push(schemaErr);
         continue;
       }

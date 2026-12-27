@@ -81,6 +81,13 @@ properties:
           title: "Story shape"
           enum: [ rise, fall, fall_rise, rise_fall, rise_fall_rise, fall_rise_fall ]
           description: "How the protagonist's fortune changes in this delivery. This value overrides the scenes file's story_shape for this delivery."
+
+        story_shape_basis:
+          type: string
+          title: "Story shape basis"
+          pattern: '\S'
+          description: "Why this shape was chosen, such as the turns in the protagonist's fortune it follows. Requires `story_shape`."
+          examples: [ "She loses the farm, wins the case and buys the farm back." ]
         choice_assessments:
           type: string
           title: "Choice assessments"
@@ -180,7 +187,7 @@ properties:
                     description: "The IDs of consecutive original blocks in one scene or segment, in their authored order."
                     items:
                       type: string
-                      pattern: "^SB[0-9]{3}$"
+                      pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
                   operation:
                     type: string
                     enum: [ omit, replace ]
@@ -245,7 +252,7 @@ properties:
                   type: string
                   enum: [ recorded, synthesized, none ]
                   description: >
-                    Who speaks the lines. `none` is a cut whose lines are shown as on-screen text and timed by reading time. `recorded` and `synthesized` are spoken cuts, timed by an estimate from the script's pace until recordings exist.
+                    Who speaks the lines. `none` is a cut whose lines are shown as on-screen text and timed by reading time. `recorded` and `synthesized` are spoken cuts timed by a spoken estimate from the script's pace. A finished film uses `recorded` and may record measured scene lengths in `duration_seconds`.
                   examples: [ "none" ]
               required: [ source ]
               examples:
@@ -328,6 +335,7 @@ properties:
       dependentRequired:
         duration_basis: [ duration_minutes ]
         duration_basis_note: [ duration_basis, duration_minutes ]
+        story_shape_basis: [ story_shape ]
       dependentSchemas:
         sequence_group:
           required: [ language ]
@@ -348,7 +356,7 @@ properties:
 required: [ version, variants ]
 
 x-gdsm:
-  version: "1.4.2"
+  version: "1.4.3"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >

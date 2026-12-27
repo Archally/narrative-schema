@@ -687,6 +687,17 @@ function extractStoryworld(collector, pointer) {
       file,
       `${basePath}.shifts_in_scene_ref`,
     );
+    addRefArray(
+      collector,
+      id,
+      rawRelation.evidence,
+      'relation_backed_by_evidence',
+      'evidence',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.evidence`,
+    );
   });
 
   asArray(pointer.content.story_objects).forEach((object, index) => {
@@ -773,6 +784,37 @@ function extractStoryworld(collector, pointer) {
         location: { file, path: connPath },
       });
     }
+  });
+
+  asArray(pointer.content.thematic_throughlines).forEach((theme, index) => {
+    if (!isRecord(theme)) {
+      return;
+    }
+    const id = asNonEmptyString(theme.id);
+    if (!id) {
+      return;
+    }
+    const basePath = `thematic_throughlines[${index}]`;
+    addEntity(collector, {
+      id,
+      entityType: 'thematic_throughline',
+      plane: 'knowledge',
+      pointerLabel: pointer.label,
+      name: asNonEmptyString(theme.statement) ?? id,
+      location: { file, path: basePath },
+      data: theme,
+    });
+    addRefArray(
+      collector,
+      id,
+      theme.evidence,
+      'theme_backed_by_evidence',
+      'evidence',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.evidence`,
+    );
   });
 
   asArray(pointer.content.story_events).forEach((rawEvent, index) => {
@@ -892,6 +934,17 @@ function extractStoryworld(collector, pointer) {
         addRefArray(collector, id, entry['character_refs'], 'fact_learner_character', `${field}.character_refs`, 'knowledge', pointer.label, file, `${entryPath}.character_refs`);
       });
     }
+    addRefArray(
+      collector,
+      id,
+      rawEvent.evidence,
+      'event_backed_by_evidence',
+      'evidence',
+      'knowledge',
+      pointer.label,
+      file,
+      `${basePath}.evidence`,
+    );
   });
 
   asArray(pointer.content['story_facts']).forEach((fact, index) => {
@@ -915,6 +968,17 @@ function extractStoryworld(collector, pointer) {
     if (start) {
       addRefArray(collector, id, start['character_refs'], 'fact_known_from_start_by', 'known_from_start.character_refs', 'knowledge', pointer.label, file, `story_facts[${index}].known_from_start.character_refs`);
     }
+    addRefArray(
+      collector,
+      id,
+      fact['evidence'],
+      'fact_backed_by_evidence',
+      'evidence',
+      'knowledge',
+      pointer.label,
+      file,
+      `story_facts[${index}].evidence`,
+    );
   });
 }
 
@@ -960,6 +1024,7 @@ function extractScenes(collector, pointer) {
       const intentPath = `${basePath}.scene_intents[${intentIndex}]`;
       addRef(collector, id, intent['character_ref'], 'scene_intent_character', 'scene_intents.character_ref', 'orchestration', pointer.label, file, `${intentPath}.character_ref`);
       addRefArray(collector, id, intent['opposed_by_character_refs'], 'scene_intent_opposed_by', 'scene_intents.opposed_by_character_refs', 'orchestration', pointer.label, file, `${intentPath}.opposed_by_character_refs`);
+      addRefArray(collector, id, intent['evidence'], 'scene_intent_backed_by_evidence', 'scene_intents.evidence', 'orchestration', pointer.label, file, `${intentPath}.evidence`);
     });
     const viewpoint = rawScene['viewpoint'];
     if (isRecord(viewpoint)) {
@@ -972,6 +1037,7 @@ function extractScenes(collector, pointer) {
       const accountPath = `${basePath}.accounts[${accountIndex}]`;
       addRef(collector, id, account['source_character_ref'], 'scene_account_source', 'accounts.source_character_ref', 'orchestration', pointer.label, file, `${accountPath}.source_character_ref`);
       addRef(collector, id, account['fact_ref'], 'scene_account_fact', 'accounts.fact_ref', 'orchestration', pointer.label, file, `${accountPath}.fact_ref`);
+      addRefArray(collector, id, account['evidence'], 'scene_account_backed_by_evidence', 'accounts.evidence', 'orchestration', pointer.label, file, `${accountPath}.evidence`);
     });
     addRefArray(collector, id, rawScene.pays_off, 'pays_off', 'pays_off', 'orchestration', pointer.label, file, `${basePath}.pays_off`);
     addRefArray(collector, id, rawScene.supports_goals, 'supports_goal', 'supports_goals', 'orchestration', pointer.label, file, `${basePath}.supports_goals`);
@@ -1725,6 +1791,22 @@ function extractScript(collector, pointer, optedIn) {
         language,
       );
     }
+    const quote = entry.quote;
+    if (isRecord(quote)) {
+      const owner = asNonEmptyString(entry.slide_ref) ?? asNonEmptyString(entry.scene_ref) ?? null;
+      addRef(
+        collector,
+        owner,
+        quote.evidence_ref,
+        'script_references_evidence',
+        'evidence_refs',
+        'delivery',
+        pointer.label,
+        file,
+        `script.on_slide[${index}].quote.evidence_ref`,
+        language,
+      );
+    }
   });
 
   asArray(script.record_titles).forEach((entry, index) => {
@@ -2125,3 +2207,12 @@ export function extractNarrativeOccurrences(source) {
     ...(stage ? { stageFindings: stage.findings } : {}),
   };
 }
+
+/**
+ * Re-export shared evidence citation sets and collector from the single browser-safe module.
+ */
+export {
+  EVIDENCE_CITATION_INCOMING_RELATIONS,
+  EVIDENCE_CITATION_OUTGOING_RELATIONS,
+  collectCitedEvidenceIds,
+} from './evidence-citations.mjs';

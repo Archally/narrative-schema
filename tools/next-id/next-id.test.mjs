@@ -14,6 +14,7 @@ import {
   resolveDefaultMetamodelPath,
   suggestNextId,
 } from './index.mjs';
+import { extractSingleNarrativePrefixFromSchemaPattern } from '../validator/core/id-format.mjs';
 
 const NEXT_ID_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(NEXT_ID_DIR, 'cli.mjs');
@@ -119,9 +120,9 @@ function collectConcreteIdPrefixes(node, currentPath, prefixes, localDefs, metam
       }
     }
     if (pattern) {
-      const match = /^\^([A-Z]{1,5})\[0-9\]\{3\}\$$/.exec(pattern);
-      if (match) {
-        prefixes.add(match[1]);
+      const prefix = extractSingleNarrativePrefixFromSchemaPattern(pattern);
+      if (prefix) {
+        prefixes.add(prefix);
       }
     }
   }
@@ -500,5 +501,62 @@ test('allocates globally unique SCE IDs across nested locations and isolates SCE
     occupiedCount: 1,
     scope: null,
     entitiesScanned: 5,
+  });
+});
+
+test('continues SB allocation past SB999 while keeping three-digit exhaustion for other prefixes', (context) => {
+  const allowed = loadAllowedPrefixes(METAMODEL_PATH);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-sb-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+  const modelAt999 = {
+    entities: [
+      { id: 'SB001', type: 'screenplay_block' },
+      { id: 'SB998', type: 'screenplay_block' },
+      { id: 'SB999', type: 'screenplay_block' },
+      { id: 'SB0007', type: 'screenplay_block' },
+      { id: 'SC999', type: 'scene' },
+    ],
+  };
+
+  assert.equal(suggestNextId(modelAt999, 'SB', allowed), 'SB1000');
+  assert.throws(
+    () => suggestNextId(modelAt999, 'SC', allowed),
+    /Three-digit prefix range exhausted for SC/,
+  );
+
+  const snapshot = path.join(directory, 'model.json');
+  fs.writeFileSync(snapshot, JSON.stringify({
+    entities: [
+      { id: 'SB998', type: 'screenplay_block' },
+      { id: 'SB1299', type: 'screenplay_block' },
+      { id: 'SB0007', type: 'screenplay_block' },
+    ],
+  }), 'utf8');
+
+  const single = runCli([snapshot, 'SB', '--json']);
+  assert.equal(single.status, 0, single.stderr);
+  assert.deepEqual(JSON.parse(single.stdout), {
+    prefix: 'SB',
+    id: 'SB1300',
+    width: 3,
+    occupiedCount: 2,
+    scope: null,
+    entitiesScanned: 3,
+  });
+
+  const acrossBoundary = path.join(directory, 'boundary.json');
+  fs.writeFileSync(acrossBoundary, JSON.stringify({
+    entities: [{ id: 'SB998', type: 'screenplay_block' }],
+  }), 'utf8');
+  const batch = runCli([acrossBoundary, 'SB', '--count', '3', '--json']);
+  assert.equal(batch.status, 0, batch.stderr);
+  assert.deepEqual(JSON.parse(batch.stdout), {
+    prefix: 'SB',
+    ids: ['SB999', 'SB1000', 'SB1001'],
+    width: 3,
+    occupiedCount: 1,
+    scope: null,
+    entitiesScanned: 1,
   });
 });

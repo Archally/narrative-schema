@@ -52,6 +52,15 @@ jobs:
             fs.writeFileSync(file, stringify(document));
           }
 
+          const catalog = JSON.parse(runTool('semantic-checker', ['--list', '--json']).stdout).rules;
+          const coreOnlyFilmRules = new Set([
+            'character-entrance-after-need',
+            'character-absent-from-event',
+            'event-before-its-requirement',
+            'fact_revealed_again',
+            'account_before_knowledge',
+          ]);
+
           function checkLoop(model, snapshot, allocations, definitions = []) {
             const validation = JSON.parse(runTool('validator', [model, '--json']).stdout);
             assert.equal(validation.valid, true);
@@ -64,9 +73,26 @@ jobs:
             const semantic = JSON.parse(runTool('semantic-checker', [snapshot, '--strict', '--json']).stdout);
             assert.equal(semantic.passed, true);
             assert.equal(semantic.strict, true);
-            const expectedRulesLoaded = semantic.effective_profile === 'film' ? 11 : 8;
+            const profileRules = catalog.filter((rule) => rule.profiles.includes(semantic.effective_profile));
+            const disabledIds = new Set(semantic.skipped_rules.map((entry) => entry.id));
+            const expectedUnavailableIds = [
+              ...(semantic.timing?.available === false && !disabledIds.has('timebox-ordering')
+                ? ['timebox-ordering']
+                : []),
+              ...(semantic.effective_profile === 'film'
+                ? [...coreOnlyFilmRules].filter((id) => !disabledIds.has(id))
+                : []),
+            ];
+            const expectedRulesLoaded = profileRules.length;
+            const expectedRulesUnavailable = expectedUnavailableIds.length;
+            const expectedRulesEvaluated = expectedRulesLoaded - semantic.rules_disabled - expectedRulesUnavailable;
             assert.equal(semantic.rules_loaded, expectedRulesLoaded);
-            assert.equal(semantic.rules_evaluated, 8);
+            assert.equal(semantic.rules_unavailable, expectedRulesUnavailable);
+            assert.equal(semantic.rules_evaluated, expectedRulesEvaluated);
+            assert.deepEqual(
+              semantic.unavailable_rules.map((entry) => entry.id).sort(),
+              [...expectedUnavailableIds].sort(),
+            );
             assert.deepEqual(semantic.counts, { error: 0, warn: 0, info: 0 });
             for (const [prefix, id] of Object.entries(allocations)) {
               assert.equal(runTool('next-id', [snapshot, prefix]).stdout.trim(), id);

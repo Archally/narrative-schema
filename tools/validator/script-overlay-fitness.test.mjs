@@ -273,10 +273,10 @@ test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yam
     optionalKeySelectors: [],
   });
 
-  // Inventory counts: 36 approved + 3 legacy = 39 total.
-  assert.equal(OVERLAY_FIELDS.length, 36);
+  // Inventory counts: 37 approved + 3 legacy = 40 total.
+  assert.equal(OVERLAY_FIELDS.length, 37);
   assert.equal(LEGACY_OVERLAY_FIELDS.length, 3);
-  assert.equal(ALL_OVERLAY_FIELDS.length, 39);
+  assert.equal(ALL_OVERLAY_FIELDS.length, 40);
 
   // Explicit legacy path check for idea and legacy summaries vs the 6 newly eligible summary kinds.
   assert.deepEqual(
@@ -350,9 +350,9 @@ test('occurrence extractor maps all 13 overlay prefixes (including AQ -> questio
   assert.equal(sceEntity?.parentId, 'LOC001');
 });
 
-test('36 x 5 = 180 generated script-overlay fitness cases execute with 0 skipped', (t) => {
+test('37 x 5 = 185 generated script-overlay fitness cases execute with 0 skipped', (t) => {
   const cases = buildScriptOverlayFitnessCases();
-  assert.equal(cases.length, 180);
+  assert.equal(cases.length, 185);
 
   let executed = 0;
   let m1MatchedFields = 0;
@@ -412,6 +412,7 @@ test('36 x 5 = 180 generated script-overlay fitness cases execute with 0 skipped
       const files = buildOverlayBaseModel({
         ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
         ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+        ...(fixture.includeEventBasis ? { includeEventBasis: true } : {}),
       });
       const fallback = resolveFieldOnModel(files, spec, fixture, 'pl-PL');
       assert.deepEqual(fallback, {
@@ -490,8 +491,8 @@ test('36 x 5 = 180 generated script-overlay fitness cases execute with 0 skipped
     assert.fail(`Unexpected caseKind ${caseKind}`);
   }
 
-  assert.equal(executed, 180, 'All 180 generated fitness cases must execute');
-  assert.equal(m1MatchedFields, 36, 'All 36 approved fields must match M1 resolution checks');
+  assert.equal(executed, 185, 'All 185 generated fitness cases must execute');
+  assert.equal(m1MatchedFields, 37, 'All 37 approved fields must match M1 resolution checks');
 });
 
 test('cross-field rules: duplicates, dangling/wrong-kind refs, blank/empty shapes, and story-time wrapper suppression', (t) => {

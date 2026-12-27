@@ -7,7 +7,7 @@
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /** Presence values from strongest to weakest. */
-export const presenceOrder = ['on_screen', 'heard', 'mentioned'];
+export const presenceOrder = ['on_screen', 'heard', 'in_story_off_stage', 'mentioned'];
 
 /**
  * The strongest of the given presence values, or null when none is a known value.

@@ -194,6 +194,7 @@ test('semantic-checker sources contain only allowed public imports', () => {
     path.join(CHECKER_DIR, 'rules', 'unused-scene-in-variants.mjs'),
     path.join(CHECKER_DIR, 'rules', 'asset-substitution-target-type.mjs'),
     path.join(CHECKER_DIR, 'rules', 'timebox-ordering.mjs'),
+    path.join(CHECKER_DIR, 'rules', 'story-integrity.mjs'),
   ];
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
@@ -215,7 +216,7 @@ test('semantic-checker sources contain only allowed public imports', () => {
   }
 });
 
-test('lists all 17 canonical catalog rules in stable order (5 declarative + 3 custom + 9 lens descriptors)', async () => {
+test('lists all 23 canonical catalog rules in stable order (5 declarative + 3 custom + 15 lens descriptors)', async () => {
   const rules = await listNarrativeSemanticRules();
   assert.deepEqual(
     rules.map((rule) => rule.id),
@@ -231,6 +232,12 @@ test('lists all 17 canonical catalog rules in stable order (5 declarative + 3 cu
       'character-entrance-after-need',
       'character-absent-from-event',
       'event-before-its-requirement',
+      'character_kinship_conflict',
+      'event_cause_not_real',
+      'scene_bearer_absent',
+      'story_fact_unused',
+      'fact_revealed_again',
+      'account_before_knowledge',
       'claim-without-evidence',
       'payoff-without-earlier-setup',
       'broken-scene-sequence',
@@ -239,21 +246,22 @@ test('lists all 17 canonical catalog rules in stable order (5 declarative + 3 cu
       'object-continuity',
     ],
   );
+  const infoAdviceRules = new Set(['fact_revealed_again', 'account_before_knowledge']);
   for (const rule of rules) {
-    assert.equal(rule.severity, 'warn');
+    assert.equal(rule.severity, infoAdviceRules.has(rule.id) ? 'info' : 'warn', rule.id);
   }
   assert.equal(rules.filter((rule) => rule.kind === 'declarative').length, 5);
   assert.equal(rules.filter((rule) => rule.kind === 'custom').length, 3);
-  assert.equal(rules.filter((rule) => rule.kind === 'lens').length, 9);
+  assert.equal(rules.filter((rule) => rule.kind === 'lens').length, 15);
 
   const baseRules = await listNarrativeSemanticRules(undefined, { profile: 'base' });
   assert.equal(baseRules.length, 8);
   const filmRules = await listNarrativeSemanticRules(undefined, { profile: 'film' });
-  assert.equal(filmRules.length, 11);
+  assert.equal(filmRules.length, 17);
 
   const listCli = runCli(['--list', '--json']);
   assert.equal(listCli.status, 0, listCli.stderr);
-  assert.equal(JSON.parse(listCli.stdout).rules.length, 17);
+  assert.equal(JSON.parse(listCli.stdout).rules.length, 23);
 });
 
 test('passes cleanly on connected model and reports authored entity counts (excluding internal subjects)', async (context) => {
@@ -791,18 +799,44 @@ test('handles profiles, --rules-config alias, unavailable continuity coverage, l
     story_events: [],
   }));
 
-  // Auto mode detects storyworld -> resolves film profile, evaluates 8 base rules, and reports
-  // the 3 continuity providers explicitly as unavailable without failing.
+  // Auto mode detects storyworld -> resolves film profile, evaluates 8 base + 4 shared rules (12),
+  // and reports the 5 Core-only continuity/telling-order providers explicitly as unavailable without failing.
   const autoRun = runCli([dir, '--strict', '--json']);
   assert.equal(autoRun.status, 0, autoRun.stdout + autoRun.stderr);
   const autoReport = JSON.parse(autoRun.stdout);
   assert.equal(autoReport.profile, 'auto');
   assert.equal(autoReport.effective_profile, 'film');
-  assert.equal(autoReport.rules_loaded, 11);
-  assert.equal(autoReport.rules_evaluated, 8);
-  assert.equal(autoReport.rules_unavailable, 3);
+  assert.equal(autoReport.rules_loaded, 17);
+  assert.equal(autoReport.rules_evaluated, 12);
+  assert.equal(autoReport.rules_unavailable, 5);
+  assert.deepEqual(
+    autoReport.unavailable_rules.map((entry) => entry.id),
+    [
+      'character-entrance-after-need',
+      'character-absent-from-event',
+      'event-before-its-requirement',
+      'fact_revealed_again',
+      'account_before_knowledge',
+    ],
+  );
   assert.equal(autoReport.coverage.film, 'unavailable');
   assert.equal(autoReport.coverage.reason, 'provider_unavailable');
+
+  // Explicit --lens for one of the four shared story-integrity checks succeeds in portable CLI.
+  const sharedLensRun = runCli([dir, '--profile', 'base', '--lens', 'character_kinship_conflict', '--json']);
+  assert.equal(sharedLensRun.status, 0, sharedLensRun.stdout + sharedLensRun.stderr);
+  const sharedLensReport = JSON.parse(sharedLensRun.stdout);
+  assert.equal(sharedLensReport.rules_loaded, 9);
+  assert.equal(sharedLensReport.rules_evaluated, 9);
+  assert.equal(sharedLensReport.rules_unavailable, 0);
+  assert.ok(sharedLensReport.active_rules.includes('character_kinship_conflict'));
+
+  // Explicit --lens for Core-only telling-order checks exits 2 with unavailable_provider.
+  for (const coreOnlyLens of ['fact_revealed_again', 'account_before_knowledge']) {
+    const coreOnlyRun = runCli([dir, '--lens', coreOnlyLens, '--json']);
+    assert.equal(coreOnlyRun.status, 2, coreOnlyLens);
+    assert.equal(JSON.parse(coreOnlyRun.stdout).error.code, 'unavailable_provider', coreOnlyLens);
+  }
 
   // Explicit --profile base opts out of film rules completely.
   const baseRun = runCli([dir, '--profile', 'base', '--strict', '--json']);
@@ -1083,6 +1117,8 @@ test('reports partial film coverage when a continuity provider returns incomplet
     ],
     ['character-absent-from-event', () => []],
     ['event-before-its-requirement', () => []],
+    ['fact_revealed_again', () => []],
+    ['account_before_knowledge', () => []],
   ]);
 
   const nonStrict = evaluateNarrativeSemantics({
@@ -1225,4 +1261,132 @@ test('readable baseline-invalid source supports --skip-preflight for clean and f
   assert.equal(legacyFilmReport.status, 'engine_error');
   assert.equal(legacyFilmReport.passed, false);
   assert.equal(legacyFilmReport.error.code, 'unavailable_facts');
+});
+
+test('computes timing-aware and override-aware counts on untimed film models and runs shared checks on snapshots', async (context) => {
+  const dir = createFixture(context, {
+    manifest: { schemaVersion: '1.8.14' },
+    intent: {
+      version: '1.0.0',
+      topic_statement: 'Untimed story fixture for rule counts.',
+      audience: { level: 'beginner' },
+      constraints: { language: 'en-US', format: 'reading_outline' },
+      north_star: { statement: 'Track every story fact and relation.' },
+      goals: [{ id: 'G001', statement: 'Follow the tale', priority: 'must' }],
+    },
+    scenes: {
+      version: '1.0.0',
+      narrative_arc: 'journey',
+      timing: 'untimed',
+      scenes: [
+        { id: 'SC001', title: 'Opening', role: 'setup', supports_goals: ['G001'], covers: {} },
+      ],
+    },
+  });
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [
+      { id: 'CHR001', name: 'Mara', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+      { id: 'CHR002', name: 'Tomas', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+    ],
+    character_relations: [
+      { id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'parent_of' },
+      { id: 'CRL002', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'sibling_of' },
+    ],
+    story_facts: [
+      { id: 'FCT001', statement: 'The key is brass.' },
+    ],
+    story_events: [],
+  }));
+
+  // Build snapshot (contains story_fact entities) and run portable CLI in auto mode.
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const snapshotPath = path.join(dir, 'untimed-story.json');
+  put(dir, 'untimed-story.json', JSON.stringify(model));
+
+  const autoRun = runCli([snapshotPath, '--json']);
+  assert.equal(autoRun.status, 0, autoRun.stdout + autoRun.stderr);
+  const autoReport = JSON.parse(autoRun.stdout);
+  assert.equal(autoReport.effective_profile, 'film');
+  assert.deepEqual(autoReport.timing, {
+    available: false,
+    reason: 'untimed',
+    diagnostic: 'timing_unavailable_untimed',
+  });
+  assert.equal(autoReport.rules_loaded, 17);
+  assert.equal(autoReport.rules_disabled, 0);
+  assert.equal(autoReport.rules_unavailable, 6);
+  assert.equal(autoReport.rules_evaluated, 11);
+  assert.deepEqual(
+    autoReport.unavailable_rules.map((entry) => entry.id),
+    [
+      'timebox-ordering',
+      'character-entrance-after-need',
+      'character-absent-from-event',
+      'event-before-its-requirement',
+      'fact_revealed_again',
+      'account_before_knowledge',
+    ],
+  );
+  assert.deepEqual(
+    autoReport.issues.map((issue) => issue.ruleId).sort(),
+    ['character_kinship_conflict', 'story_fact_unused'],
+  );
+
+  // Disabling one shared rule and one Core-only rule updates skipped_rules, unavailable_rules, and rules_evaluated.
+  const cfgPath = path.join(dir, 'disable-rules.yaml');
+  put(dir, 'disable-rules.yaml', YAML.stringify({
+    rules: {
+      character_kinship_conflict: 'off',
+      fact_revealed_again: 'off',
+    },
+  }));
+  const disabledRun = runCli([snapshotPath, '--config', cfgPath, '--json']);
+  assert.equal(disabledRun.status, 0, disabledRun.stdout + disabledRun.stderr);
+  const disabledReport = JSON.parse(disabledRun.stdout);
+  assert.equal(disabledReport.rules_loaded, 17);
+  assert.equal(disabledReport.rules_disabled, 2);
+  assert.equal(disabledReport.rules_unavailable, 5);
+  assert.equal(disabledReport.rules_evaluated, 10);
+  assert.deepEqual(
+    disabledReport.skipped_rules,
+    [
+      { id: 'character_kinship_conflict', reason: 'disabled' },
+      { id: 'fact_revealed_again', reason: 'disabled' },
+    ],
+  );
+  assert.deepEqual(
+    disabledReport.issues.map((issue) => issue.ruleId),
+    ['story_fact_unused'],
+  );
+
+  // Explicit --profile film with all 5 Core-only providers supplied evaluates all 16 available rules on untimed film.
+  const modelWithContinuityFacts = structuredClone(model);
+  modelWithContinuityFacts.semantic_facts.availability.storyworld_continuity = 'defined';
+  const stubProviders = new Map([
+    ['character-entrance-after-need', () => []],
+    ['character-absent-from-event', () => []],
+    ['event-before-its-requirement', () => []],
+    ['fact_revealed_again', () => []],
+    ['account_before_knowledge', () => []],
+  ]);
+  const withProviders = await runNarrativeSemanticCheck(modelWithContinuityFacts, {
+    profile: 'film',
+    providers: stubProviders,
+  });
+  assert.equal(withProviders.rules_loaded, 17);
+  assert.equal(withProviders.rules_unavailable, 1);
+  assert.equal(withProviders.rules_evaluated, 16);
+  assert.deepEqual(withProviders.unavailable_rules, [
+    { id: 'timebox-ordering', reason: 'timing_unavailable_untimed' },
+  ]);
+  assert.deepEqual(withProviders.coverage, { film: 'complete' });
+  assert.deepEqual(
+    withProviders.issues.map((issue) => issue.ruleId).sort(),
+    ['character_kinship_conflict', 'story_fact_unused'],
+  );
 });

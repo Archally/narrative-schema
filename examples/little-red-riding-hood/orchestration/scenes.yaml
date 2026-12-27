@@ -54,6 +54,11 @@ scenes:
     cover_asset: A024
     timebox:
       target: 1
+    scene_intents:
+      - character_ref: CHR003
+        objective: Send custard and butter to her ill mother while assuming the woodland road to the next village is safe for the child alone.
+        certainty: assumed
+        basis: Perrault records only the mother's request to carry food and check on her grandmother; treating her silence about danger as quiet confidence in the road is the modeler's reading for staging the scene.
     supports_goals:
       - G001
       - G002

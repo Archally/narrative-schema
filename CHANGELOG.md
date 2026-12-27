@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.8.14]
+
+- **Certainty, basis and supporting evidence.** An author can mark a story event, story fact,
+  thematic throughline, character relation, scene objective or character account as stated in
+  the work, inferred from it, or assumed by the modeler, and cite declared evidence records
+  beside it. An inferred or assumed record requires a nonblank written basis explaining why it
+  is recorded that way, and a language script can localize the basis of a story event.
+- **Reason for a story shape.** A scenes document or a delivery variant can record a written
+  basis explaining why its story shape was chosen.
+- **Longer screenplays.** Screenplay block identifiers continue past three digits (`SB1000`
+  and above), so a feature-length screenplay fits in one model.
+- **Story integrity and evidence checks.** The film semantic profile adds four shared warnings
+  for conflicting kinship roles on one character pair, a real event caused by a dreamed or
+  imagined event, a character acting in a scene without an applicable appearance there, and an
+  unused story fact. Archally Pro's telling-order checks add two informational advisories for
+  a story fact revealed twice to the audience on one route and a character asserting a fact
+  before learning it, and report when a branching story has more routes than the check could
+  follow.
+- **Evidence, place containment and teaching checks.** Any evidence record cited by a claim,
+  scene, Q&A item, authored slide, audience assumption, script wording or certainty citation
+  counts as used in both validation and semantic checks. An event placed in a nested child
+  location matches a scene set in its containing location. A concept prerequisite taught in
+  the same scene satisfies the check, and an untaught term that enters only through a claim's
+  key terms is reported as advice rather than a warning.
+- **Release declaration and examples.** Declare `schemaVersion: 1.8.14` to use certainty
+  grades, certainty citations, a story shape basis, a localized story-event basis or four-digit
+  screenplay block identifiers. Existing models require no migration; the schema updater can
+  advance a valid 1.8.13 model by updating its release declaration. See
+  [Record certainty and run story checks](docs/2026-12-26-author-certainty-and-checks.md) for
+  examples in [Little Red Riding Hood](examples/little-red-riding-hood/narrative.yaml).
+
 ## [1.8.13]
 
 - **Theme evidence.** A thematic throughline can name a cause event and a consequence

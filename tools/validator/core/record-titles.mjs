@@ -180,7 +180,7 @@ export const LEGACY_OVERLAY_FIELDS = Object.freeze([
   recordTextOverlayField('EVT', 'story_event', 'summary', { legacy: true }),
 ]);
 
-/** Single authoritative inventory of the 35 approved reader-facing prose overlay fields (34 record paths + ending outcome_summary). */
+/** Single authoritative inventory of the 37 approved reader-facing prose overlay fields (36 record paths + ending outcome_summary). */
 /** @type {readonly OverlayFieldSpec[]} */
 export const OVERLAY_FIELDS = Object.freeze([
   recordTextOverlayField('SC', 'scene', 'tension_basis'),
@@ -200,6 +200,7 @@ export const OVERLAY_FIELDS = Object.freeze([
     requiredKeySelectors: ['scene'],
     optionalKeySelectors: ['on_transitions'],
   }),
+  recordTextOverlayField('EVT', 'story_event', 'basis'),
   recordNestedOverlayField('EVT', 'story_event', 'object_effects[].note', {
     containerPath: 'object_effects',
     itemField: 'note',
@@ -231,7 +232,7 @@ export const OVERLAY_FIELDS = Object.freeze([
   endingTextOverlayField('outcome_summary', ['ending_code']),
 ]);
 
-/** Every overlay field admitted by the script schema (3 legacy record fields + 35 approved fields). */
+/** Every overlay field admitted by the script schema (3 legacy record fields + 37 approved fields). */
 /** @type {readonly OverlayFieldSpec[]} */
 export const ALL_OVERLAY_FIELDS = Object.freeze([
   ...LEGACY_OVERLAY_FIELDS,

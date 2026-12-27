@@ -163,6 +163,27 @@ $defs:
     description: "Stable identifier (`FCT###`) for a story fact declared in the narrative's storyworld document."
     examples: [ "FCT001" ]
 
+  certainty:
+    type: string
+    enum: [ stated, inferred, assumed ]
+    description: >
+      How firmly the described work supports this record, as the modeler declares it. `stated`: the work says or shows it. `inferred`: the work points to it, and no other reading fits as well. `assumed`: the modeler's reading, which the work neither settles nor contradicts. For a work still being written, the work is its current text and the author's decisions. Leave it out to say nothing about certainty; a missing value does not mean `stated`. No check compares this value with the evidence.
+    examples: [ "inferred" ]
+
+  record_basis:
+    type: string
+    pattern: '\S'
+    description: "Why the record is stated this way, such as the passage it follows from. Required when `certainty` is `inferred` or `assumed`."
+    examples: [ "The unsigned letter holds the violet that only Anna grows." ]
+
+  record_evidence:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: "Declared evidence records (`E###`) in the evidence catalog that support this record."
+    items: { type: string, pattern: "^E[0-9]{3}$" }
+    examples: [ [ "E001" ] ]
+
   playback_seconds:
     type: number
     minimum: 0.001
@@ -192,9 +213,9 @@ $defs:
     properties:
       id:
         type: string
-        pattern: "^SB[0-9]{3}$"
-        description: "Stable identifier that each language's script uses to word the block."
-        examples: [ "SB004" ]
+        pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
+        description: "Stable identifier that each language's script uses to word the block. Three digits up to SB999, then SB1000 and on."
+        examples: [ "SB004", "SB1000" ]
       kind:
         type: string
         enum: [ action, speech, parenthetical, transition, decision ]
@@ -309,8 +330,15 @@ $defs:
       - { id: "SB013", kind: transition, transition: cut_to, story_transition_refs: [ "TR003" ] }
 
 x-gdsm:
-  version: "1.8.13"
+  version: "1.8.14"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  epistemic_basis:
+    local_field: certainty
+    maps:
+      stated: claimed
+      inferred: inferred
+      assumed: assumed
+    unmapped: []
   suite_name: "narrative"
   suite_description: >
     Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form.

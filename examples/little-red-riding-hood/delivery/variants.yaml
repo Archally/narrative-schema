@@ -3,6 +3,7 @@ variants:
 - id: DLV001
   name: Perrault's version (1697)
   story_shape: fall
+  story_shape_basis: The girl sets out safely on an ordinary errand, loses ground to the wolf's shortcut, and is eaten with no rescue.
   confidentiality: public
   language: en-US
   sequence_group: perrault
@@ -22,6 +23,7 @@ variants:
 - id: DLV002
   name: Brothers Grimm version (1812), the rescue
   story_shape: fall_rise
+  story_shape_basis: The girl strays from the path and is swallowed with her grandmother, then the huntsman frees both victims and she resolves to stay on the path.
   confidentiality: public
   language: en-US
   sequence_group: grimm
@@ -96,6 +98,7 @@ variants:
 - id: DLV005
   name: Wersja Perraulta (1697)
   story_shape: fall
+  story_shape_basis: Dziewczynka wyrusza bezpiecznie w zwykłą drogę do babci, traci przewagę przez skrót wilka i ginie bez ratunku.
   confidentiality: public
   language: pl-PL
   sequence_group: perrault
@@ -105,6 +108,7 @@ variants:
 - id: DLV006
   name: Wersja braci Grimm (1812), ocalenie
   story_shape: fall_rise
+  story_shape_basis: Dziewczynka schodzi ze ścieżki i wraz z babcią zostaje połknięta, lecz myśliwy uwalnia obie, a bohaterka postanawia słuchać przestrogi.
   confidentiality: public
   language: pl-PL
   sequence_group: grimm

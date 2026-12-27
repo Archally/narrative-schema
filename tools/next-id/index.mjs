@@ -7,11 +7,18 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import {
+  NARRATIVE_ID_MIN_WIDTH,
+  NARRATIVE_THREE_DIGIT_MAX_SUFFIX,
+  buildNarrativePrefixIdPattern,
+  formatNarrativeEntityId,
+  isOpenEndedNarrativePrefix,
+} from '../validator/core/id-format.mjs';
 
 const NEXT_ID_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PREFIX_KEY_RE = /^[A-Z]{1,5}$/;
-const ID_WIDTH = 3;
-const MAX_SUFFIX = 10 ** ID_WIDTH - 1;
+const ID_WIDTH = NARRATIVE_ID_MIN_WIDTH;
+const MAX_SUFFIX = NARRATIVE_THREE_DIGIT_MAX_SUFFIX;
 const ALLOCATION_USAGE = 'Usage: narrative-next-id <model.json> <PREFIX> [--metamodel PATH] [--count N] [--json]';
 
 class AllocationExhaustedError extends Error {}
@@ -29,14 +36,6 @@ function compareVersionLinesDesc(left, right) {
     return majorDiff;
   }
   return (rightParts[1] ?? 0) - (leftParts[1] ?? 0);
-}
-
-/**
- * @param {string} value
- * @returns {string}
- */
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -150,7 +149,8 @@ function suggestIds(model, prefix, allowedPrefixes, count) {
     throw new Error('Expected a built model with an entities array');
   }
 
-  const pattern = new RegExp(`^${escapeRegExp(prefix)}(\\d{${ID_WIDTH}})$`);
+  const openEnded = isOpenEndedNarrativePrefix(prefix);
+  const pattern = buildNarrativePrefixIdPattern(prefix);
   const occupiedIds = new Set();
   let maximum = 0;
 
@@ -191,12 +191,15 @@ function suggestIds(model, prefix, allowedPrefixes, count) {
     }
   }
 
-  if (count > MAX_SUFFIX - maximum) {
+  if (!openEnded && count > MAX_SUFFIX - maximum) {
     throw new AllocationExhaustedError(`Three-digit prefix range exhausted for ${prefix}`);
+  }
+  if (openEnded && count > Number.MAX_SAFE_INTEGER - maximum) {
+    throw new AllocationExhaustedError(`Prefix range exhausted for ${prefix}`);
   }
 
   const ids = Array.from({ length: count }, (_, offset) =>
-    `${prefix}${String(maximum + 1 + offset).padStart(ID_WIDTH, '0')}`);
+    formatNarrativeEntityId(prefix, maximum + 1 + offset));
   return { ids, occupiedCount: occupiedIds.size, entitiesScanned: entities.length };
 }
 
@@ -211,7 +214,7 @@ export function getNextIdHelpText() {
     '       narrative-next-id --list [--metamodel PATH]',
     '       narrative-next-id --help',
     '',
-    'Suggests the next available 3-digit Narrative entity ID from a built model.json snapshot.',
+    'Suggests the next available Narrative entity ID from a built model.json snapshot (001-999, or 001 and on for SB).',
     'Each call reads the snapshot only; rebuild model.json before allocating again after concurrent edits.',
     '',
     'Options:',

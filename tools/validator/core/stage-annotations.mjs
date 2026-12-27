@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-check
 
+import { buildNarrativePrefixIdPattern } from './id-format.mjs';
 import { forEachRecord, isRecord, visitScreenplayBlocks } from './screenplay-blocks.mjs';
 import { resolveEffectiveStageDeliveries } from './stage-performance.mjs';
 
@@ -30,7 +31,7 @@ const RECORD_OVERLAY_PATH = /^\/script\/record_overlays\/(\d+)(?:\/|$)/u;
 const VARIANT_CHOICE_ASSESSMENTS_PATH = /^\/variants\/\d+\/choice_assessments(?:\/|$)/u;
 const TRANSITION_ID_PATTERN = /^TR[0-9]{3}$/u;
 const CHOICE_ASSESSMENT_FIELDS = ['assessment', 'feedback'];
-const SCREENPLAY_BLOCK_ID = /^SB[0-9]{3}$/u;
+const SCREENPLAY_BLOCK_ID = buildNarrativePrefixIdPattern('SB');
 const BLOCK_DECLARATION_PLANES = ['orchestration.screenplay', 'delivery.variants'];
 const UNREADABLE_POINTER_STATUSES = ['missing', 'parse_error', 'unreadable'];
 const OFF_STAGE = 'in_story_off_stage';

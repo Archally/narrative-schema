@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @ts-check
 
+import { buildNarrativePrefixIdPattern } from './id-format.mjs';
 import { isRecord, visitScreenplayBlocks } from './screenplay-blocks.mjs';
 
 /** @typedef {Record<string, unknown>} Row */
@@ -30,7 +31,7 @@ const ID_PATTERNS = {
   story_event: /^EVT[0-9]{3}$/u,
   character: /^CHR[0-9]{3}$/u,
   line: /^LN[0-9]{3}$/u,
-  screenplay_block: /^SB[0-9]{3}$/u,
+  screenplay_block: buildNarrativePrefixIdPattern('SB'),
 };
 
 /** @param {unknown} value @param {(row: Row, index: number) => void} visit */

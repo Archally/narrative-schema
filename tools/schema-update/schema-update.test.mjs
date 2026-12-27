@@ -565,10 +565,47 @@ test(`updates only the declaration from ${previousRelease} to ${currentRelease}`
   assert.equal(hashTree(root), inputDigest);
 });
 
-test('advances synthetic 1.8.10 through 1.8.12 copies via CLI with --from, stays idempotent on repeat, and refuses a future pin', (context) => {
+test('includes 1.8.13 and 1.8.14 in order and upgrades from 1.8.13 to 1.8.14', (context) => {
+  assert.ok(releaseLinks.has('1.8.14'), 'Missing Narrative schema upgrade from 1.8.13 to 1.8.14');
+  const index1813 = upgradeReleases.indexOf('1.8.13');
+  const index1814 = upgradeReleases.indexOf('1.8.14');
+  assert.ok(index1813 >= 0, 'Expected 1.8.13 in upgradeReleases');
+  assert.equal(index1814, index1813 + 1, 'Expected 1.8.14 immediately after 1.8.13 in upgradeReleases');
+
+  const { root, output, parent } = fixture(context);
+  change(root, 'narrative.yaml', (value) => {
+    delete value.planes.delivery.slides;
+    value.schemaVersion = '1.8.13';
+  });
+  const inputDigest = hashTree(root);
+
+  const preview = report(run(root, '--from', '1.8.13', '--dry-run', '--json'));
+  assert.equal(preview.outcome, 'ready');
+  assert.equal(preview.from, '1.8.13');
+  assert.equal(preview.to, '1.8.14');
+  assert.deepEqual(preview.links, [
+    { from: '1.8.13', to: '1.8.14', changed: ['narrative.yaml'], created: [] },
+  ]);
+  assert.equal(hashTree(root), inputDigest);
+  assert.equal(fs.existsSync(output), false);
+
+  const applied = report(run(root, '--from', '1.8.13', '--output', output, '--json'));
+  assert.equal(applied.outcome, 'updated');
+  assert.deepEqual(applied.links, preview.links);
+  assert.equal(read(output, 'narrative.yaml').schemaVersion, '1.8.14');
+  assert.equal(hashTree(root), inputDigest);
+
+  const repeatOutput = path.join(parent, 'repeat-1.8.13-to-1.8.14');
+  const repeated = report(run(output, '--from', '1.8.14', '--output', repeatOutput, '--json'));
+  assert.equal(repeated.outcome, 'already-updated');
+  assert.deepEqual(repeated.links, []);
+  assert.equal(fs.existsSync(repeatOutput), false);
+});
+
+test('advances synthetic 1.8.10 through 1.8.13 copies via CLI with --from, stays idempotent on repeat, and refuses a future pin', (context) => {
   const [major, minor, patch] = currentRelease.split('.').map(Number);
   const nextPatch = `${major}.${minor}.${patch + 1}`;
-  for (const sourceRelease of ['1.8.10', '1.8.11', '1.8.12']) {
+  for (const sourceRelease of ['1.8.10', '1.8.11', '1.8.12', '1.8.13']) {
     const { root, output, parent } = fixture(context);
     change(root, 'narrative.yaml', (value) => {
       delete value.planes.delivery.slides;

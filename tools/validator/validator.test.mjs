@@ -20,7 +20,12 @@ import {
   validateNarrative,
 } from './index.mjs';
 import { deckPartGoals } from './core/record-titles.mjs';
-import { NARRATIVE_CURRENT_SUITE_RELEASE, NARRATIVE_DISK_SUITE_RELEASES } from './core/suite-releases.mjs';
+import { presenceOrder, strongestPresence } from './core/route-scope.mjs';
+import {
+  NARRATIVE_CURRENT_SUITE_RELEASE,
+  NARRATIVE_DISK_SUITE_RELEASES,
+  NARRATIVE_SUPPORTED_SUITE_RELEASES,
+} from './core/suite-releases.mjs';
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
@@ -38,6 +43,27 @@ function put(root, relPath, content) {
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, content, 'utf8');
 }
+
+test('declares supported suite releases in ascending order from 1.7.8 through 1.8.13 and 1.8.14', () => {
+  assert.deepEqual(NARRATIVE_SUPPORTED_SUITE_RELEASES, [
+    '1.7.8',
+    '1.8.0',
+    '1.8.1',
+    '1.8.2',
+    '1.8.3',
+    '1.8.4',
+    '1.8.5',
+    '1.8.6',
+    '1.8.7',
+    '1.8.8',
+    '1.8.9',
+    '1.8.10',
+    '1.8.11',
+    '1.8.12',
+    '1.8.13',
+    '1.8.14',
+  ]);
+});
 
 test('distinguishes the declared suite release from the document version', (context) => {
   const modelPath = createMinimalModel(context);
@@ -2019,4 +2045,234 @@ test('derived graph, semantic check and next-ID agree on authored slide IDs', (c
   assert.equal(ordered.status, 0, ordered.stderr);
   assert.deepEqual(JSON.parse(ordered.stdout).occurrences.resolvedReferencesWithoutSource.filter(({ field }) => field === 'slide_refs')
     .map(({ location }) => location.path), ['deck_projection.slide_refs[0]', 'deck_projection.slide_refs[1]']);
+});
+
+test('certainty fields, story_shape_basis, legacy character_relation.basis, and 1.8.14 guards behave consistently in strict and compat modes', (context) => {
+  const dir = createMinimalModel(context);
+  editYaml(dir, 'narrative.yaml', (manifest) => {
+    manifest.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+    manifest.planes.knowledge.evidence = 'knowledge/evidence.yaml';
+  });
+  put(dir, 'knowledge/evidence.yaml', YAML.stringify({
+    version: '1.0.0',
+    evidence: [{ id: 'E001', title: 'Harbour ledger', kind: 'internal', citation: 'Page 7.' }],
+  }));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [
+      { id: 'CHR001', name: 'Mara', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+      { id: 'CHR002', name: 'Tomas', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+    ],
+    character_relations: [
+      { id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'trusts', basis: '   ' },
+    ],
+    story_events: [
+      {
+        id: 'EVT001',
+        title: 'The lamp is lit',
+        occurs_in: 'SC001',
+        certainty: 'inferred',
+        basis: 'Smoke rises from the tower window.',
+        evidence: ['E001'],
+      },
+    ],
+    story_facts: [
+      { id: 'FCT001', statement: 'The spare wick stayed dry.', certainty: 'stated' },
+    ],
+  }));
+  editYaml(dir, 'orchestration/scenes.yaml', (doc) => {
+    doc.story_shape = 'rise';
+    doc.story_shape_basis = 'The lantern is repaired before the storm reaches shore.';
+  });
+
+  // Valid on 1.8.14 (including legacy ungraded whitespace-only character_relation.basis).
+  for (const compat of [false, true]) {
+    const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat });
+    assert.equal(report.exit_code, 0, `compat=${compat}: ${JSON.stringify(report.findings)}`);
+  }
+
+  // Invalid certainty value and evidence shape remain fatal in compat mode.
+  editYaml(dir, 'knowledge/storyworld.yaml', (doc) => {
+    doc.story_events[0].certainty = 'guessed';
+    doc.story_events[0].evidence = [];
+  });
+  for (const compat of [false, true]) {
+    const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat });
+    assert.equal(report.exit_code, 1, `bad certainty compat=${compat}`);
+    assert.ok(report.findings.some((f) => f.code === 'schema_violation' && f.path === '/story_events/0/certainty'));
+    assert.ok(report.findings.some((f) => f.code === 'schema_violation' && f.path === '/story_events/0/evidence'));
+  }
+
+  // Restore valid 1.8.14 fields, then downgrade pin to 1.8.13 and confirm 1.8.14 features are refused.
+  editYaml(dir, 'knowledge/storyworld.yaml', (doc) => {
+    doc.story_events[0].certainty = 'inferred';
+    doc.story_events[0].evidence = ['E001'];
+  });
+  const previousRelease = NARRATIVE_SUPPORTED_SUITE_RELEASES[
+    NARRATIVE_SUPPORTED_SUITE_RELEASES.indexOf(NARRATIVE_CURRENT_SUITE_RELEASE) - 1
+  ];
+  editYaml(dir, 'narrative.yaml', (manifest) => {
+    manifest.schemaVersion = previousRelease;
+  });
+  for (const compat of [false, true]) {
+    const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat });
+    assert.equal(report.exit_code, 1, `1.8.13 pin compat=${compat}`);
+    const gated = report.findings
+      .filter((f) => f.code === 'release_feature_unsupported')
+      .map((f) => f.path)
+      .sort();
+    assert.deepEqual(gated, [
+      '/story_events/0/basis',
+      '/story_events/0/certainty',
+      '/story_events/0/evidence',
+      '/story_facts/0/certainty',
+      '/story_shape_basis',
+    ]);
+  }
+});
+
+test('presenceOrder matches the storyworld appearance presence enum and strongestPresence ranks in_story_off_stage', () => {
+  const storyworldSchema = YAML.parse(
+    fs.readFileSync(path.join(SCHEMAS_DIR, 'knowledge/narrative.storyworld.schema.yaml'), 'utf8'),
+  );
+  const schemaEnum = storyworldSchema.$defs.appearance.properties.presence.enum;
+
+  assert.deepEqual([...presenceOrder], schemaEnum);
+  assert.equal(strongestPresence(['in_story_off_stage']), 'in_story_off_stage');
+  assert.equal(strongestPresence(['mentioned', 'in_story_off_stage']), 'in_story_off_stage');
+  assert.equal(strongestPresence(['in_story_off_stage', 'heard']), 'heard');
+  assert.equal(strongestPresence(['in_story_off_stage', 'on_screen']), 'on_screen');
+  assert.equal(strongestPresence(['unknown_value']), null);
+});
+
+test('gap_unreferenced_evidence accepts every citing surface and reports only uncited evidence', (context) => {
+  const dir = createMinimalModel(context);
+  editYaml(dir, 'narrative.yaml', (manifest) => {
+    manifest.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    manifest.planes.knowledge.evidence = 'knowledge/evidence.yaml';
+    manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
+    manifest.planes.delivery.script = 'delivery/script.yaml';
+    manifest.planes.delivery.slides = 'delivery/slides.yaml';
+    manifest.planes.assurance = { folder: 'assurance', qa: 'assurance/qa.yaml' };
+  });
+  editYaml(dir, 'intent/intent.yaml', (intent) => {
+    intent.audience.assumed_concepts = [{ concept: 'C001', basis: 'Familiar to the group.', evidence: ['E011'] }];
+  });
+  put(dir, 'knowledge/evidence.yaml', YAML.stringify({
+    version: '1.0.0',
+    evidence: [
+      { id: 'E001', title: 'Claim source', kind: 'paper', citation: 'Paper 1' },
+      { id: 'E002', title: 'Backs claim source', kind: 'paper', citation: 'Paper 2', backs_claims: ['CLM001'] },
+      { id: 'E003', title: 'Scene cover source', kind: 'paper', citation: 'Paper 3' },
+      { id: 'E004', title: 'QA source', kind: 'paper', citation: 'Paper 4' },
+      { id: 'E005', title: 'Uncited source', kind: 'paper', citation: 'Paper 5' },
+      { id: 'E006', title: 'Authored slide source', kind: 'paper', citation: 'Paper 6' },
+      { id: 'E007', title: 'Character wording source', kind: 'paper', citation: 'Paper 7' },
+      { id: 'E008', title: 'Story event source', kind: 'paper', citation: 'Paper 8' },
+      { id: 'E009', title: 'Story fact source', kind: 'paper', citation: 'Paper 9' },
+      { id: 'E010', title: 'Theme source', kind: 'paper', citation: 'Paper 10' },
+      { id: 'E011', title: 'Assumed concept source', kind: 'paper', citation: 'Paper 11' },
+      { id: 'E012', title: 'Character relation source', kind: 'paper', citation: 'Paper 12' },
+      { id: 'E013', title: 'Scene intent source', kind: 'paper', citation: 'Paper 13' },
+      { id: 'E014', title: 'Scene account source', kind: 'paper', citation: 'Paper 14' },
+      { id: 'E015', title: 'Scene tension source', kind: 'paper', citation: 'Paper 15' },
+      { id: 'E016', title: 'Promise source', kind: 'paper', citation: 'Paper 16' },
+      { id: 'E017', title: 'Suggested slide source', kind: 'paper', citation: 'Paper 17' },
+      { id: 'E018', title: 'Script scene source', kind: 'paper', citation: 'Paper 18' },
+      { id: 'E019', title: 'Evidence supports concept', kind: 'paper', citation: 'Paper 19', supports_concepts: ['C001'] },
+      { id: 'E020', title: 'Script quote source', kind: 'paper', citation: 'Paper 20' },
+      { id: 'E021', title: 'Evidence used in scene', kind: 'paper', citation: 'Paper 21', used_in_scenes: ['SC001'] },
+    ],
+  }));
+  editYaml(dir, 'knowledge/claims.yaml', (claimsDoc) => {
+    claimsDoc.claims[0].evidence_refs = ['E001'];
+  });
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [
+      { id: 'CHR001', name: 'Mara', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+      { id: 'CHR002', name: 'Tomas', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+    ],
+    character_relations: [
+      { id: 'CRL001', from_character_ref: 'CHR001', to_character_ref: 'CHR002', kind: 'trusts', evidence: ['E012'] },
+    ],
+    thematic_throughlines: [
+      {
+        id: 'THM001',
+        statement: 'Careful checks avoid silent errors.',
+        realizations: [{ cause_event_ref: 'EVT001', consequence_event_ref: 'EVT002' }],
+        evidence: ['E010'],
+      },
+    ],
+    story_events: [
+      { id: 'EVT001', title: 'Lantern lit', occurs_in: 'SC001', evidence: ['E008'] },
+      { id: 'EVT002', title: 'Harbour boat guided home', occurs_in: 'SC001', requires_events: ['EVT001'] },
+    ],
+    story_facts: [
+      { id: 'FCT001', statement: 'The matchbox is dry.', evidence: ['E009'] },
+    ],
+  }));
+  editYaml(dir, 'orchestration/scenes.yaml', (scenesDoc) => {
+    scenesDoc.scenes[0].covers.evidence = ['E003'];
+    scenesDoc.scenes[0].tension_level = 3;
+    scenesDoc.scenes[0].tension_evidence = ['E015'];
+    scenesDoc.scenes[0].scene_intents = [
+      { character_ref: 'CHR001', objective: 'Light the lantern.', evidence: ['E013'] },
+    ];
+    scenesDoc.scenes[0].accounts = [
+      { source_character_ref: 'CHR002', fact_ref: 'FCT001', stance: 'asserts', evidence: ['E014'] },
+    ];
+    scenesDoc.scenes[0].slide_hooks = {
+      suggested_slides: [{ id: 'SL001', title: 'Overview', kind: 'diagram', refs: { evidence: ['E017'] } }],
+    };
+    scenesDoc.dramatic_promises = [
+      {
+        id: 'PRM001',
+        prompt: 'Will the lamp light?',
+        opened_in_scene_ref: 'SC001',
+        expectation: 'answer',
+        closed_in_scene_refs: ['SC001'],
+        evidence: ['E016'],
+      },
+    ];
+  });
+  put(dir, 'delivery/script.yaml', YAML.stringify({
+    version: '1.0.0',
+    narrative_id: 'N001',
+    generation: { status: 'draft' },
+    voice: { language: 'en-US', reading_level: 'technical', tone: 'pragmatic' },
+    script: {
+      scenes: [
+        {
+          scene_id: 'SC001',
+          spoken_text: 'Mara checks the matchbox and lights the lantern.',
+          refs: { evidence: ['E018'] },
+          interactive: [{ id: 'INT001', kind: 'poll', prompt: 'Check the lamp?' }],
+        },
+      ],
+      on_slide: [
+        { slide_ref: 'SL001', title: 'Overview', quote: { text: 'Quoted note', evidence_ref: 'E020' } },
+      ],
+      record_titles: [{ target_ref: 'E005', title: 'Localized uncited title' }],
+      character_wording: [{ character_ref: 'CHR001', pronouns: 'she/her', basis: 'Plain diction.', evidence: ['E007'] }],
+    },
+  }));
+  put(dir, 'delivery/slides.yaml', YAML.stringify({
+    version: '1.0.0',
+    slides: [{ id: 'SL001', title: 'Overview', scene_id: 'SC001', evidence_refs: ['E006'] }],
+  }));
+  put(dir, 'assurance/qa.yaml', YAML.stringify({
+    version: '1.0.0',
+    qa: [{ id: 'AQ001', question: 'Why this source?', category: 'clarification', short_answer: 'Measured directly.', refs: { evidence: ['E004'] } }],
+  }));
+
+  const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR });
+  assert.equal(report.exit_code, 0, JSON.stringify(report.findings));
+  const gapWarnings = report.findings
+    .filter((f) => f.code === 'gap_unreferenced_evidence')
+    .map((f) => [f.path, f.severity, f.message]);
+  assert.deepEqual(gapWarnings, [
+    ['evidence[4]', 'warning', 'Gap: evidence E005 is not cited by any record'],
+  ]);
 });

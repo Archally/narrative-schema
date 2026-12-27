@@ -9,6 +9,12 @@ import {
   toNarrativeCheckableModel,
 } from './adapter.mjs';
 import checkAssetSubstitutionTargetType from './rules/asset-substitution-target-type.mjs';
+import {
+  SHARED_STORY_INTEGRITY_RULE_IDS,
+  evaluateSharedStoryIntegrityRule,
+  extractStoryIntegrityDataFromBuiltModel,
+  resolveDeliveryScopeOptions,
+} from './rules/story-integrity.mjs';
 import checkTimeboxOrdering from './rules/timebox-ordering.mjs';
 import checkUnusedSceneInVariants from './rules/unused-scene-in-variants.mjs';
 
@@ -41,6 +47,12 @@ export const FILM_CONTINUITY_RULE_IDS = Object.freeze([
   'character-entrance-after-need',
   'character-absent-from-event',
   'event-before-its-requirement',
+  'character_kinship_conflict',
+  'event_cause_not_real',
+  'scene_bearer_absent',
+  'story_fact_unused',
+  'fact_revealed_again',
+  'account_before_knowledge',
 ]);
 
 export const STRUCTURAL_LENS_RULE_IDS = Object.freeze([
@@ -50,6 +62,12 @@ export const STRUCTURAL_LENS_RULE_IDS = Object.freeze([
   'character-entrance-after-need',
   'character-absent-from-event',
   'event-before-its-requirement',
+  'character_kinship_conflict',
+  'event_cause_not_real',
+  'scene_bearer_absent',
+  'story_fact_unused',
+  'fact_revealed_again',
+  'account_before_knowledge',
   'prerequisite-untaught',
   'story-chronology',
   'object-continuity',
@@ -63,6 +81,7 @@ const FILM_TRIGGER_ROLES_SET = new Set(FILM_TRIGGER_ROLES);
 const FILM_TRIGGER_PLANES_SET = new Set(FILM_TRIGGER_PLANES);
 const FILM_CONTINUITY_RULE_SET = new Set(FILM_CONTINUITY_RULE_IDS);
 const STRUCTURAL_LENS_SET = new Set(STRUCTURAL_LENS_RULE_IDS);
+const SHARED_STORY_INTEGRITY_RULE_SET = new Set(SHARED_STORY_INTEGRITY_RULE_IDS);
 
 /** @type {Record<string, number>} */
 const SEVERITY_RANK = {
@@ -139,6 +158,60 @@ export const LENS_RULE_DESCRIPTORS = Object.freeze([
     severity: /** @type {'warn'} */ ('warn'),
     description:
       'Story events with requires_events must occur after their prerequisite events in the selected delivery or story graph.',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'storyworld_continuity'} */ ('storyworld_continuity'),
+  },
+  {
+    id: 'character_kinship_conflict',
+    severity: /** @type {'warn'} */ ('warn'),
+    description:
+      'One pair of characters should not combine conflicting kinship roles (parent, sibling, or partner).',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'graph'} */ ('graph'),
+  },
+  {
+    id: 'event_cause_not_real',
+    severity: /** @type {'warn'} */ ('warn'),
+    description:
+      'A real story event should not name a dreamed or imagined event as a direct cause.',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'graph'} */ ('graph'),
+  },
+  {
+    id: 'scene_bearer_absent',
+    severity: /** @type {'warn'} */ ('warn'),
+    description:
+      'In a scene that records character appearances, a character who learns a fact, holds an objective, carries an internal viewpoint, or gives an account should have an applicable appearance there.',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'graph'} */ ('graph'),
+  },
+  {
+    id: 'story_fact_unused',
+    severity: /** @type {'warn'} */ ('warn'),
+    description:
+      'Declared story facts should be revealed or required by a story event or referenced by a scene account.',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'graph'} */ ('graph'),
+  },
+  {
+    id: 'fact_revealed_again',
+    severity: /** @type {'info'} */ ('info'),
+    description:
+      'Core-only telling-order advice: two distinct events reveal the same story fact to the audience on one selected telling or reachable route.',
+    kind: /** @type {'lens'} */ ('lens'),
+    profiles: Object.freeze(['film']),
+    requiresFacts: /** @type {'storyworld_continuity'} */ ('storyworld_continuity'),
+  },
+  {
+    id: 'account_before_knowledge',
+    severity: /** @type {'info'} */ ('info'),
+    description:
+      'Core-only telling-order advice: a character asserts a story fact on a visit strictly earlier than the visit where that character first learns it.',
     kind: /** @type {'lens'} */ ('lens'),
     profiles: Object.freeze(['film']),
     requiresFacts: /** @type {'storyworld_continuity'} */ ('storyworld_continuity'),
@@ -1061,10 +1134,14 @@ export function evaluateNarrativeSemantics(input) {
 
   // Determine ordered candidate rule IDs in canonical catalog order:
   // 1. Base rules (in rule-pack order)
-  // 2. Film continuity + requested opt-in lenses (in LENS_RULE_DESCRIPTORS canonical order)
+  // 2. Film continuity + requested opt-in lenses (in LENS_RULE_DESCRIPTORS canonical order, deduplicated against base rules)
+  const baseRuleIdSet = new Set(baseRuleIds);
   const selectedLensIds = LENS_RULE_DESCRIPTORS
     .map((descriptor) => descriptor.id)
     .filter((id) => {
+      if (baseRuleIdSet.has(id)) {
+        return false;
+      }
       if (requestedLensesSet.has(id)) {
         return true;
       }
@@ -1073,6 +1150,51 @@ export function evaluateNarrativeSemantics(input) {
 
   const resolvedRuleIds = [...baseRuleIds, ...selectedLensIds];
   const providers = input.providers ?? new Map();
+  /** @type {ReturnType<typeof extractStoryIntegrityDataFromBuiltModel> | null} */
+  let cachedStoryIntegrityData = null;
+
+  /**
+   * Built-in provider fallback for the four shared story-integrity checks when the caller
+   * (such as the portable CLI) does not override them in `input.providers`.
+   *
+   * @param {string} lensId
+   */
+  const getBuiltinSharedProvider = (lensId) => {
+    if (!SHARED_STORY_INTEGRITY_RULE_SET.has(lensId)) {
+      return undefined;
+    }
+    return (/** @type {any} */ context) => {
+      if (cachedStoryIntegrityData === null) {
+        cachedStoryIntegrityData = extractStoryIntegrityDataFromBuiltModel(input.model);
+      }
+      const isVisitScoped = lensId === 'scene_bearer_absent';
+      const deliveryScope = isVisitScoped
+        ? resolveDeliveryScopeOptions(cachedStoryIntegrityData, context.selectedScope.variant_id)
+        : undefined;
+      const hasGraph =
+        cachedStoryIntegrityData.entrySceneId !== null ||
+        cachedStoryIntegrityData.endingSceneIds.size > 0 ||
+        cachedStoryIntegrityData.transitions.length > 0;
+      const evaluationMode = isVisitScoped
+        ? deliveryScope?.deliveryVisits !== undefined || deliveryScope?.selectedSceneIds !== undefined
+          ? 'linear'
+          : hasGraph
+            ? 'graph'
+            : 'linear'
+        : null;
+      return evaluateSharedStoryIntegrityRule(lensId, cachedStoryIntegrityData, deliveryScope).map(
+        (finding) => ({
+          ...finding,
+          scope: {
+            variant_id: isVisitScoped ? context.selectedScope.variant_id : null,
+            language: context.selectedScope.language,
+            order_source: isVisitScoped ? context.selectedScope.order_source : null,
+            evaluation_mode: evaluationMode,
+          },
+        }),
+      );
+    };
+  };
 
   // Check timing availability from validated semantic_facts.
   /** @type {{ available: false, reason: 'untimed', diagnostic: 'timing_unavailable_untimed' } | undefined} */
@@ -1132,7 +1254,7 @@ export function evaluateNarrativeSemantics(input) {
 
     const isExplicitlyRequested = requestedLensesSet.has(lensId)
       || (profileResolution.explicitFilmRequest && FILM_CONTINUITY_RULE_SET.has(lensId));
-    const provider = providers.get(lensId);
+    const provider = providers.get(lensId) ?? getBuiltinSharedProvider(lensId);
     const factsStatus = semanticFacts === null
       ? 'missing'
       : descriptor.requiresFacts === 'storyworld_continuity'

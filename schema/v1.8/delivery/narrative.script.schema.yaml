@@ -210,6 +210,11 @@ $defs:
         title: "Localized event summary"
         description: "Non-blank localized short account of what happens in this story event."
         examples: [ "Drzwi się otwierają." ]
+      basis:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized event basis"
+        description: "Non-blank localized explanation of why this story event is recorded this way in the script's language."
+        examples: [ "W niepodpisanym liście leży zasuszony fiołek z ogrodu Anny." ]
       object_effects:
         title: "Localized object-effect notes"
         description: "Localized notes for authored object effects of this story event; each item repeats object and action plus any participant needed to match exactly one authored effect."
@@ -774,7 +779,7 @@ properties:
                     description: "Story events caused by this interaction and told in its scene. A transition-scoped event is caused on visits that take one of its listed transitions."
                   block_ref:
                     type: string
-                    pattern: "^SB[0-9]{3}$"
+                    pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
                     description: "Screenplay block in this scene after which this interaction takes place. With no prompt or direction, the entire localized speech at the anchor supplies the prompt."
                   direction:
                     type: string
@@ -1050,9 +1055,9 @@ properties:
           properties:
             block_ref:
               type: string
-              pattern: "^SB[0-9]{3}$"
-              description: "Identifier (`SB###`) of the screenplay block worded by this entry."
-              examples: [ "SB004" ]
+              pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
+              description: "Identifier of the screenplay block worded by this entry. Three digits up to SB999, then SB1000 and on."
+              examples: [ "SB004", "SB1000" ]
             text:
               type: string
               pattern: '\S'
@@ -1448,7 +1453,7 @@ properties:
 required: [ version, generation, voice, script ]
 
 x-gdsm:
-  version: "1.6.4"
+  version: "1.6.5"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >

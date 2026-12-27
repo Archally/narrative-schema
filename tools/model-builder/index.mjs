@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { compareNarrativeIds } from '../validator/core/id-format.mjs';
 import { extractNarrativeOccurrences } from '../validator/core/occurrences.mjs';
 import { NarrativeReadError, readNarrativeSource } from '../validator/core/reader.mjs';
 import { indexLocationGeography } from '../validator/core/route-places.mjs';
@@ -405,7 +406,7 @@ export function buildNarrativeModelFromSource(source) {
       data: primary.data,
     });
   }
-  entities.sort((a, b) => a.id.localeCompare(b.id) || compareLocations(a.location, b.location));
+  entities.sort((a, b) => compareNarrativeIds(a.id, b.id) || compareLocations(a.location, b.location));
 
   /** @type {Map<string, any>} */
   const relationMap = new Map();

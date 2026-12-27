@@ -4,6 +4,7 @@ Start with [the worked deck example](../examples/README.md). Its `narrative.yaml
 
 The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.8/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.8/narrative.metamodel.schema.yaml) for shared definitions.
 
+- [Record certainty, explain story shape and run story checks](2026-12-26-author-certainty-and-checks.md), new in Narrative 1.8.14.
 - [Author theme and shape in a story](2026-12-22-author-theme-and-shape.md) and validate an outline without concepts or claims.
 - [Author and read an untimed outline](2026-11-27-author-a-reading-outline.md) using the Lighthouse Ladder example. Follow event chronology, telling order, entrances, and object possession.
 - [Check compatibility with Narrative 1.7](2026-11-27-narrative-1-7-migration.md) for an existing timed model or an untimed outline.

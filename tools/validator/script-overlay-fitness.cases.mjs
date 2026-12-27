@@ -49,6 +49,7 @@ export function cloneData(value) {
  *   enOverlays?: Doc[],
  *   includeScenicElement?: boolean,
  *   includeTransitionFeedback?: boolean,
+ *   includeEventBasis?: boolean,
  * }} [options]
  * @returns {ModelFiles}
  */
@@ -79,7 +80,9 @@ export function buildOverlayBaseModel(options = {}) {
   return {
     'narrative.yaml': {
       version: '1.0.0',
-      ...(options.includeTransitionFeedback ? { schemaVersion: NARRATIVE_CURRENT_SUITE_RELEASE } : {}),
+      ...(options.includeTransitionFeedback || options.includeEventBasis
+        ? { schemaVersion: NARRATIVE_CURRENT_SUITE_RELEASE }
+        : {}),
       id: 'N860',
       name: 'Harbour Beacon Overlay Fitness',
       planes: {
@@ -278,6 +281,7 @@ export function buildOverlayBaseModel(options = {}) {
           id: 'EVT001',
           title: 'Lens handoff',
           summary: 'Authored event summary.',
+          ...(options.includeEventBasis ? { basis: 'Authored event basis.' } : {}),
           occurs_in: 'SC001',
           required_characters: ['CHR001', 'CHR002', 'CHR003'],
           object_effects: [
@@ -519,6 +523,7 @@ function deleteDotPath(target, dotPath) {
  *   readonly nestedIndex?: number,
  *   readonly includeScenicElement?: boolean,
  *   readonly includeTransitionFeedback?: boolean,
+ *   readonly includeEventBasis?: boolean,
  *   readonly canonicalPath: string,
  *   readonly authoredValue: string | readonly string[],
  *   readonly polishValue: string | readonly string[],
@@ -747,6 +752,18 @@ function createFieldFixtures() {
         const appearances = /** @type {Doc[]} */ (characters[0].appearances);
         delete appearances[0].note;
       },
+    }),
+    entry('EVT:basis', {
+      targetId: 'EVT001',
+      wrongKindTargetId: 'SC001',
+      canonicalFile: 'knowledge/storyworld.yaml',
+      canonicalCollection: 'story_events',
+      canonicalIndex: 0,
+      includeEventBasis: true,
+      canonicalPath: 'story_events[0].basis',
+      authoredValue: 'Authored event basis.',
+      polishValue: 'Polska podstawa zdarzenia.',
+      expectedScriptPath: 'script.record_overlays[0].basis',
     }),
     entry('EVT:object_effects[].note', {
       targetId: 'EVT001',
@@ -1106,6 +1123,7 @@ export function buildModelWithFieldOverlay(fixture, spec) {
   const baseOpts = {
     ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
     ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+    ...(fixture.includeEventBasis ? { includeEventBasis: true } : {}),
   };
   if (spec.branch === 'ending_labels') {
     return buildOverlayBaseModel({ ...baseOpts, plEndingLabels: [fixture.buildValidEntry()] });
@@ -1123,6 +1141,7 @@ export function buildModelWithIneligibleFieldOverlay(fixture) {
   const baseOpts = {
     ...(fixture.includeScenicElement ? { includeScenicElement: true } : {}),
     ...(fixture.includeTransitionFeedback ? { includeTransitionFeedback: true } : {}),
+    ...(fixture.includeEventBasis ? { includeEventBasis: true } : {}),
   };
   return buildOverlayBaseModel({ ...baseOpts, plOverlays: [fixture.buildWrongKindEntry()] });
 }

@@ -214,6 +214,10 @@ test('NAR-06 story facts validate, and an untold event cannot reveal a fact to t
 test('NAR-07 a scene location validates', (t) => {
   const parts = nar07Parts();
   assert.deepEqual(schemaErrors(validate(t, buildModel(parts))), []);
+  const contained = clone(parts);
+  contained.storyworld.locations.push({ id: 'LOC003', name: 'Platform', part_of_location_ref: 'LOC001' });
+  contained.storyworld.story_events.push({ id: 'EVT002', title: 'Ticket punched', occurs_in: 'SC001', location_ref: 'LOC003' });
+  assert.deepEqual(findingsFor(validate(t, buildModel(contained)), 'storyworld_event_location_mismatch'), []);
   const mismatch = clone(parts);
   mismatch.storyworld.story_events.push({ id: 'EVT002', title: 'A car waits', occurs_in: 'SC001', location_ref: 'LOC002' });
   assert.deepEqual(findingsFor(validate(t, buildModel(mismatch)), 'storyworld_event_location_mismatch')

@@ -3,6 +3,8 @@
 // @archally/semantic-checker's CheckableModel IR, including scoped internal subjects
 // for multi-finding custom rules while preserving authored counts and provenance mapping.
 
+import { EVIDENCE_CITATION_INCOMING_RELATIONS } from '../validator/core/evidence-citations.mjs';
+
 export const NARRATIVE_CHECKER_PLANES = Object.freeze([
   'root',
   'intent',
@@ -178,6 +180,41 @@ export function toNarrativeCheckableModel(builtModel) {
     type: relation.type,
     predicate: relation.predicate,
   }));
+
+  // Project resolved source-less evidence citations (for example audience assumptions and
+  // certainty wording) into checkable relations so orphan-evidence uses the shared citation set
+  // without inflating authoredRelationCount.
+  const sourceLessRefs = Array.isArray(builtModel?.occurrences?.resolvedReferencesWithoutSource)
+    ? builtModel.occurrences.resolvedReferencesWithoutSource
+    : [];
+  /** @type {Set<string>} */
+  const seenSourceLessIds = new Set();
+  for (const ref of sourceLessRefs) {
+    if (!isRecord(ref) || ref.resolved === false) {
+      continue;
+    }
+    const relationType = asNonEmptyString(ref.relationType);
+    const targetId = asNonEmptyString(ref.targetId);
+    if (
+      relationType === undefined ||
+      targetId === undefined ||
+      !EVIDENCE_CITATION_INCOMING_RELATIONS.has(relationType)
+    ) {
+      continue;
+    }
+    const syntheticId = `__narrative_sourceless__--${relationType}--${targetId}`;
+    if (seenSourceLessIds.has(syntheticId)) {
+      continue;
+    }
+    seenSourceLessIds.add(syntheticId);
+    relations.push({
+      id: syntheticId,
+      source: '__narrative_sourceless__',
+      target: targetId,
+      type: relationType,
+      predicate: asNonEmptyString(ref.field) ?? relationType,
+    });
+  }
 
   /** @type {Record<string, number>} */
   const entityOccurrenceCounts = isRecord(builtModel?.occurrences?.byIdCount)

@@ -11,8 +11,8 @@ Run these commands from the repository root with Node.js 22 or newer and depende
 | `npm run check:semantic:example` | Run the base semantic rules against the included deck model in strict mode. |
 | `npm run check:semantic -- path/to/model` | Run the semantic checker against a model directory, manifest, or built `model.json`. |
 | `node tools/renderer/cli.mjs examples/storyworld-linear` | Render a Markdown outline (add `--graph` for a Mermaid story graph). |
-| `npm run schema:update -- path/to/model --dry-run` | Preview a legacy deck conversion. |
-| `npm run schema:update -- path/to/model --output path/to/updated-model` | Convert a legacy deck into a validated copy in a new directory. |
+| `npm run schema:update -- path/to/model --dry-run` | Preview an upgrade from a legacy 1.7 deck or an earlier 1.8 release. |
+| `npm run schema:update -- path/to/model --output path/to/updated-model` | Write a validated upgraded copy (from 1.7 or an earlier 1.8 release) in a new directory. |
 | `npm run port:verify` | Check the repository files against the release checksums. |
 | `npm run release:check` | Check agreement between the package version, schema version, and release files. |
 

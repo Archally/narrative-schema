@@ -43,10 +43,11 @@ export const NARRATIVE_LINT_CONFIG_FILES = Object.freeze([
 // Entity kinds emitted by the portable Narrative v1 occurrence extractor.
 const SNAPSHOT_ENTITY_TYPES = new Set([
   'asset', 'audio_cue', 'authored_slide', 'callout', 'character', 'character_relation',
-  'claim', 'concept', 'evidence', 'goal', 'infographic', 'interaction', 'line',
-  'location', 'narrative', 'on_screen_text', 'packet', 'question', 'rehearsal_check',
-  'scene', 'scene_segment', 'scenic_element', 'screenplay_block', 'shot', 'silence_window',
-  'story_event', 'story_object', 'story_path', 'suggested_slide', 'transition', 'variant', 'view',
+  'claim', 'concept', 'dramatic_promise', 'evidence', 'goal', 'infographic', 'interaction', 'line',
+  'location', 'moodboard', 'narrative', 'on_screen_text', 'packet', 'plot_thread', 'question',
+  'rehearsal_check', 'scene', 'scene_segment', 'scenic_element', 'screenplay_block', 'shot',
+  'silence_window', 'story_event', 'story_fact', 'story_object', 'story_path', 'suggested_slide',
+  'thematic_throughline', 'transition', 'variant', 'view',
 ]);
 
 /**

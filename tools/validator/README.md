@@ -38,14 +38,14 @@ node tools/validator/cli.mjs --model path/to/model --compat
    - `orchestration.scenes` dispatches by own-property presence of `graph`: absent selects `urn:narrative:scenes:1.0.0`, present selects `urn:narrative:scenes:1.1.0` (even for `null`, empty, or malformed `graph` values).
    - Declared schema-bound files must be readable. On legacy models, read-only `delivery.slides` files have no schema binding and are checked for readability.
    - A scenes file with `deck_projection` defines the deck source. Validation checks explicit slide IDs, order, traces, picture assets and paths, and script wording and cues. A simultaneous `delivery.slides` declaration is a source error. Missing picture files and unavailable translations are warnings.
-2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`) and fails on unresolved local references for supported reference fields.
+2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`, plus open-ended `SB` block IDs from `SB1000` on under `schemaVersion: 1.8.14`) and fails on unresolved local references for supported reference fields.
 3. **Scene structure**: validates `beat` values against root `structure_framework` and verifies `pays_off` targets exist, differ from self, and appear earlier in `scenes`.
 4. **Opt-in branching graph**: when `orchestration.scenes` declares `graph`, enforces `version: "1.1.0"`, unique scene IDs, valid entry/ending/transition references, non-empty endings with unique `scene_id`/`code`, no outgoing transitions from endings, at most one `default` transition per scene without a `when` guard, and declared state variable domains in `when`/`effects` (fatal in both strict and compat modes).
 5. **Storyworld and audience assumptions**: resolves character appearance scenes, story event scenes, transitions, required characters, required events, and audience assumed concepts and evidence to their declared entity kinds; rejects duplicate character or story-event IDs, repeated appearance scenes per character, repeated assumed concepts, cyclic event dependencies, `on_transitions` or `recorded_by` without a graph, unknown state keys, transitions that do not touch `occurs_in`, and incomplete `effects` assignments (fatal in both strict and compat modes).
 6. **Delivery variants**: rejects duplicate scene selections, overrides targeting unselected scenes, and duration overruns; warns on missing timeboxes or under-filled duration budgets.
 7. **Film checks**: active only when `planes.orchestration.film` names a film file (contiguous lines per scene, valid shot line spans, unique language scripts, script word coverage, spoken timing estimates and `max_seconds` limits, anchor-in-span, analogy claim linkage, and single call-to-action per cut).
 8. **Picture and external links**: rejects duplicate `media.shows.subjects[].id` per asset and duplicate external entity links on goals, concepts, or characters.
-9. **Gap analysis (warnings only)**: reports goals uncovered by any scene, `strong` claims without `evidence_refs`, and evidence records unreferenced by any claim.
+9. **Gap analysis (warnings only)**: reports goals uncovered by any scene, `strong` claims without `evidence_refs`, and evidence records not cited by any record (including claims, scenes, Q&A items, authored slides, audience assumptions, script wording, and certainty citations).
 
 ## Stage performance and event prerequisites
 
@@ -82,8 +82,9 @@ play different blocks.
 
 ## Story diagnostics
 
-Declare `schemaVersion: 1.8.13` in `narrative.yaml` to use `cause_event_ref`, `story_shape`
-or omit `knowledge.concepts` and `knowledge.claims`. The CLI uses the selected schema
+Declare `schemaVersion: 1.8.14` in `narrative.yaml` for current models. Support for
+`cause_event_ref`, `story_shape`, and optional `knowledge.concepts` and `knowledge.claims`
+starts at 1.8.13. The CLI uses the selected schema
 directory and applies release-specific rules from the model declaration. It reports
 `schema_version_outdated` for a known older declaration. An unknown declaration reports
 `schema_version_unknown` in strict mode and `compat_schema_warning` with `--compat`.
@@ -105,16 +106,39 @@ Both point to `/schemaVersion`. Use strict mode to check release support.
 | Declared knowledge file is unreadable or malformed YAML | `plane_read_error` or `plane_parse_error` | Load error, exit 2 in both modes. |
 | Empty, whitespace-only or non-string concepts or claims pointer at 1.8.13 | `invalid_pointer` at the manifest pointer, with `schema_violation` at the JSON Pointer when it violates the manifest schema. An explicit YAML null reports `schema_violation`. | Error in both modes. |
 
-Omitting concepts or claims at 1.8.13 adds no finding by itself. A declared document still
+Omitting concepts or claims at 1.8.13 or newer adds no finding by itself. A declared document still
 gets schema checks. A link to an absent concept or claim reports `missing_reference` at the
 referring field in both modes. Ordinary document
 schema violations become `compat_schema_warning` in compatibility mode.
+
+## Certainty, shape basis and longer screenplays (1.8.14)
+
+Declare `schemaVersion: 1.8.14` in `narrative.yaml` to use `certainty`, `basis` (on story events,
+story facts, thematic throughlines, scene objectives, and character accounts), `evidence`
+citations on those six record kinds (including character relations), `story_shape_basis`,
+localized story-event `basis` in delivery script `record_overlays`, or screenplay block IDs from
+`SB1000` onward.
+
+- Under `<= 1.8.13` or an absent `schemaVersion`, each 1.8.14 field or four-digit `SB` block ID
+  reports `release_feature_unsupported` as an error in both strict and compatibility modes.
+- Under `1.8.14`, omitting `basis` or supplying whitespace-only `basis` when `certainty` is
+  `inferred` or `assumed`, supplying `story_shape_basis` without `story_shape`, or supplying an
+  invalid `certainty` or `evidence` shape remains a fatal schema error in both strict and
+  compatibility modes. Ungraded legacy character relations without `certainty` keep their
+  existing `basis` rules.
+- Every `E###` identifier listed in `evidence` on those six record kinds must resolve to a
+  declared evidence record (`missing_reference` or wrong-kind target error in both modes).
+- Evidence cited by an audience assumption, certainty citation, Q&A item, scene, script wording,
+  or authored slide satisfies `gap_unreferenced_evidence`.
+- An event whose `location_ref` is a nested child location (via `part_of_location_ref`) inside
+  its scene's effective location matches cleanly without raising
+  `storyworld_event_location_mismatch`.
 
 ## Format Validation Policy
 
 The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- Suites 1.8.10 through 1.8.13 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- Suites 1.8.10 through 1.8.14 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
 - A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
 - Earlier schema suites treat date, date-time and URI formats as annotations.
 

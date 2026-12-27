@@ -24,7 +24,7 @@ rules:
 
   - id: orphan-evidence
     severity: warn
-    description: Authored evidence records that are not linked to any claim, concept, scene, or slide.
+    description: Authored evidence records that are not cited by any authored record, assumption, wording, or slide.
     find:
       entity_type: evidence
     check:

@@ -12,7 +12,7 @@ Narrative is a YAML format for modeling talks, presentations, films, stage perfo
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.13) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.14) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
@@ -31,7 +31,7 @@ npm run next-id -- "$SNAPSHOT_DIR/model.json" CLM
 | `build:model` | Builds the authored graph as JSON. With `--stats`, prints entity, plane, and relation counts to stderr and skips JSON output. | `0` built successfully. `2` usage, load, pointer, or write failure. |
 | `check:semantic` | Evaluates enabled semantic rules on the snapshot. Strict mode counts warnings as failures. Use the validator for schema conformance. | `0` rules passed. `1` failing findings. `2` usage or runner failure. |
 | `next-id` | Suggests an ID from the authored IDs in the snapshot without reserving it. Rebuild the snapshot after edits. | `0` suggestion printed. `1` ID range exhausted. `2` usage or input failure. |
-| `schema:update` | Previews a legacy 1.7 deck conversion or writes a validated model-derived 1.8 copy. | `0` ready, converted, or no conversion needed. `1` blocking content. `2` usage or file failure. |
+| `schema:update` | Previews or writes a validated upgraded copy from a legacy 1.7 deck or an earlier 1.8 release. | `0` ready, converted, or already current. `1` blocking content. `2` usage or file failure. |
 
 Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md). See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md) to work with model-derived decks.
 
@@ -46,6 +46,11 @@ adds audience participation, sound cues, joint speech, performer tracks and pass
 and scenes. [Author theme and shape](docs/2026-12-22-author-theme-and-shape.md) follows an event pair in Little Red
 Riding Hood, shows where to give each telling its shape, and explains the release declaration
 and optional knowledge files.
+
+[Record certainty and run story checks](docs/2026-12-26-author-certainty-and-checks.md) shows
+how to mark records as `stated`, `inferred`, or `assumed` with a written basis and evidence
+citations, explain a telling's story shape in English or Polish, write four-digit screenplay
+block IDs (`SB1000` and above), and run the story-integrity checks in the `film` profile.
 
 ## Use it with your agent
 

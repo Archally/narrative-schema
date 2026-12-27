@@ -173,6 +173,13 @@ properties:
     enum: [ rise, fall, fall_rise, rise_fall, rise_fall_rise, fall_rise_fall ]
     description: "How the protagonist's fortune changes across the telling. A delivery variant can supply its own value. The shape stays unspecified when neither file supplies a value."
 
+  story_shape_basis:
+    type: string
+    title: "Story shape basis"
+    pattern: '\S'
+    description: "Why this shape was chosen, such as the turns in the protagonist's fortune it follows. Requires `story_shape`."
+    examples: [ "She loses the farm, wins the case and buys the farm back." ]
+
   structure_framework:
     $ref: "#/$defs/structure_framework"
     description: "The structural framework whose beats the scenes name in `beat`. Optional; a scene may name a beat only when it is set."
@@ -453,7 +460,7 @@ properties:
           type: string
           pattern: "^LOC[0-9]{3}$"
           description: >
-            The storyworld location (`LOC###`) the scene is set in, when it holds on every telling of the scene. A screenplay setting states its own location and overrides this one, as it does for place and time. An event the scene tells without its own location takes this one. Omit it when the scene moves between locations, the location is unknown, or it does not apply, as for a talk or deck scene.
+            The storyworld location (`LOC###`) the scene is set in, when it holds on every telling of the scene. A screenplay setting states its own location and overrides this one, as it does for place and time. An event the scene tells without its own location takes this one. For a scene that moves within one place, name the containing place and give each event its own location. Omit it when the scene moves between unrelated locations, the location is unknown, or it does not apply, as for a talk or deck scene.
           examples: [ "LOC001" ]
 
         scene_intents:
@@ -483,6 +490,21 @@ properties:
                 description: "Describe the character's inner struggle in this scene in the narrative's authoring language."
                 type: string
                 pattern: "\\S"
+              certainty:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/certainty"
+                description: "How firmly the described work supports this objective: stated, inferred, or assumed; omit to say nothing."
+              basis:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/record_basis"
+                description: "Why this objective is stated this way, such as the passage it follows from; required when certainty is inferred or assumed."
+              evidence:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/record_evidence"
+                description: "Declared evidence records (`E###`) in the evidence catalog that support this objective."
+            if:
+              required: [ certainty ]
+              properties:
+                certainty: { enum: [ inferred, assumed ] }
+            then:
+              required: [ basis ]
         viewpoint:
           description: "Record whose access limits what the telling shows during visits to this scene. Omit when the lens is unrecorded."
           type: object
@@ -523,6 +545,21 @@ properties:
                 description: "Record whether the speaker affirms, rejects, or doubts the fact. Truth and disclosure are governed by the storyworld."
                 type: string
                 enum: [ asserts, denies, questions ]
+              certainty:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/certainty"
+                description: "How firmly the described work supports this account: stated, inferred, or assumed; omit to say nothing."
+              basis:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/record_basis"
+                description: "Why this account is stated this way, such as the passage it follows from; required when certainty is inferred or assumed."
+              evidence:
+                $ref: "urn:narrative:metamodel:1.0.0#/$defs/record_evidence"
+                description: "Declared evidence records (`E###`) in the evidence catalog that support this account."
+            if:
+              required: [ certainty ]
+              properties:
+                certainty: { enum: [ inferred, assumed ] }
+            then:
+              required: [ basis ]
         scenic_element_refs:
           type: array
           minItems: 1
@@ -539,6 +576,8 @@ properties:
         tension_evidence: [ tension_level ]
 
 required: [ version, narrative_arc, scenes ]
+dependentRequired:
+  story_shape_basis: [ story_shape ]
 if:
   required: [ timing ]
   properties: { timing: { const: untimed } }
@@ -578,7 +617,7 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.6.1"
+  version: "1.6.2"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >
