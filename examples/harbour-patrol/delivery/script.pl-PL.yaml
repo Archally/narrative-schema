@@ -1,0 +1,289 @@
+version: "1.0.0"
+narrative_id: N001
+generation:
+  status: draft
+voice:
+  language: pl-PL
+script:
+  title: Patrol Portowy
+  character_wording:
+    - character_ref: CHR005
+      member_cue: Strażnik
+  screenplay:
+    # SC001
+    - block_ref: SB001
+      text: "Szara fala bije o kamienne schody Nabrzeża Północnego. Dwaj strażnicy wyciągają z piany malowane na niebiesko deski i kładą je na bruku."
+    - block_ref: SB002
+      text: "To burta z Albatrosa. Ta sama niebieska farba."
+    - block_ref: SB003
+      text: "I świeże drzazgi. To nie żaden stary wrak."
+    - block_ref: SB004
+      text: "Mira klęka przy mokrych deskach. Przy pasie Henryka trzeszczy radiotelefon."
+    - block_ref: SB005
+      speaker_cue: "Dyspozytor radiowy"
+      text: "Nabrzeże Północne, Albatros nie minął boi o szóstej. Brak odpowiedzi na kanale szesnastym."
+    - block_ref: SB006
+      text: "Poszedł na dno w torze wodnym. Musimy zaraz wypłynąć."
+    - block_ref: SB007
+      text: "Najpierw na posterunek. Meldunek przy biurku, zanim ktokolwiek odbije od kei."
+    # SC002
+    - block_ref: SB008
+      text: "Długi stół na Posterunku Patrolu przykrywają mapy. Karol kładzie obok barometru zapieczętowaną teczkę Zarządu."
+    - block_ref: SB009
+      text: "Jeden z dokerów przysięga, że ktoś przed świtem przeciął linkę steru na promie."
+    - block_ref: SB010
+      text: "To tylko portowa plotka. Gdzie jest protokół kontroli?"
+    - block_ref: SB011
+      text: "Zarząd wydał poranną zgodę o czasie. O wachtę przy kei pytaj swojego dowódcę."
+    - block_ref: SB012
+      text: "Henryk chowa do kieszeni płaszcza mosiężny klucz od szafy z zezwoleniami."
+    - block_ref: SB013
+      text: "Dość gadania. Czekamy, aż poprawi się widoczność."
+    # SC003
+    - block_ref: SB014
+      text: "Biała mgła napiera na szyby posterunku. Mira spogląda na wodowskaz na ścianie i rzuca sztormiak na krzesło."
+    - block_ref: SB015
+      text: "Woda opadła za nisko, a mgła stoi jak mur. Kuter nie przejdzie przez mieliznę."
+    - block_ref: SB016
+      text: "Więc czekamy na posterunku, Miro."
+    - block_ref: SB017
+      text: "Mira zakłada słuchawki wąskiego pasma i powoli kręci pokrętłem. Szum cichnie na trzy sekundy."
+    - block_ref: SB018
+      text: "Tylko w słuchawce przez szum przebijają się trzy krótkie kliknięcia i dwa kolejne, po czym sygnał urywa się."
+    - block_ref: SB019
+      text: "Mira zastyga, zakreśla na kieszonkowej mapie Zatokę Mgielną i składa kartkę, zanim Henryk się odwraca."
+    - block_ref: SB020
+      text: "Sprawdzę cumy przy małej łodzi."
+    # SC004
+    - block_ref: SB021
+      text: "Mira gasi silnik, gdy łódź wpływa na spokojną wodę. Z mgły wyłania się cały kadłub Albatrosa, kołyszący się na kotwicy."
+    - block_ref: SB022
+      text: "Noro! Rzucam cumę!"
+    - block_ref: SB024
+      text: "Nora wciąga Mirę do sterówki. Mosiężna latarnia oświetla zablokowane koło sterowe i wilgotną żółtą kartę zezwolenia przypiętą do grodzi."
+    - block_ref: SB025
+      text: "Skrzynia z pokładu wpadła za burtę, kiedy stanął ster. Może ktoś przeciął linkę, może sama puściła. Sworzeń rozsypał mi się w ręku."
+    - block_ref: SB026
+      text: "Henryk podpisał to zezwolenie w poniedziałek."
+    - block_ref: SB027
+      text: "Nawet nie wszedł na pokład. Weź kopię."
+    - block_ref: SB029
+      text: "Mira schodzi z powrotem do łodzi z żółtą kopią schowaną pod kurtką i odbija w rzednącą mgłę."
+    # SC005
+    - block_ref: SB030
+      text: "Mira otwiera księgę Patrolu obok żółtej kopii od Nory. Rubryka przeglądu steru jest pusta."
+    - block_ref: SB031
+      text: "Nora żyje i stoi w Zatoce Mgielnej. Puściłeś Albatrosa bez sprawdzenia steru."
+    - block_ref: SB032
+      text: "Karol groził, że obetnie nam budżet, jeśli wstrzymamy poranny rejs. Ściągnij prom po cichu, a wieczorem wymienimy sworzeń."
+    - block_ref: SB033
+      text: "Jeśli ukryjemy księgę, następny zablokowany ster nie zatrzyma się w spokojnej zatoce."
+    - block_ref: SB034
+      text: "Co Mira zrobi z księgą?"
+    - block_ref: SB035
+      text: "Mira zamyka księgę, bierze ją pod ramię i wchodzi po szerokich kamiennych schodach Gmachu Zarządu."
+    - block_ref: SB037
+      text: "Mira zostawia księgę na biurku, chwyta grubą linę holowniczą i biegnie wzdłuż Falochronu Zewnętrznego do motorówki."
+    # SC006
+    - block_ref: SB039
+      text: "Światło pada na długi stół w Gmachu Zarządu. Członkowie Zarządu Portu pochylają się nad otwartą księgą, a obok Miry stoi Nora."
+    - block_ref: SB040
+      text: "Za naszej kadencji Patrol nigdy nie pominął przeglądu. Ten wpis jest po prostu nieukończony."
+    - block_ref: SB041
+      text: "Zezwolenie ma podpis Henryka i poniedziałkową pieczęć. Rubryka steru jest pusta."
+    - block_ref: SB042
+      text: "Żaden inspektor nie wszedł na mój prom. Gdyby wszedł, wiedzielibyśmy dziś, czy ktoś tknął linkę."
+    - block_ref: SB043
+      text: "Nad stołem zapada cisza. Henryk spuszcza wzrok."
+    # SC007
+    - block_ref: SB044
+      text: "W Gmachu Zarządu palą się już wieczorne lampy. Pod ścianą stoją strażnicy Patrolu, gdy Henryk kładzie na stole mosiężne klucze posterunku."
+    - block_ref: SB045
+      text: "Podpisałem coś, czego nie sprawdziłem. Składam rezygnację z dowództwa Patrolu Portowego."
+    - block_ref: SB046
+      text: "Przewodnicząca Zarządu Portu przesuwa klucze po gładkim blacie w stronę Miry."
+    - block_ref: SB047
+      text: "Przed porannym przypływem sprawdzimy każdy kadłub."
+    # SC008
+    - block_ref: SB048
+      text: "Nad Falochronem Zewnętrznym zapada zmierzch, gdy motorówka Patrolu wprowadza Albatrosa na spokojny basen. Na rufie strażnik zwalnia linę holowniczą."
+    - block_ref: SB049
+      text: "Sworzeń steru wymieniony. Jutrzejszy rejs wytrzyma bez trudu."
+    - block_ref: SB050
+      text: "Ruch w porcie czysty. Z Zarządu nikt nie pytał o dziennik holowania."
+    - block_ref: SB051
+      text: "Przywiążcie prom porządnie i zamknijcie stanowisko."
+    # SC009
+    - block_ref: SB052
+      text: "Latarnie odbijają się w wodzie przy Nabrzeżu Północnym. Albatros stoi bezpiecznie przy kei ze świeżym smarem na głowicy steru. Mira podpisuje otwartą księgę wachty."
+    - block_ref: SB053
+      text: "Wszystkie trzy boje torowe sprawdzone, dowódco."
+    - block_ref: SB054
+      text: "Zapisz wiatr i zmień południowy pirs o północy."
+    - block_ref: SB055
+      text: "Pierwszy uczciwy przegląd tej zimy. Spokojnej wachty, Miro."
+    # SC010
+    - block_ref: SB056
+      text: "Deszcz stuka w ciemne szyby Posterunku Patrolu. Henryk wsuwa krótką notatkę z naprawy do księgi i przekręca mosiężny klucz w zamku szafy."
+    - block_ref: SB057
+      text: "Prom jest cały, a Patrol przetrwał bez skazy. Jutro obejmiesz poranną wachtę, Miro."
+    - block_ref: SB058
+      text: "Tak jest, szefie."
+    - block_ref: SB059
+      text: "Henryk gasi lampę na biurku. Mira zostaje przy oknie i patrzy na ciemną wodę."
+  record_titles:
+    - { target_ref: G001, title: "Prześledzić, jak Mira odkrywa los promu i rozstrzyga przyszłość Patrolu." }
+    - { target_ref: CHR001, title: "Mira" }
+    - { target_ref: CHR002, title: "Henryk" }
+    - { target_ref: CHR003, title: "Nora" }
+    - { target_ref: CHR004, title: "Karol" }
+    - { target_ref: CHR005, title: "Patrol Portowy" }
+    - { target_ref: CHR006, title: "Zarząd Portu" }
+    - { target_ref: LOC001, title: "Nabrzeże Północne" }
+    - { target_ref: LOC002, title: "Posterunek Patrolu" }
+    - { target_ref: LOC003, title: "Kabina promu" }
+    - { target_ref: LOC004, title: "Zatoka Mgielna" }
+    - { target_ref: LOC005, title: "Gmach Zarządu" }
+    - { target_ref: LOC006, title: "Falochron Zewnętrzny" }
+    - { target_ref: FCT001, title: "Prom Albatros stoi bezpiecznie na kotwicy w Zatoce Mgielnej z zablokowanym sterem." }
+    - { target_ref: FCT002, title: "Patrol Portowy zatwierdził przeterminowane zezwolenie promu bez sprawdzenia steru." }
+    - { target_ref: CRL001, title: "Patrol Portowy podlega Zarządowi Portu." }
+    - { target_ref: CRL002, title: "Mira należy do Patrolu Portowego do czasu objęcia dowództwa." }
+    - { target_ref: CRL003, title: "Mira przejmuje dowództwo Patrolu Portowego po rezygnacji Henryka." }
+    - { target_ref: CRL004, title: "Henryk dowodzi Patrolem Portowym, dopóki nie złoży rezygnacji." }
+    - { target_ref: CRL005, title: "Karol należy do Zarządu Portu." }
+    - { target_ref: EVT001, title: "Rozbite deski promu dopływają do Nabrzeża Północnego" }
+    - { target_ref: EVT002, title: "Ktoś przed wypłynięciem przecina linkę steru promu" }
+    - { target_ref: EVT003, title: "Karol przynosi na posterunek plotkę o sabotażu" }
+    - { target_ref: EVT004, title: "Mira odszyfrowuje sygnał Nory przez słuchawki radiowe" }
+    - { target_ref: EVT005, title: "Mira odnajduje Norę i cały prom w Zatoce Mgielnej" }
+    - { target_ref: EVT006, title: "Mira odkrywa w księdze Patrolu zezwolenie bez przeglądu" }
+    - { target_ref: EVT007, title: "Mira przedkłada księgę Patrolu Zarządowi Portu" }
+    - { target_ref: EVT008, title: "Henryk składa rezygnację, a Mira obejmuje dowództwo Patrolu" }
+    - { target_ref: EVT009, title: "Mira podpisuje pierwszą pełną wachtę na Nabrzeżu Północnym" }
+    - { target_ref: EVT010, title: "Patrol holuje prom przy Falochronie Zewnętrznym" }
+    - { target_ref: EVT011, title: "Henryk zamyka księgę w szafie i zachowuje dowództwo" }
+    - { target_ref: PRM001, title: "Co się stało z promem Albatros?" }
+    - { target_ref: THD001, title: "Zaginiony prom" }
+    - { target_ref: THD002, title: "Obowiązek i milczenie" }
+    - { target_ref: THD003, title: "Zezwolenie bez przeglądu" }
+    - { target_ref: THD004, title: "Dowództwo Henryka" }
+    - { target_ref: SC001, title: "Wrak o świcie" }
+    - { target_ref: SC002, title: "Plotka przy biurku" }
+    - { target_ref: SC003, title: "Sygnał na wąskim paśmie" }
+    - { target_ref: SC004, title: "W Zatoce Mgielnej" }
+    - { target_ref: SC005, title: "Zezwolenie bez przeglądu" }
+    - { target_ref: SC006, title: "Przed Zarządem" }
+    - { target_ref: SC007, title: "Henryk składa rezygnację" }
+    - { target_ref: SC008, title: "Hol przy falochronie" }
+    - { target_ref: SC009, title: "Pierwsza wachta pod nowym dowództwem" }
+    - { target_ref: SC010, title: "Zamknięta szafa" }
+    - { target_ref: TR001, title: "Zameldować się na posterunku" }
+    - { target_ref: TR002, title: "Sprawdzić pogodę i radio" }
+    - { target_ref: TR003, title: "Popłynąć małą łodzią do Zatoki Mgielnej" }
+    - { target_ref: TR004, title: "Wrócić z kopią zezwolenia" }
+    - { target_ref: TR005, title: "Zanieść księgę do Gmachu Zarządu" }
+    - { target_ref: TR006, title: "Odholować prom po cichu" }
+    - { target_ref: TR007, title: "Czekać na decyzję Zarządu" }
+    - { target_ref: TR008, title: "Objąć wieczorną wachtę" }
+    - { target_ref: TR009, title: "Zamknąć dziennik nocny" }
+    - { target_ref: PTH001, title: "Jawne dochodzenie" }
+    - { target_ref: PTH002, title: "Cicha naprawa" }
+    - { target_ref: PKT001, title: "Poszukiwanie promu" }
+    - { target_ref: PKT002, title: "Jawne dochodzenie" }
+    - { target_ref: PKT003, title: "Cicha naprawa" }
+  record_overlays:
+    - target_ref: CHR001
+      summary: "Oficer Patrolu, która szuka zaginionego promu i staje przed wyborem, czy ujawnić zaniechanie dowódcy."
+    - target_ref: CHR002
+      summary: "Doświadczony dowódca Patrolu Portowego, który podpisał zaległe zezwolenie promu bez przeglądu steru."
+    - target_ref: CHR003
+      summary: "Kapitan promu Albatros, przeczekująca mgłę w spokojnej zatoce po zablokowaniu steru."
+      appearances:
+        - { scene: SC001, note: "Załoga na nabrzeżu obawia się, że Nora zatonęła razem z promem." }
+        - { scene: SC003, note: "Jej zakodowany sygnał dociera do Miry przez słuchawki radiowe." }
+    - target_ref: CHR004
+      summary: "Urzędnik Zarządu Portu, który rozpuszcza plotkę o sabotażu, by odwrócić uwagę od pośpiesznej odprawy."
+    - target_ref: CHR005
+      summary: "Morska jednostka patrolowa odpowiedzialna za wachty portowe, ratownictwo i przeglądy statków."
+      appearances:
+        - { scene: SC002, note: "Karol sugeruje, że Patrol przeoczył sabotażystę przy kei." }
+        - { scene: SC005, note: "Księga przeglądów Patrolu leży otwarta między Mirą a Henrykiem." }
+        - { scene: SC010, note: "Henryk wypowiada się w imieniu nieposzlakowanej opinii Patrolu." }
+    - target_ref: CHR006
+      summary: "Rada portu sprawująca nadzór nad Patrolem Portowym i wydająca zezwolenia na rejsy."
+      appearances:
+        - { scene: SC002, note: "Karol przychodzi z pieczęcią Zarządu." }
+    - target_ref: CRL001
+      basis: "Patrol Portowy działa jako służba bezpieczeństwa morskiego w ramach Zarządu Portu."
+    - target_ref: CRL002
+      basis: "Mira służy jako oficer Patrolu do chwili, gdy przejmuje dowództwo."
+    - target_ref: CRL003
+      basis: "Zarząd Portu powierza Mirze dowództwo Patrolu po ustąpieniu Henryka."
+    - target_ref: CRL004
+      basis: "Henryk dowodzi Patrolem od pierwszej wachty, o ile nie złoży rezygnacji przed Zarządem."
+    - target_ref: CRL005
+      basis: "Karol prowadzi harmonogramy i odprawy w biurze Zarządu Portu."
+    - target_ref: LOC001
+      summary: "Kamienne nabrzeże, przy którym cumują łodzie Patrolu i gdzie prąd wyrzuca szczątki."
+    - target_ref: LOC002
+      summary: "Niski drewniany budynek nad nabrzeżem ze stanowiskiem radiowym i księgami przeglądów."
+    - target_ref: LOC003
+      summary: "Ciasna sterówka na pokładzie Albatrosa, przesiąknięta zapachem mokrej wełny i smaru."
+    - target_ref: LOC004
+      summary: "Osłonięta skalista zatoka za torem wodnym, gdzie płytka woda skrywa zakotwiczony kadłub."
+    - target_ref: LOC005
+      summary: "Sala rady z wysokimi oknami, w której Zarząd Portu rozpatruje zezwolenia i nominacje."
+    - target_ref: LOC006
+      summary: "Długi kamienny falochron osłaniający wejście do portu przed falą."
+    - target_ref: EVT001
+      summary: "Dwaj strażnicy wyciągają z fali malowane deski, gdy przez radio pada meldunek o zaginięciu Albatrosa."
+    - target_ref: EVT002
+      summary: "Niepotwierdzona portowa plotka głosi, że ktoś przed świtem uszkodził prom."
+    - target_ref: EVT003
+      summary: "Karol twierdzi, że przy promie majstrowano przy kei, a Henryk zamyka szafę z zezwoleniami."
+    - target_ref: EVT004
+      summary: "Zatrzymana na lądzie przez mgłę i odpływ Mira słyszy krótki sygnał Nory i zaznacza na mapie Zatokę Mgielną."
+    - target_ref: EVT005
+      summary: "Mira wchodzi na pokład Albatrosa we mgle i dowiaduje się, że ster zaciął się ze zużycia, a nie w katastrofie."
+    - target_ref: EVT006
+      summary: "Zestawiając kopię Nory z księgą, Mira wykazuje, że Henryk podpisał zgodę bez przeglądu."
+    - target_ref: EVT007
+      summary: "Mira pokazuje radzie, że nikt nie sprawdził steru, więc plotki Karola nie da się ani potwierdzić, ani obalić."
+    - target_ref: EVT008
+      summary: "Henryk kładzie klucze przed Zarządem Portu, a rada mianuje Mirę nową dowódczynią Patrolu."
+    - target_ref: EVT009
+      summary: "Gdy prom stoi przy kei w naprawie, Mira otwiera wieczorną wachtę jako nowa dowódczyni Patrolu."
+    - target_ref: EVT010
+      summary: "Mira z załogą sprowadza Albatrosa przed zmrokiem i uwalnia ster bez zawiadamiania rady."
+    - target_ref: EVT011
+      summary: "Henryk chowa na posterunku krótką notatkę z naprawy, zatajając brak kontroli i zachowując stanowisko."
+    - target_ref: PRM001
+      basis: "Rozbite deski dopływają do Nabrzeża Północnego w chwili, gdy radio ogłasza zaginięcie promu."
+    - target_ref: SC001
+      idea: "Malowane deski dopływają do Nabrzeża Północnego w chwili meldunku o zaginięciu Albatrosa, utwierdzając Mirę i widzów w przekonaniu, że prom zatonął."
+    - target_ref: SC002
+      idea: "Karol powtarza na posterunku niepotwierdzoną plotkę o sabotażu, a Henryk po cichu zamyka szafę z zezwoleniami."
+    - target_ref: SC003
+      idea: "Mgła i odpływ uniemożliwiają wyjście kutra, lecz słaby sygnał w słuchawkach ujawnia Mirze, gdzie zakotwiczyła Nora."
+    - target_ref: SC004
+      idea: "Mira dociera do zakotwiczonego promu w Zatoce Mgielnej, zastaje Norę całą w sterówce i zabiera kopię zezwolenia bez przeglądu."
+    - target_ref: SC005
+      idea: "Mira staje z księgą Patrolu naprzeciw Henryka i wybiera między jawnym przesłuchaniem a cichym holowaniem."
+    - target_ref: SC006
+      idea: "Mira kładzie księgę Patrolu przed Zarządem Portu, Karol zaprzecza, że pominięto przegląd, a Nora mówi, że żaden inspektor nie wszedł na prom."
+    - target_ref: SC007
+      idea: "Henryk ustępuje ze stanowiska dowódcy Patrolu Portowego, a Zarząd Portu przekazuje dowództwo Mirze."
+    - target_ref: SC008
+      idea: "Mira i Patrol holują Albatrosa przy Falochronie Zewnętrznym i przed zmrokiem uwalniają zablokowany ster."
+    - target_ref: SC009
+      idea: "O zmierzchu na Nabrzeżu Północnym Mira otwiera wieczorną wachtę jako dowódczyni Patrolu przy bezpiecznie zacumowanym promie."
+    - target_ref: SC010
+      idea: "Nocą na Posterunku Patrolu Henryk zachowuje dowództwo i zamyka w szafie notatkę o cichej naprawie."
+  ending_labels:
+    - ending_code: new_command
+      text: "Mira przejmuje dowództwo"
+      outcome_summary: "Henryk składa rezygnację przed Zarządem Portu, a Mira staje na czele Patrolu Portowego."
+    - ending_code: old_order
+      text: "Henryk zachowuje dowództwo"
+      outcome_summary: "Prom wraca po cichu, brak przeglądu pozostaje ukryty, a Henryk zachowuje stanowisko."

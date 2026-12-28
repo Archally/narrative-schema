@@ -116,6 +116,7 @@ export function checkEventLocations(
   issue: (code: string, path: string, message: string) => void,
   scenesDoc?: Record<string, unknown>,
   geography?: LocationGeographyIndex,
+  variantsDoc?: Record<string, unknown>,
 ): void;
 
 export function indexLocationGeography(

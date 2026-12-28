@@ -14,6 +14,9 @@ import {
   supportsStoryFields,
 } from './story-release.mjs';
 import {
+  collectFeatureChecks, collectFeatureReleaseFindings, collectPortableHeadingAdjacencyFindings, isFeatureSchemaError,
+} from './feature-release.mjs';
+import {
   graphPictureFindings,
   GRAPH_PICTURE_RELATION,
   checkPortablePictureDecisions,
@@ -34,6 +37,8 @@ import {
 import { collectCitedEvidenceIds, extractNarrativeOccurrences } from './occurrences.mjs';
 import { formatAjvErrors } from './native-schema.mjs';
 import { loadValidationInputs } from './source-status.mjs';
+import { collectUnreadModelFiles } from './unread-files.mjs';
+import { listNarrativeFileNames } from './disk-file-inventory.mjs';
 import { DECK_REFERENCE_RELATIONS, hasDeckProjection } from './deck-bindings.mjs';
 import { createFilesystemPictureDimensionsProbe, createFilesystemPictureProbe } from './deck-pictures.mjs';
 import { checkPictureContract, PICTURE_CONTRACT_REFERENCE_RELATIONS } from './picture-contract.mjs';
@@ -1077,7 +1082,10 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
   findings.push(...checkStoryFactsStatic(rawFacts, rawEvents, context));
   findings.push(...checkKinshipRelations(rawRelations, context));
   const geography = indexLocationGeography(storyworldDoc, { storyworldFile: swFile });
-  checkEventLocations(rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError, scenesDoc, geography);
+  checkEventLocations(
+    rawEvents, getDoc(pointerMap, 'orchestration.screenplay'), rawTransitions, pushSwError,
+    scenesDoc, geography, getDoc(pointerMap, 'delivery.variants'),
+  );
   rawEvents.forEach((rawEvent, eIdx) => {
     if (!isRecord(rawEvent)) {
       return;
@@ -2791,7 +2799,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const schemaFindings = [];
   const fatalStageSchemaFindings = new Set();
   /** @type {any[]} */
-  const otherFindings = [];
+  const otherFindings = collectUnreadModelFiles(source, listNarrativeFileNames(source.rootDir));
   let filesChecked = 1;
   const pointerMap = getPointerMap(schemaBackedPointers);
   const scenesPointer = pointerMap.get('orchestration.scenes');
@@ -3035,6 +3043,11 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     );
   }
   otherFindings.push(...collectStoryReleaseFindings(source.root.schemaVersion, pointerMap));
+  otherFindings.push(...collectFeatureReleaseFindings(source.root.schemaVersion, pointerMap, { mode, stageSupported }));
+  otherFindings.push(...collectFeatureChecks(source.root.schemaVersion, pointerMap, occurrences.entityOccurrences));
+  otherFindings.push(...collectPortableHeadingAdjacencyFindings(
+    source.root.schemaVersion, pointerMap.get('orchestration.screenplay'),
+  ));
   if (supportsWave4) {
     const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
     const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
@@ -3154,6 +3167,10 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
         continue;
       }
       if (certaintyFieldsSupported && isCertaintySchemaError(schemaErr, pointerMap)) {
+        finalFindings.push(schemaErr);
+        continue;
+      }
+      if (isFeatureSchemaError(source.root.schemaVersion, schemaErr, pointerMap)) {
         finalFindings.push(schemaErr);
         continue;
       }

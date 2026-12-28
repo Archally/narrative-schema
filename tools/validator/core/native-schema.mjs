@@ -38,10 +38,10 @@ const OPTIONAL_PLANE_SCHEMA_URNS = [
   'urn:narrative:screenplay:1.0.0',
 ];
 
-const SCREENPLAY_CONDITIONAL_PATHS = new Set([
-  '#/$defs/block/allOf/0/if',
-  '#/$defs/block/allOf/1/if',
-]);
+// The path starts at the block when the block definition holds a reference of its own.
+const SCREENPLAY_CONDITIONAL_PATHS = new Set(
+  ['#/$defs/block', '#'].flatMap((block) => [0, 1, 2].map((index) => `${block}/allOf/${index}/if`)),
+);
 
 /** @type {readonly [number, number, number]} */
 const MILLISECOND_PRECISION_MIN_VERSION = [1, 8, 2];

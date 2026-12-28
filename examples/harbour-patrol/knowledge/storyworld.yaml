@@ -1,0 +1,229 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: Mira
+    name_forms:
+      - { text: "Mira Halden", language: en-US, kind: full }
+    story_role: protagonist
+    life_stage: young_adult
+    summary: Patrol officer who searches for the missing ferry and must decide whether to expose her chief's shortcut.
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC003, presence: on_screen }
+      - { scene: SC004, presence: on_screen }
+      - { scene: SC005, presence: on_screen }
+      - { scene: SC006, presence: on_screen }
+      - { scene: SC007, presence: on_screen }
+      - { scene: SC008, presence: on_screen }
+      - { scene: SC009, presence: on_screen }
+      - { scene: SC010, presence: on_screen }
+  - id: CHR002
+    name: Henrik
+    name_forms:
+      - { text: "Henrik Dalen", language: en-US, kind: full }
+      - { text: "Henryk Dalen", language: pl-PL, kind: full }
+    story_role: mentor
+    life_stage: older_adult
+    summary: Veteran commander of the Harbour Patrol who cleared the ferry's overdue permit without inspecting the rudder.
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC003, presence: on_screen }
+      - { scene: SC005, presence: on_screen }
+      - { scene: SC006, presence: on_screen }
+      - { scene: SC007, presence: on_screen }
+      - { scene: SC010, presence: on_screen }
+  - id: CHR003
+    name: Nora
+    story_role: ally
+    life_stage: adult
+    summary: Captain of the ferry Albatross, waiting out the fog in a quiet cove after her rudder jams.
+    appearances:
+      - { scene: SC001, presence: mentioned, note: "The crew on the quay fears Nora went down with the ferry." }
+      - { scene: SC003, presence: heard, note: "Her coded beacon reaches Mira through the radio headset." }
+      - { scene: SC004, presence: on_screen }
+      - { scene: SC006, presence: on_screen }
+      - { scene: SC008, presence: on_screen }
+      - { scene: SC009, presence: on_screen }
+  - id: CHR004
+    name: Karel
+    story_role: catalyst
+    life_stage: adult
+    summary: Harbour Authority clerk who spreads a rumour of sabotage to hide the rushed morning clearance.
+    appearances:
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC006, presence: on_screen }
+  - id: CHR005
+    name: Harbour Patrol
+    is_group: true
+    story_role: supporting
+    summary: Coastal patrol unit responsible for harbour watches, rescues, and vessel safety checks.
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: mentioned, note: "Karel hints that the Patrol missed a saboteur on the pier." }
+      - { scene: SC005, presence: mentioned, note: "The Patrol's inspection ledger sits open between Mira and Henrik." }
+      - { scene: SC007, presence: on_screen }
+      - { scene: SC008, presence: on_screen }
+      - { scene: SC009, presence: on_screen }
+      - { scene: SC010, presence: mentioned, note: "Henrik speaks for the Patrol's quiet record." }
+  - id: CHR006
+    name: Harbour Authority
+    is_group: true
+    story_role: supporting
+    summary: Port council that oversees the Harbour Patrol and approves every commercial ferry permit.
+    appearances:
+      - { scene: SC002, presence: mentioned, note: "Karel arrives carrying the Authority's seal." }
+      - { scene: SC006, presence: on_screen }
+      - { scene: SC007, presence: on_screen }
+
+character_relations:
+  - id: CRL001
+    from_character_ref: CHR005
+    to_character_ref: CHR006
+    kind: member_of
+    basis: "The Harbour Patrol operates as the sea-safety arm of the Harbour Authority."
+  - id: CRL002
+    from_character_ref: CHR001
+    to_character_ref: CHR005
+    kind: member_of
+    ends_with_event_ref: EVT008
+    basis: "Mira serves as an officer in the Patrol until she assumes command."
+  - id: CRL003
+    from_character_ref: CHR001
+    to_character_ref: CHR005
+    kind: leads
+    starts_with_event_ref: EVT008
+    basis: "The Harbour Authority appoints Mira to lead the Patrol after Henrik steps down."
+  - id: CRL004
+    from_character_ref: CHR002
+    to_character_ref: CHR005
+    kind: leads
+    ends_with_event_ref: EVT008
+    basis: "Henrik commands the Patrol from the opening watch unless he resigns before the Authority."
+  - id: CRL005
+    from_character_ref: CHR004
+    to_character_ref: CHR006
+    kind: member_of
+    basis: "Karel manages schedules and clearances inside the Harbour Authority office."
+
+story_facts:
+  - id: FCT001
+    statement: "The ferry Albatross is anchored safely in Fog Cove with a jammed rudder."
+    known_from_start:
+      character_refs: [CHR003]
+  - id: FCT002
+    statement: "The Harbour Patrol approved the ferry's overdue permit without inspecting the rudder."
+    about_character_refs: [CHR005]
+    known_from_start:
+      character_refs: [CHR002, CHR004]
+
+story_events:
+  - id: EVT001
+    title: "Broken ferry planks wash onto North Quay"
+    summary: "Two patrollers pull painted timber from the tide while the radio reports the Albatross overdue."
+    occurs_in: SC001
+    location_ref: LOC001
+    false_beliefs:
+      - fact_ref: FCT001
+        belief: "The ferry Albatross sank in the outer channel."
+        audience: true
+        character_refs: [CHR001]
+  - id: EVT002
+    title: "Someone cuts the ferry's rudder cable before sailing"
+    summary: "An unproven harbour rumour claims an unknown hand sabotaged the ferry before dawn."
+    untold: off_screen
+    modality: alleged
+    certainty: stated
+  - id: EVT003
+    title: "Karel brings a rumour of sabotage to Patrol House"
+    summary: "Karel insists the ferry was tampered with at berth, while Henrik locks the permit cabinet."
+    occurs_in: SC002
+    location_ref: LOC002
+    required_characters: [CHR001, CHR002]
+    recounts_events: [EVT002]
+  - id: EVT004
+    title: "Mira decodes Nora's beacon on the radio headset"
+    summary: "Forced ashore by fog and low tide, Mira hears Nora's short signal and marks Fog Cove on her chart."
+    occurs_in: SC003
+    location_ref: LOC002
+    required_characters: [CHR001]
+    reveals_facts:
+      - { fact_ref: FCT001, character_refs: [CHR001] }
+  - id: EVT005
+    title: "Mira finds Nora and the ferry intact in Fog Cove"
+    summary: "Mira boards the Albatross in the mist and learns the rudder jammed from wear, not a wreck."
+    occurs_in: SC004
+    location_ref: LOC003
+    required_characters: [CHR001]
+    requires_events: [EVT004]
+    reveals_facts:
+      - { fact_ref: FCT001, audience: true }
+  - id: EVT006
+    title: "Mira uncovers the unchecked permit in the Patrol ledger"
+    summary: "Comparing Nora's copy with the ledger, Mira proves Henrik signed off the ferry without an inspection."
+    occurs_in: SC005
+    location_ref: LOC002
+    required_characters: [CHR001, CHR002]
+    requires_events: [EVT005]
+    reveals_facts:
+      - { fact_ref: FCT002, audience: true, character_refs: [CHR001] }
+  - id: EVT007
+    title: "Mira lays the Patrol ledger before the Harbour Authority"
+    summary: "Mira shows the council that nobody inspected the rudder, so Karel's rumour can be neither proved nor refuted."
+    occurs_in: SC006
+    location_ref: LOC005
+    required_characters: [CHR001, CHR003, CHR004]
+    requires_events: [EVT006]
+    requires_known_facts:
+      - { fact_ref: FCT002, character_refs: [CHR001] }
+    reveals_facts:
+      - { fact_ref: FCT002, character_refs: [CHR003, CHR006] }
+  - id: EVT008
+    title: "Henrik resigns and Mira becomes leader of the Patrol"
+    summary: "Henrik hands in his keys before the Harbour Authority, and the council names Mira to command the Patrol."
+    occurs_in: SC007
+    location_ref: LOC005
+    required_characters: [CHR001, CHR002, CHR005, CHR006]
+    requires_events: [EVT007]
+  - id: EVT009
+    title: "Mira signs the first full inspection watch on North Quay"
+    summary: "With the ferry moored for repair, Mira opens the evening watch as the Patrol's new commander."
+    occurs_in: SC009
+    location_ref: LOC001
+    required_characters: [CHR001, CHR005]
+    requires_events: [EVT008]
+  - id: EVT010
+    title: "The Patrol tows the ferry past the Outer Breakwater"
+    summary: "Mira and the crew bring the Albatross home before dark and free the rudder without calling the council."
+    occurs_in: SC008
+    location_ref: LOC006
+    required_characters: [CHR001, CHR003, CHR005]
+    requires_events: [EVT006]
+  - id: EVT011
+    title: "Henrik locks the ledger and keeps command"
+    summary: "Henrik files a quiet repair note at Patrol House, leaving the skipped check buried and his post unchanged."
+    occurs_in: SC010
+    location_ref: LOC002
+    required_characters: [CHR001, CHR002]
+    requires_events: [EVT010]
+
+locations:
+  - id: LOC001
+    name: North Quay
+    summary: "Stone harbour pier where the Patrol moors its boats and the tide carries in drift."
+  - id: LOC002
+    name: Patrol House
+    summary: "Low timber station above the quay holding the radio desk and inspection ledgers."
+  - id: LOC003
+    name: Ferry Cabin
+    summary: "Cramped wheelhouse aboard the Albatross, smelling of wet wool and grease."
+  - id: LOC004
+    name: Fog Cove
+    summary: "Sheltered rocky inlet beyond the channel where shallow water hides an anchored hull."
+  - id: LOC005
+    name: Authority Hall
+    summary: "High-windowed council room where the Harbour Authority reviews permits and appointments."
+  - id: LOC006
+    name: Outer Breakwater
+    summary: "Long stone seawall guarding the harbour mouth against the swell."

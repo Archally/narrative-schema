@@ -16,6 +16,10 @@
 
 [The Garden Plan](storyworld-branching-accounts/2026-12-17-fixture-guide.md) follows two routes through a story with opposing objectives, a focal character and differing accounts of a fact.
 
+[Harbour Patrol](harbour-patrol/narrative.yaml) is a ten-scene bilingual branching story (`en-US` and `pl-PL`) about a missing ferry and an unchecked permit. It uses thread roles, nested groups with event-bounded leadership and membership, a fact about a group, false beliefs that end at different moments for Mira and the audience, an alleged rumour event, inline scene headings with and without a time, route closings, numbered group voices and an unnamed radio cue, full names, an abandoned objective with an obstacle, and a promise answered by a fact.
+
+[The Harbour Watch exercise](harbour-watch-exercise/README.md) provides a three-scene starting outline (`harbour-watch-exercise/narrative.yaml`) and a worked solution (`harbour-watch-exercise/solution/narrative.yaml`) for marking a group, adding a member, and recording one mistaken belief.
+
 [Little Red Riding Hood on stage](stage-show/narrative.yaml) models two tellings with scripts in
 English and Polish. The [stage performance walkthrough](../docs/2026-12-20-narrative-1-8-11-stage-performance.md)
 follows an audience age range, a booked variant, a scene timebox and a web page citation. The

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.14';
-export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.14';
+export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.15';
+export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.15';
 
 export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.7.8',
@@ -18,6 +18,7 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.8.11',
   '1.8.12',
   '1.8.13',
+  '1.8.14',
   NARRATIVE_CURRENT_SUITE_RELEASE,
 ]);
 

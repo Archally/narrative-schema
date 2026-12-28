@@ -6,10 +6,12 @@ repository-root LICENSE is the authoritative map.
 
 Apache License, Version 2.0 (see ../LICENSE-APACHE)
 
-  validator/         standalone conformance validator
-  port/              release and integrity tools
-  README.md          tool documentation
-  LICENSE            this licence map
+  validator/            standalone conformance validator
+  schema-atlas/         schema reference generator and drift checker
+  doc-snippet-validate/ Markdown YAML snippet validator
+  port/                 release and integrity tools
+  README.md             tool documentation
+  LICENSE               this licence map
 
 Functional Source License 1.1, Apache 2.0 future licence (see ../LICENSE-FSL)
 

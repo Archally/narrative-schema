@@ -1,0 +1,168 @@
+version: "1.1.0"
+narrative_arc: mystery
+
+dramatic_promises:
+  - id: PRM001
+    prompt: "What happened to the ferry Albatross?"
+    opened_in_scene_ref: SC001
+    expectation: answer
+    closed_in_scene_refs: [SC004]
+    answer_fact_ref: FCT001
+    basis: "Broken planks wash onto North Quay right as the radio reports the ferry overdue."
+
+plot_threads:
+  - id: THD001
+    label: "The missing ferry"
+    role: main
+    scene_refs: [SC001, SC003, SC004, SC008, SC009]
+  - id: THD002
+    label: "Duty and silence"
+    scene_refs: [SC002, SC005, SC009, SC010]
+  - id: THD003
+    label: "The unchecked permit"
+    role: main
+    scene_refs: [SC002, SC005, SC006, SC007, SC010]
+  - id: THD004
+    label: "Henrik's command"
+    role: subplot
+    scene_refs: [SC005, SC007, SC009, SC010]
+
+scenes:
+  - id: SC001
+    title: "Wreckage at dawn"
+    role: hook
+    timebox: { target: 1 }
+    idea: "Painted planks wash onto North Quay as the radio reports the Albatross overdue, convincing Mira and the room the ferry sank."
+    place: exterior
+    location_ref: LOC001
+    time: dawn
+    supports_goals: [G001]
+    covers: {}
+  - id: SC002
+    title: "Rumour at the desk"
+    role: setup
+    timebox: { target: 1 }
+    idea: "Karel spreads an unproven claim of sabotage at Patrol House while Henrik quietly locks the permit cabinet."
+    place: interior
+    location_ref: LOC002
+    time: morning
+    supports_goals: [G001]
+    covers: {}
+  - id: SC003
+    title: "The narrow-band signal"
+    role: deepen
+    timebox: { target: 1 }
+    idea: "Fog and a falling tide stop Mira from launching the cutter, but a faint beacon on her headset reveals where Nora anchored."
+    place: interior
+    location_ref: LOC002
+    time: morning
+    supports_goals: [G001]
+    covers: {}
+    scene_intents:
+      - character_ref: CHR001
+        objective: "Launch the rescue cutter into the outer channel."
+        objective_result: abandoned
+        obstacle: "Thick fog and a falling tide have closed the outer channel."
+  - id: SC004
+    title: "Inside Fog Cove"
+    role: turn
+    timebox: { target: 1 }
+    idea: "Mira reaches the anchored ferry in Fog Cove, finds Nora safe in the cabin, and takes a copy of the unchecked permit."
+    place: exterior
+    location_ref: LOC004
+    time: morning
+    supports_goals: [G001]
+    covers: {}
+  - id: SC005
+    title: "The unchecked permit"
+    role: turn
+    timebox: { target: 1 }
+    idea: "Mira confronts Henrik with the Patrol ledger and chooses between a public hearing and a quiet tow."
+    place: interior
+    location_ref: LOC002
+    time: day
+    supports_goals: [G001]
+    covers: {}
+  - id: SC006
+    title: "Before the Authority"
+    role: proof
+    timebox: { target: 1 }
+    idea: "Mira places the Patrol ledger before the Harbour Authority while Karel denies the skipped check and Nora says that no inspector came aboard."
+    place: interior
+    location_ref: LOC005
+    time: day
+    supports_goals: [G001]
+    covers: {}
+    accounts:
+      - { source_character_ref: CHR001, fact_ref: FCT002, stance: asserts }
+      - { source_character_ref: CHR004, fact_ref: FCT002, stance: denies }
+  - id: SC007
+    title: "Henrik steps down"
+    role: payoff
+    timebox: { target: 1 }
+    idea: "Henrik resigns as leader of the Harbour Patrol, and the Harbour Authority puts Mira in command."
+    place: interior
+    location_ref: LOC005
+    time: evening
+    supports_goals: [G001]
+    covers: {}
+  - id: SC008
+    title: "Tow past the breakwater"
+    role: payoff
+    timebox: { target: 1 }
+    idea: "Mira and the Patrol tow the Albatross past the Outer Breakwater and free the jammed rudder before dark."
+    place: exterior
+    location_ref: LOC006
+    time: evening
+    supports_goals: [G001]
+    covers: {}
+  - id: SC009
+    title: "First watch under new command"
+    role: close
+    timebox: { target: 1 }
+    idea: "At dusk on North Quay, Mira opens the evening watch as the Patrol's leader while the ferry lies safe for repair."
+    place: exterior
+    location_ref: LOC001
+    time: dusk
+    supports_goals: [G001]
+    covers: {}
+  - id: SC010
+    title: "The locked cabinet"
+    role: close
+    timebox: { target: 1 }
+    idea: "At night in Patrol House, Henrik stays in command and locks the quiet repair note away."
+    place: interior
+    location_ref: LOC002
+    time: night
+    supports_goals: [G001]
+    covers: {}
+
+graph:
+  entry: SC001
+  endings:
+    - scene_id: SC009
+      code: new_command
+      label: "Mira takes command"
+      outcome_summary: "Henrik resigns before the Harbour Authority and Mira leads the Harbour Patrol."
+    - scene_id: SC010
+      code: old_order
+      label: "Henrik keeps command"
+      outcome_summary: "The ferry returns quietly, the skipped inspection stays hidden, and Henrik remains commander."
+  transitions:
+    - { id: TR001, from: SC001, to: SC002, kind: default, label: "Report to Patrol House" }
+    - { id: TR002, from: SC002, to: SC003, kind: default, label: "Check the weather and radio" }
+    - { id: TR003, from: SC003, to: SC004, kind: default, label: "Take the skiff to Fog Cove" }
+    - { id: TR004, from: SC004, to: SC005, kind: default, label: "Return with the permit copy" }
+    - { id: TR005, from: SC005, to: SC006, kind: choice, label: "Take the ledger to Authority Hall" }
+    - { id: TR006, from: SC005, to: SC008, kind: choice, label: "Tow the ferry in quietly" }
+    - { id: TR007, from: SC006, to: SC007, kind: default, label: "Wait for the council's ruling" }
+    - { id: TR008, from: SC007, to: SC009, kind: default, label: "Begin the dusk watch" }
+    - { id: TR009, from: SC008, to: SC010, kind: default, label: "File the night log" }
+  paths:
+    - id: PTH001
+      name: "Public Inquiry"
+      transitions: [TR001, TR002, TR003, TR004, TR005, TR007, TR008]
+    - id: PTH002
+      name: "Quiet Repair"
+      transitions: [TR001, TR002, TR003, TR004, TR006, TR009]
+  main_path: PTH001

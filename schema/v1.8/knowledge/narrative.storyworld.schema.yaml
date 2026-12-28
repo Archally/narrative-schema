@@ -42,7 +42,7 @@ $defs:
 
   character:
     title: "Character"
-    description: "A person or personified agent whose presence the story tracks."
+    description: "A person, a personified agent or a group whose presence the story tracks."
     type: object
     additionalProperties: false
     properties:
@@ -57,7 +57,7 @@ $defs:
           properties:
             text: { type: string, description: "The spelling of the name form." }
             language: { type: string, description: "BCP 47 language tag, using the same convention as script language." }
-            kind: { type: string, enum: [ diminutive, alter_ego, alias ], description: "How the name form relates to the character's name or identity." }
+            kind: { type: string, enum: [ diminutive, alter_ego, alias, full ], description: "How the name form relates to the character's name or identity. `full` is the complete or official name." }
           required: [ text, language, kind ]
         examples:
           - [ { text: Red, language: en-US, kind: diminutive }, { text: Forest Guardian, language: en-US, kind: alter_ego } ]
@@ -177,6 +177,11 @@ $defs:
             description: "What the character believes, wants or is, and keeps throughout the telling."
             examples: [ "Believes the farm must stay in the family." ]
         required: [ state ]
+      is_group:
+        type: boolean
+        const: true
+        description: >
+          Marks a collective, such as a crew, a family or an institution, that the cast holds as one entry. A named member is a separate character with a `member_of` or `leads` relation to the group. Omit it for a person, or when the model does not say.
     required: [ id, name ]
     not: { required: [ arc, steadfast ] }
 
@@ -210,9 +215,9 @@ $defs:
       to_character_ref: { type: string, pattern: "^CHR[0-9]{3}$", description: "Identifier (`CHR###`) of the target character toward whom this directed dramatic relation points; must differ from the source character." }
       kind:
         type: string
-        enum: [ opposes, depends_on, trusts, distrusts, hides_from, allies_with, mentors, blames, reports_to, parent_of, sibling_of, partner_of, relative_of ]
+        enum: [ opposes, depends_on, trusts, distrusts, hides_from, allies_with, mentors, blames, reports_to, parent_of, sibling_of, partner_of, relative_of, member_of, leads ]
         description: >
-          Directed relation from the source character to the target character. Family kinds state kinship in this story: `parent_of` reads from the parent to the child; `sibling_of`, `partner_of` and `relative_of` hold in both directions, so one entry states the pair. Put the detail, such as a half-sibling or an adoptive parent, in `basis`. A kinship that a scene reveals is a story fact that an event reveals, not a shift.
+          Directed relation from the source character to the target character. Family kinds state kinship in this story: `parent_of` reads from the parent to the child; `sibling_of`, `partner_of` and `relative_of` hold in both directions, so one entry states the pair. Put the detail, such as a half-sibling or an adoptive parent, in `basis`. A kinship that a scene reveals is a story fact that an event reveals, not a shift. `member_of` reads from a member to the group and `leads` from the leader to the group; the group is a character marked `is_group`. A leader counts as a member, so one `leads` entry is enough. A group can be a member of a larger group.
       tension: { type: string, minLength: 1, description: "Specific dramatic pressure, disagreement, or unresolved friction created by this relationship across scenes." }
       basis: { type: string, minLength: 1, description: "Story fact, history or motive that grounds this assertion." }
       certainty:
@@ -232,6 +237,16 @@ $defs:
         items: { type: string, pattern: "^TR[0-9]{3}$" }
         description: >
           Show the relationship shift on visits that enter or leave its anchored scene through a listed transition. Each listed transition must touch the anchor in the branching graph. Without the list, the shift shows on every visit to the anchored scene.
+      starts_with_event_ref:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+        description: >
+          Story event with which a `member_of` or `leads` relation begins. The relation already holds at this event. Omit it when the relation holds from the beginning of the story. On a route where the event does not happen, the relation never begins.
+        examples: [ "EVT003" ]
+      ends_with_event_ref:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref"
+        description: >
+          Story event with which a `member_of` or `leads` relation ends. The relation no longer holds at this event. Omit it when no end is recorded. On a route where the event does not happen, the relation goes on. Record a return or a promotion as another relation that starts with its own event.
+        examples: [ "EVT012" ]
     required: [ id, from_character_ref, to_character_ref, kind ]
     if:
       required: [ certainty ]
@@ -241,6 +256,15 @@ $defs:
       required: [ basis ]
       properties:
         basis: { pattern: '\S' }
+    allOf:
+      - if:
+          required: [ kind ]
+          properties:
+            kind: { enum: [ member_of, leads ] }
+        then:
+          properties: { shifts_in_scene_ref: false, on_transitions: false }
+        else:
+          properties: { starts_with_event_ref: false, ends_with_event_ref: false }
 
   thematic_throughline:
     type: object
@@ -320,15 +344,15 @@ $defs:
         examples: [ "off_screen" ]
       modality:
         type: string
-        enum: [ dreamed, imagined ]
+        enum: [ dreamed, imagined, alleged ]
         description: >
-          Marks an event that a character dreams or imagines rather than one that happens. Omit it for an event that happens in the story. The dreaming or imagining is part of the story at the event's place in story time, so other events can depend on it and a scene can tell it, but what is dreamed or imagined changes nothing: such an event has no object effects.
+          Marks an event that does not simply happen. `dreamed` and `imagined`: a character dreams or imagines it. `alleged`: someone reports it, and the story does not settle whether it happened. The report is an event of its own, with this event in `recounts_events`. Omit the field for an event that happens. Other events can depend on a marked event and a scene can tell it, but what is dreamed, imagined or alleged changes no story object. An alleged event also gives nobody knowledge or a false belief. How firmly the source supports the record is `certainty`, not `modality`.
         examples: [ "dreamed" ]
       location_ref:
         type: string
         pattern: "^LOC[0-9]{3}$"
         description: >
-          Where this story event happens. If the screenplay or scene supplies a place for the event, the location must be that place or a place inside it: the route setting of the scene for each listed transition that leaves it, otherwise the scene's own setting. When omitted, the location is read from the screenplay or scene if it supplies one.
+          Where this story event happens. If the screenplay or scene supplies a place for the event, the location must be that place or a place inside it: the route setting of the scene for each listed transition that leaves it, otherwise the scene's own setting. In a scene with heading blocks, it can be the place of any heading of the scene, or a place inside one. When omitted, the location is read from the screenplay or scene if it supplies exactly one.
         examples: [ "LOC003" ]
       scenic_element_refs:
         type: array
@@ -435,6 +459,14 @@ $defs:
         description: >
           Facts that must already be known when this event occurs, and by whom. A fact counts as known when an earlier event revealed it, or when it is known from the start; this event's own revelations do not count. An untold event can require knowledge only of characters.
         items: { $ref: "#/$defs/fact_knowledge" }
+      false_beliefs:
+        type: array
+        minItems: 1
+        description: >
+          False beliefs that this event causes, such as after a lie, a trick or a wrong guess. The audience starts to believe when a scene tells the event, a character when the event happens. A belief lasts until an event reveals the fact to the same audience or character, or until a later false belief about the same fact replaces it. An untold event can mislead only characters. Record here what someone believes, not what someone says: a character who denies a fact belongs in the `accounts` of the scene.
+        items: { $ref: "#/$defs/false_belief" }
+        examples:
+          - [ { fact_ref: "FCT002", belief: "The ferry sank in the storm.", audience: true, character_refs: [ "CHR001" ] } ]
       certainty:
         $ref: "urn:narrative:metamodel:1.0.0#/$defs/certainty"
         description: "How firmly the described work supports this story event: stated, inferred, or assumed; omit to say nothing."
@@ -467,6 +499,10 @@ $defs:
             certainty: { enum: [ inferred, assumed ] }
         then:
           required: [ basis ]
+      - if: { required: [ untold ] }
+        then:
+          properties:
+            false_beliefs: { items: { properties: { audience: false } } }
 
   story_fact:
     title: "Story Fact"
@@ -496,6 +532,14 @@ $defs:
             uniqueItems: true
             description: "Characters (`CHR###`) who know the fact from the start."
             items: { type: string, pattern: "^CHR[0-9]{3}$" }
+      about_character_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: >
+          Characters and groups (`CHR###`) this fact is about, such as the person whose secret it is. It does not say who knows the fact: `known_from_start` and story events do. Omit it when the fact is about nobody in the cast, or when the model does not say.
+        items: { type: string, pattern: "^CHR[0-9]{3}$" }
+        examples: [ [ "CHR007" ] ]
       certainty:
         $ref: "urn:narrative:metamodel:1.0.0#/$defs/certainty"
         description: "How firmly the described work supports this story fact: stated, inferred, or assumed; omit to say nothing."
@@ -528,6 +572,32 @@ $defs:
         description: "Characters (`CHR###`)."
         items: { type: string, pattern: "^CHR[0-9]{3}$" }
     required: [ fact_ref ]
+    anyOf:
+      - required: [ audience ]
+      - required: [ character_refs ]
+
+  false_belief:
+    title: "False Belief"
+    type: object
+    additionalProperties: false
+    description: "One mistake about a story fact: the fact, what is believed instead, and who believes it: the audience, characters, or both."
+    properties:
+      fact_ref:
+        $ref: "urn:narrative:metamodel:1.0.0#/$defs/fact_id"
+        description: "The story fact (`FCT###`) that is true and that the belief gets wrong."
+      belief:
+        type: string
+        pattern: '\S'
+        description: "What is believed instead of the fact, as a full statement in the authoring language."
+        examples: [ "The ferry sank in the storm." ]
+      audience: { const: true, description: "The audience believes it." }
+      character_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "Characters (`CHR###`) who believe it. What a group believes does not pass to its members."
+        items: { type: string, pattern: "^CHR[0-9]{3}$" }
+    required: [ fact_ref, belief ]
     anyOf:
       - required: [ audience ]
       - required: [ character_refs ]
@@ -737,7 +807,7 @@ anyOf:
       story_events: { type: array, minItems: 1 }
 
 x-gdsm:
-  version: "1.7.2"
+  version: "1.7.3"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: knowledge
   design_notes: >
@@ -745,7 +815,7 @@ x-gdsm:
   non_goals:
     - "A shared clock, absolute dates or durations for story events"
     - "Object locations, quantities or states other than who holds an object and whether it is lost"
-    - "Canon, continuity across works, competing accounts, beliefs or falsehoods: a story fact is true in its story"
+    - "Canon, continuity across works, and beliefs about beliefs: a story fact is true in its story, and a false belief is one step away from it"
     - "Family trees or lineage records: kinship is a relation between two characters"
     - "Spatial geometry, coordinates, distances, inferred travel itineraries, or stored graph canvas layout"
   status: review

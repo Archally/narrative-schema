@@ -4,6 +4,13 @@ title: "Narrative Metamodel"
 description: "Define reusable identifiers, references, and timing budgets shared across the narrative suite."
 type: object
 additionalProperties: false
+examples:
+  - example_instance: "examples/story-minimal/narrative.yaml"
+    files:
+      - "narrative.yaml"
+      - "intent/intent.yaml"
+      - "knowledge/storyworld.yaml"
+      - "orchestration/scenes.yaml"
 
 $defs:
   id_ref:
@@ -204,10 +211,34 @@ $defs:
     description: "Time of day of a scene, or its relation to the scene told before it (`continuous`, `later`), as a screenplay heading prints it."
     examples: [ "dawn" ]
 
+  screenplay_heading_setting:
+    title: "Heading Setting"
+    description: >
+      Where and when the blocks under a heading take place: the blocks after a heading block, or the blocks that close a scene for named story transitions. Place and location are required because such a heading always states both; the time is optional.
+    type: object
+    additionalProperties: false
+    properties:
+      place:
+        $ref: "#/$defs/scene_place"
+        description: "Whether the blocks play inside, outside, or move between the two. The heading prints the matching abbreviation of the delivery language."
+        examples: [ "exterior" ]
+      location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        description: "The storyworld location the blocks under the heading are set in."
+        examples: [ "LOC001" ]
+      time:
+        $ref: "#/$defs/scene_time"
+        description: "Time of day the heading states, or its relation to the action before it. Omit it to print a heading without a time."
+        examples: [ "dawn" ]
+    required: [ place, location_ref ]
+    examples:
+      - { place: exterior, location_ref: "LOC001", time: dawn }
+
   screenplay_block:
     title: "Screenplay Block"
     description: >
-      One printed block of a scene. Blocks print in list order. Consecutive speech and parenthetical blocks with the same ordered speakers in one delivery form a single turn under one cue. Every block needs an identifier and a kind. A speech names one speaker or an ordered list of joint speakers, and a transition needs its transition name. Speaker, delivery and line fields apply to a speech only. A transition or an action block may name the story transitions it closes the scene for. A decision block marks where the choices of a branching story appear and carries no other field.
+      One printed block of a scene. Blocks print in list order. Consecutive speech and parenthetical blocks with the same ordered speakers, member number and cue in one delivery form a single turn under one cue. Every block needs an identifier and a kind. A speech names one speaker, an ordered list of joint speakers, or nobody when the scripts give the cue of a voice outside the cast. A transition needs its transition name, and a heading its setting. Speaker, delivery and line fields apply to a speech only. A transition or an action block may name the story transitions it closes the scene for. A decision block marks where the choices of a branching story appear and carries no other field.
     type: object
     additionalProperties: false
     properties:
@@ -218,8 +249,8 @@ $defs:
         examples: [ "SB004", "SB1000" ]
       kind:
         type: string
-        enum: [ action, speech, parenthetical, transition, decision ]
-        description: "What the block prints: action prose, one speech by one or more characters, a direction placed before a speech, a transition between scenes, or the point where the choices of a branching story appear. Blocks after a decision block play while the choices are shown, except a block that names the story transitions it closes the scene for. A script may word a decision block as the prompt; without words it prints the choices only."
+        enum: [ action, speech, parenthetical, transition, decision, heading ]
+        description: "What the block prints: action prose, one speech by one or more characters, a direction placed before a speech, a transition between scenes, a heading that moves the scene to another place or time, or the point where the choices of a branching story appear. Blocks after a decision block play while the choices are shown, except a block that names the story transitions it closes the scene for. A script may word a decision block as the prompt; without words it prints the choices only."
         examples: [ "speech" ]
       speaker_ref:
         type: string
@@ -288,6 +319,14 @@ $defs:
           type: string
           pattern: "^TR[0-9]{3}$"
         examples: [ [ "TR002" ] ]
+      setting:
+        $ref: "#/$defs/screenplay_heading_setting"
+        description: "The place, location and optional time that a heading block prints. They hold for the blocks after it, up to the next heading in the scene. The opening heading comes from the scene's own `setting`, so a heading block is never the first block. It starts no new scene or segment and has no words in a script. Blocks that close the scene in a route setting print that setting's heading instead."
+      speaker_member:
+        type: integer
+        minimum: 1
+        description: "Number of an unnamed member of the group in `speaker_ref`, such as 2 for the second patroller. The cue prints the member's name from the script and this number. The number holds inside one scene: the same number in another scene can be another person. It cannot stand with `speaker_refs` or `line_ref`."
+        examples: [ 2 ]
     required: [ id, kind ]
     dependentSchemas:
       story_transition_refs:
@@ -309,10 +348,15 @@ $defs:
         properties: { kind: { const: speech } }
       transition:
         properties: { kind: { const: transition } }
+      setting:
+        properties: { kind: { const: heading } }
+      speaker_member:
+        required: [ speaker_ref ]
+        properties: { line_ref: false }
     allOf:
       - if:
           properties: { kind: { const: speech } }
-          required: [ kind ]
+          required: [ kind, line_ref ]
           not: { required: [ speaker_refs ] }
         then:
           required: [ speaker_ref ]
@@ -321,6 +365,11 @@ $defs:
           required: [ kind ]
         then:
           required: [ transition ]
+      - if:
+          properties: { kind: { const: heading } }
+          required: [ kind ]
+        then:
+          required: [ setting ]
     examples:
       - { id: "SB003", kind: action }
       - { id: "SB004", kind: speech, speaker_ref: "CHR002", delivery: voice_over }
@@ -330,7 +379,7 @@ $defs:
       - { id: "SB013", kind: transition, transition: cut_to, story_transition_refs: [ "TR003" ] }
 
 x-gdsm:
-  version: "1.8.14"
+  version: "1.8.15"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   epistemic_basis:
     local_field: certainty
@@ -341,29 +390,67 @@ x-gdsm:
     unmapped: []
   suite_name: "narrative"
   suite_description: >
-    Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form.
+    Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. The model is divided into six planes. A plane answers one main question about the narrative, and each of its layers is one kind of content with its own schema. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form. The manifest names each authored file under its plane. A layer has the name of the manifest field that points to its file, wherever in the model the file lies; the files listed under `scripts` belong to the `script` layer too. The layers of the presentation plane have no manifest field.
   design_rationale: >
     One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all, and neither has a series of posts. An infographic states what a picture names and leaves its arrangement to a renderer. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Across all planes, connections are derived from canonical atomic facts wherever possible, and a relationship is authored only when its truth can vary while those atomic facts stay the same: telling transitions between locations follow from the selected telling's visits and effective scene settings, whereas spatial containment and named directed physical connections record world geography independently of telling order. Visual styling belongs to presentation.
   status: review
   planes:
     - id: intent
+      question: "Who is it for, and what should change for them?"
+      names: { pl: "Intencja" }
       description: "Audience, goals, constraints and the north star of the narrative."
       schemas: [ "intent/narrative.intent.schema.yaml" ]
+      layers:
+        - { id: intent, schemas: [ "intent/narrative.intent.schema.yaml" ] }
     - id: knowledge
+      question: "What is true in this story or argument, and what supports or shows it?"
+      names: { pl: "Wiedza" }
       description: "Concepts, claims, evidence, delivery assets with the pictures and words a deck shows for them, credited visual references and the moodboards that collect them, characters with their portraits, their stages of life, their story roles, archetypes, dramatic arcs or steadfast states, appearances and dramatic profiles, character relationships including kinship, story events told by scenes or untold, dreamed or imagined, their order in story time and fixture uses, story facts and which events reveal or require them for the audience and for characters, story objects with their holders and pictures, storyworld locations with their pictures, owned fixed scenic elements, optional single-parent spatial containment, and optional directed physical connections, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
       schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml", "knowledge/narrative.infographics.schema.yaml" ]
+      layers:
+        - { id: concepts, schemas: [ "knowledge/narrative.concepts.schema.yaml" ] }
+        - { id: claims, schemas: [ "knowledge/narrative.claims.schema.yaml" ] }
+        - { id: evidence, schemas: [ "knowledge/narrative.evidence.schema.yaml" ] }
+        - { id: assets, schemas: [ "knowledge/narrative.assets.schema.yaml" ] }
+        - { id: storyworld, schemas: [ "knowledge/narrative.storyworld.schema.yaml" ] }
+        - { id: infographics, schemas: [ "knowledge/narrative.infographics.schema.yaml" ] }
     - id: orchestration
-      description: "Scene order, arc, scene places, locations, times of day and scene-wide scenic element uses, dramatic promises and their basis, plot threads, scene tension levels and their basis, scene playback durations, cover asset bindings, and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments with optional playback durations, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths."
+      question: "Which scenes tell it, in what order, and what does each one hold?"
+      names: { pl: "Układ scen" }
+      description: "Scene order, arc, scene places, locations, times of day and scene-wide scenic element uses, dramatic promises and their basis, plot threads, scene tension levels and their basis, scene playback durations, cover asset bindings, and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments with optional playback durations, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths. A scenes file that holds a `graph` follows the 1.1 scenes schema, and every other scenes file the 1.0 schema."
       schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml", "orchestration/narrative.screenplay.schema.yaml" ]
+      layers:
+        - { id: scenes, schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml" ] }
+        - { id: film, schemas: [ "orchestration/narrative.film.schema.yaml" ] }
+        - { id: screenplay, schemas: [ "orchestration/narrative.screenplay.schema.yaml" ] }
     - id: delivery
-      description: "Per-language scripts with localized record titles, including scenic element names, whole sentences for character relations and statements of story facts, closed per-kind record overlays for reader-facing prose including scenic element summaries, ending label and outcome summary translations, and each character's age wording, pronouns and grammatical agreement with their basis, and per-occasion variants with optional sequence groups, including how a variant is cut as a film and the material a cut holds outside its scenes, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics."
+      question: "What is said, in which language and on which occasion?"
+      names: { pl: "Opowiedzenie" }
+      description: "Per-language scripts with localized record titles, including scenic element names, whole sentences for character relations and statements of story facts, closed per-kind record overlays for reader-facing prose including scenic element summaries, ending label and outcome summary translations, and each character's age wording, pronouns and grammatical agreement with their basis, and per-occasion variants with optional sequence groups, including how a variant is cut as a film and the material a cut holds outside its scenes, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics. The manifest can also name a legacy slides file under `slides`; it is read only and has no schema."
       schemas: [ "delivery/narrative.script.schema.yaml", "delivery/narrative.variants.schema.yaml" ]
+      layers:
+        - { id: script, schemas: [ "delivery/narrative.script.schema.yaml" ] }
+        - { id: variants, schemas: [ "delivery/narrative.variants.schema.yaml" ] }
     - id: assurance
+      question: "Is it ready to deliver, and what will people ask?"
+      names: { pl: "Sprawdzenie" }
       description: "Questions and answers, rehearsal checklists and view contracts."
       schemas: [ "assurance/narrative.qa.schema.yaml", "assurance/narrative.rehearsal.schema.yaml", "assurance/narrative.views.schema.yaml" ]
+      layers:
+        - { id: qa, schemas: [ "assurance/narrative.qa.schema.yaml" ] }
+        - { id: rehearsal, schemas: [ "assurance/narrative.rehearsal.schema.yaml" ] }
+        - { id: views, schemas: [ "assurance/narrative.views.schema.yaml" ] }
     - id: presentation
-      description: "Generated deck and film content and the visual configuration that controls their appearance."
+      question: "What does the audience see?"
+      names: { pl: "Oprawa wizualna" }
+      description: "Generated deck and film content and the visual configuration that controls their appearance. A build writes the deck content (`presentation`) and each resolved film cut (`film-ir`) from the other planes. An author writes the visual configuration (`visual-config`), which a renderer takes as a separate file."
       schemas: [ "presentation/narrative.presentation.schema.yaml", "presentation/narrative.film-ir.schema.yaml", "presentation/narrative.visual-config.schema.yaml" ]
+      layers:
+        - { id: presentation, schemas: [ "presentation/narrative.presentation.schema.yaml" ] }
+        - { id: film-ir, schemas: [ "presentation/narrative.film-ir.schema.yaml" ] }
+        - { id: visual-config, schemas: [ "presentation/narrative.visual-config.schema.yaml" ], record_kind: single-object }
+  outside_planes:
+    - { schema: "narrative.talk.schema.yaml", kind: root }
   schema_graph:
     N: { schema: "narrative.talk.schema.yaml", entity: "Narrative", description: "The narrative root." }
     G: { schema: "intent/narrative.intent.schema.yaml", entity: "Goal", description: "An audience transformation outcome." }
@@ -372,8 +459,8 @@ x-gdsm:
     E: { schema: "knowledge/narrative.evidence.schema.yaml", entity: "Evidence", description: "A source that backs a claim." }
     A: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Asset", description: "A delivery building block, including a picture." }
     MBD: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Moodboard", description: "An ordered collection of pictures that sets the visual direction of the whole narrative, one variant or a run of scenes, with pins to the story elements each picture hangs beside." }
-    CHR: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character", description: "A person or personified agent whose presence the story tracks." }
-    CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed dramatic assertion between two characters, optionally anchored to the scene that shows a shift." }
+    CHR: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character", description: "A person, a personified agent or a group whose presence the story tracks." }
+    CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed assertion between two characters, or a character's place in a group, optionally anchored to the scene that shows a shift or to the events where membership begins and ends." }
     THM: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Thematic throughline", description: "A statement about the story supported by a choice or story event and its consequence." }
     EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells, or that no scene tells because it is backstory or happens off screen." }
     OBJ: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story object", description: "A thing whose holder or availability the story's events change." }
@@ -384,7 +471,7 @@ x-gdsm:
     SC: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Scene", description: "One step in the telling of an argument or story." }
     SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide a scene contributes to a deck, with its kind, pictures and trace subjects when the deck is generated from the model." }
     PRM: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Dramatic promise", description: "A dramatic question or expectation opened in one scene and discharged in nominated later scenes or left deliberately open." }
-    THD: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Plot thread", description: "A named subplot or thematic thread grouping scenes across deliveries." }
+    THD: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Plot thread", description: "A named main plot, subplot or thematic thread grouping scenes across deliveries." }
     TR: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Transition", description: "An authored choice or default move between two scenes in an opt-in branching story graph." }
     PTH: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Path", description: "A named route through a branching story, written as the transitions taken from the entry scene." }
     LN: { schema: "orchestration/narrative.film.schema.yaml", entity: "Line", description: "One sentence or one idea of a film, worded per language." }
@@ -392,7 +479,7 @@ x-gdsm:
     SH: { schema: "orchestration/narrative.film.schema.yaml", entity: "Shot", description: "One picture or card on a film's picture track." }
     AC: { schema: "orchestration/narrative.film.schema.yaml", entity: "Audio cue", description: "An authored music or sound effect cue at a film anchor." }
     AW: { schema: "orchestration/narrative.film.schema.yaml", entity: "Silence window", description: "An authored interval of silence for selected audio buses." }
-    SB: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Screenplay block", description: "One printed block of a scene: action, a speech, a parenthetical, a transition or the point where choices appear, worded per language." }
+    SB: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Screenplay block", description: "One printed block of a scene: action, a speech, a parenthetical, a transition, a heading or the point where choices appear, worded per language." }
     SEG: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Scene segment", description: "One ordered segment of a scene: the unit that is recorded, that a decision can follow, and that reads as a heading inside the scene." }
     PKT: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Packet", description: "One document of a branching story printed in parts: the scenes its paths visit between two scenes." }
     CO: { schema: "delivery/narrative.script.schema.yaml", entity: "Callout", description: "A reusable emphasis in a script." }

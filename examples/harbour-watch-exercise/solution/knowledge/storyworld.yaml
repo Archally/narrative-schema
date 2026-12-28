@@ -1,0 +1,53 @@
+version: "1.0.0"
+characters:
+  - id: CHR001
+    name: "Lena"
+    summary: "Harbour runner who hurries to the signal tower after spotting a green flare."
+    appearances:
+      - { scene: SC001, presence: on_screen }
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC003, presence: on_screen }
+  - id: CHR002
+    name: "Bram"
+    summary: "Signalman on duty at the tower steps."
+    appearances:
+      - { scene: SC002, presence: on_screen }
+      - { scene: SC003, presence: on_screen }
+  - id: CHR003
+    name: "Harbour Watch"
+    is_group: true
+    summary: "Night crew keeping the breakwater signals and harbour lanterns lit."
+    appearances:
+      - { scene: SC002, presence: mentioned, note: "Lena calls out for whoever is on watch." }
+      - { scene: SC003, presence: on_screen }
+
+character_relations:
+  - id: CRL001
+    from_character_ref: CHR002
+    to_character_ref: CHR003
+    kind: member_of
+    basis: "Bram serves on the night shift of the Harbour Watch."
+
+story_facts:
+  - id: FCT001
+    statement: "The signal tower lantern never went out; the green flare guided a night trawler past the shoal."
+    known_from_start:
+      character_refs: [CHR002]
+
+story_events:
+  - id: EVT001
+    title: "A green flare rises over the breakwater"
+    summary: "Lena sees a green flare arc above the stone pier and starts running for the tower."
+    occurs_in: SC001
+    false_beliefs:
+      - fact_ref: FCT001
+        belief: "The signal tower lantern ran out of oil."
+        audience: true
+        character_refs: [CHR001]
+  - id: EVT002
+    title: "Bram opens the lantern room and explains the flare"
+    summary: "Bram shows Lena the steady wick and points out the returning trawler clearing the shoal."
+    occurs_in: SC003
+    required_characters: [CHR001, CHR002]
+    reveals_facts:
+      - { fact_ref: FCT001, audience: true, character_refs: [CHR001] }

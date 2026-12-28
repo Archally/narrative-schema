@@ -40,7 +40,8 @@ $defs:
         pattern: "^SC[0-9]{3}$"
         description: "Owning scene. Supplied structurally by the projecting scene, not from a ref list."
       claim_refs:
-        description: "Identifiers of claims that this slide communicates or supports."
+        title: "Claim Refs"
+        description: "Identifiers of claims (`CLM###`) that this slide asserts or advances. Record the sources or measurements that back them in `evidence_refs`, not here."
         type: array
         items: { type: string, pattern: "^CLM[0-9]{3}$" }
       concept_refs:
@@ -52,7 +53,8 @@ $defs:
         type: array
         items: { type: string, pattern: "^A[0-9]{3}$" }
       evidence_refs:
-        description: "Identifiers of evidence records supporting the assertions made on this slide."
+        title: "Evidence Refs"
+        description: "Identifiers of evidence records (`E###`) that back the assertions made on this slide, such as studies or measurements. Record the assertions themselves in `claim_refs`, not here."
         type: array
         items: { type: string, pattern: "^E[0-9]{3}$" }
       words:

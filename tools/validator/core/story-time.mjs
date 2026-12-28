@@ -13,8 +13,8 @@ const conditionalPathsByResource = new Map([
   ['urn:narrative:storyworld:1.0.0',
     new Set([
       ...[0, 1, 2, 3, 4].map((index) => `#/$defs/object_effect/allOf/${index}/if`),
-      ...[0, 1, 2, 3].map((index) => `#/$defs/story_event/allOf/${index}/if`),
-      ...[0, 1, 2, 3].map((index) => `#/allOf/${index}/if`),
+      ...[0, 1, 2, 3, 5].map((index) => `#/$defs/story_event/allOf/${index}/if`),
+      ...[0, 1, 2, 3, 5].map((index) => `#/allOf/${index}/if`),
     ])],
   ['urn:narrative:script:1.0.0', new Set([
     '#/properties/script/properties/record_overlays/items/if',

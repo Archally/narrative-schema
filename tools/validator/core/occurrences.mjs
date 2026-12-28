@@ -25,6 +25,8 @@ const CHARACTER_RELATION_KINDS = new Set([
   'blames',
   'reports_to',
   ...KINSHIP_RELATION_KINDS,
+  'member_of',
+  'leads',
 ]);
 
 /** @type {readonly (readonly [string, string])[]} */

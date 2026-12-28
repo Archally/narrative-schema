@@ -1,0 +1,23 @@
+version: "1.0.0"
+schemaVersion: "1.8.15"
+id: N001
+name: Harbour Patrol
+planes:
+  intent:
+    folder: intent
+    intent: intent/intent.yaml
+  knowledge:
+    folder: knowledge
+    storyworld: knowledge/storyworld.yaml
+  orchestration:
+    folder: orchestration
+    scenes: orchestration/scenes.yaml
+    screenplay: orchestration/screenplay.yaml
+  delivery:
+    folder: delivery
+    variants: delivery/variants.yaml
+    scripts:
+      - delivery/script.en-US.yaml
+      - delivery/script.pl-PL.yaml
+  assurance:
+    folder: assurance

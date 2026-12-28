@@ -822,7 +822,9 @@ properties:
                     not: { required: [ prompt ] }
                   - required: [ block_ref ]
                     properties:
-                      kind: { not: { const: physical_involvement } }
+                      kind:
+                        description: "Any kind except `physical_involvement`, which needs its own prompt or direction."
+                        not: { const: physical_involvement }
                     not:
                       anyOf:
                         - required: [ prompt ]
@@ -917,13 +919,15 @@ properties:
                   - required: [ lines ]
               properties:
                 interactive:
+                  description: "At least one interaction, each placed at a block with `block_ref`, when the scene has no words of its own."
                   minItems: 1
                   items: { required: [ block_ref ] }
                 cues:
+                  description: "Cues of a scene without words of its own, where a slide cue has no words to appear with."
                   not:
                     contains:
                       properties:
-                        kind: { const: slide }
+                        kind: { description: "The cue kind that needs a scene with words of its own.", const: slide }
                       required: [ kind ]
 
       appendix:
@@ -1048,7 +1052,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay or from a variant's passage replacement. Word replacement blocks in the script selected by the delivery that uses them. A speech block that names a film line prints that line's words and has no entry here. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
+          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay or from a variant's passage replacement. Word replacement blocks in the script selected by the delivery that uses them. A speech block that names a film line prints that line's words and has no entry here. A heading block has no entry here either: its location takes its name from `record_titles`. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
         items:
           type: object
           additionalProperties: false
@@ -1077,12 +1081,17 @@ properties:
             cue_as_written:
               type: string
               pattern: '\S'
-              description: "The literal speaker label in the source for this speech. The screenplay block still determines who speaks."
+              description: "The literal speaker label in the source for this speech, kept as source evidence. The screenplay block still determines who speaks; for the printed label of a speech whose block names no speaker, use `speaker_cue`."
               examples: [ "MAMA" ]
             cue_attribution:
               type: string
               enum: [ explicit, inferred, corrected ]
               description: "How the source cue for a speech relates to its speaker. Explicit and corrected cues carry the source label. An inferred cue has no source label."
+            speaker_cue:
+              type: string
+              pattern: '\S'
+              description: "Name printed above a speech whose block names no speaker, such as a voice on a radio, in this script's language. Every script that words such a speech gives one. Write the name alone: the print adds the mark of an off-screen voice or a voice-over. It adds nobody to the cast. Omit it when the block names a speaker."
+              examples: [ "Radio dispatcher" ]
           required: [ block_ref, text ]
           dependentSchemas:
             cue_as_written:
@@ -1223,7 +1232,7 @@ properties:
         type: array
         minItems: 1
         description: >
-          How this language words each character: the age wording, the pronouns the text uses and the grammatical agreement of inflected words that refer to the character. At most one entry per character. A fact left out is not stated in this language; readers never take it from another language's script or infer one fact from another.
+          How this language words each character: the age wording, the pronouns the text uses and the grammatical agreement of inflected words that refer to the character. For a group it also gives the cue of an unnamed member. At most one entry per character. A fact left out is not stated in this language; readers never take it from another language's script or infer one fact from another.
         items:
           type: object
           additionalProperties: false
@@ -1280,11 +1289,17 @@ properties:
               uniqueItems: true
               description: "Reference the evidence records (E###) that support how this script describes or refers to the character."
               items: { type: string, pattern: "^E[0-9]{3}$" }
+            member_cue:
+              type: string
+              pattern: '\S'
+              description: "Name of one unnamed member of this group, in the singular, as the cue prints it before the member's number. Use it only for a character marked `is_group`. Omit it to print the group's name there."
+              examples: [ "Patroller", "Strażnik" ]
           required: [ character_ref ]
           anyOf:
             - required: [ age_text ]
             - required: [ pronouns ]
             - required: [ grammatical_agreement ]
+            - required: [ member_cue ]
         examples:
           - - { character_ref: "CHR001", age_text: "a little girl", pronouns: "she/her" }
             - { character_ref: "CHR006", pronouns: "they/them" }
@@ -1453,7 +1468,7 @@ properties:
 required: [ version, generation, voice, script ]
 
 x-gdsm:
-  version: "1.6.5"
+  version: "1.6.6"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: delivery
   design_notes: >

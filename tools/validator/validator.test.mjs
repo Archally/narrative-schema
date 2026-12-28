@@ -44,7 +44,7 @@ function put(root, relPath, content) {
   fs.writeFileSync(full, content, 'utf8');
 }
 
-test('declares supported suite releases in ascending order from 1.7.8 through 1.8.13 and 1.8.14', () => {
+test('declares supported suite releases in ascending order from 1.7.8 through 1.8.14 and 1.8.15', () => {
   assert.deepEqual(NARRATIVE_SUPPORTED_SUITE_RELEASES, [
     '1.7.8',
     '1.8.0',
@@ -62,6 +62,7 @@ test('declares supported suite releases in ascending order from 1.7.8 through 1.
     '1.8.12',
     '1.8.13',
     '1.8.14',
+    '1.8.15',
   ]);
 });
 
@@ -602,7 +603,7 @@ const schemaPointerCases = [
     breakDocument(document) {
       document.unknown = true;
       document.scenes[0].number = false;
-      document.scenes[0].blocks[0].kind = 'speech';
+      document.scenes[0].blocks[0].kind = 'transition';
     },
     paths: ['/', '/scenes/0/blocks/0', '/scenes/0/number'],
   },
@@ -2109,11 +2110,9 @@ test('certainty fields, story_shape_basis, legacy character_relation.basis, and 
     doc.story_events[0].certainty = 'inferred';
     doc.story_events[0].evidence = ['E001'];
   });
-  const previousRelease = NARRATIVE_SUPPORTED_SUITE_RELEASES[
-    NARRATIVE_SUPPORTED_SUITE_RELEASES.indexOf(NARRATIVE_CURRENT_SUITE_RELEASE) - 1
-  ];
+  const preCertaintyRelease = '1.8.13';
   editYaml(dir, 'narrative.yaml', (manifest) => {
-    manifest.schemaVersion = previousRelease;
+    manifest.schemaVersion = preCertaintyRelease;
   });
   for (const compat of [false, true]) {
     const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_DIR, compat });
@@ -2275,4 +2274,82 @@ test('gap_unreferenced_evidence accepts every citing surface and reports only un
   assert.deepEqual(gapWarnings, [
     ['evidence[4]', 'warning', 'Gap: evidence E005 is not cited by any record'],
   ]);
+});
+
+test('narrative.unread-file-names-path warns without opening or editing the file', (context) => {
+  const modelPath = createMinimalModel(context);
+  const file = 'knowledge/spare/forgotten claims.yml';
+  const contents = 'claims: [unterminated';
+  put(modelPath, file, contents);
+  put(modelPath, 'separate-model/narrative.yaml', '{}');
+  put(modelPath, 'separate-model/claims.yaml', contents);
+
+  const run = spawnSync(process.execPath, [CLI_PATH, modelPath, '--schemas', SCHEMAS_DIR, '--json'], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const report = JSON.parse(run.stdout);
+  assert.equal(report.valid, true);
+  assert.deepEqual(report.findings.filter(({ code }) => code === 'unread_model_file'), [{
+    layer: 'load',
+    code: 'unread_model_file',
+    severity: 'warning',
+    file,
+    path: 'root',
+    section: 'warnings',
+    message: 'Unread YAML file "knowledge/spare/forgotten claims.yml". Name it in narrative.yaml if it belongs to the model, or move it outside the model folder.',
+  }]);
+  assert.equal(fs.readFileSync(path.join(modelPath, file), 'utf8'), contents);
+});
+
+test('narrative.root-layer-round-trip keeps authored records and root file provenance', (context) => {
+  const modelPath = createMinimalModel(context);
+  const layers = [
+    ['orchestration', 'scenes', 'orchestration/scenes.yaml', 'opening.scene.yml'],
+    ['knowledge', 'claims', 'knowledge/claims.yaml', 'argument.yaml'],
+  ];
+  const layerContents = (/** @type {ReturnType<typeof readNarrativeSource>} */ source) =>
+    source.pointers.filter(({ status }) => status === 'loaded').map(({ label, content }) => [label, content]);
+  const original = readNarrativeSource(modelPath);
+  const verdict = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+  assert.equal(verdict.exit_code, 0);
+
+  const manifest = YAML.parse(fs.readFileSync(path.join(modelPath, 'narrative.yaml'), 'utf8'));
+  for (const [plane, role, from, to] of layers) {
+    fs.renameSync(path.join(modelPath, from), path.join(modelPath, to));
+    manifest.planes[plane].folder = '.';
+    manifest.planes[plane][role] = './' + to;
+  }
+  put(modelPath, 'narrative.yaml', YAML.stringify(manifest));
+
+  const adopted = readNarrativeSource(modelPath);
+  assert.deepEqual(layerContents(adopted), layerContents(original));
+  for (const [plane, role, , to] of layers) {
+    assert.equal(adopted.pointers.find(({ label }) => label === plane + '.' + role)?.relativeFile, to);
+  }
+  assert.equal(validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR }).exit_code, verdict.exit_code);
+});
+
+test('supported side files preserve the legacy records, verdict and bytes', (context) => {
+  const modelPath = createMinimalModel(context);
+  const before = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+  const pointers = readNarrativeSource(modelPath).pointers;
+  const sideFiles = [
+    '_studio_player_timing.json', '_studio_media_inventory.json', '_studio_previews/scene.yml',
+    'notes.md', '.narrative-lint.yml', 'reports/validation.json', 'build/presentation.yaml', 'build/film.DLV001.yaml',
+    'media/scene.pl-PL.yaml', 'visuals/diagram.en-US.yaml', 'visual-config.yaml',
+    'motion/deck.motion.yaml', 'motion/film.motion.yaml',
+    'delivery/slides.yaml', 'delivery/slide-thumbnails.yaml', 'presentation.en-US.yaml',
+    'flow-routes.pl-PL.yaml', '.artifacts/render.manifest.yaml', 'preparation.yaml',
+    'cq-suite.yaml', 'wave1-cq-suite.yaml', 'wave1-expectations.yaml', 'probes/control.cq-suite.yaml',
+    'versions.yaml', 'film.tokens.yaml', 'film.tokens.v02.yaml', 'film.product.yaml',
+    'knowledge/story-claims.yaml', 'motion/film.motion.pl-PL.yaml', 'motion/film-a.motion.yaml',
+  ];
+  const contents = '\uFEFF# Preserve these bytes\r\nnot: [model YAML\r\n';
+  for (const file of sideFiles) put(modelPath, file, contents);
+  const after = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+
+  assert.deepEqual(readNarrativeSource(modelPath).pointers, pointers);
+  assert.deepEqual(after, before);
+  for (const file of sideFiles) {
+    assert.deepEqual(fs.readFileSync(path.join(modelPath, file)), Buffer.from(contents));
+  }
 });

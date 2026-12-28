@@ -1,0 +1,133 @@
+version: "1.0.0"
+narrative_id: N001
+generation:
+  status: draft
+voice:
+  language: en-US
+script:
+  title: Harbour Patrol
+  character_wording:
+    - character_ref: CHR005
+      member_cue: Patroller
+  screenplay:
+    # SC001
+    - block_ref: SB001
+      text: "Grey swell slaps the stone steps of North Quay. Two patrollers hook painted blue planking out of the foam and lay it on the cobbles."
+    - block_ref: SB002
+      text: "That's the Albatross trim. Same blue rail paint."
+    - block_ref: SB003
+      text: "Fresh splinters, too. Not an old wreck."
+    - block_ref: SB004
+      text: "Mira kneels beside the wet boards. On Henrik's belt, the harbour radio crackles."
+    - block_ref: SB005
+      speaker_cue: "Radio dispatcher"
+      text: "North Quay, the Albatross missed the six o'clock buoy. No answer on channel sixteen."
+    - block_ref: SB006
+      text: "She went down in the channel. We have to launch now."
+    - block_ref: SB007
+      text: "Inside first. Report to the desk before anyone puts out."
+    # SC002
+    - block_ref: SB008
+      text: "Charts cover the long table inside Patrol House. Karel sets a sealed Authority folder beside the barometer."
+    - block_ref: SB009
+      text: "A dockhand swears someone cut the ferry's rudder cable before dawn."
+    - block_ref: SB010
+      text: "That's only a dockside rumour. Where is the inspection sheet?"
+    - block_ref: SB011
+      text: "The Authority cleared the morning sailing on time. Talk to your chief about the berth watch."
+    - block_ref: SB012
+      text: "Henrik slips the brass key from the permit cabinet into his coat pocket."
+    - block_ref: SB013
+      text: "Enough talk. Wait for visibility to clear."
+    # SC003
+    - block_ref: SB014
+      text: "White fog presses against the station windows. Mira checks the tide gauge on the wall and drops her oilskin coat onto a chair."
+    - block_ref: SB015
+      text: "The tide has dropped too low and the fog is a wall. The cutter won't clear the bar."
+    - block_ref: SB016
+      text: "Then we wait at the desk, Mira."
+    - block_ref: SB017
+      text: "Mira pulls the narrow-band headset over her ears and turns the dial slowly. Static clears for three seconds."
+    - block_ref: SB018
+      text: "Only inside the earpiece, three short clicks and two more pulse through the hiss before cutting out."
+    - block_ref: SB019
+      text: "Mira stiffens, marks a tight ring around Fog Cove on her pocket chart, and folds the paper before Henrik turns."
+    - block_ref: SB020
+      text: "I'm checking the skiff lines."
+    # SC004
+    - block_ref: SB021
+      text: "Mira cuts the outboard motor as the skiff glides into calm water. Out of the mist rises the intact hull of the Albatross, riding at anchor."
+    - block_ref: SB022
+      text: "Nora! Throwing a line!"
+    - block_ref: SB024
+      text: "Nora pulls Mira through the wheelhouse door. A brass lantern lights the jammed rudder wheel and a damp yellow permit sheet taped to the bulkhead."
+    - block_ref: SB025
+      text: "The loose deck crate went over the rail when the rudder locked. Maybe someone cut the cable, maybe it just let go. The pin came apart in my hand."
+    - block_ref: SB026
+      text: "Henrik signed this permit on Monday."
+    - block_ref: SB027
+      text: "Without setting foot on my deck. Take the carbon copy."
+    - block_ref: SB029
+      text: "Mira climbs back down into the skiff with the yellow copy tucked inside her coat and pushes off into the thinning mist."
+    # SC005
+    - block_ref: SB030
+      text: "Mira opens the Patrol ledger on the desk beside Nora's yellow carbon copy. The rudder column is blank."
+    - block_ref: SB031
+      text: "Nora is alive in Fog Cove. You cleared the Albatross without checking her rudder."
+    - block_ref: SB032
+      text: "Karel threatened to pull our budget if we delayed the morning run. Bring her in quietly and we fix the pin tonight."
+    - block_ref: SB033
+      text: "If we hide the ledger, the next jammed rudder won't stop in a cove."
+    - block_ref: SB034
+      text: "What does Mira do with the ledger?"
+    - block_ref: SB035
+      text: "Mira closes the ledger, tucks it under her arm, and walks up the wide stone steps of Authority Hall."
+    - block_ref: SB037
+      text: "Mira leaves the ledger on the desk, grabs a heavy tow line, and runs out along the Outer Breakwater toward the launch."
+    # SC006
+    - block_ref: SB039
+      text: "Sunlight slants across the council table in Authority Hall. The Harbour Authority members bend over the open ledger while Nora stands beside Mira."
+    - block_ref: SB040
+      text: "The Patrol never skipped an inspection under our watch. That entry is merely unfinished."
+    - block_ref: SB041
+      text: "The permit bears Henrik's signature and Monday's stamp. The rudder box is empty."
+    - block_ref: SB042
+      text: "No inspector stepped aboard my ferry. If one had, we would know today whether anyone touched that cable."
+    - block_ref: SB043
+      text: "Silence settles over the council table. Henrik lowers his eyes."
+    # SC007
+    - block_ref: SB044
+      text: "Evening lamps glow in Authority Hall. Patrol officers stand along the back wall as Henrik sets his brass station keys on the council table."
+    - block_ref: SB045
+      text: "I signed what I did not inspect. I resign my command of the Harbour Patrol."
+    - block_ref: SB046
+      text: "The chair of the Harbour Authority slides the keys across the polished wood to Mira."
+    - block_ref: SB047
+      text: "We inspect every hull before the morning tide."
+    # SC008
+    - block_ref: SB048
+      text: "Dusk gathers along the Outer Breakwater as the Patrol launch eases the Albatross into the calm basin. On the stern, a patroller frees the tow rope."
+    - block_ref: SB049
+      text: "The rudder pin is swapped. She'll hold through tomorrow's run."
+    - block_ref: SB050
+      text: "Harbour traffic is clear. No one from the Authority asked for the tow log."
+    - block_ref: SB051
+      text: "Tie her fast and close the berth."
+    # SC009
+    - block_ref: SB052
+      text: "Lanterns reflect across North Quay. The Albatross rests safely at her mooring with fresh grease on the rudder head. Mira signs the open watch book."
+    - block_ref: SB053
+      text: "All three channel buoys checked, commander."
+    - block_ref: SB054
+      text: "Log the wind and relieve the south pier at midnight."
+    - block_ref: SB055
+      text: "First honest inspection all winter. Good watch, Mira."
+    # SC010
+    - block_ref: SB056
+      text: "Rain taps the dark glass of Patrol House. Henrik slips a short repair slip into the ledger and turns the brass key in the cabinet lock."
+    - block_ref: SB057
+      text: "The ferry is whole and the Patrol stays intact. Take the early watch tomorrow, Mira."
+    - block_ref: SB058
+      text: "Yes, chief."
+    - block_ref: SB059
+      text: "Henrik switches off the desk lamp. Mira stays by the window, watching the dark water."

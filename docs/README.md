@@ -4,6 +4,9 @@ Start with [the worked deck example](../examples/README.md). Its `narrative.yaml
 
 The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.8/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.8/narrative.metamodel.schema.yaml) for shared definitions.
 
+- [Minimal Narrative model guide](minimal-model-guide.md) with a four-file reading outline checked by `npm run doc-snippets`.
+- [Record false beliefs, groups, thread roles and mid-scene headings](2026-12-28-author-beliefs-groups-threads-and-headings.md), new in Narrative 1.8.15.
+- [Migrate to Narrative 1.8.15](2026-12-28-narrative-1-8-15-migration.md) for optional upgrades, pins and compatibility.
 - [Record certainty, explain story shape and run story checks](2026-12-26-author-certainty-and-checks.md), new in Narrative 1.8.14.
 - [Author theme and shape in a story](2026-12-22-author-theme-and-shape.md) and validate an outline without concepts or claims.
 - [Author and read an untimed outline](2026-11-27-author-a-reading-outline.md) using the Lighthouse Ladder example. Follow event chronology, telling order, entrances, and object possession.

@@ -59,6 +59,7 @@ export interface NormalizedStoryEvent {
   requiresEvents: unknown;
   revealsFacts: NormalizedFactReveal[];
   requiresKnownFacts: Array<{ index: number; factRef: string }>;
+  falseBeliefs: Array<{ index: number; factRef: string }>;
   file: string;
   path: string;
 }
@@ -119,6 +120,7 @@ export interface StoryIntegrityData {
   events: NormalizedStoryEvent[];
   facts: NormalizedStoryFact[];
   scenes: NormalizedScene[];
+  promiseAnswerFactRefs: string[];
   transitions: NormalizedTransition[];
   paths: NormalizedStoryPath[];
   variants: NormalizedVariant[];

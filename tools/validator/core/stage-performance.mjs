@@ -408,7 +408,8 @@ function checkEffectiveWords(blocks, script, language, visit, scriptUnavailable,
         `Replacement block ${block.id} prints line ${line}; word the line and remove this entry`,
         { visit, related: [at(block.source, '/line_ref')] });
     }
-    if (!block.words) {
+    // A heading takes its words from its setting.
+    if (!block.words && block.row.kind !== 'heading') {
       issue('screenplay_block_without_words', block.source,
         `Replacement block ${block.id} has no words in ${language ?? 'the selected language'}`,
         { visit, related: [block.edit] });

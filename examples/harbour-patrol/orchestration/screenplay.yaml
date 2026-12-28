@@ -1,0 +1,113 @@
+version: "1.0.0"
+title_pages:
+  - written_by: ["A. Example"]
+scenes:
+  - scene_ref: SC001
+    number: "1"
+    setting: { place: exterior, location_ref: LOC001, time: dawn }
+    blocks:
+      - { id: SB001, kind: action }
+      - { id: SB002, kind: speech, speaker_ref: CHR005, speaker_member: 1 }
+      - { id: SB003, kind: speech, speaker_ref: CHR005, speaker_member: 2 }
+      - { id: SB004, kind: action }
+      - { id: SB005, kind: speech, delivery: voice_over }
+      - { id: SB006, kind: speech, speaker_ref: CHR001 }
+      - { id: SB007, kind: speech, speaker_ref: CHR002 }
+  - scene_ref: SC002
+    number: "2"
+    setting: { place: interior, location_ref: LOC002, time: morning }
+    blocks:
+      - { id: SB008, kind: action }
+      - { id: SB009, kind: speech, speaker_ref: CHR004 }
+      - { id: SB010, kind: speech, speaker_ref: CHR001 }
+      - { id: SB011, kind: speech, speaker_ref: CHR004 }
+      - { id: SB012, kind: action }
+      - { id: SB013, kind: speech, speaker_ref: CHR002 }
+  - scene_ref: SC003
+    number: "3"
+    setting: { place: interior, location_ref: LOC002, time: morning }
+    blocks:
+      - { id: SB014, kind: action }
+      - { id: SB015, kind: speech, speaker_ref: CHR001 }
+      - { id: SB016, kind: speech, speaker_ref: CHR002 }
+      - { id: SB017, kind: action }
+      - { id: SB018, kind: action }
+      - { id: SB019, kind: action }
+      - { id: SB020, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC004
+    number: "4"
+    setting: { place: exterior, location_ref: LOC004, time: morning }
+    blocks:
+      - { id: SB021, kind: action }
+      - { id: SB022, kind: speech, speaker_ref: CHR001 }
+      - { id: SB023, kind: heading, setting: { place: interior, location_ref: LOC003, time: continuous } }
+      - { id: SB024, kind: action }
+      - { id: SB025, kind: speech, speaker_ref: CHR003 }
+      - { id: SB026, kind: speech, speaker_ref: CHR001 }
+      - { id: SB027, kind: speech, speaker_ref: CHR003 }
+      - { id: SB028, kind: heading, setting: { place: exterior, location_ref: LOC004 } }
+      - { id: SB029, kind: action }
+  - scene_ref: SC005
+    number: "5"
+    setting: { place: interior, location_ref: LOC002, time: day }
+    route_settings:
+      - story_transition_refs: [TR005]
+        setting: { place: exterior, location_ref: LOC005, time: continuous }
+      - story_transition_refs: [TR006]
+        setting: { place: exterior, location_ref: LOC006, time: continuous }
+    blocks:
+      - { id: SB030, kind: action }
+      - { id: SB031, kind: speech, speaker_ref: CHR001 }
+      - { id: SB032, kind: speech, speaker_ref: CHR002 }
+      - { id: SB033, kind: speech, speaker_ref: CHR001 }
+      - { id: SB034, kind: decision }
+      - { id: SB035, kind: action, story_transition_refs: [TR005] }
+      - { id: SB036, kind: transition, transition: cut_to, story_transition_refs: [TR005] }
+      - { id: SB037, kind: action, story_transition_refs: [TR006] }
+      - { id: SB038, kind: transition, transition: cut_to, story_transition_refs: [TR006] }
+  - scene_ref: SC006
+    number: "6"
+    setting: { place: interior, location_ref: LOC005, time: day }
+    blocks:
+      - { id: SB039, kind: action }
+      - { id: SB040, kind: speech, speaker_ref: CHR004 }
+      - { id: SB041, kind: speech, speaker_ref: CHR001 }
+      - { id: SB042, kind: speech, speaker_ref: CHR003 }
+      - { id: SB043, kind: action }
+  - scene_ref: SC007
+    number: "7"
+    setting: { place: interior, location_ref: LOC005, time: evening }
+    blocks:
+      - { id: SB044, kind: action }
+      - { id: SB045, kind: speech, speaker_ref: CHR002 }
+      - { id: SB046, kind: action }
+      - { id: SB047, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC008
+    number: "8"
+    setting: { place: exterior, location_ref: LOC006, time: evening }
+    blocks:
+      - { id: SB048, kind: action }
+      - { id: SB049, kind: speech, speaker_ref: CHR003 }
+      - { id: SB050, kind: speech, speaker_ref: CHR005, speaker_member: 1 }
+      - { id: SB051, kind: speech, speaker_ref: CHR001 }
+  - scene_ref: SC009
+    number: "9"
+    setting: { place: exterior, location_ref: LOC001, time: dusk }
+    blocks:
+      - { id: SB052, kind: action }
+      - { id: SB053, kind: speech, speaker_ref: CHR005, speaker_member: 1 }
+      - { id: SB054, kind: speech, speaker_ref: CHR001 }
+      - { id: SB055, kind: speech, speaker_ref: CHR003 }
+  - scene_ref: SC010
+    number: "10"
+    setting: { place: interior, location_ref: LOC002, time: night }
+    blocks:
+      - { id: SB056, kind: action }
+      - { id: SB057, kind: speech, speaker_ref: CHR002 }
+      - { id: SB058, kind: speech, speaker_ref: CHR001 }
+      - { id: SB059, kind: action }
+packets:
+  - { id: PKT001, name: "Search for the ferry", path_refs: [PTH001, PTH002], to_scene: SC005 }
+  - { id: PKT002, name: "Public inquiry", path_refs: [PTH001], from_scene: SC006 }
+  - { id: PKT003, name: "Quiet repair", path_refs: [PTH002], from_scene: SC008 }
+record_path_refs: [PTH001, PTH002]

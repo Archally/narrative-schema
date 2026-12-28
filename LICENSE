@@ -14,6 +14,8 @@ Apache License, Version 2.0 (Apache-2.0)
   .agents/, .claude/, .codex/, .cursor/  Narrative agent kit
   AGENTS.md, CLAUDE.md        agent kit project instructions
   tools/validator/            standalone conformance validator
+  tools/schema-atlas/         schema reference generator and drift checker
+  tools/doc-snippet-validate/ Markdown YAML snippet validator
   tools/port/                 release and integrity tools
   tools/LICENSE               tool licence map
   tools/README.md             tool documentation

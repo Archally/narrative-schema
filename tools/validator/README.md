@@ -21,6 +21,14 @@ node tools/validator/cli.mjs --model examples/public-deck --json
 node tools/validator/cli.mjs --model path/to/model --compat
 ```
 
+The validator loads the files named by manifest pointers, including files beside
+`narrative.yaml`. To place a layer in that directory, use `folder: "."` for its
+plane and give the layer a root-relative pointer such as `scenes: scenes.yaml`.
+An unread YAML file is reported by its model-relative path as
+`unread_model_file` with warning severity. Name the file in the manifest if it
+holds model records, or move it outside the model folder. This warning alone
+preserves a passing verdict.
+
 ## Options
 
 | Flag | Default | Description |
@@ -38,7 +46,7 @@ node tools/validator/cli.mjs --model path/to/model --compat
    - `orchestration.scenes` dispatches by own-property presence of `graph`: absent selects `urn:narrative:scenes:1.0.0`, present selects `urn:narrative:scenes:1.1.0` (even for `null`, empty, or malformed `graph` values).
    - Declared schema-bound files must be readable. On legacy models, read-only `delivery.slides` files have no schema binding and are checked for readability.
    - A scenes file with `deck_projection` defines the deck source. Validation checks explicit slide IDs, order, traces, picture assets and paths, and script wording and cues. A simultaneous `delivery.slides` declaration is a source error. Missing picture files and unavailable translations are warnings.
-2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`, plus open-ended `SB` block IDs from `SB1000` on under `schemaVersion: 1.8.14`) and fails on unresolved local references for supported reference fields.
+2. **Duplicate IDs and cross-file references**: warns on duplicate entity IDs (`^[A-Z]{1,5}[0-9]{3}$`, plus open-ended `SB` block IDs from `SB1000` on from `schemaVersion: 1.8.14`) and fails on unresolved local references for supported reference fields.
 3. **Scene structure**: validates `beat` values against root `structure_framework` and verifies `pays_off` targets exist, differ from self, and appear earlier in `scenes`.
 4. **Opt-in branching graph**: when `orchestration.scenes` declares `graph`, enforces `version: "1.1.0"`, unique scene IDs, valid entry/ending/transition references, non-empty endings with unique `scene_id`/`code`, no outgoing transitions from endings, at most one `default` transition per scene without a `when` guard, and declared state variable domains in `when`/`effects` (fatal in both strict and compat modes).
 5. **Storyworld and audience assumptions**: resolves character appearance scenes, story event scenes, transitions, required characters, required events, and audience assumed concepts and evidence to their declared entity kinds; rejects duplicate character or story-event IDs, repeated appearance scenes per character, repeated assumed concepts, cyclic event dependencies, `on_transitions` or `recorded_by` without a graph, unknown state keys, transitions that do not touch `occurs_in`, and incomplete `effects` assignments (fatal in both strict and compat modes).
@@ -82,7 +90,7 @@ play different blocks.
 
 ## Story diagnostics
 
-Declare `schemaVersion: 1.8.14` in `narrative.yaml` for current models. Support for
+Declare `schemaVersion: 1.8.15` in `narrative.yaml` for current models. Support for
 `cause_event_ref`, `story_shape`, and optional `knowledge.concepts` and `knowledge.claims`
 starts at 1.8.13. The CLI uses the selected schema
 directory and applies release-specific rules from the model declaration. It reports
@@ -134,11 +142,33 @@ localized story-event `basis` in delivery script `record_overlays`, or screenpla
   its scene's effective location matches cleanly without raising
   `storyworld_event_location_mismatch`.
 
+## False beliefs, groups, thread roles and unnamed voices (1.8.15)
+
+Declare `schemaVersion: 1.8.15` in `narrative.yaml` to use `false_beliefs`, `is_group` with the
+relation kinds `member_of` and `leads`, `about_character_refs`, name forms of kind `full`,
+`modality: alleged`, a `role` on a plot thread, `answer_fact_ref` on a promise, `obstacle` and
+`objective_result` on a scene objective, `heading` blocks, or a speech with a `speaker_cue` and no
+speaker.
+
+- Under `<= 1.8.14` or an absent `schemaVersion`, each of these fields and values reports
+  `release_feature_unsupported` as an error in both strict and compatibility modes.
+- A relation of kind `member_of` or `leads` points to a character marked `is_group: true`
+  (`membership_target_not_group`). A
+  `speaker_member` needs a group as its speaker, and a `member_cue` needs a group
+  (`speaker_member_without_group`, `member_cue_without_group`).
+- A speech that names no speaker needs a cue in each script of its telling
+  (`speaker_cue_missing`). A cue beside a cast speaker, or on a block that is no speech, reports
+  `speaker_cue_with_cast_speaker` or `speaker_cue_without_speech`.
+- One event cannot both teach a fact to somebody and leave the same person with a false belief
+  about it (`false_belief_with_reveal`).
+- A parenthetical stands directly before its speech. A `heading` between them reports
+  `screenplay_parenthetical_without_speech`.
+
 ## Format Validation Policy
 
 The validator uses Ajv draft 2020-12 for structural validation. The selected schema suite determines format checking.
 
-- Suites 1.8.10 through 1.8.14 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
+- Suites 1.8.10 through 1.8.15 check supplied strings declared as `date`, `date-time` or `uri`. Script timestamps require `T` and an explicit offset or `Z`. Post call-to-action destinations require an absolute HTTP(S) URL with a valid authority.
 - A malformed string produces a `schema_format_warning` with its file and JSON Pointer. Strict and compat modes both treat these findings as warnings. Omitted values remain quiet, and structural type errors keep their usual severity for the selected mode.
 - Earlier schema suites treat date, date-time and URI formats as annotations.
 
@@ -158,6 +188,7 @@ The validator uses Ajv draft 2020-12 for structural validation. The selected sch
 | `index.mjs` | Programmatic exports, CLI argument parser, default schema discovery, text report formatter. |
 | `core/reader.mjs` | Manifest and plane pointer reader plus presence-dispatched `resolveScenesSchemaUrn`. |
 | `core/native-schema.mjs` | Ajv2020 schema registry loader for native `$id` URNs and flexible schema directory resolution. |
+| `core/feature-release.mjs` | Release gate for thread roles, groups, false beliefs, headings inside a scene, unnamed voices and promise answers. |
 | `core/format-warnings.mjs` | Release-specific format checks and advisory findings. |
 | `core/source-status.mjs` | Separates exit-2 load failures from exit-1 validation findings. |
 | `core/occurrences.mjs` | Pure entity, reference, duplicate, and external-link occurrence extractor. |

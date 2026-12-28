@@ -201,9 +201,13 @@ export function applyStageEdits(base, edits, index, replacements, issue) {
   const blocks = base.flatMap(block => insertions.get(block.id) ?? (removed.has(block.id) ? [] : [block]));
   const applied = [...new Set(removed.values())];
   if (applied.length === 0) return { blocks, removed };
-  if (blocks.length === 0) {
+  if (blocks.every(block => block.row.kind === 'heading')) {
+    const sceneRef = applied[0].row.scene_ref;
+    const message = blocks.length === 0
+      ? `The edits remove every block in ${sceneRef}`
+      : `Retain played content in ${sceneRef}. The edits leave only headings.`;
     issue('block_edit_empties_scene', applied.at(-1)?.source ?? applied[0].source,
-      `The edits remove every block in ${applied[0].row.scene_ref}`, { related: base.map(block => block.source) });
+      message, { related: base.map(block => block.source) });
   }
 
   base.forEach((parenthetical, position) => {

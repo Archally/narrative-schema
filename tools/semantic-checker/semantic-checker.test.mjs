@@ -1390,3 +1390,115 @@ test('computes timing-aware and override-aware counts on untimed film models and
     ['character_kinship_conflict', 'story_fact_unused'],
   );
 });
+
+test('story_fact_unused counts false_beliefs and dramatic_promises answer_fact_ref, and event_cause_not_real flags alleged causes', async (context) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-semantic-'));
+  context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  put(dir, 'narrative.yaml', YAML.stringify({
+    version: '1.0.0',
+    schemaVersion: '1.8.15',
+    id: 'NAR001',
+    name: 'Ferry integrity',
+    planes: {
+      intent: 'intent/intent.yaml',
+      knowledge: {
+        concepts: 'knowledge/concepts.yaml',
+        claims: 'knowledge/claims.yaml',
+        storyworld: 'knowledge/storyworld.yaml',
+      },
+      orchestration: { scenes: 'orchestration/scenes.yaml' },
+    },
+  }));
+  put(dir, 'intent/intent.yaml', YAML.stringify({
+    version: '1.0.0',
+    format: 'film',
+    goals: [{ id: 'G001', description: 'Tell the ferry story.' }],
+    audience: { primary: 'Readers', assumed_knowledge: [] },
+    constraints: { language: 'en-US' },
+  }));
+  put(dir, 'knowledge/concepts.yaml', YAML.stringify({
+    version: '1.0.0',
+    concepts: [{ id: 'C001', term: 'Ferry', definition: 'A river crossing boat.' }],
+  }));
+  put(dir, 'knowledge/claims.yaml', YAML.stringify({
+    version: '1.0.0',
+    claims: [{ id: 'CLM001', statement: 'The ferry is hidden.', type: 'core', concepts: ['C001'] }],
+  }));
+  put(dir, 'orchestration/scenes.yaml', YAML.stringify({
+    version: '1.0.0',
+    narrative_arc: 'journey',
+    dramatic_promises: [
+      {
+        id: 'PRM001',
+        prompt: 'Who forged the permits?',
+        opened_in_scene_ref: 'SC001',
+        expectation: 'answer',
+        closed_in_scene_refs: ['SC001'],
+        answer_fact_ref: 'FCT002',
+      },
+    ],
+    scenes: [
+      {
+        id: 'SC001',
+        title: 'Quay',
+        role: 'hook',
+        supports_goals: ['G001'],
+        covers: { claims: ['CLM001'], concepts: ['C001'] },
+      },
+    ],
+  }));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [
+      { id: 'CHR001', name: 'Mira', appearances: [{ scene: 'SC001', presence: 'on_screen' }] },
+    ],
+    story_facts: [
+      { id: 'FCT001', statement: 'The ferry is hidden in the reeds.' },
+      { id: 'FCT002', statement: 'The Patrol forged the permits.' },
+      { id: 'FCT003', statement: 'An unused rumour nobody mentions.' },
+    ],
+    story_events: [
+      {
+        id: 'EVT001',
+        title: 'Wreckage reaches the quay',
+        occurs_in: 'SC001',
+        false_beliefs: [
+          { fact_ref: 'FCT001', belief: 'The ferry sank.', audience: true, character_refs: ['CHR001'] },
+        ],
+      },
+      {
+        id: 'EVT002',
+        title: 'Someone cut the mooring cable',
+        untold: 'off_screen',
+        modality: 'alleged',
+      },
+      {
+        id: 'EVT003',
+        title: 'The ferry drifts away',
+        occurs_in: 'SC001',
+        requires_events: [{ event_ref: 'EVT002', kind: 'cause' }],
+      },
+      {
+        id: 'EVT004',
+        title: 'Mira searches the bank',
+        occurs_in: 'SC001',
+        requires_events: [{ event_ref: 'EVT002', kind: 'motivation' }],
+      },
+    ],
+  }));
+
+  const { model } = loadAndBuildNarrativeModel(dir);
+  const report = await runNarrativeSemanticCheck(model);
+
+  const unusedIssues = report.issues.filter((issue) => issue.ruleId === 'story_fact_unused');
+  assert.deepEqual(
+    unusedIssues.map((issue) => ({ entityId: issue.entityId, severity: issue.severity, path: issue.path })),
+    [{ entityId: 'FCT003', severity: 'warn', path: 'story_facts[2]' }],
+  );
+
+  const causeIssues = report.issues.filter((issue) => issue.ruleId === 'event_cause_not_real');
+  assert.deepEqual(
+    causeIssues.map((issue) => ({ entityId: issue.entityId, targetId: issue.targetId, severity: issue.severity, path: issue.path })),
+    [{ entityId: 'EVT003', targetId: 'EVT002', severity: 'warn', path: 'story_events[2].requires_events[0]' }],
+  );
+});

@@ -1,0 +1,34 @@
+version: "1.0.0"
+variants:
+  - id: DLV001
+    name: "Harbour Patrol - Public Inquiry"
+    language: en-US
+    confidentiality: public
+    duration_minutes: 8
+    path_ref: PTH001
+    scene_selection:
+      scene_ids: [SC001, SC002, SC003, SC004, SC005, SC006, SC007, SC009]
+  - id: DLV002
+    name: "Patrol Portowy - Jawne dochodzenie"
+    language: pl-PL
+    confidentiality: public
+    duration_minutes: 8
+    path_ref: PTH001
+    scene_selection:
+      scene_ids: [SC001, SC002, SC003, SC004, SC005, SC006, SC007, SC009]
+  - id: DLV003
+    name: "Harbour Patrol - Quiet Repair"
+    language: en-US
+    confidentiality: public
+    duration_minutes: 7
+    path_ref: PTH002
+    scene_selection:
+      scene_ids: [SC001, SC002, SC003, SC004, SC005, SC008, SC010]
+  - id: DLV004
+    name: "Patrol Portowy - Cicha naprawa"
+    language: pl-PL
+    confidentiality: public
+    duration_minutes: 7
+    path_ref: PTH002
+    scene_selection:
+      scene_ids: [SC001, SC002, SC003, SC004, SC005, SC008, SC010]

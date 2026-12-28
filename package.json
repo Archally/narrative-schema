@@ -1,6 +1,6 @@
 {
   "name": "@archally/narrative-schema",
-  "version": "1.8.14",
+  "version": "1.8.15",
   "description": "YAML format and conformance tools for narrative models",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Adam Walkowski",
@@ -37,9 +37,12 @@
     "check:semantic": "node tools/semantic-checker/cli.mjs",
     "check:semantic:example": "npm run check:semantic -- examples/public-deck --strict",
     "schema:update": "node tools/schema-update/cli.mjs",
+    "atlas": "node tools/schema-atlas/cli.mjs generate --schemas schema/v1.8 --out docs/atlas",
+    "atlas:check": "node tools/schema-atlas/cli.mjs check --schemas schema/v1.8 --out docs/atlas",
+    "doc-snippets": "node tools/doc-snippet-validate/cli.mjs docs/minimal-model-guide.md --schemas schema/v1.8 --model-root .narrative/v1 --validator \"node tools/validator/cli.mjs --model {model} --schemas {schemas}\"",
     "port:verify": "node tools/port/verify-ported.mjs",
-    "release:check": "node tools/port/release-check.mjs --expect 1.8.14",
-    "test": "node --test tools/port/*.test.mjs tools/validator/*.test.mjs tools/model-builder/*.test.mjs tools/next-id/*.test.mjs tools/semantic-checker/*.test.mjs tools/renderer/*.test.mjs tools/schema-update/*.test.mjs"
+    "release:check": "node tools/port/release-check.mjs --expect 1.8.15",
+    "test": "node --test tools/port/*.test.mjs tools/validator/*.test.mjs tools/model-builder/*.test.mjs tools/next-id/*.test.mjs tools/semantic-checker/*.test.mjs tools/renderer/*.test.mjs tools/schema-update/*.test.mjs tools/schema-atlas/*.test.mjs"
   },
   "dependencies": {
     "@archally/semantic-checker": "git+https://github.com/archally/semantic-checker.git#v0.1.1",

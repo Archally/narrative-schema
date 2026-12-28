@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.8.15]
+
+- **Groups, bounded membership and full names.** A character record can mark a collective with
+  `is_group: true`, and `character_relations` adds `member_of` and `leads` with optional
+  `starts_with_event_ref` and `ends_with_event_ref` bounds (disallowing `shifts_in_scene_ref`
+  and `on_transitions` on those kinds). `leads` includes membership for its interval.
+  `name_forms[].kind` adds `full` for a character's complete or official name.
+- **False beliefs, fact subjects and alleged events.** A story event can record `false_beliefs`
+  naming the true `fact_ref`, a nonblank `belief`, and `audience: true`, `character_refs`, or
+  both (untold events allow only characters). A story fact can name whom it is about with
+  `about_character_refs`. `story_events[].modality` adds `alleged` for unresolved in-story
+  reports paired with an actual recounting event via `recounts_events`.
+- **Thread roles, scene objective outcomes and answered promises.** `plot_threads[].role`
+  accepts `main` or `subplot` across both scenes schema versions without choosing `main_path`.
+  `scene_intents` adds `objective_result` (`achieved`, `failed`, `abandoned`, `open`) and
+  nonblank external `obstacle`. `dramatic_promises` adds `answer_fact_ref` when
+  `expectation` is `answer`.
+- **Mid-scene screenplay headings and unnamed voices.** Screenplay blocks add `kind: heading`
+  with required `setting` (`place`, `location_ref`, optional `time`) to move places inside a
+  scene without creating a new scene or segment. A singular group speech can carry scene-local
+  integer `speaker_member >= 1` (localized via `character_wording[].member_cue`), and a speech
+  without `speaker_ref`, `speaker_refs` or `line_ref` takes its localized `speaker_cue` in
+  each language script without adding a cast member.
+- **Validation and route checks.** Static checks in the portable validator and Archally Pro
+  enforce group targets, empty or worded headings, missing or conflicting speaker cues, and
+  same-event reveal/belief contradictions (`membership_target_not_group`,
+  `screenplay_heading_without_content`, `screenplay_heading_has_words`,
+  `speaker_member_without_group`, `member_cue_without_group`, `speaker_cue_missing`,
+  `speaker_cue_with_cast_speaker`, `speaker_cue_without_speech`, `false_belief_with_reveal`).
+  Archally Pro's route checks add `membership_cycle`, `membership_ends_before_it_starts`,
+  `membership_stated_twice`, `false_belief_after_knowledge`, and `promise_answer_not_revealed`.
+- **Release declaration and examples.** Declare `schemaVersion: 1.8.15` to use these fields.
+  Existing models require no migration; the schema updater can advance a valid `1.8.14` model
+  by updating its release declaration. See
+  [Record false beliefs, groups, thread roles and mid-scene headings](docs/2026-12-28-author-beliefs-groups-threads-and-headings.md)
+  and [Migrate to Narrative 1.8.15](docs/2026-12-28-narrative-1-8-15-migration.md) for examples
+  in [Harbour Patrol](examples/harbour-patrol/narrative.yaml) and the
+  [Harbour Watch exercise](examples/harbour-watch-exercise/README.md).
+
 ## [1.8.14]
 
 - **Certainty, basis and supporting evidence.** An author can mark a story event, story fact,

@@ -656,7 +656,14 @@ properties:
           uniqueItems: true
           description: "Evidence records (`E###`) that support this promise."
           items: { type: string, pattern: "^E[0-9]{3}$" }
+        answer_fact_ref:
+          $ref: "urn:narrative:metamodel:1.0.0#/$defs/fact_id"
+          description: "Story fact (`FCT###`) that answers this promise. The audience learns it by the end of the first visit that closes the promise. Only a promise with the expectation `answer` has one."
+          examples: [ "FCT002" ]
       required: [ id, prompt, opened_in_scene_ref, expectation ]
+      dependentSchemas:
+        answer_fact_ref:
+          properties: { expectation: { const: answer } }
       if:
         required: [ expectation ]
         properties:
@@ -672,7 +679,7 @@ properties:
     type: array
     minItems: 1
     description: >
-      Optional parallel subplots or thematic threads spanning subsets of scenes, listed in author display order. A scene may belong to multiple threads, and filtered deliveries intersect each thread's set membership with delivered scene visits; omit when unthreaded.
+      Optional threads spanning subsets of scenes, such as a main plot, a subplot or a theme, listed in author display order. A scene may belong to multiple threads, and filtered deliveries intersect each thread's set membership with delivered scene visits; omit when unthreaded.
     examples:
       - - id: "THD001"
           label: "Lantern repair arc"
@@ -705,6 +712,12 @@ properties:
             $ref: "urn:narrative:metamodel:1.0.0#/$defs/scene_ref"
           description: "Non-empty set of distinct scene identifiers (`SC###`) belonging to this thread; displayed visits are ordered by the selected delivery."
           examples: [ [ "SC002", "SC004" ] ]
+        role:
+          type: string
+          enum: [ main, subplot ]
+          description: >
+            Rank of this thread in the story. `main`: the thread carries the plot, and a story can have several. `subplot`: the thread accompanies a main one. Omit it when the model does not rank the thread, as for a thread that follows a theme. It does not choose the main path of a branching story.
+          examples: [ "main" ]
       required: [ id, label, scene_refs ]
 
   scenes:
@@ -892,7 +905,8 @@ properties:
                 uniqueItems: true
                 items: { type: string, pattern: "^CHR[0-9]{3}$" }
               inner_conflict:
-                description: "Describe the character's inner struggle in this scene in the narrative's authoring language."
+                title: "Inner Conflict"
+                description: "Describe the character's inner struggle in this scene in the narrative's authoring language. Record external constraints such as weather or rules in `obstacle`, and opposing people in `opposed_by_character_refs`."
                 type: string
                 pattern: "\\S"
               certainty:
@@ -904,6 +918,17 @@ properties:
               evidence:
                 $ref: "urn:narrative:metamodel:1.0.0#/$defs/record_evidence"
                 description: "Declared evidence records (`E###`) in the evidence catalog that support this objective."
+              objective_result:
+                description: "Where this objective stands at the end of the scene: `achieved`, `failed`, `abandoned` when the character gives it up, or `open` when the story leaves it undecided. Omit it when the result is not recorded or differs between routes."
+                type: string
+                enum: [ achieved, failed, abandoned, open ]
+                examples: [ "abandoned" ]
+              obstacle:
+                title: "Obstacle"
+                description: "What stands in the way of this objective apart from people, such as weather, distance or a rule, in the authoring language. Name people in `opposed_by_character_refs` and a struggle within the character in `inner_conflict`."
+                type: string
+                pattern: "\\S"
+                examples: [ "The tide has turned." ]
             if:
               required: [ certainty ]
               properties:
@@ -1038,7 +1063,7 @@ allOf:
                     items: { $ref: "#/$defs/suggested_slide" }
 
 x-gdsm:
-  version: "1.4.2"
+  version: "1.4.3"
   methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
   plane: orchestration
   design_notes: >

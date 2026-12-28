@@ -106,16 +106,69 @@ function buildPlaceLookup(scenesDoc, screenplayDoc, explicitTransitions) {
 }
 
 /**
+ * Collect inline heading block locations per scene from base screenplay scenes and variant replacements.
+ * @param {Row | undefined} screenplay
+ * @param {Row | undefined} variantsDoc
+ * @returns {Map<string, string[]>}
+ */
+function readHeadingBlockLocations(screenplay, variantsDoc) {
+  /** @type {Map<string, Set<string>>} */
+  const byScene = new Map();
+  /** @param {string} sceneId @param {unknown} rawBlocks */
+  const collect = (sceneId, rawBlocks) => {
+    for (const block of rows(rawBlocks)) {
+      if (block.kind !== 'heading' || !isRecord(block.setting)) {
+        continue;
+      }
+      const locationRef = block.setting.location_ref;
+      if (!isText(locationRef)) {
+        continue;
+      }
+      let set = byScene.get(sceneId);
+      if (!set) {
+        set = new Set();
+        byScene.set(sceneId, set);
+      }
+      set.add(locationRef);
+    }
+  };
+  for (const scene of rows(screenplay?.scenes)) {
+    const sceneId = scene.scene_ref;
+    if (!isText(sceneId)) {
+      continue;
+    }
+    collect(sceneId, scene.blocks);
+    for (const segment of rows(scene.segments)) {
+      collect(sceneId, segment.blocks);
+    }
+  }
+  for (const variant of rows(variantsDoc?.variants)) {
+    const selection = isRecord(variant.scene_selection) ? variant.scene_selection : undefined;
+    for (const edit of rows(selection?.block_edits)) {
+      if (edit.operation !== 'replace' || !isText(edit.scene_ref)) {
+        continue;
+      }
+      collect(edit.scene_ref, edit.blocks);
+    }
+  }
+  return new Map([...byScene].map(([sceneId, set]) => [sceneId, [...set]]));
+}
+
+/**
  * An outgoing transition uses its route setting when present. Other visits use the scene setting.
+ * In a scene with heading blocks, the static check accepts the opening, any base or variant
+ * replacement heading, the route setting, and places inside these.
  * @param {unknown[]} events
  * @param {Row | undefined} screenplay
  * @param {unknown[]} transitions
  * @param {(code: string, path: string, message: string) => void} issue
  * @param {Row} [scenesDoc]
  * @param {ReturnType<typeof indexLocationGeography>} [geography]
+ * @param {Row} [variantsDoc]
  */
-export function checkEventLocations(events, screenplay, transitions, issue, scenesDoc, geography) {
+export function checkEventLocations(events, screenplay, transitions, issue, scenesDoc, geography, variantsDoc) {
   const { screenplayScenes: scenes, sceneLocations, departures } = buildPlaceLookup(scenesDoc, screenplay, transitions);
+  const headingLocations = readHeadingBlockLocations(screenplay, variantsDoc);
   /**
    * @param {string} containerLocation
    * @param {string} eventLocation
@@ -137,6 +190,28 @@ export function checkEventLocations(events, screenplay, transitions, issue, scen
     }
     const scene = scenes.get(sceneId);
     const listedTransitions = strings(event.on_transitions);
+    const sceneHeadingLocations = headingLocations.get(sceneId);
+    if (sceneHeadingLocations && sceneHeadingLocations.length > 0) {
+      const openingLocation = isRecord(scene?.setting) && isText(scene.setting.location_ref)
+        ? [scene.setting.location_ref]
+        : [];
+      const routeLocations = listedTransitions.length > 0
+        ? listedTransitions.flatMap((transitionId) => {
+          const routeSetting = departures.get(transitionId) === sceneId ? scene?.routes.get(transitionId) : undefined;
+          return isRecord(routeSetting) && isText(routeSetting.location_ref) ? [routeSetting.location_ref] : [];
+        })
+        : (scene?.routeOrder ?? []).flatMap(({ setting }) => (isText(setting.location_ref) ? [setting.location_ref] : []));
+      const candidates = [...new Set([...openingLocation, ...sceneHeadingLocations, ...routeLocations])];
+      if (!candidates.some((candidate) => containsOrEquals(candidate, eventLocation))) {
+        const eventId = isText(event.id) ? event.id : '?';
+        issue(
+          'storyworld_event_location_mismatch',
+          `story_events[${eventIndex}].location_ref`,
+          `event '${eventId}' happens at '${eventLocation}', which is outside the headings of ${sceneId} (${candidates.join(', ')})`,
+        );
+      }
+      return;
+    }
     const visits = listedTransitions.length > 0 ? listedTransitions : [null];
     let hasScreenplayLocation = false;
     for (const transitionId of visits) {

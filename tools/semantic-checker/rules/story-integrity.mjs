@@ -95,6 +95,7 @@ const KINSHIP_AUTHOR_LABELS = {
  *   requiresEvents: unknown,
  *   revealsFacts: NormalizedFactReveal[],
  *   requiresKnownFacts: Array<{ index: number, factRef: string }>,
+ *   falseBeliefs: Array<{ index: number, factRef: string }>,
  *   file: string,
  *   path: string,
  * }} NormalizedStoryEvent
@@ -171,6 +172,7 @@ const KINSHIP_AUTHOR_LABELS = {
  *   events: NormalizedStoryEvent[],
  *   facts: NormalizedStoryFact[],
  *   scenes: NormalizedScene[],
+ *   promiseAnswerFactRefs: string[],
  *   transitions: NormalizedTransition[],
  *   paths: NormalizedStoryPath[],
  *   variants: NormalizedVariant[],
@@ -320,6 +322,21 @@ export function normalizeStoryEvent(rawEvent, id, index, file, path) {
     });
   }
 
+  /** @type {Array<{ index: number, factRef: string }>} */
+  const falseBeliefs = [];
+  if (Array.isArray(rawEvent.false_beliefs)) {
+    rawEvent.false_beliefs.forEach((entry, beliefIndex) => {
+      if (!isRecord(entry)) {
+        return;
+      }
+      const factRef = asNonEmptyString(entry.fact_ref);
+      if (factRef === null) {
+        return;
+      }
+      falseBeliefs.push({ index: beliefIndex, factRef });
+    });
+  }
+
   return {
     id,
     title: asNonEmptyString(rawEvent.title) ?? 'this event',
@@ -332,6 +349,7 @@ export function normalizeStoryEvent(rawEvent, id, index, file, path) {
     requiresEvents: rawEvent.requires_events,
     revealsFacts,
     requiresKnownFacts,
+    falseBeliefs,
     file,
     path,
   };
@@ -472,6 +490,8 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
   const facts = [];
   /** @type {NormalizedScene[]} */
   const scenes = [];
+  /** @type {string[]} */
+  const promiseAnswerFactRefs = [];
   /** @type {NormalizedTransition[]} */
   const transitions = [];
   /** @type {NormalizedStoryPath[]} */
@@ -547,6 +567,14 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
       continue;
     }
 
+    if (type === 'dramatic_promise') {
+      const answerFactRef = asNonEmptyString(data.answer_fact_ref);
+      if (answerFactRef !== null) {
+        promiseAnswerFactRefs.push(answerFactRef);
+      }
+      continue;
+    }
+
     if (type === 'transition') {
       transitions.push(normalizeTransition(data, id));
       continue;
@@ -596,6 +624,7 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
     events,
     facts,
     scenes,
+    promiseAnswerFactRefs,
     transitions,
     paths,
     variants,
@@ -717,6 +746,20 @@ export function extractStoryIntegrityDataFromDocs(input) {
     });
   }
 
+  /** @type {string[]} */
+  const promiseAnswerFactRefs = [];
+  if (Array.isArray(scenesDoc?.dramatic_promises)) {
+    for (const raw of scenesDoc.dramatic_promises) {
+      if (!isRecord(raw)) {
+        continue;
+      }
+      const answerFactRef = asNonEmptyString(raw.answer_fact_ref);
+      if (answerFactRef !== null) {
+        promiseAnswerFactRefs.push(answerFactRef);
+      }
+    }
+  }
+
   /** @type {NormalizedTransition[]} */
   const transitions = [];
   /** @type {NormalizedStoryPath[]} */
@@ -790,6 +833,7 @@ export function extractStoryIntegrityDataFromDocs(input) {
     events,
     facts,
     scenes,
+    promiseAnswerFactRefs,
     transitions,
     paths,
     variants,
@@ -1479,12 +1523,19 @@ export function evaluateStoryFactUnused(data) {
     for (const requirement of event.requiresKnownFacts) {
       usedFactIds.add(requirement.factRef);
     }
+    for (const belief of event.falseBeliefs) {
+      usedFactIds.add(belief.factRef);
+    }
   }
 
   for (const scene of data.scenes) {
     for (const account of scene.accounts) {
       usedFactIds.add(account.factRef);
     }
+  }
+
+  for (const answerFactRef of data.promiseAnswerFactRefs ?? []) {
+    usedFactIds.add(answerFactRef);
   }
 
   /** @type {SharedStoryIntegrityFinding[]} */

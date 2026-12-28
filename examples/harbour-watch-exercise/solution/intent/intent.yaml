@@ -1,0 +1,15 @@
+version: "1.0.0"
+topic_statement: "Lena climbs to the signal tower after a green flare and learns the lantern never went out."
+audience:
+  level: beginner
+  roles:
+    - reader
+goals:
+  - id: G001
+    statement: "See how Lena's mistake about the flare is cleared up at the tower."
+    priority: must
+constraints:
+  language: en-US
+  format: reading_outline
+north_star:
+  statement: "A false alarm at dusk leads Lena to the Harbour Watch and the truth about the green flare."

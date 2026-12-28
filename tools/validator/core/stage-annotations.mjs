@@ -15,6 +15,8 @@ const WORD_FIELDS = ['wording_options', 'production_note', 'cue_as_written', 'cu
 const BLOCK_FIELDS = ['stage_cue', 'sung', 'speaker_refs'];
 const ANNOTATION_SCHEMA_PATH = /\/(?:properties|dependentSchemas)\/(?:wording_options|production_note|cue_as_written|cue_attribution|stage_cue|sung|name_forms|speaker_refs|cast_tracks)(?:\/|$)/u;
 const SPEAKER_REQUIRED_SCHEMA_PATH = '#/$defs/block/allOf/0/then/required';
+const BLOCK_SPEAKER_REQUIRED_SCHEMA_PATH = '#/allOf/0/then/required';
+const SCREENPLAY_BLOCK_PATH = /^\/scenes\/\d+\/(?:segments\/\d+\/)?blocks\/\d+$/u;
 const STAGE_INTERACTION_SCHEMA_PATH = /\/properties\/interactive\/items\/(?:allOf|dependentRequired)(?:\/|$)/u;
 const STAGE_INTERACTION_FIELD_PATH = /^\/script\/scenes\/\d+\/interactive\/\d+\/(?:expected_answer|response_mode|participants|causes_event_refs|block_ref|direction|improvised)(?:\/|$)/u;
 const STAGE_SOURCE_SCHEMA_PATH = /\/properties\/interactive\/items\/(?:oneOf|(?:properties\/(?:kind|prompt))|required)(?:\/|$)/u;
@@ -232,6 +234,13 @@ export function stageAnnotationSchemaErrorKeys(policy, errors, document) {
     if (error.schemaPath === SPEAKER_REQUIRED_SCHEMA_PATH) {
       keys.add(key);
       continue;
+    }
+    // The schema path starts at the block when the block definition holds a reference of its own.
+    if (error.schemaPath === BLOCK_SPEAKER_REQUIRED_SCHEMA_PATH) {
+      if (SCREENPLAY_BLOCK_PATH.test(path)) {
+        keys.add(key);
+        continue;
+      }
     }
     // The causal ID pattern validates strings only. Keep the base type error fatal for these rows.
     if (INTERACTION_ID_TYPE_SCHEMA_PATH.test(error.schemaPath)) {
