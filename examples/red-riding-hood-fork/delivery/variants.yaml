@@ -5,20 +5,8 @@ variants:
     path_ref: PTH001
     language: en-US
     confidentiality: public
-    scene_selection:
-      scene_ids:
-        - SC001
-        - SC002
-        - SC003
-        - SC004
   - id: DLV002
     name: Direct
     path_ref: PTH002
     language: en-US
     confidentiality: public
-    scene_selection:
-      scene_ids:
-        - SC001
-        - SC002
-        - SC003
-        - SC004

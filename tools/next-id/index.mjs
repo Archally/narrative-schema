@@ -41,7 +41,7 @@ function compareVersionLinesDesc(left, right) {
 /**
  * Auto-detect the default Narrative metamodel schema path relative to this tool.
  * Checks deployed `../../schema/v1.6/narrative.metamodel.schema.yaml`, then highest
- * `../../schema/v<major>.<minor>`, then monorepo `../../v1/schema`.
+ * `../../schema/v<major>.<minor>`, then the source layout `../../v1/schema`.
  *
  * @param {string} [baseDir]
  * @returns {string}

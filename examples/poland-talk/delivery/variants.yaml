@@ -3,6 +3,7 @@ variants:
   - id: DLV001
     name: Poland and the core of Europe’s economy
     language: en-US
+    read_alone: true
     sequence_group: conference-talk
     confidentiality: public
     duration_minutes: 22

@@ -1,0 +1,1555 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:script:1.0.0"
+title: "Narrative Script"
+description: "Supply per-language wording and speaker cues for the narrative's shared scenes, film lines, suggested slides and screenplay blocks."
+type: object
+additionalProperties: false
+
+$defs:
+  recordTitleTargetRef:
+    title: "Record title target reference"
+    description: "A scene, claim, evidence, goal, or story event record whose title the script supplies; a plot thread whose label, a dramatic promise whose prompt, a concept whose term, an asset whose title, or a moodboard, story object, or scenic element whose name the script supplies; a story fact whose statement or a character relation whose whole sentence the script supplies; a character or location whose name a screenplay prints; or a choice, path, packet, or scene segment of a branching story whose label, name, or heading a screenplay prints."
+    type: string
+    pattern: "^(SC|CLM|E|G|CHR|LOC|TR|PTH|PKT|SEG|EVT|THD|PRM|C|A|MBD|OBJ|FCT|CRL|SCE)[0-9]{3}$"
+    examples: [ "SC003", "CLM001", "E001", "G002", "CHR002", "LOC001", "TR006", "PTH001", "PKT002", "SEG002", "EVT001", "THD001", "PRM001", "C001", "A015", "MBD001", "OBJ001", "FCT001", "CRL001", "SCE001" ]
+
+  recordOverlayTargetRef:
+    title: "Record overlay target reference"
+    description: "Typed identifier (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, `SCE###`, or `TR###`) selecting the record whose localized reader-facing prose this overlay provides."
+    type: string
+    pattern: "^(SC|CHR|EVT|CRL|PRM|LOC|OBJ|CLM|C|A|AQ|SCE|TR)[0-9]{3}$"
+    examples: [ "SC001", "CHR001", "EVT001", "CRL001", "PRM001", "LOC001", "OBJ001", "CLM001", "C001", "A001", "AQ001", "SCE001", "TR001" ]
+
+  overlay_text:
+    title: "Localized overlay text"
+    description: "Non-blank prose wording in this script's language replacing the corresponding authored field for this delivery language."
+    type: string
+    pattern: '\S'
+    examples: [ "Bezpieczeństwo córki i matki" ]
+
+  overlay_list:
+    title: "Localized overlay list"
+    description: "Complete replacement list of one or more non-blank strings in this script's language; replaces the authored list as one unit and may differ in length."
+    type: array
+    minItems: 1
+    items:
+      type: string
+      pattern: '\S'
+    examples: [ [ "troskliwa", "ostrożna" ] ]
+
+  scene_overlay:
+    title: "Scene prose overlay"
+    description: "Localized reader-facing prose fields, appearance notes and character intentions for one scene (`SC###`), requiring the target identifier and at least one approved scene prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Scene target reference"
+        description: "Scene identifier (`SC###`) naming the scene localized by this overlay."
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        examples: [ "SC001" ]
+      idea:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized scene idea"
+        description: "Non-blank localized one-sentence core idea for this scene in this script's language."
+        examples: [ "Jeden model zastępuje sprzeczne dokumenty." ]
+      tension_basis:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized tension basis"
+        description: "Non-blank localized explanation of why the author sets this scene's tension level."
+        examples: [ "Bezpośrednia przestroga zamyka wersję Perraulta." ]
+      appearances:
+        title: Localized appearance notes
+        description: "Localized notes for the authored appearances of this scene; each item repeats the character and the transitions, if any, and must match exactly one authored appearance."
+        type: array
+        minItems: 1
+        items:
+          title: Localized appearance note
+          description: "Selector and localized note matching exactly one authored appearance of this scene."
+          type: object
+          additionalProperties: false
+          properties:
+            character_ref:
+              title: Appearance character selector
+              description: "Character identifier (`CHR###`) of the authored appearance being localized."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              examples: [ CHR001 ]
+            on_transitions:
+              title: Appearance transition selector
+              description: "Set of transition identifiers (`TR###`) of the authored appearance, in any order; omit it to select the appearance without transitions."
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items: { type: string, pattern: "^TR[0-9]{3}$" }
+              examples: [ [ TR003 ] ]
+            note:
+              $ref: "#/$defs/overlay_text"
+              title: Localized appearance note text
+              description: "Non-blank localized note describing the character's part in the matched appearance."
+              examples: [ "Liczy sekundy pod nosem." ]
+          required: [ character_ref, note ]
+        examples:
+          - - { character_ref: CHR001, note: "Liczy sekundy pod nosem." }
+      scene_intents:
+        title: Localized character intentions
+        description: "Localized wording of what characters want in this scene; each item names the character and must match exactly one authored intention of this scene."
+        type: array
+        minItems: 1
+        items:
+          title: Localized character intention
+          description: "Selector and localized wording matching exactly one authored intention of this scene."
+          type: object
+          additionalProperties: false
+          minProperties: 2
+          properties:
+            character_ref:
+              title: Intention character selector
+              description: "Character identifier (`CHR###`) of the authored intention being localized."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              examples: [ CHR001 ]
+            objective:
+              $ref: "#/$defs/overlay_text"
+              title: Localized objective
+              description: "Non-blank localized statement of what the character wants in this scene."
+              examples: [ "Uruchomić zegar przed świtem." ]
+            obstacle:
+              $ref: "#/$defs/overlay_text"
+              title: Localized obstacle
+              description: "Non-blank localized statement of what stands in the way apart from people."
+              examples: [ "Brakuje kluczyka do nakręcania." ]
+            inner_conflict:
+              $ref: "#/$defs/overlay_text"
+              title: Localized inner conflict
+              description: "Non-blank localized description of the character's inner struggle in this scene."
+              examples: [ "Chce poprosić o pomoc, a wstydzi się przyznać do błędu." ]
+          required: [ character_ref ]
+        examples:
+          - - { character_ref: CHR001, objective: "Uruchomić zegar przed świtem.", obstacle: "Brakuje kluczyka do nakręcania." }
+    examples:
+      - { target_ref: "SC016", idea: "Perrault zwraca się do młodych czytelników.", tension_basis: "Bezpośrednia przestroga zamyka wersję Perraulta." }
+
+  character_overlay:
+    title: "Character prose overlay"
+    description: "Localized reader-facing prose fields and replacement lists for one character (`CHR###`), requiring the target identifier and at least one approved character prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Character target reference"
+        description: "Character identifier (`CHR###`) naming the character localized by this overlay."
+        type: string
+        pattern: "^CHR[0-9]{3}$"
+        examples: [ "CHR003" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized character summary"
+        description: "Non-blank localized short description of this character's role in the story."
+        examples: [ "Prosi córkę, żeby odwiedziła babcię." ]
+      character_archetype:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized character archetype"
+        description: "Non-blank localized short label for the recurring character pattern this portrayal evokes."
+        examples: [ "opiekunka progu" ]
+      traits:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized character traits"
+        description: "Whole replacement list of behavioral tendencies for this character in this script's language."
+        examples: [ [ "troskliwa", "ostrożna" ] ]
+      stated_goals:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized stated goals"
+        description: "Whole replacement list of goals this character explicitly states within the story, in this script's language."
+        examples: [ [ "Bezpiecznie posłać zapasy chorej matce" ] ]
+      hidden_goals:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized hidden goals"
+        description: "Whole replacement list of goals this character pursues without stating them, in this script's language."
+        examples: [ [ "Nauczyć córkę dyscypliny na leśnej drodze" ] ]
+      stakes:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized stakes"
+        description: "Non-blank localized outcome or value this character stands to lose or gain if their pursuit fails."
+        examples: [ "Bezpieczeństwo córki i matki" ]
+      flaw:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized flaw"
+        description: "Non-blank localized blind spot or habit working against this character."
+        examples: [ "Zakłada, że wypowiedziana zasada wystarczy, gdy dziewczynka sama wejdzie do lasu." ]
+      vulnerability:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized vulnerability"
+        description: "Non-blank localized sensitivity or exposure the story can put under pressure."
+        examples: [ "Lęk o zdrowie matki odwraca uwagę od zagrożenia na ścieżce." ]
+      arc:
+        title: "Localized character arc prose"
+        description: "Localized starting and ending states of this character's transformation arc; requires at least one state when supplied."
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          start_state:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized arc start state"
+            description: "Non-blank localized description of the character's stance or belief before buildup events begin."
+            examples: [ "Ufa każdemu rozmówcy spotkanemu w lesie." ]
+          end_state:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized arc end state"
+            description: "Non-blank localized description of the character's altered stance or belief after the turn event."
+            examples: [ "Postanawia zawsze trzymać się ścieżki wyznaczonej przez mamę." ]
+        examples:
+          - { start_state: "Ufa każdemu rozmówcy spotkanemu w lesie.", end_state: "Postanawia zawsze trzymać się ścieżki." }
+      steadfast:
+        title: "Localized steadfast state"
+        description: "Localized statement of what a deliberately unchanging character holds to throughout the telling."
+        type: object
+        additionalProperties: false
+        required: [ state ]
+        properties:
+          state:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized steadfast belief"
+            description: "Non-blank localized statement of what this steadfast character believes, wants, or keeps throughout the telling."
+            examples: [ "Wierzy, że córka jest najbezpieczniejsza, gdy trzyma się ścieżki." ]
+        examples:
+          - { state: "Wierzy, że córka jest najbezpieczniejsza, gdy trzyma się ścieżki." }
+    examples:
+      - { target_ref: "CHR003", summary: "Prosi córkę, żeby odwiedziła babcię.", stakes: "Bezpieczeństwo córki i matki" }
+
+  story_event_overlay:
+    title: "Story event prose overlay"
+    description: "Localized reader-facing prose fields, object-effect notes and false beliefs for one story event (`EVT###`), requiring the target identifier and at least one approved event prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Story event target reference"
+        description: "Story event identifier (`EVT###`) naming the event localized by this overlay."
+        type: string
+        pattern: "^EVT[0-9]{3}$"
+        examples: [ "EVT001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized event summary"
+        description: "Non-blank localized short account of what happens in this story event."
+        examples: [ "Drzwi się otwierają." ]
+      basis:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized event basis"
+        description: "Non-blank localized explanation of why this story event is recorded this way in the script's language."
+        examples: [ "W niepodpisanym liście leży zasuszony fiołek z ogrodu Anny." ]
+      object_effects:
+        title: "Localized object-effect notes"
+        description: "Localized notes for authored object effects of this story event; each item repeats object and action plus any participant needed to match exactly one authored effect."
+        type: array
+        minItems: 1
+        items:
+          title: "Localized object-effect note"
+          description: "Key selector and localized note matching exactly one authored object effect on this story event."
+          type: object
+          additionalProperties: false
+          required: [ object, action, note ]
+          properties:
+            object:
+              title: "Story object selector"
+              description: "Story object identifier (`OBJ###`) matching the authored object effect."
+              type: string
+              pattern: "^OBJ[0-9]{3}$"
+              examples: [ "OBJ001" ]
+            action:
+              title: "Object effect action selector"
+              description: "Canonical action kind matching the authored object effect."
+              type: string
+              enum: [ acquire, transfer, lose, regain, use ]
+              examples: [ "transfer" ]
+            from:
+              title: "Source character selector"
+              description: "Optional character identifier (`CHR###`) disambiguating the prior holder on the matched object effect."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              examples: [ "CHR001" ]
+            to:
+              title: "Recipient character selector"
+              description: "Optional character identifier (`CHR###`) disambiguating the recipient holder on the matched object effect."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              examples: [ "CHR002" ]
+            by:
+              title: "Acting character selector"
+              description: "Optional character identifier (`CHR###`) disambiguating the acting character on a `use` object effect."
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              examples: [ "CHR001" ]
+            note:
+              $ref: "#/$defs/overlay_text"
+              title: "Localized object-effect note text"
+              description: "Non-blank localized note explaining how the matched object effect happens."
+              examples: [ "Tomasz podaje Marze zapasową soczewkę na klifie." ]
+          examples:
+            - { object: "OBJ001", action: "transfer", from: "CHR002", to: "CHR001", note: "Tomasz podaje Marze zapasową soczewkę na klifie." }
+        examples:
+          - [ { object: "OBJ001", action: "transfer", note: "Tomasz podaje Marze zapasową soczewkę na klifie." } ]
+      false_beliefs:
+        title: Localized false beliefs
+        description: "Localized wording of the false beliefs this event creates; each item repeats the fact and everybody who believes the mistake, and must match exactly one authored false belief."
+        type: array
+        minItems: 1
+        items:
+          title: Localized false belief
+          description: "Selector and localized wording matching exactly one authored false belief of this event."
+          type: object
+          additionalProperties: false
+          properties:
+            fact_ref:
+              $ref: "urn:narrative:metamodel:1.0.0#/$defs/fact_id"
+              title: False belief fact selector
+              description: "Story fact (`FCT###`) of the authored false belief."
+              examples: [ FCT001 ]
+            audience:
+              title: False belief audience selector
+              description: "Write true when the authored false belief is held by the audience."
+              const: true
+              examples: [ true ]
+            character_refs:
+              title: False belief character selector
+              description: "All characters (`CHR###`) of the authored false belief, in any order."
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items: { type: string, pattern: "^CHR[0-9]{3}$" }
+              examples: [ [ CHR002 ] ]
+            belief:
+              $ref: "#/$defs/overlay_text"
+              title: Localized belief
+              description: "Non-blank localized statement of what is believed instead of the fact."
+              examples: [ "Zegar stanął na zawsze." ]
+          required: [ fact_ref, belief ]
+          anyOf:
+            - required: [ audience ]
+            - required: [ character_refs ]
+        examples:
+          - - { fact_ref: FCT001, character_refs: [ CHR002 ], belief: "Zegar stanął na zawsze." }
+    examples:
+      - { target_ref: "EVT003", summary: "Tomasz przekazuje Marze zapasową soczewkę na klifie." }
+
+  character_relation_overlay:
+    title: "Character relation prose overlay"
+    description: "Localized tension and basis prose for one character relation (`CRL###`), requiring the target identifier and at least one approved relation prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Character relation target reference"
+        description: "Character relation identifier (`CRL###`) naming the relation localized by this overlay."
+        type: string
+        pattern: "^CRL[0-9]{3}$"
+        examples: [ "CRL001" ]
+      tension:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized relation tension"
+        description: "Non-blank localized dramatic pressure, disagreement, or unresolved friction created by this relationship."
+        examples: [ "Uprzejme rady i pożyczone ubranie skrywają drapieżny zamiar." ]
+      basis:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized relation basis"
+        description: "Non-blank localized story fact, history, or motive grounding this relationship assertion."
+        examples: [ "Wilk chce przechytrzyć dziewczynkę bez wzbudzania podejrzeń." ]
+    examples:
+      - { target_ref: "CRL001", tension: "Uprzejme rady i pożyczone ubranie skrywają drapieżny zamiar." }
+
+  dramatic_promise_overlay:
+    title: "Dramatic promise prose overlay"
+    description: "Localized basis prose for one dramatic promise (`PRM###`), requiring the target identifier and `basis`."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Dramatic promise target reference"
+        description: "Dramatic promise identifier (`PRM###`) naming the promise localized by this overlay."
+        type: string
+        pattern: "^PRM[0-9]{3}$"
+        examples: [ "PRM001" ]
+      basis:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized promise basis"
+        description: "Non-blank localized explanation of why the author treats this as an open dramatic promise."
+        examples: [ "Mama ostrzega córkę, by trzymała się ścieżki." ]
+    examples:
+      - { target_ref: "PRM001", basis: "Mama ostrzega córkę, by trzymała się ścieżki." }
+
+  location_overlay:
+    title: "Location prose overlay"
+    description: "Localized summary prose for one storyworld location (`LOC###`), requiring the target identifier and `summary`."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Location target reference"
+        description: "Location identifier (`LOC###`) naming the location localized by this overlay."
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        examples: [ "LOC001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized location summary"
+        description: "Non-blank localized short description of this place and why the story is set there."
+        examples: [ "Port roboczy u podnóża latarni morskiej." ]
+    examples:
+      - { target_ref: "LOC001", summary: "Port roboczy u podnóża latarni morskiej." }
+
+  story_object_overlay:
+    title: "Story object prose overlay"
+    description: "Localized summary prose for one story object (`OBJ###`), requiring the target identifier and `summary`."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Story object target reference"
+        description: "Story object identifier (`OBJ###`) naming the object localized by this overlay."
+        type: string
+        pattern: "^OBJ[0-9]{3}$"
+        examples: [ "OBJ001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized story object summary"
+        description: "Non-blank localized short description of this object and why the story tracks it."
+        examples: [ "Zapasowa soczewka potrzebna do ponownego zapalenia lampy." ]
+    examples:
+      - { target_ref: "OBJ001", summary: "Zapasowa soczewka potrzebna do ponownego zapalenia lampy." }
+
+  claim_overlay:
+    title: "Claim prose overlay"
+    description: "Localized summary and replacement lists for one claim (`CLM###`), requiring the target identifier and at least one approved claim prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Claim target reference"
+        description: "Claim identifier (`CLM###`) naming the claim localized by this overlay."
+        type: string
+        pattern: "^CLM[0-9]{3}$"
+        examples: [ "CLM001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized claim summary"
+        description: "Non-blank localized explanation of this assertion and why it matters to the audience."
+        examples: [ "Przekazanie soczewki na klifie jest warunkiem ponownego zapalenia światła." ]
+      counterpoints:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized claim counterpoints"
+        description: "Whole replacement list of objections or competing interpretations for this claim in this script's language."
+        examples: [ [ "Krótsza droga oszczędza czas, ale nie dostarcza części zamiennej." ] ]
+      scope_conditions:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized claim scope conditions"
+        description: "Whole replacement list of constraints or assumptions under which this claim holds, in this script's language."
+        examples: [ [ "Obowiązuje, gdy soczewka pękła przed dotarciem do latarni." ] ]
+    examples:
+      - { target_ref: "CLM001", summary: "Przekazanie soczewki na klifie umożliwia ponowne zapalenie lampy." }
+
+  concept_overlay:
+    title: "Concept prose overlay"
+    description: "Localized definition, summary, and misconceptions list for one concept (`C###`), requiring the target identifier and at least one approved concept prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Concept target reference"
+        description: "Concept identifier (`C###`) naming the concept localized by this overlay."
+        type: string
+        pattern: "^C[0-9]{3}$"
+        examples: [ "C001" ]
+      definition:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized concept definition"
+        description: "Non-blank localized precise definition distinguishing this concept from nearby terms."
+        examples: [ "Punkt, w którym rozdzielone ścieżki ponownie schodzą się w jednej scenie." ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized concept summary"
+        description: "Non-blank localized short display gloss for readers scanning a glossary or outline."
+        examples: [ "Wspólna scena łącząca dwie drogi." ]
+      misconceptions:
+        $ref: "#/$defs/overlay_list"
+        title: "Localized concept misconceptions"
+        description: "Whole replacement list of plausible misunderstandings to correct for this concept, in this script's language."
+        examples: [ [ "Ponowne połączenie ścieżek nie kasuje zapamiętanego stanu z wcześniejszego wyboru." ] ]
+    examples:
+      - { target_ref: "C001", definition: "Punkt, w którym rozdzielone ścieżki ponownie schodzą się w jednej scenie." }
+
+  asset_overlay:
+    title: "Asset prose overlay"
+    description: "Localized reader-facing prose fields for one delivery asset (`A###`), requiring the target identifier and at least one approved asset prose field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Asset target reference"
+        description: "Asset identifier (`A###`) naming the asset localized by this overlay."
+        type: string
+        pattern: "^A[0-9]{3}$"
+        examples: [ "A001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized asset summary"
+        description: "Non-blank localized summary explaining what the audience sees or does with this asset."
+        examples: [ "Portret bohaterki w czerwonym kapturku." ]
+      content:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized asset content"
+        description: "Non-blank localized short prose payload for this asset."
+        examples: [ "Porównaj dwie drogi prowadzące do domu babci." ]
+      interaction:
+        title: "Localized asset interaction prompt"
+        description: "Localized audience prompt for an interactive asset; requires `prompt` when supplied."
+        type: object
+        additionalProperties: false
+        required: [ prompt ]
+        properties:
+          prompt:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized interaction prompt"
+            description: "Non-blank localized question or instruction the audience responds to."
+            examples: [ "Którą drogę wybierzesz przed burzą?" ]
+        examples:
+          - { prompt: "Którą drogę wybierzesz przed burzą?" }
+      media:
+        title: "Localized media alternative text"
+        description: "Localized alternative text for this asset's media picture; requires `alt` when supplied."
+        type: object
+        additionalProperties: false
+        required: [ alt ]
+        properties:
+          alt:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized media alt text"
+            description: "Non-blank localized description of what the media picture shows for a viewer who cannot see it."
+            examples: [ "Mara stoi w porcie przy zgaszonej latarni." ]
+        examples:
+          - { alt: "Mara stoi w porcie przy zgaszonej latarni." }
+      deck_picture:
+        title: "Localized deck picture text"
+        description: "Localized alternative description and caption for this asset's deck picture; requires at least one field when supplied."
+        type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          alt:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized deck picture alt text"
+            description: "Non-blank localized description of what the deck picture shows for a reader who cannot see it."
+            examples: [ "Dwie krzywe spotykające się w 2025 roku." ]
+          caption:
+            $ref: "#/$defs/overlay_text"
+            title: "Localized deck picture caption"
+            description: "Non-blank localized caption shown with the deck picture."
+            examples: [ "Źródło: Eurostat" ]
+        examples:
+          - { alt: "Dwie krzywe spotykające się w 2025 roku.", caption: "Źródło: Eurostat" }
+    examples:
+      - { target_ref: "A012", media: { alt: "Portret Mary w sztormiaku przy porcie." } }
+
+  prepared_question_overlay:
+    title: "Prepared question prose overlay"
+    description: "Localized question and answer prose for one anticipated question (`AQ###`), requiring the target identifier and at least one approved question field."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Prepared question target reference"
+        description: "Anticipated question identifier (`AQ###`) naming the question localized by this overlay."
+        type: string
+        pattern: "^AQ[0-9]{3}$"
+        examples: [ "AQ001" ]
+      question:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized audience question"
+        description: "Non-blank localized phrasing of the question as an audience member would ask it."
+        examples: [ "Czy cofnięcie wdrożenia odzyskuje zapisy wykonane po wydaniu?" ]
+      short_answer:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized short answer"
+        description: "Non-blank localized direct answer in one to three sentences for live delivery."
+        examples: [ "Cofnięcie przywraca poprzednią wersję aplikacji, lecz zapisy wymagają osobnej procedury." ]
+      long_answer:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized long answer"
+        description: "Non-blank localized detailed reasoning or qualifications used when the audience asks for depth."
+        examples: [ "Odzyskanie zapisów zależy od migracji schematu i kopii zapasowych bazy danych." ]
+    examples:
+      - { target_ref: "AQ001", question: "Czy cofnięcie wdrożenia odzyskuje zapisy?", short_answer: "Przywraca poprzednią wersję aplikacji." }
+
+  scenic_element_overlay:
+    title: "Scenic element prose overlay"
+    description: "Localized summary prose for one fixed scenic element (`SCE###`), requiring the target identifier and non-blank `summary`."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref ]
+    properties:
+      target_ref:
+        title: "Scenic element target reference"
+        description: "Scenic element identifier (`SCE###`) naming the fixed fixture localized by this overlay."
+        type: string
+        pattern: "^SCE[0-9]{3}$"
+        examples: [ "SCE001" ]
+      summary:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized scenic element summary"
+        description: "Non-blank localized short description of this fixed fixture and its place on the set."
+        examples: [ "Ciężkie drewniane łoże z baldachimem i ciemnymi kotarami pod ścianą chaty." ]
+    examples:
+      - { target_ref: "SCE001", summary: "Ciężkie drewniane łoże z baldachimem i ciemnymi kotarami pod ścianą chaty." }
+
+  transition_overlay:
+    title: "Choice prose overlay"
+    description: "Localized feedback for one choice (`TR###`) of a branching story, requiring the target identifier and the feedback."
+    type: object
+    additionalProperties: false
+    minProperties: 2
+    required: [ target_ref, feedback ]
+    properties:
+      target_ref:
+        title: "Choice target reference"
+        description: "Transition identifier (`TR###`) naming the choice whose feedback this overlay translates."
+        type: string
+        pattern: "^TR[0-9]{3}$"
+        examples: [ "TR001" ]
+      feedback:
+        $ref: "#/$defs/overlay_text"
+        title: "Localized choice feedback"
+        description: "What the viewer is told about this choice after taking it, in this script's language."
+        examples: [ "Logi pokazują, że dysk zapełnił się przed awarią. Restart ukryłby przyczynę." ]
+    examples:
+      - { target_ref: "TR001", feedback: "Logi pokazują, że dysk zapełnił się przed awarią. Restart ukryłby przyczynę." }
+
+properties:
+  version:
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    description: "Semantic version string declared for this language script document."
+
+  narrative_id:
+    type: string
+    description: "Optional identifier (`N###`) linking this script explicitly to the narrative root document."
+    pattern: "^N[0-9]{3}$"
+
+  generation:
+    type: object
+    additionalProperties: false
+    description: "Provenance and lifecycle metadata describing how this language script was drafted, reviewed, or generated."
+    properties:
+      status:
+        type: string
+        enum: [ draft, reviewed, approved, generated ]
+        description: "Current editorial review or generation state of this script: draft, reviewed, approved, or generated."
+      generator:
+        type: object
+        additionalProperties: false
+        description: "Tooling and model provenance recorded when an automated generator produced or updated this script."
+        properties:
+          name: { type: string, description: "Name of the tool or generator that produced this script." }
+          version: { type: string, description: "Version identifier of the generator tool recorded for reproducibility." }
+          prompt_ref: { type: string, description: "Optional identifier or path of the prompt template used to draft the script." }
+          model: { type: string, description: "Identifier of the language model used when generating script wording, omitted for hand-authored scripts." }
+        required: [ name ]
+      created_at: { type: string, format: date-time, description: "Instant when the script file was created, using a T separator and Z or an explicit signed HH:MM offset." }
+      updated_at: { type: string, format: date-time, description: "Instant of the most recent script update, using a T separator and Z or an explicit signed HH:MM offset." }
+    required: [ status ]
+
+  voice:
+    type: object
+    additionalProperties: false
+    description: "Language tag, persona, register, and pacing settings governing how this script reads and speaks."
+    properties:
+      language: { type: string, description: "BCP 47 language tag (for example `pl-PL` or `en-US`) identifying which delivery variants select this script." }
+      persona: { type: string, description: "Intended speaker or narrator voice persona guiding phrasing across scenes, such as pragmatic architect or storyteller." }
+      reading_level:
+        type: string
+        enum: [ simple, standard, technical ]
+        description: "Target audience vocabulary complexity for this script: `simple`, `standard`, or `technical`."
+      tone:
+        type: string
+        enum: [ serious, pragmatic, playful, inspirational, mixed ]
+        description: "Dominant rhetorical tone adopted across this script's spoken and written copy."
+      pacing:
+        type: object
+        additionalProperties: false
+        description: "Spoken-delivery rate and pause settings used when estimating spoken runtime for talks and voiced films."
+        properties:
+          words_per_minute_target: { type: integer, minimum: 60, maximum: 240, description: "Target speaking pace in words per minute (60 to 240 inclusive) for spoken runtime estimates." }
+          pauses:
+            type: string
+            enum: [ few, normal, many ]
+            description: "Qualitative density of speaker pauses (`few`, `normal`, or `many`) guiding delivery rehearsal."
+          seconds_between_lines:
+            type: number
+            minimum: 0
+            description: >
+              Silence assumed between two film lines when a spoken cut's running time is estimated from this script's pace.
+            examples: [ 0.5 ]
+    required: [ language ]
+
+  script:
+    type: object
+    additionalProperties: false
+    description: "Localized wording payload for scenes, film lines, on-screen texts, slides, screenplay blocks, record titles, record overlays, posts, and infographics."
+    properties:
+      overview:
+        type: string
+        description: "Optional one-to-two-paragraph editorial overview summarizing this script's framing in its delivery language."
+
+      scenes:
+        type: array
+        description: "Localized entries naming the scene they supply with spoken text, film line words, or interactions anchored to screenplay blocks."
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            scene_id:
+              examples:
+                - SC003
+              description: "Reference the authored scene being worded or annotated. Reuse its identifier across languages."
+              type: string
+              pattern: "^SC[0-9]{3}$"
+
+            title:
+              type: string
+              description: "Optional scene title for readability (can mirror scenes.yaml)."
+
+            timebox_minutes:
+              type: object
+              additionalProperties: false
+              description: "Time budget for this scene in minutes. Fractions are allowed."
+              properties:
+                target: { type: number, minimum: 0, description: "Planned speaking time budget in fractional minutes for this scene in this script." }
+                min: { type: number, minimum: 0, description: "Minimum acceptable speaking duration in fractional minutes for this scene in this script." }
+                max: { type: number, minimum: 0, description: "Maximum acceptable speaking duration in fractional minutes for this scene in this script." }
+              required: [ target ]
+
+            spoken_text:
+              type: string
+              description: "The actual words to say in this scene."
+
+            lines:
+              type: array
+              minItems: 1
+              description: >
+                This language's words for the film lines of this scene. A line's identity, scene and order come from the film file; this list only words it. In a cut with a voice the words are spoken; in a cut without one they are shown on screen.
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  line_ref:
+                    type: string
+                    pattern: "^LN[0-9]{3}$"
+                    description: "Identifier (`LN###`) of the authored film line worded by this entry."
+                    examples: [ "LN003" ]
+                  text:
+                    type: string
+                    description: "The line's words in this script's language, exactly as spoken or shown."
+                    examples: [ "Every picture of the checkout is drawn from one model." ]
+                required: [ line_ref, text ]
+              examples:
+                - [ { line_ref: "LN003", text: "Every picture of the checkout is drawn from one model." } ]
+
+            cues:
+              type: array
+              description: "Ordered non-verbal delivery cues and slide-advance markers anchored within this scene's spoken text."
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  kind:
+                    type: string
+                    enum: [ pause, emphasize, gesture, move, breathe, repeat, ask, demo, transition, slide ]
+                    description: "What the speaker does at this point. A slide cue marks where a slide of the scene appears in the spoken text."
+                    examples: [ "pause", "slide" ]
+                  note: { type: string, description: "Optional delivery direction or cue note explaining how the speaker executes this cue." }
+                  at:
+                    type: string
+                    description: "Optional anchor: a short excerpt or marker within spoken_text. For a slide cue it is the excerpt before which the slide appears, and it must occur exactly once in the scene's spoken text."
+                    examples: [ "[Pause for ninety seconds." ]
+                  slide_ref:
+                    type: string
+                    pattern: "^SL[0-9]{3}$"
+                    description: "The slide that appears at this cue. Used only with kind slide; the slide must be one this scene shows."
+                    examples: [ "SL024" ]
+                required: [ kind ]
+                if:
+                  properties:
+                    kind: { const: slide }
+                  required: [ kind ]
+                then:
+                  required: [ slide_ref, at ]
+                else:
+                  not:
+                    required: [ slide_ref ]
+                examples:
+                  - { kind: slide, slide_ref: "SL024", at: "[Pause for ninety seconds." }
+
+            interactive:
+              type: array
+              description: "Audience interactions in this scene. Each has one instruction source: a prompt, a direction at an action block, or the localized words of an anchored speech block."
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  id:
+                    type: string
+                    description: "Optional local interaction identifier. An interaction that causes a story event requires an `INT###` identifier."
+                    pattern: "^[A-Z]{3}[0-9]{3}$"
+                  kind:
+                    type: string
+                    enum: [ poll, hands_up, cold_call, pair_discussion, short_exercise, rhetorical, collective_answer, quiz, join_in, physical_involvement ]
+                    description: "Format of audience participation used at this interaction moment, from quick polls to exercises."
+                  prompt: { type: string, description: "Exact question or instruction posed to the audience in this script's language." }
+                  expected_answer:
+                    type: string
+                    pattern: '\S'
+                    title: "Expected answer"
+                    description: "The reply the audience is meant to give, in this script's language. A quiz requires one. A collective answer may carry the words the audience calls out together. No other kind carries one."
+                    examples: [ "The wolf!" ]
+                  response_mode:
+                    type: string
+                    enum: [ chant, sing, clap ]
+                    description: "How the participants join in."
+                  participants:
+                    type: string
+                    enum: [ audience, audience_and_cast ]
+                    description: "Who joins in."
+                  causes_event_refs:
+                    type: array
+                    minItems: 1
+                    uniqueItems: true
+                    items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/event_ref" }
+                    description: "Story events caused by this interaction and told in its scene. A transition-scoped event is caused on visits that take one of its listed transitions."
+                  block_ref:
+                    type: string
+                    pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
+                    description: "Screenplay block in this scene after which this interaction takes place. With no prompt or direction, the entire localized speech at the anchor supplies the prompt."
+                  direction:
+                    type: string
+                    pattern: '\S'
+                    description: "Instruction for the performer in this script's language, anchored to an action block."
+                  improvised:
+                    type: boolean
+                    const: true
+                    description: "Leaves execution of the authored direction to the performer."
+                  expected_duration_seconds: { type: integer, minimum: 0, description: "Planned duration in non-negative whole seconds allocated for audience participation at this interaction." }
+                  fallback:
+                    type: string
+                    description: "Prepared speaker transition or summary to deliver if the audience gives no response."
+                  refs:
+                    type: object
+                    additionalProperties: false
+                    description: "Optional model entity references (`C###`, `CLM###`, `A###`) reinforced by this interaction moment."
+                    properties:
+                      concepts:
+                        type: array
+                        description: "Concept identifiers (`C###`) reinforced or checked by this audience interaction moment."
+                        items: { type: string, pattern: "^[A-Z]{1,5}[0-9]{3}$" }
+                      claims:
+                        type: array
+                        description: "Claim identifiers (`CLM###`) tested or illustrated by this audience interaction moment."
+                        items: { type: string, pattern: "^[A-Z]{1,5}[0-9]{3}$" }
+                      assets:
+                        type: array
+                        description: "Asset identifiers (`A###`) displayed or exercised during this audience interaction moment."
+                        items: { type: string, pattern: "^[A-Z]{1,5}[0-9]{3}$" }
+                required: [ kind ]
+                dependentRequired:
+                  direction: [ block_ref ]
+                  improvised: [ direction ]
+                  causes_event_refs: [ id ]
+                oneOf:
+                  - required: [ prompt ]
+                    not: { required: [ direction ] }
+                  - required: [ direction ]
+                    not: { required: [ prompt ] }
+                  - required: [ block_ref ]
+                    properties:
+                      kind:
+                        description: "Any kind except `physical_involvement`, which needs its own prompt or direction."
+                        not: { const: physical_involvement }
+                    not:
+                      anyOf:
+                        - required: [ prompt ]
+                        - required: [ direction ]
+                allOf:
+                  - if:
+                      properties:
+                        kind: { const: quiz }
+                      required: [ kind ]
+                    then:
+                      required: [ prompt, expected_answer ]
+                    else:
+                      if:
+                        properties:
+                          kind: { const: collective_answer }
+                        required: [ kind ]
+                      else:
+                        properties:
+                          expected_answer: false
+                  - if:
+                      properties:
+                        kind: { const: join_in }
+                      required: [ kind ]
+                    then:
+                      required: [ response_mode, participants ]
+                    else:
+                      properties:
+                        response_mode: false
+                        participants: false
+                  - if: { required: [ causes_event_refs ] }
+                    then:
+                      properties:
+                        id: { pattern: "^INT[0-9]{3}$" }
+                  - if:
+                      anyOf:
+                        - required: [ block_ref ]
+                        - required: [ causes_event_refs ]
+                        - properties:
+                            kind: { enum: [ collective_answer, quiz, join_in, physical_involvement ] }
+                          required: [ kind ]
+                    then:
+                      properties:
+                        prompt: { pattern: '\S' }
+
+            slide_plan:
+              type: object
+              additionalProperties: false
+              description: "Optional mapping if slides exist; scene can map to many slides."
+              properties:
+                slide_ids:
+                  type: array
+                  description: "Ordered suggested slide identifiers (`SL###`) planned for this scene in this script."
+                  items: { type: string, pattern: "^SL[0-9]{3}$" }
+                slide_notes:
+                  type: string
+                  description: "Editorial guidance on slide timing, pacing, and transitions while delivering this scene."
+              required: [ slide_ids ]
+
+            refs:
+              type: object
+              additionalProperties: false
+              description: "Traceability: what content this scene/script relies on."
+              properties:
+                concepts:
+                  type: array
+                  description: "Concept identifiers (`C###`) introduced or explained by this scene's script wording."
+                  items: { type: string, pattern: "^C[0-9]{3}$" }
+                claims:
+                  type: array
+                  description: "Claim identifiers (`CLM###`) argued or supported by this scene's script wording."
+                  items: { type: string, pattern: "^CLM[0-9]{3}$" }
+                evidence:
+                  type: array
+                  description: "Evidence identifiers (`E###`) cited or surfaced within this scene's script wording."
+                  items: { type: string, pattern: "^E[0-9]{3}$" }
+                assets:
+                  type: array
+                  description: "Asset identifiers (`A###`) referenced or shown during this scene's script wording."
+                  items: { type: string, pattern: "^A[0-9]{3}$" }
+                questions:
+                  type: array
+                  description: "Anticipated question identifiers (`AQ###`) addressed by this scene's script wording."
+                  items: { type: string, pattern: "^AQ[0-9]{3}$" }
+          required: [ scene_id ]
+          anyOf:
+            - required: [ spoken_text ]
+            - required: [ lines ]
+            - required: [ interactive ]
+              not:
+                anyOf:
+                  - required: [ spoken_text ]
+                  - required: [ lines ]
+              properties:
+                interactive:
+                  description: "At least one interaction, each placed at a block with `block_ref`, when the scene has no words of its own."
+                  minItems: 1
+                  items: { required: [ block_ref ] }
+                cues:
+                  description: "Cues of a scene without words of its own, where a slide cue has no words to appear with."
+                  not:
+                    contains:
+                      properties:
+                        kind: { description: "The cue kind that needs a scene with words of its own.", const: slide }
+                      required: [ kind ]
+
+      appendix:
+        type: object
+        additionalProperties: false
+        description: "Optional language-specific glossary entries and reusable speaker callouts supporting consistent delivery phrasing."
+        properties:
+          glossary:
+            type: array
+            description: "Optional per-language terminology guide keeping preferred phrases and aliases consistent across scenes."
+            items:
+              type: object
+              additionalProperties: false
+              properties:
+                concept_id: { type: string, pattern: "^C[0-9]{3}$", description: "Identifier (`C###`) of the canonical concept whose phrasing this glossary entry governs." }
+                preferred_phrase: { type: string, description: "Primary phrase speakers and writers should use for this concept in this script's language." }
+                avoid_phrases:
+                  type: array
+                  description: "Dispreferred synonyms or ambiguous phrasing to avoid when referring to this concept in this language."
+                  items: { type: string }
+                aliases:
+                  type: array
+                  minItems: 1
+                  items: { type: string }
+                  description: >
+                    Other names for the concept in this script's language. An alias may be used only where the concept is introduced, so the viewer learns that both names mean one thing.
+                  examples: [ [ "bounded context", "context" ] ]
+              required: [ concept_id, preferred_phrase ]
+
+          callouts:
+            type: array
+            description: "Optional reusable spoken or visual emphasis callouts (`CO###`) shared across scenes."
+            items:
+              type: object
+              additionalProperties: false
+              properties:
+                id: { type: string, pattern: "^CO[0-9]{3}$", description: "Stable local identifier (`CO###`) naming this reusable emphasis callout." }
+                text: { type: string, description: "Exact callout wording in this script's language ready for delivery or reuse." }
+                used_in_scenes:
+                  type: array
+                  description: "Scene identifiers (`SC###`) where the speaker delivers or references this callout."
+                  items: { type: string, pattern: "^SC[0-9]{3}$" }
+              required: [ id, text ]
+
+      on_screen:
+        type: array
+        minItems: 1
+        description: >
+          This language's words for each on-screen text of the film. A text's identity, role and order come from the film file; this list only words it.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            text_ref:
+              type: string
+              pattern: "^OT[0-9]{3}$"
+              description: "Identifier (`OT###`) of the authored film on-screen text worded by this entry."
+              examples: [ "OT003" ]
+            text:
+              type: string
+              description: "The text as shown, in this script's language."
+              examples: [ "Checkout" ]
+          required: [ text_ref, text ]
+        examples:
+          - [ { text_ref: "OT001", text: "One model, every picture" } ]
+
+      title:
+        type: string
+        description: "The narrative's title in this script's language, used as the deck title."
+        examples: [ "Narrative: od slajdu do jego dowodu" ]
+
+      on_slide:
+        type: array
+        minItems: 1
+        description: >
+          Complete slide wording in this script's language. Use the slide's ID for a suggested slide or, for a scene without suggested slides, the scene ID of its default slide. Without an entry the deck uses the authoring-language wording.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            slide_ref:
+              type: string
+              pattern: "^SL[0-9]{3}$"
+              description: "Identifier (`SL###`) of the suggested slide whose title, bullets, or quote this entry words."
+              examples: [ "SL003" ]
+            scene_ref:
+              type: string
+              pattern: "^SC[0-9]{3}$"
+              description: "ID of the scene whose default slide is being worded. The scene declares no suggested slides."
+              examples: [ "SC003" ]
+            title:
+              type: string
+              description: "Localized slide heading displayed on this slide in this script's language."
+              examples: [ "Twierdzenia i dowody" ]
+            bullets:
+              type: array
+              items: { type: string }
+              description: "The slide's points in this script's language, in display order. Omit for a slide with no points."
+              examples: [ [ "Każde twierdzenie wskazuje dowód." ] ]
+            quote:
+              type: object
+              additionalProperties: false
+              description: "A short excerpt from a public-domain edition, in this script's language."
+              properties:
+                text: { type: string, pattern: '\S', maxLength: 160, description: "Non-blank short quotation text (at most 160 characters) rendered on the slide in this language." }
+                evidence_ref: { type: string, pattern: "^E[0-9]{3}$", description: "Identifier (`E###`) of the evidence record backing this quoted excerpt." }
+                translation_credit:
+                  type: string
+                  pattern: '\S'
+                  description: "Localized credit when the deck authors translated the excerpt."
+              required: [ text, evidence_ref ]
+          required: [ title ]
+          oneOf:
+            - required: [ slide_ref ]
+            - required: [ scene_ref ]
+        examples:
+          - [ { slide_ref: "SL003", title: "Twierdzenia i dowody" } ]
+          - [ { scene_ref: "SC004", title: "Wnioski", bullets: [ "Sprawdź odwołania do dowodów." ] } ]
+
+      screenplay:
+        title: "Screenplay block words"
+        type: array
+        minItems: 1
+        description: >
+          This language's words for the screenplay's blocks. A block's identity, kind, speaker and order come from the screenplay or from a variant's passage replacement. Word replacement blocks in the script selected by the delivery that uses them. A speech block that names a film line prints that line's words and has no entry here. A heading block has no entry here either: its location takes its name from `record_titles`. A transition block prints its standard name unless an entry words it. A decision block's words are the prompt shown with the choices, and it may stay unworded. Each entry needs both the block and its words.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            block_ref:
+              type: string
+              pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
+              description: "Identifier of the screenplay block worded by this entry. Three digits up to SB999, then SB1000 and on."
+              examples: [ "SB004", "SB1000" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "The block's words in this script's language, exactly as printed. A parenthetical is written without its brackets."
+              examples: [ "Mara, are you there?" ]
+            wording_options:
+              type: array
+              uniqueItems: true
+              description: "Distinct editorial alternatives to the default text. The performed words come from text alone."
+              items: { type: string, pattern: '\S' }
+              examples: [ [ "Take this basket to Granny." ] ]
+            production_note:
+              type: string
+              pattern: '\S'
+              description: "A note for production staff. It contributes no performed words or duration."
+              examples: [ "Trim the silence before the song." ]
+            cue_as_written:
+              type: string
+              pattern: '\S'
+              description: "The literal speaker label in the source for this speech, kept as source evidence. The screenplay block still determines who speaks; for the printed label of a speech whose block names no speaker, use `speaker_cue`."
+              examples: [ "MAMA" ]
+            cue_attribution:
+              type: string
+              enum: [ explicit, inferred, corrected ]
+              description: "How the source cue for a speech relates to its speaker. Explicit and corrected cues carry the source label. An inferred cue has no source label."
+            speaker_cue:
+              type: string
+              pattern: '\S'
+              description: "Name printed above a speech whose block names no speaker, such as a voice on a radio, in this script's language. Every script that words such a speech gives one. Write the name alone: the print adds the mark of an off-screen voice or a voice-over. It adds nobody to the cast. Omit it when the block names a speaker."
+              examples: [ "Radio dispatcher" ]
+          required: [ block_ref, text ]
+          dependentSchemas:
+            cue_as_written:
+              required: [ cue_attribution ]
+            cue_attribution:
+              if:
+                properties: { cue_attribution: { const: inferred } }
+              then:
+                properties: { cue_as_written: false }
+              else:
+                required: [ cue_as_written ]
+        examples:
+          - [ { block_ref: "SB004", text: "Mara, are you there?" }, { block_ref: "SB009", text: "whispers" } ]
+
+      record_titles:
+        title: "Record titles"
+        description: >
+          Complete display titles in this script's language for scene, claim, evidence, goal, and story event records shown in deck traces, story timelines, or deck part headings. A missing scene, claim, evidence, or story event entry falls back to the model title in the authoring language; a goal has no model title, so a part whose goal has no entry shows no title. An entry for a plot thread supplies its label, and an entry for a dramatic promise supplies its prompt, in this language; without one the authoring-language label or prompt shows. An entry for a concept supplies its term, an entry for an asset its title, and an entry for a moodboard, a story object, or a scenic element its name, in this language; without one the authoring-language term, title, or name shows. An entry for a story fact supplies its statement in this language; without one the authoring-language statement shows. An entry for a character relation supplies the complete sentence that states it in this language; without one, readers show the relation in a form that needs no grammatical case, such as source -> kind -> target. An infographic's title is worded in `infographics`, not here. An entry for a character or a location supplies the speaker cue or place name a screenplay prints in this language; without one the screenplay prints the model name. An entry for a transition, a path, or a packet supplies the choice label or name printed in this language, and an entry for a scene segment supplies its heading; without one the authoring-language label prints, and a segment prints its address alone.
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            target_ref:
+              $ref: "#/$defs/recordTitleTargetRef"
+              description: "Typed identifier of the scene, claim, evidence, goal, character, location, transition, path, packet, segment, story event, plot thread, dramatic promise, concept, asset, moodboard, story object, story fact, character relation, or scenic element whose display title, name, statement, or sentence this entry supplies."
+            title:
+              title: "Display title"
+              description: "Supply the complete display label for the referenced record in the script's language."
+              type: string
+              pattern: '\S'
+              examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
+          required: [ target_ref, title ]
+        examples:
+          - [ { target_ref: "E001", title: "Publiczna próba walidatora dla dwóch zmian" } ]
+          - [ { target_ref: "G002", title: "Prezentacja, którą słuchacze mogą sprawdzić" } ]
+          - [ { target_ref: "EVT001", title: "Powrót przed świtem" } ]
+          - [ { target_ref: "PRM001", title: "Czy latarnia zaświeci przed świtem?" } ]
+          - [ { target_ref: "OBJ001", title: "Lewy srebrny but" } ]
+          - [ { target_ref: "SCE001", title: "Łoże babci z baldachimem" } ]
+
+      record_overlays:
+        title: "Record overlays"
+        type: array
+        minItems: 1
+        description: >
+          Optional localized reader-facing prose overlays in this script's language, at most one entry per target record per script. Each entry names one record (`SC###`, `CHR###`, `EVT###`, `CRL###`, `PRM###`, `LOC###`, `OBJ###`, `CLM###`, `C###`, `A###`, `AQ###`, `SCE###`, or `TR###`) and supplies at least one approved prose field under that record's own field names and nesting without altering canonical records. An entry for a choice of a branching story supplies its feedback. Omitted entries or omitted fields fall back to the authoring-language value and keep their authoring language; a script never falls back to another language's script. List overlays (`traits`, `stated_goals`, `hidden_goals`, `counterpoints`, `scope_conditions`, `misconceptions`) replace the whole authored list with one or more non-blank strings and may differ in length. Nested overlays (`appearances` and `scene_intents` of a scene, `object_effects` and `false_beliefs` of an event) repeat their key fields and must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay in `record_titles`; language-only age wording, pronouns, and grammatical agreement stay in `character_wording`.
+        items:
+          type: object
+          description: "One localized prose overlay pairing a typed target identifier with at least one approved prose field of that record kind."
+          required: [ target_ref ]
+          properties:
+            target_ref:
+              $ref: "#/$defs/recordOverlayTargetRef"
+              description: "Typed identifier naming the scene, character, story event, character relation, dramatic promise, location, story object, scenic element, claim, concept, asset, prepared question, or choice localized by this overlay."
+          allOf:
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^SC[0-9]{3}$" }
+              then: { $ref: "#/$defs/scene_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^CHR[0-9]{3}$" }
+              then: { $ref: "#/$defs/character_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^EVT[0-9]{3}$" }
+              then: { $ref: "#/$defs/story_event_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^CRL[0-9]{3}$" }
+              then: { $ref: "#/$defs/character_relation_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^PRM[0-9]{3}$" }
+              then: { $ref: "#/$defs/dramatic_promise_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^LOC[0-9]{3}$" }
+              then: { $ref: "#/$defs/location_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^OBJ[0-9]{3}$" }
+              then: { $ref: "#/$defs/story_object_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^CLM[0-9]{3}$" }
+              then: { $ref: "#/$defs/claim_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^C[0-9]{3}$" }
+              then: { $ref: "#/$defs/concept_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^A[0-9]{3}$" }
+              then: { $ref: "#/$defs/asset_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^AQ[0-9]{3}$" }
+              then: { $ref: "#/$defs/prepared_question_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^SCE[0-9]{3}$" }
+              then: { $ref: "#/$defs/scenic_element_overlay" }
+            - if:
+                required: [ target_ref ]
+                properties:
+                  target_ref: { type: string, pattern: "^TR[0-9]{3}$" }
+              then: { $ref: "#/$defs/transition_overlay" }
+        examples:
+          - - target_ref: SC016
+              idea: "Perrault zwraca się do młodych czytelników."
+              tension_basis: "Bezpośrednia przestroga zamyka wersję Perraulta."
+            - target_ref: SC015
+              appearances:
+                - { character_ref: CHR003, note: "Dziewczynka przypomina sobie ostrzeżenie mamy." }
+            - target_ref: CHR003
+              stakes: "Bezpieczeństwo córki i matki"
+              steadfast: { state: "Wierzy, że córka jest najbezpieczniejsza, gdy trzyma się ścieżki." }
+              summary: "Prosi córkę, żeby odwiedziła babcię."
+              traits: [ troskliwa, ostrożna ]
+            - { target_ref: EVT001, summary: "Drzwi się otwierają." }
+            - { target_ref: CRL001, tension: "Uprzejme rady skrywają drapieżny zamiar." }
+            - { target_ref: PRM001, basis: "Mama ostrzega córkę, by trzymała się ścieżki." }
+
+      character_wording:
+        title: "Character wording"
+        type: array
+        minItems: 1
+        description: >
+          How this language words each character: the age wording, the pronouns the text uses and the grammatical agreement of inflected words that refer to the character. For a group it also gives the cue of an unnamed member. At most one entry per character. A fact left out is not stated in this language; readers never take it from another language's script or infer one fact from another.
+        items:
+          type: object
+          additionalProperties: false
+          description: "The wording facts of one character in this script's language. Name the character and state at least one fact; a basis and evidence may say why this language words the character this way."
+          properties:
+            character_ref:
+              type: string
+              pattern: "^CHR[0-9]{3}$"
+              description: "Name the storyworld character (CHR###) to whom this script language wording applies."
+              examples: [ "CHR001" ]
+            age_text:
+              type: string
+              pattern: '\S'
+              description: "How this language words the character's age, such as \"around 40\" or \"a little girl\". Omit it when the text states no age."
+              examples: [ "mała dziewczynka" ]
+            pronouns:
+              type: string
+              pattern: '\S'
+              description: "The third-person pronouns this language's text uses for the character, written as a reader would see them listed."
+              examples: [ "she/her", "they/them", "ona/jej" ]
+            grammatical_agreement:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              description: >
+                The gender, number and animacy class that inflected words referring to the character take in this language. It describes the language's text, not the person portrayed. Omit it for a language without such agreement, or when the text avoids gendered forms.
+              properties:
+                gender:
+                  type: string
+                  enum: [ masculine, feminine, neuter, common ]
+                  description: "Specify the grammatical gender used when words inflect to agree with the character in this script language."
+                  examples: [ "feminine" ]
+                number:
+                  type: string
+                  enum: [ singular, plural ]
+                  description: "Grammatical number of the agreement, plural for a collective character such as a group."
+                  examples: [ "singular" ]
+                animacy:
+                  type: string
+                  enum: [ personal, animate, inanimate ]
+                  description: "Animacy class of the agreement, for a language that distinguishes it."
+                  examples: [ "personal" ]
+              examples:
+                - { gender: feminine, number: singular }
+                - { gender: masculine, number: plural, animacy: personal }
+            basis:
+              type: string
+              pattern: '\S'
+              description: "Why this language words the character this way, written in this script's language."
+              examples: [ "Tak opisuje ją powieść." ]
+            evidence:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              description: "Reference the evidence records (E###) that support how this script describes or refers to the character."
+              items: { type: string, pattern: "^E[0-9]{3}$" }
+            member_cue:
+              type: string
+              pattern: '\S'
+              description: "Name of one unnamed member of this group, in the singular, as the cue prints it before the member's number. Use it only for a character marked `is_group`. Omit it to print the group's name there."
+              examples: [ "Patroller", "Strażnik" ]
+          required: [ character_ref ]
+          anyOf:
+            - required: [ age_text ]
+            - required: [ pronouns ]
+            - required: [ grammatical_agreement ]
+            - required: [ member_cue ]
+        examples:
+          - - { character_ref: "CHR001", age_text: "a little girl", pronouns: "she/her" }
+            - { character_ref: "CHR006", pronouns: "they/them" }
+          - - { character_ref: "CHR001", age_text: "mała dziewczynka", grammatical_agreement: { gender: feminine, number: singular } }
+            - { character_ref: "CHR006", grammatical_agreement: { gender: masculine, number: plural, animacy: personal } }
+
+      state_labels:
+        title: "State label translations"
+        type: array
+        minItems: 1
+        description: "Translations into this script's language of the statements the story graph gives for state values. A value without an entry prints the graph's statement in the authoring language."
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            variable:
+              type: string
+              pattern: "^[a-z][a-z0-9_]*$"
+              description: "Key of a state variable declared in the story graph."
+              examples: [ "has_lens" ]
+            value:
+              type: [ boolean, string ]
+              description: "The value whose statement is translated; the graph gives a statement for it."
+              examples: [ true, "cautious" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "Complete translated phrase describing this state value in this script's language."
+              examples: [ "Mara ma zapasową soczewkę" ]
+          required: [ variable, value, text ]
+        examples:
+          - [ { variable: "has_lens", value: true, text: "Mara ma zapasową soczewkę" } ]
+
+      ending_labels:
+        title: "Ending label translations"
+        type: array
+        minItems: 1
+        description: "Translations into this script's language of the labels and optional outcome summaries of the story's endings. An ending without an entry prints its label and outcome summary in the authoring language; omitting `outcome_summary` retains the authored outcome summary."
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            ending_code:
+              type: string
+              pattern: "^[a-z][a-z0-9_]*$"
+              description: "Code of an ending declared in the story graph."
+              examples: [ "relit" ]
+            text:
+              type: string
+              pattern: '\S'
+              description: "The ending's title as a reader sees it in this language."
+              examples: [ "Latarnia znów świeci" ]
+            outcome_summary:
+              title: "Localized ending outcome summary"
+              type: string
+              pattern: '\S'
+              description: "Optional non-blank summary explaining what this terminal outcome represents in this script's language; when omitted, readers retain the authored outcome summary."
+              examples: [ "Port znów ma światło." ]
+          required: [ ending_code, text ]
+        examples:
+          - [ { ending_code: "relit", text: "Latarnia znów świeci", outcome_summary: "Port znów ma światło." } ]
+
+      posts:
+        title: "Post words"
+        type: array
+        minItems: 1
+        description: >
+          This language's written copy for the posts of a post series, one entry per scene. A post's order and channel come from the variant and its picture from the infographics file; this list only words it. Written copy is authored here and is never taken from a scene's spoken text.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            scene_ref:
+              type: string
+              pattern: "^SC[0-9]{3}$"
+              description: "Identifier (`SC###`) of the authored scene delivered by this written post entry."
+              examples: [ "SC004" ]
+            hook:
+              type: string
+              pattern: '\S'
+              description: "The opening line or question, read before the post is expanded."
+              examples: [ "Which business rule in your change has no test case?" ]
+            body:
+              type: string
+              pattern: '\S'
+              description: "Main written body text of the post in this script's language, authored independently of spoken text."
+            closing:
+              type: string
+              pattern: '\S'
+              description: "The last paragraph: what the reader is invited to do next."
+              examples: [ "Start with the change your team is preparing to make." ]
+            hashtags:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              description: "Hashtags printed after the text, in this order, each written with its leading #."
+              items: { type: string, pattern: '^#[\p{L}\p{N}_]+$' }
+              examples: [ [ "#Archally", "#SoftwareArchitecture" ] ]
+            call_to_action:
+              type: object
+              additionalProperties: false
+              description: "The page the closing invites the reader to open, printed after the text."
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: "Absolute HTTP or HTTPS address with a valid authority, for a page in the script's language."
+                  examples: [ "https://example.org/pilot/" ]
+              required: [ url ]
+          required: [ scene_ref, body ]
+
+      infographics:
+        title: "Infographic words"
+        type: array
+        minItems: 1
+        description: >
+          This language's words for the narrative's infographics. What an infographic shows comes from the infographics file; this list only words it. A text may name a group, a node, or a connection marked as labeled, and nothing else.
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            infographic_ref:
+              type: string
+              pattern: "^IG[0-9]{3}$"
+              description: "Identifier (`IG###`) of the authored infographic whose title, caption, alt text, and labels this entry words."
+              examples: [ "IG004" ]
+            title:
+              type: string
+              pattern: '\S'
+              description: "The picture's title in this script's language, drawn on it and used as its accessible name."
+              examples: [ "Build the product knowledge base" ]
+            caption:
+              type: string
+              pattern: '\S'
+              description: "One sentence drawn under the picture that states its point."
+            alt:
+              type: string
+              pattern: '\S'
+              description: "What the picture says, for a reader who cannot see it. Describe the content, not the arrangement."
+            texts:
+              type: array
+              minItems: 1
+              description: "The heading of each group, the name of each node and the label of each labeled connection."
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  target_ref:
+                    type: string
+                    pattern: "^[a-z][a-z0-9-]*$"
+                    description: "Local identifier of the group, node or connection of this infographic being worded."
+                    examples: [ "governance" ]
+                  text:
+                    type: string
+                    pattern: '\S'
+                    description: "The words as drawn, without a step number and without line breaks."
+                    examples: [ "Organization" ]
+                  short_heading:
+                    type: string
+                    pattern: '\S'
+                    description: "Optional short heading for a group in this script's language. Any picture that shows the group through a detail link uses this heading when present and the full heading otherwise. Allowed only when target_ref names a group of this infographic."
+                    examples: [ "Goals and decisions" ]
+                required: [ target_ref, text ]
+          required: [ infographic_ref ]
+
+required: [ version, generation, voice, script ]
+
+x-gdsm:
+  version: "1.7.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: delivery
+  design_notes: >
+    One script per language holds the words for spoken lines, on-screen texts, and slides by reference. The scene supplies the fallback slide words in the authoring language. A scene entry needs spoken text, film lines, or a nonempty list of interactions all anchored to screenplay blocks. Slide and on-screen wording belong to their own lists. Record titles shown in deck traces and story views use typed references (including story events `EVT###`) so language changes preserve the trace. A goal's title lives only in the scripts, one per language, because a goal states an outcome rather than a heading. Screenplay blocks are worded by reference in the same way as film lines. A script words every authored prose field of an identified record that the work presents to a reader, under the record's own field names; it does not word text bound to a source, machine strings, maker-facing notes, or inputs the script itself answers. Optional `record_overlays` holds at most one entry per target record per script across scenes (`SC###`), characters (`CHR###`), story events (`EVT###`), character relations (`CRL###`), dramatic promises (`PRM###`), locations (`LOC###`), story objects (`OBJ###`), scenic elements (`SCE###`), claims (`CLM###`), concepts (`C###`), assets (`A###`), prepared questions (`AQ###`), and choices (`TR###`). Each entry requires `target_ref` and at least one approved prose field in a closed per-kind shape. Omitted fields resolve to the authored wording while retaining the authoring language, never borrowing from another language's script, and never altering canonical documents. List overlays replace the whole authored list with one or more non-blank entries and may differ in length. Nested notes (`appearances[].note` keyed by `character_ref` and optional unordered `on_transitions`, `scene_intents[]` keyed by `character_ref`, `false_beliefs[].belief` keyed by `fact_ref` and everybody who holds the belief, and `object_effects[].note` keyed by `object`, `action`, and optional `from`, `to`, or `by`) must match exactly one authored item on the target record. Titles, names, labels, terms, prompts, statements, and relation sentences stay exclusively in `record_titles`. Optional `character_wording` holds what only a language can state about a character: its age wording, its pronouns and the grammatical agreement of inflected words. Each language is read on its own, with no fallback to another script, because agreement and pronouns belong to a language's text rather than to the person, and neither is inferred from the other. A slide cue anchors a slide of the scene at an excerpt of the spoken text, per language like the words it anchors in; a slide without one appears at the start of the scene. A script translates the story graph's statements for state values and its ending labels and optional outcome summaries (`ending_labels[].outcome_summary`, keeping `text` required), keyed by the graph's own variable keys and ending codes, and states none of its own: what a value means is the story's logic. The scene list is optional, because a script may word only a screenplay, slides, titles, overlays, posts or infographics. A post is a scene delivered in writing: its copy has a hook, a body and a closing of its own and is never taken from the spoken text, because a text written to be read and a text written to be said are two wordings of one scene. An infographic is worded by reference like a film line: the script names a group, a node or a labeled connection by its local identifier and adds no structure. A group can carry a short heading beside its full one, for pictures that show the group through a detail link.
+  non_goals:
+    - "Recordings, captions and pronunciation, which arrive with a voiced film"
+    - "Publishing, scheduling and analytics of posts, and channel length limits and hashtag counts, which belong to the post rendering tooling"
+    - "A post without a scene"
+  status: review

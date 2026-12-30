@@ -144,8 +144,9 @@ export function checkHeadingPlaces(screenplayDoc, scenesDoc, issue) {
  *
  * @param {readonly WordingScript[]} scripts
  * @returns {WordingFinding[]}
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
-export function checkCharacterWording(scripts) {
+export function checkCharacterWording(scripts, authoredAddress = undefined) {
   /** @type {WordingFinding[]} */
   const findings = [];
   /** @type {Map<string, Map<string, Set<string>>>} facts stated per script label, per character */
@@ -178,7 +179,7 @@ export function checkCharacterWording(scripts) {
           path,
           pointerLabel: script.label,
           section: 'cross',
-          message: `${script.label} words ${characterId} twice, at ${first} and ${path}.`,
+          message: `${script.label} words ${characterId} twice, at ${authoredAddress?.(script.label, script.file, first) ?? first} and ${authoredAddress?.(script.label, script.file, path) ?? path}.`,
         });
         return;
       }

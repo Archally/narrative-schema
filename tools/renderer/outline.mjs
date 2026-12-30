@@ -1,5 +1,71 @@
 // @ts-check
 
+import { compareNarrativeIds } from '../validator/core/id-format.mjs';
+import { authoredSceneAppearanceDetails, normalizeNarrativeModel } from '../validator/core/normalize-190.mjs';
+
+/** @param {unknown} value */
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** @param {any} pointer */
+function kindFromPointer(pointer) {
+  if (pointer.label === 'intent') return 'intent';
+  if (pointer.label === 'delivery.script' || pointer.label.startsWith('delivery.scripts.')) return 'script';
+  if (pointer.label === 'delivery.slides') return 'slides';
+  const dot = typeof pointer.label === 'string' ? pointer.label.indexOf('.') : -1;
+  return dot >= 0 && dot + 1 < pointer.label.length ? pointer.label.slice(dot + 1) : pointer.role;
+}
+
+/** @param {any} source */
+function normalizeOutlineSource(source) {
+  const slidesPointer = array(source?.pointers).find(
+    (pointer) => (pointer?.label === 'delivery.slides' || pointer?.role === 'slides') && pointer.status === 'loaded',
+  );
+  const slides = source?.slides !== undefined ? source.slides : (slidesPointer?.content ?? null);
+  if (isRecord(source?.composed)) {
+    return normalizeNarrativeModel(source.composed, slides);
+  }
+  /** @type {Record<string, Record<string, unknown>>} */
+  const documents = {};
+  /** @type {Record<string, Record<string, unknown>>} */
+  const scripts = {};
+  /** @type {string | null} */
+  let primaryLanguage = null;
+  for (const pointer of array(source?.pointers)) {
+    if (pointer?.status !== 'loaded' || !isRecord(pointer.content)) continue;
+    const kind = kindFromPointer(pointer);
+    if (kind === 'slides') continue;
+    if (kind === 'script' || pointer.role === 'script' || pointer.role === 'scripts') {
+      const voice = isRecord(pointer.content.voice) ? pointer.content.voice : undefined;
+      const rawLang =
+        typeof pointer.language === 'string' && pointer.language.length > 0
+          ? pointer.language
+          : typeof voice?.language === 'string' && voice.language.length > 0
+            ? voice.language
+            : typeof pointer.label === 'string' && pointer.label.startsWith('delivery.scripts.')
+              ? pointer.label.slice('delivery.scripts.'.length)
+              : String(pointer.label ?? '');
+      if (!Object.hasOwn(scripts, rawLang)) {
+        scripts[rawLang] = pointer.content;
+      }
+      if ((pointer.label === 'delivery.script' || pointer.role === 'script') && primaryLanguage === null) {
+        primaryLanguage = rawLang;
+      }
+      continue;
+    }
+    if (typeof kind === 'string' && !Object.hasOwn(documents, kind)) {
+      documents[kind] = pointer.content;
+    }
+  }
+  return normalizeNarrativeModel({
+    manifest: isRecord(source?.root) ? source.root : {},
+    documents,
+    scripts,
+    primaryLanguage,
+  }, slides);
+}
+
 /** @param {unknown} value */
 function array(value) {
   return Array.isArray(value) ? value : [];
@@ -118,11 +184,16 @@ function collectSceneRecords(sceneId, relations, entities) {
  * @param {{ language?: string, noGraph?: boolean }} options
  */
 export function renderOutline({ source, model }, { language, noGraph }) {
-  const intent = source.pointers.find((pointer) => pointer.role === 'intent')?.content;
-  const orchestration = source.pointers.find((pointer) => pointer.role === 'scenes')?.content;
-  const scripts = source.pointers.filter((pointer) => pointer.role === 'script' || pointer.role === 'scripts');
-  const script = language && scripts.find((pointer) =>
-    text(pointer.content?.voice?.language).toLowerCase() === language.toLowerCase())?.content?.script;
+  const normalized = normalizeOutlineSource(source);
+  const intent = /** @type {any} */ (normalized.documents.intent);
+  const orchestration = /** @type {any} */ (normalized.documents.scenes);
+  const scriptEntries = Object.entries(normalized.documents.scripts);
+  const matchedScript = language
+    ? scriptEntries.find(([lang, doc]) =>
+      lang.toLowerCase() === language.toLowerCase() ||
+      text(/** @type {any} */ (doc)?.voice?.language).toLowerCase() === language.toLowerCase())?.[1]
+    : undefined;
+  const script = /** @type {any} */ (matchedScript)?.script;
   const titles = new Map(array(script?.record_titles).map((entry) => [entry?.target_ref, text(entry?.title)]));
   const endingTitles = new Map(array(script?.ending_labels).map((entry) => [entry?.ending_code, text(entry?.text)]));
   const entities = new Map(model.entities.map((entity) => [entity.id, entity]));
@@ -160,10 +231,13 @@ export function renderOutline({ source, model }, { language, noGraph }) {
   const scenes = array(orchestration?.scenes).filter((scene) => scene?.id);
   const graph = orchestration?.graph;
   const drawGraph = graph && !noGraph && scenes.length > 0;
-  const characters = model.entities.filter((entity) => entity.type === 'character');
-  /** @param {any} record */
-  const routeQualifier = (record) => {
-    const routes = array(record.on_transitions).map(showRecord);
+  // The cast of a scene stands in the order in which the model lists its characters.
+  const characterRanks = new Map(model.entities
+    .filter((entity) => entity.type === 'character')
+    .map((entity, index) => [entity.id, index]));
+  /** @param {readonly string[] | null | undefined} transitionIds */
+  const transitionQualifier = (transitionIds) => {
+    const routes = array(transitionIds).map(showRecord);
     return routes.length > 0 ? ` on ${routes.join(' or ')}` : '';
   };
 
@@ -183,23 +257,27 @@ export function renderOutline({ source, model }, { language, noGraph }) {
     }
     const { evidenceByClaim, directEvidence, events } = collectSceneRecords(scene.id, model.relations, entities);
     for (const [claim, evidence] of evidenceByClaim) {
-      const support = [...evidence].map(showRecord);
+      const support = [...evidence].sort(compareNarrativeIds).map(showRecord);
       const citation = support.length > 0 ? `. **Supporting evidence**: ${support.join(', ')}` : '';
       details.push(`**Claim**: ${showRecord(claim)}${citation}`);
     }
     if (directEvidence.size > 0) {
       details.push(`**Scene evidence**: ${[...directEvidence].map(showRecord).join(', ')}`);
     }
-    for (const character of characters) {
-      for (const appearance of array(character.data.appearances)) {
-        if (appearance?.scene === scene.id) {
-          const presence = appearance.presence ? ` (${markdown(appearance.presence.replaceAll('_', ' '))})` : '';
-          details.push(`**Cast**: ${showRecord(character.id)}${presence}${routeQualifier(appearance)}`);
-        }
-      }
+    const normalizedScene = normalized.scenes[scene.id];
+    const sceneAppearances = array(normalizedScene?.appearances)
+      .filter((appearance) => characterRanks.has(appearance.characterId))
+      .sort((left, right) =>
+        Number(characterRanks.get(left.characterId)) - Number(characterRanks.get(right.characterId)));
+    const authoredAppearances = authoredSceneAppearanceDetails(scene);
+    for (const appearance of sceneAppearances) {
+      const authored = authoredAppearances[appearance.index];
+      const presenceValue = authored?.presence ?? appearance.strongest;
+      const presence = presenceValue ? ` (${markdown(presenceValue.replaceAll('_', ' '))})` : '';
+      details.push(`**Cast**: ${showRecord(appearance.characterId)}${presence}${transitionQualifier(authored?.onTransitions)}`);
     }
     for (const event of events) {
-      details.push(`**Event**: ${showRecord(event)}${routeQualifier(entities.get(event).data)}`);
+      details.push(`**Event**: ${showRecord(event)}${transitionQualifier(entities.get(event)?.data?.on_transitions)}`);
     }
     if (drawGraph) {
       lines.push('', `### ${sceneName}`);
@@ -241,7 +319,7 @@ export function renderOutline({ source, model }, { language, noGraph }) {
     inventory.set(entity.type, count);
   }
   const supplemental = [
-    ['delivery_script', scripts.filter((pointer) => pointer.status === 'loaded').length],
+    ['delivery_script', scriptEntries.length],
     ['story_decision', array(graph?.decisions).length],
     ['story_state_variable', Object.keys(graph?.state ?? {}).length],
   ];

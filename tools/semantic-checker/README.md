@@ -35,6 +35,8 @@ Supported profiles are `auto`, `base`, and `film`, with precedence `explicit --p
 - **Severity and `--strict`:** `warn` and `error` findings fail `--strict`; `info` findings remain advisory even under `--strict`.
 - **Provider availability and timing-aware rule counts:** in the standalone checker (where Archally Pro continuity providers are not registered), `auto` mode evaluates all available rules and lists the 5 provider-backed rules in `unavailable_rules` with `coverage.film: "unavailable"`. On a timed `film` model without providers, `rules_loaded` is `17`, `rules_evaluated` is `12` minus disabled rules, and `rules_unavailable` is `5`. On an untimed `film` model without providers, `timebox-ordering` is also unavailable (`timing` unavailable), so `rules_evaluated` is `11` minus disabled rules and `rules_unavailable` is `6`. With Archally Pro providers registered, `0` continuity rules are unavailable (`17` evaluated on timed `film`, `16` on untimed `film`, minus disabled rules). Explicitly requesting `--profile film` or a `--lens` whose provider or facts are unavailable returns exit code `2` with no passing verdict.
 
+Use `--list` to see which rules have providers in this installation. Use `--profile auto` or `--profile base` for standalone checks, and request only lenses marked provider available. The full `film` profile requires Archally Pro.
+
 ## Source and snapshot inputs
 
 For a directory or manifest, the checker runs standalone validation with the default installed schema suite. In text mode, it prints the validation report first. If validation fails, the checker returns the validator's exit code and states that semantic rules were not evaluated. Validation warnings are advisory. `--strict` makes semantic rule warnings fail the check.
@@ -52,7 +54,7 @@ For a built `model.json`, the checker verifies the Narrative graph format and ve
 | `checked` | `profile`, `profile_source`, `effective_profile`, `selected_scope`, `facts_version`, `rules_loaded`, `rules_evaluated`, `rules_disabled`, `rules_unavailable`, `rule_ids`, `active_rules`, `skipped_rules`, `unavailable_rules`, `coverage`, `issues`, `counts`, `passed`, `exit_code`, `input_mode`, and `validation` (or `null` in snapshot mode / `--skip-preflight`). |
 | `preflight_failed` | `input_mode: "source"`, the standalone `validation` report with findings, `rules_evaluated: false`, `passed: false`, and the validator's `exit_code`. |
 | `engine_error` | An `error` object with `name`, optional `code`, and `message`, `passed: false`, and `exit_code: 2`. |
-| `listed` | Available `rules` with default severities and profile membership when invoked with `--list`. |
+| `listed` | `rules` with default severities, profile membership and `provider_available` when invoked with `--list`. |
 
 ## Configuration
 

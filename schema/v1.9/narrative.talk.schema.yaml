@@ -1,0 +1,59 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:talk:1.0.0"
+title: "Narrative Root"
+description: "Identify one narrative, the schema release it follows and the folders that divide it."
+type: object
+additionalProperties: false
+
+properties:
+  version:
+    description: "Version declared for the narrative manifest document."
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+  schemaVersion:
+    title: Schema Version
+    description: "Released Narrative schema suite that this model follows. A tool reads the model by the rules of this release."
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    examples: [ "1.9.0" ]
+
+  name: { type: string, description: "Human-readable name for the complete narrative across deliveries." }
+  id: { type: string, pattern: "^N[0-9]{3}$", description: "Optional narrative identifier for references within the modeling toolkit." }
+  slices:
+    title: Slices
+    description: >
+      Folders directly inside the model folder that divide it by subject, such as one folder for each chapter. Tools read model files from the model folder, from the folders named after the planes and from the folders listed here. The names of the planes cannot be slices. A slice only says where a record is written; it changes nothing in the story.
+    type: array
+    uniqueItems: true
+    items:
+      type: string
+      pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+      not:
+        enum: [ intent, knowledge, orchestration, delivery, assurance, presentation, build, media, motion, node_modules, reports, visuals ]
+    examples: [ [ workshop, festival ] ]
+  primary_language:
+    title: Primary Language
+    description: >
+      BCP 47 tag of the script that is read first when a reader names no language, such as en-GB. Without it, the script in the authoring language of the intent is the first one, or else the only script of the model. A model with several scripts and none in that language has to name one here.
+    type: string
+    pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+    examples: [ en-GB ]
+  slides:
+    title: Slide File
+    description: >
+      Path, relative to the model folder, of a separate slide file used for deck generation. The file is read and never written, and its content has no schema. A model whose scenes declare `deck_projection` has no slide file.
+    type: string
+    minLength: 1
+    examples: [ delivery/slides.yaml ]
+
+required: [ version, name ]
+
+x-gdsm:
+  version: "1.4.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: null
+  design_notes: >
+    The manifest identifies the narrative and names its slices. A model file is found by its name: `<kind>.yaml` or `<subject>.<kind>.yaml` in the model folder, in the folder of the plane that owns the kind, or in a slice; a script is `<language>.script.yaml` or `<subject>.<language>.script.yaml`. The file without a subject owns the values that belong to the whole document, and a file with a subject adds records. A YAML file that no rule recognizes is an error. The optional slide file is named by its path because its content has no schema.
+  non_goals: [ "Listing model files one by one in the manifest" ]
+  status: review

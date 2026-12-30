@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { validateNarrative } from './core/baseline.mjs';
-import { NARRATIVE_CURRENT_SUITE_RELEASE, schemaVersionFinding } from './core/suite-releases.mjs';
+import { schemaVersionFinding } from './core/suite-releases.mjs';
 import { resolveDefaultSchemasDir } from './index.mjs';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -140,7 +140,7 @@ test('accepts 1,300 screenplay blocks from SB001 through SB1300 in Narrative 1.8
   const report = validateNarrative({ modelPath: dir, schemasPath: SCHEMAS_PATH });
   assert.equal(report.valid, true, JSON.stringify(report.findings.slice(0, 5), null, 2));
   assert.equal(report.summary.errors, 0);
-  const releaseFinding = schemaVersionFinding({ schemaVersion }, 'narrative.yaml', NARRATIVE_CURRENT_SUITE_RELEASE);
+  const releaseFinding = schemaVersionFinding({ schemaVersion }, 'narrative.yaml', '1.8.15');
   assert.deepEqual(report.findings, releaseFinding ? [releaseFinding] : []);
   assert.equal(report.summary.warnings, releaseFinding ? 1 : 0);
 });

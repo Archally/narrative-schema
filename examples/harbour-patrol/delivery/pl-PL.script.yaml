@@ -199,21 +199,12 @@ script:
       summary: "Doświadczony dowódca Patrolu Portowego, który podpisał zaległe zezwolenie promu bez przeglądu steru."
     - target_ref: CHR003
       summary: "Kapitan promu Albatros, przeczekująca mgłę w spokojnej zatoce po zablokowaniu steru."
-      appearances:
-        - { scene: SC001, note: "Załoga na nabrzeżu obawia się, że Nora zatonęła razem z promem." }
-        - { scene: SC003, note: "Jej zakodowany sygnał dociera do Miry przez słuchawki radiowe." }
     - target_ref: CHR004
       summary: "Urzędnik Zarządu Portu, który rozpuszcza plotkę o sabotażu, by odwrócić uwagę od pośpiesznej odprawy."
     - target_ref: CHR005
       summary: "Morska jednostka patrolowa odpowiedzialna za wachty portowe, ratownictwo i przeglądy statków."
-      appearances:
-        - { scene: SC002, note: "Karol sugeruje, że Patrol przeoczył sabotażystę przy kei." }
-        - { scene: SC005, note: "Księga przeglądów Patrolu leży otwarta między Mirą a Henrykiem." }
-        - { scene: SC010, note: "Henryk wypowiada się w imieniu nieposzlakowanej opinii Patrolu." }
     - target_ref: CHR006
       summary: "Rada portu sprawująca nadzór nad Patrolem Portowym i wydająca zezwolenia na rejsy."
-      appearances:
-        - { scene: SC002, note: "Karol przychodzi z pieczęcią Zarządu." }
     - target_ref: CRL001
       basis: "Patrol Portowy działa jako służba bezpieczeństwa morskiego w ramach Zarządu Portu."
     - target_ref: CRL002
@@ -238,6 +229,11 @@ script:
       summary: "Długi kamienny falochron osłaniający wejście do portu przed falą."
     - target_ref: EVT001
       summary: "Dwaj strażnicy wyciągają z fali malowane deski, gdy przez radio pada meldunek o zaginięciu Albatrosa."
+      false_beliefs:
+        - fact_ref: FCT001
+          audience: true
+          character_refs: [CHR001]
+          belief: "Prom Albatros zatonął na zewnętrznym torze wodnym."
     - target_ref: EVT002
       summary: "Niepotwierdzona portowa plotka głosi, że ktoś przed świtem uszkodził prom."
     - target_ref: EVT003
@@ -262,14 +258,27 @@ script:
       basis: "Rozbite deski dopływają do Nabrzeża Północnego w chwili, gdy radio ogłasza zaginięcie promu."
     - target_ref: SC001
       idea: "Malowane deski dopływają do Nabrzeża Północnego w chwili meldunku o zaginięciu Albatrosa, utwierdzając Mirę i widzów w przekonaniu, że prom zatonął."
+      appearances:
+        - { note: "Załoga na nabrzeżu obawia się, że Nora zatonęła razem z promem.", character_ref: CHR003 }
     - target_ref: SC002
       idea: "Karol powtarza na posterunku niepotwierdzoną plotkę o sabotażu, a Henryk po cichu zamyka szafę z zezwoleniami."
+      appearances:
+        - { note: "Karol sugeruje, że Patrol przeoczył sabotażystę przy kei.", character_ref: CHR005 }
+        - { note: "Karol przychodzi z pieczęcią Zarządu.", character_ref: CHR006 }
     - target_ref: SC003
       idea: "Mgła i odpływ uniemożliwiają wyjście kutra, lecz słaby sygnał w słuchawkach ujawnia Mirze, gdzie zakotwiczyła Nora."
+      appearances:
+        - { note: "Jej zakodowany sygnał dociera do Miry przez słuchawki radiowe.", character_ref: CHR003 }
+      scene_intents:
+        - character_ref: CHR001
+          objective: "Wysłać kuter ratunkowy na zewnętrzny tor wodny."
+          obstacle: "Gęsta mgła i odpływ zamknęły zewnętrzny tor wodny."
     - target_ref: SC004
       idea: "Mira dociera do zakotwiczonego promu w Zatoce Mgielnej, zastaje Norę całą w sterówce i zabiera kopię zezwolenia bez przeglądu."
     - target_ref: SC005
       idea: "Mira staje z księgą Patrolu naprzeciw Henryka i wybiera między jawnym przesłuchaniem a cichym holowaniem."
+      appearances:
+        - { note: "Księga przeglądów Patrolu leży otwarta między Mirą a Henrykiem.", character_ref: CHR005 }
     - target_ref: SC006
       idea: "Mira kładzie księgę Patrolu przed Zarządem Portu, Karol zaprzecza, że pominięto przegląd, a Nora mówi, że żaden inspektor nie wszedł na prom."
     - target_ref: SC007
@@ -280,6 +289,8 @@ script:
       idea: "O zmierzchu na Nabrzeżu Północnym Mira otwiera wieczorną wachtę jako dowódczyni Patrolu przy bezpiecznie zacumowanym promie."
     - target_ref: SC010
       idea: "Nocą na Posterunku Patrolu Henryk zachowuje dowództwo i zamyka w szafie notatkę o cichej naprawie."
+      appearances:
+        - { note: "Henryk wypowiada się w imieniu nieposzlakowanej opinii Patrolu.", character_ref: CHR005 }
   ending_labels:
     - ending_code: new_command
       text: "Mira przejmuje dowództwo"

@@ -56,6 +56,7 @@ export interface PictureContractContext {
   authoringLanguage?: string;
   pictureAvailabilityProbe?: StoryPictureAvailabilityProbe;
   pictureDimensionsProbe?: StoryPictureDimensionsProbe;
+  authoredAddress?: (label: string, file: string, path: string) => string;
   shouldWithholdMissingReference?: (targetId: string) => boolean;
 }
 

@@ -11,7 +11,7 @@
 // normalization logic.
 
 import { readStructuredEventDependencies } from '../../validator/core/event-dependencies.mjs';
-import { appearanceTransitions, presenceOrder } from '../../validator/core/route-scope.mjs';
+import { appearanceTransitions, presenceOrder, strongestPresence } from '../../validator/core/route-scope.mjs';
 
 export const SHARED_STORY_INTEGRITY_RULE_IDS = Object.freeze([
   'character_kinship_conflict',
@@ -249,7 +249,12 @@ function normalizeAppearances(rawAppearances) {
       continue;
     }
     const scene = asNonEmptyString(raw.scene);
-    const presence = asNonEmptyString(raw.presence);
+    const rawPresence = Array.isArray(raw.presence)
+      ? raw.presence.filter((item) => typeof item === 'string')
+      : typeof raw.presence === 'string'
+        ? [raw.presence]
+        : [];
+    const presence = strongestPresence(rawPresence);
     if (scene === null || presence === null || !VALID_PRESENCE_SET.has(presence)) {
       continue;
     }
@@ -260,6 +265,67 @@ function normalizeAppearances(rawAppearances) {
     });
   }
   return out;
+}
+
+/**
+ * Append scene-owned 1.9.0 appearances onto matching characters, deduplicating against
+ * any identical entry already recorded for that character.
+ *
+ * @param {NormalizedCharacter[]} characters
+ * @param {readonly { sceneId: string, rawAppearances: unknown }[]} sceneAppearances
+ */
+function mergeSceneOwnedAppearances(characters, sceneAppearances) {
+  if (sceneAppearances.length === 0) {
+    return;
+  }
+  const byCharId = new Map(characters.map((character) => [character.id, character]));
+  /** @type {Map<string, Set<string>>} */
+  const seenByChar = new Map();
+  const keyOf = (/** @type {NormalizedAppearance} */ entry) =>
+    `${entry.scene}\u0000${entry.presence}\u0000${entry.onTransitions ? [...entry.onTransitions].sort().join(',') : ''}`;
+  for (const character of characters) {
+    seenByChar.set(character.id, new Set(character.appearances.map(keyOf)));
+  }
+
+  for (const { sceneId, rawAppearances } of sceneAppearances) {
+    if (!Array.isArray(rawAppearances)) {
+      continue;
+    }
+    for (const raw of rawAppearances) {
+      if (!isRecord(raw)) {
+        continue;
+      }
+      const charId = asNonEmptyString(raw.character_ref);
+      if (charId === null) {
+        continue;
+      }
+      const character = byCharId.get(charId);
+      if (character === undefined) {
+        continue;
+      }
+      const rawPresence = Array.isArray(raw.presence)
+        ? raw.presence.filter((item) => typeof item === 'string')
+        : typeof raw.presence === 'string'
+          ? [raw.presence]
+          : [];
+      const presence = strongestPresence(rawPresence);
+      if (presence === null || !VALID_PRESENCE_SET.has(presence)) {
+        continue;
+      }
+      const normalized = {
+        scene: sceneId,
+        presence,
+        onTransitions: appearanceTransitions(raw),
+      };
+      const seen = seenByChar.get(charId);
+      const entryKey = keyOf(normalized);
+      if (seen !== undefined && seen.has(entryKey)) {
+        continue;
+      }
+      seen?.add(entryKey);
+      character.appearances.push(normalized);
+    }
+  }
 }
 
 /**
@@ -490,6 +556,8 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
   const facts = [];
   /** @type {NormalizedScene[]} */
   const scenes = [];
+  /** @type {Array<{ sceneId: string, rawAppearances: unknown }>} */
+  const sceneAppearances = [];
   /** @type {string[]} */
   const promiseAnswerFactRefs = [];
   /** @type {NormalizedTransition[]} */
@@ -564,6 +632,9 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
 
     if (type === 'scene') {
       scenes.push(normalizeScene(data, id, file || 'orchestration/scenes.yaml', entityPath));
+      if (Array.isArray(data.appearances)) {
+        sceneAppearances.push({ sceneId: id, rawAppearances: data.appearances });
+      }
       continue;
     }
 
@@ -617,6 +688,8 @@ export function extractStoryIntegrityDataFromBuiltModel(builtModel) {
       endingSceneIds.add(targetId);
     }
   }
+
+  mergeSceneOwnedAppearances(characters, sceneAppearances);
 
   return {
     characters,
@@ -733,6 +806,8 @@ export function extractStoryIntegrityDataFromDocs(input) {
 
   /** @type {NormalizedScene[]} */
   const scenes = [];
+  /** @type {Array<{ sceneId: string, rawAppearances: unknown }>} */
+  const docSceneAppearances = [];
   if (Array.isArray(scenesDoc?.scenes)) {
     scenesDoc.scenes.forEach((raw, index) => {
       if (!isRecord(raw)) {
@@ -743,8 +818,12 @@ export function extractStoryIntegrityDataFromDocs(input) {
         return;
       }
       scenes.push(normalizeScene(raw, id, scenesFile, `scenes[${index}]`));
+      if (Array.isArray(raw.appearances)) {
+        docSceneAppearances.push({ sceneId: id, rawAppearances: raw.appearances });
+      }
     });
   }
+  mergeSceneOwnedAppearances(characters, docSceneAppearances);
 
   /** @type {string[]} */
   const promiseAnswerFactRefs = [];

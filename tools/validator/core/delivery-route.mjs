@@ -119,6 +119,72 @@ export function declaredPathVisits(scenesDoc, pathId, replay) {
   return visits;
 }
 
+/**
+ * Build a one-time transition index for connected path walks across a scenes document.
+ *
+ * @param {Record<string, unknown> | undefined} scenesDoc
+ * @returns {{ entry: string, transitionsById: Map<string, Record<string, unknown>> } | null}
+ */
+export function indexConnectedTransitions(scenesDoc) {
+  const graph = scenesDoc?.graph;
+  if (!isRecord(graph) || typeof graph.entry !== 'string') return null;
+  /** @type {Map<string, Record<string, unknown>>} */
+  const transitionsById = new Map();
+  for (const transition of Array.isArray(graph.transitions) ? graph.transitions : []) {
+    if (isRecord(transition) && typeof transition.id === 'string' && !transitionsById.has(transition.id)) {
+      transitionsById.set(transition.id, transition);
+    }
+  }
+  return { entry: graph.entry, transitionsById };
+}
+
+/**
+ * Walk one path record against a prebuilt transition index without inspecting story state.
+ * A self-loop leaves the prior visit and sets arrival to null on the next.
+ *
+ * @param {string} entry
+ * @param {unknown} path
+ * @param {ReadonlyMap<string, Record<string, unknown>>} transitionsById
+ * @returns {Array<{ visit: number, sceneId: string, arrival: string | null, departure: string | null }> | null}
+ */
+export function walkConnectedPath(entry, path, transitionsById) {
+  if (!isRecord(path) || !Array.isArray(path.transitions)) return null;
+  /** @type {Array<{ visit: number, sceneId: string, arrival: string | null, departure: string | null }>} */
+  const visits = [{ visit: 1, sceneId: entry, arrival: null, departure: null }];
+  for (const transitionId of path.transitions) {
+    if (typeof transitionId !== 'string') return null;
+    const prev = visits[visits.length - 1];
+    const move = transitionsById.get(transitionId);
+    if (!move || move.from !== prev.sceneId || typeof move.to !== 'string') return null;
+    prev.departure = /** @type {string} */ (move.id);
+    visits.push({
+      visit: visits.length + 1,
+      sceneId: move.to,
+      arrival: move.to === prev.sceneId ? null : /** @type {string} */ (move.id),
+      departure: null,
+    });
+  }
+  return visits;
+}
+
+/**
+ * Follow a declared path strictly by transition connectivity (from/to) without inspecting story
+ * state or screenplay segments. Returns null if the graph, path, or any transition does not
+ * connect cleanly. A self-loop leaves the prior visit and sets arrival to null on the next.
+ *
+ * @param {Record<string, unknown> | undefined} scenesDoc
+ * @param {unknown} pathId
+ * @returns {Array<{ visit: number, sceneId: string, arrival: string | null, departure: string | null }> | null}
+ */
+export function connectedPathVisits(scenesDoc, pathId) {
+  const index = indexConnectedTransitions(scenesDoc);
+  if (!index || typeof pathId !== 'string') return null;
+  const graph = /** @type {Record<string, unknown>} */ (scenesDoc?.graph);
+  const paths = Array.isArray(graph.paths) ? graph.paths : [];
+  const path = paths.find((candidate) => isRecord(candidate) && candidate.id === pathId);
+  return walkConnectedPath(index.entry, path, index.transitionsById);
+}
+
 /** @param {Record<string, unknown>[]} scenes */
 export function orderDeliveryScenes(scenes) {
   const byId = new Map(scenes.map((scene) => [scene.id, scene]));

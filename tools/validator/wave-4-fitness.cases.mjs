@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE } from './core/suite-releases.mjs';
 import { buildModel } from './wave-2-fitness.cases.mjs';
 
 export const previousRelease = '1.8.8';
@@ -62,7 +61,7 @@ export function wave4Model() {
   const planes = files['narrative.yaml'].planes;
   delete planes.delivery.variants;
   delete files['delivery/variants.yaml'];
-  files['narrative.yaml'].schemaVersion = NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE;
+  files['narrative.yaml'].schemaVersion = '1.8.15';
   const claim = files['knowledge/claims.yaml'].claims[0];
   claim.theme_refs = ['THM001'];
   claim.evidence_refs = ['E002', 'E004'];

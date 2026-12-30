@@ -41,18 +41,26 @@ export default function checkUnusedSceneInVariants(model, subject) {
       continue;
     }
     const selection = entity.data?.scene_selection;
-    if (!isRecord(selection)) {
+    const sceneIds = isRecord(selection) ? selection.scene_ids : undefined;
+    if (Array.isArray(sceneIds) && sceneIds.length > 0) {
+      hasExplicitSelection = true;
+      for (const rawId of sceneIds) {
+        const id = asNonEmptyString(rawId);
+        if (id) {
+          selectedSceneIds.add(id);
+        }
+      }
       continue;
     }
-    const sceneIds = selection.scene_ids;
-    if (!Array.isArray(sceneIds) || sceneIds.length === 0) {
-      continue;
-    }
-    hasExplicitSelection = true;
-    for (const rawId of sceneIds) {
-      const id = asNonEmptyString(rawId);
-      if (id) {
-        selectedSceneIds.add(id);
+    if (asNonEmptyString(entity.data?.path_ref) !== undefined) {
+      for (const rel of model.relations ?? []) {
+        if (rel.source === entity.id && rel.type === 'selects_scene') {
+          const target = asNonEmptyString(rel.target);
+          if (target) {
+            hasExplicitSelection = true;
+            selectedSceneIds.add(target);
+          }
+        }
       }
     }
   }

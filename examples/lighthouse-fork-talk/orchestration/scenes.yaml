@@ -5,20 +5,20 @@ dramatic_promises:
     prompt: "Will Mara restore the harbour light before the storm passes?"
     opened_in_scene_ref: SC003
     expectation: answer
-    closed_in_scene_refs: [SC007, SC008]
+    closed_in_scene_refs: [ SC007, SC008 ]
 plot_threads:
   - id: THD001
     label: "Mara’s duty to keep the harbour lit"
-    scene_refs: [SC002, SC003, SC004, SC005, SC006, SC007, SC008]
+    scene_refs: [ SC002, SC003, SC004, SC005, SC006, SC007, SC008 ]
   - id: THD002
     label: "Direct pier without a spare lens"
-    scene_refs: [SC004, SC017, SC005, SC006, SC008]
+    scene_refs: [ SC004, SC017, SC005, SC006, SC008 ]
   - id: THD003
     label: "Cliff detour and the spare lens"
-    scene_refs: [SC004, SC018, SC005, SC006, SC007]
+    scene_refs: [ SC004, SC018, SC005, SC006, SC007 ]
   - id: THD004
     label: "Staying in the harbour"
-    scene_refs: [SC004, SC008]
+    scene_refs: [ SC004, SC008 ]
 scenes:
   - id: SC001
     title: Lighthouse Fork
@@ -35,6 +35,10 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ heard ]
+        note: Introduces one storm and two routes to the lighthouse.
+        character_ref: CHR004
   - id: SC002
     title: The harbour at dawn
     role: setup
@@ -60,6 +64,16 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Keeps the lamp lit as dawn breaks over the harbour.
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: Named as the harbour mechanic who keeps the spare lens.
+        character_ref: CHR002
+      - presence: [ mentioned ]
+        note: Boats are still out as day breaks over the harbour.
+        character_ref: CHR003
   - id: SC003
     title: The lens cracks
     role: setup
@@ -84,6 +98,13 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Hears the lens crack and takes Tomas's radio call in the harbour.
+        character_ref: CHR001
+      - presence: [ heard ]
+        note: Heard over the harbour radio as the storm rolls in.
+        character_ref: CHR002
   - id: SC004
     title: Which way to the lighthouse?
     role: turn
@@ -108,6 +129,13 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Faces the fork between the direct pier and the cliff detour.
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: Offered as the cliff detour target at the route fork.
+        character_ref: CHR002
   - id: SC017
     title: Straight along the pier
     role: deepen
@@ -132,6 +160,10 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Runs along the pier toward the lighthouse with empty hands.
+        character_ref: CHR001
   - id: SC018
     title: Tomas on the cliff
     role: deepen
@@ -156,11 +188,18 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Takes the spare lens from Tomas on the cliff.
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        note: Hands Mara the spare lens on the cliff, then follows her down.
+        character_ref: CHR002
   - id: SC005
     title: The routes meet at the lighthouse
     role: deepen
     location_ref: LOC002
-    scenic_element_refs: [SCE001]
+    scenic_element_refs: [ SCE001 ]
     tension_level: 4
     timebox:
       target: 0.5
@@ -183,6 +222,13 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Reaches the lighthouse either with the spare lens or empty-handed.
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: Determines whether Mara arrives at the lighthouse holding the spare lens.
+        character_ref: CHR002
   - id: SC006
     title: What can Mara do now?
     role: turn
@@ -205,6 +251,10 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Weighs whether she can relight the lamp or must wait out the storm.
+        character_ref: CHR001
   - id: SC007
     title: The beam returns
     role: payoff
@@ -229,6 +279,16 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Fits the spare lens so the beam shines across the harbour again.
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        note: Supports Mara's cliff-route arrival so the spare lens can be fitted.
+        character_ref: CHR002
+      - presence: [ mentioned ]
+        note: Guided home as the relit beam sweeps across the harbour again.
+        character_ref: CHR003
   - id: SC008
     title: The harbour stays dark
     role: close
@@ -253,6 +313,13 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        note: Waits out the storm without the spare lens.
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: Left facing a dark harbour through the end of the storm.
+        character_ref: CHR003
   - id: SC009
     title: From dawn to the storm warning
     role: hook
@@ -269,6 +336,10 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ heard ]
+        note: Transitions from the story into the structural walkthrough.
+        character_ref: CHR004
   - id: SC010
     title: Nine scenes, two endings
     role: setup
@@ -340,6 +411,13 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ mentioned ]
+        note: Cited in the walkthrough as the cliff handover that unlocks relighting.
+        character_ref: CHR002
+      - presence: [ heard ]
+        note: Explains how Tomas's cliff handover unlocks relighting.
+        character_ref: CHR004
   - id: SC014
     title: The fork stays the same in both talks
     role: deepen
@@ -389,6 +467,10 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ heard ]
+        note: Invites the audience to replay both routes in the companion file.
+        character_ref: CHR004
 deck_projection: {}
 graph:
   entry: SC002
@@ -479,11 +561,11 @@ graph:
   paths:
     - id: PTH001
       name: Direct Pier
-      transitions: [TR001, TR007, TR002, TR008, TR010, TR005]
+      transitions: [ TR001, TR007, TR002, TR008, TR010, TR005 ]
     - id: PTH002
       name: Cliff Detour
-      transitions: [TR001, TR007, TR003, TR009, TR010, TR004]
+      transitions: [ TR001, TR007, TR003, TR009, TR010, TR004 ]
     - id: PTH003
       name: Stay in the Harbour
-      transitions: [TR001, TR007, TR006]
+      transitions: [ TR001, TR007, TR006 ]
   main_path: PTH002

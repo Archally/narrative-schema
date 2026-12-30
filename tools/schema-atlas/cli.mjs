@@ -150,7 +150,7 @@ function obsoletePages(outputDir, files) {
     .sort();
 }
 
-function check(outputDir, files, generateCommand) {
+function check(outputDir, files, generateCommand, log) {
   const drift = [];
   for (const [name, content] of files) {
     const actual = readOutput(outputDir, name);
@@ -166,11 +166,11 @@ function check(outputDir, files, generateCommand) {
     console.error(`Narrative atlas drift (${drift.length} pages)\n${drift.join('\n')}\nRun ${generateCommand}.`);
     return 1;
   }
-  console.log(`Narrative atlas is current (${files.size} pages).`);
+  log(`Narrative atlas is current (${files.size} pages).`);
   return 0;
 }
 
-function generate(outputDir, files, generateCommand) {
+function generate(outputDir, files, generateCommand, log) {
   mkdirSync(outputDir, { recursive: true });
   let written = 0;
   for (const [name, content] of files) {
@@ -186,8 +186,8 @@ function generate(outputDir, files, generateCommand) {
       rmSync(temporary, { force: true });
     }
   }
-  console.log(`Narrative atlas generated (${files.size} pages, ${written} written).`);
-  return check(outputDir, files, generateCommand);
+  log(`Narrative atlas generated (${files.size} pages, ${written} written).`);
+  return check(outputDir, files, generateCommand, log);
 }
 
 function main(argv) {
@@ -212,11 +212,15 @@ function main(argv) {
   if (parsed.inventoryPath !== undefined) {
     throw new Error(usage);
   }
-  const renderOptions = deriveRenderOptions(parsed.schemaDir, parsed.outputDir);
-  const files = renderAtlas(readSuite(parsed.schemaDir), renderOptions);
-  return parsed.mode === 'generate'
-    ? generate(parsed.outputDir, files, renderOptions.generateCommand)
-    : check(parsed.outputDir, files, renderOptions.generateCommand);
+  return writeAtlas(parsed.schemaDir, parsed.outputDir, parsed.mode);
+}
+
+export function writeAtlas(schemaDir, outputDir, mode = 'generate', log = console.log) {
+  const renderOptions = deriveRenderOptions(schemaDir, outputDir);
+  const files = renderAtlas(readSuite(schemaDir), renderOptions);
+  return mode === 'generate'
+    ? generate(outputDir, files, renderOptions.generateCommand, log)
+    : check(outputDir, files, renderOptions.generateCommand, log);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

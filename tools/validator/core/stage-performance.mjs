@@ -99,8 +99,8 @@ function speakersOf(block) {
   return speaker ? [speaker] : list(block.speaker_refs).filter(/** @returns {value is string} */ value => typeof value === 'string');
 }
 
-/** @param {Row | undefined} storyworld */
-function indexDuties(storyworld) {
+/** @param {Row | undefined} storyworld @param {Row | undefined} scenes */
+function indexDuties(storyworld, scenes) {
   /** @type {Map<unknown, { character: string, appearance: Row }[]>} */
   const duties = new Map();
   for (const { row: character } of indexedRows(storyworld?.characters)) {
@@ -113,6 +113,19 @@ function indexDuties(storyworld) {
       const entries = duties.get(appearance.scene) ?? [];
       entries.push({ character: id, appearance });
       duties.set(appearance.scene, entries);
+    }
+  }
+  for (const { row: scene } of indexedRows(scenes?.scenes)) {
+    const sceneId = text(scene.id);
+    if (!sceneId) continue;
+    for (const { row: appearance } of indexedRows(scene.appearances)) {
+      const charId = text(appearance.character_ref);
+      if (!charId) continue;
+      const values = Array.isArray(appearance.presence) ? appearance.presence : [appearance.presence];
+      if (!values.some(value => value === 'on_screen' || value === 'heard')) continue;
+      const entries = duties.get(sceneId) ?? [];
+      entries.push({ character: charId, appearance });
+      duties.set(sceneId, entries);
     }
   }
   return duties;
@@ -166,7 +179,7 @@ export function resolveEffectiveStageDeliveries(release, pointers, options = {})
   const base = indexStageBlocks(screenplay.row, screenplay.source);
   const sceneRows = new Map(indexedRows(scenes.row?.scenes).map(({ row }) => [row.id, row]));
   const events = new Map(indexedRows(storyworld.row?.story_events).map(({ row }) => [row.id, row]));
-  const duties = indexDuties(storyworld.row);
+  const duties = indexDuties(storyworld.row, scenes.row);
   const scriptPointers = pointers.filter(pointer => isScriptLabel(pointer.label));
   const hasUnavailableScript = [...unavailableLabels].some(isScriptLabel);
   /** @type {Map<string | null, Document>} */

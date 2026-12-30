@@ -1,6 +1,7 @@
 // @ts-check
 
 const YAML_FILE = /\.ya?ml$/i;
+const LOWER_YAML_FILE = /\.ya?ml$/;
 
 // The presentation plane describes generated IR and the separate visual configuration.
 // Examples ship renderer specs under visuals/, recipes under .artifacts/, and media sidecars.
@@ -9,6 +10,7 @@ const SIDE_DIRECTORIES = new Set([
   '.artifacts', '.git', '_studio_previews', 'build', 'media', 'node_modules', 'reports', 'visuals',
 ]);
 const SIDE_BASENAMES = new Set(['slides', 'slide-thumbnails', 'story-claims']);
+const PRESENTATION_SIDE_STEMS = new Set(['visual-config', 'presentation', 'film-ir']);
 // The deck and film renderers resolve these files relative to the model directory.
 const MOTION_SIDECAR = /^motion\/[\w-]+\.motion(?:\.[a-z]{2,3}(?:-[\w-]+)?)?\.ya?ml$/i;
 const FILM_TOKENS = /^film\.tokens(?:\.[\w-]+)?$/;
@@ -25,6 +27,34 @@ const LOCALIZED_RENDER_STEM = /^(?:presentation|flow-(?:endings|routes|storm))\.
 /** @param {string} name */
 export function isNarrativeSideDirectory(name) {
   return SIDE_DIRECTORIES.has(name);
+}
+
+/**
+ * True when a model-relative YAML path is a recognized side file left untouched by model discovery.
+ *
+ * @param {string} relative
+ * @param {{ includeSlides?: boolean, presentationPlane?: boolean, caseSensitiveYaml?: boolean }} [options]
+ */
+export function isNarrativeSideFile(relative, options = {}) {
+  const {
+    includeSlides = true,
+    presentationPlane = false,
+    caseSensitiveYaml = false,
+  } = options;
+  const parts = relative.split('/');
+  const base = parts.pop() ?? '';
+  if (parts.length > 0 && isNarrativeSideDirectory(parts[0] ?? '')) return true;
+  if (caseSensitiveYaml && !LOWER_YAML_FILE.test(base)) return false;
+  const stem = base.replace(YAML_FILE, '');
+  if (presentationPlane && parts[0] === 'presentation') {
+    return parts.length === 1 && PRESENTATION_SIDE_STEMS.has(stem);
+  }
+  if ((SIDE_BASENAMES.has(stem) && (includeSlides || stem !== 'slides'))
+    || stem.endsWith('.cq-suite') || stem.endsWith('.schema')) return true;
+  if (PRESENTATION_SCHEMA_SAMPLE.test(relative) || MOTION_SIDECAR.test(relative)) return true;
+  if (parts.length === 0 && (ROOT_SIDE_STEMS.has(stem)
+    || FILM_TOKENS.test(stem) || GENERATED_ROOT_STEM.test(stem) || LOCALIZED_RENDER_STEM.test(stem))) return true;
+  return false;
 }
 
 /**
@@ -47,14 +77,9 @@ export function collectUnreadModelFiles(source, names) {
   return inventory.flatMap((file) => {
     if (!YAML_FILE.test(file) || !file.startsWith(prefix) || declared.has(file)) return [];
     const relative = file.slice(prefix.length);
+    if (isNarrativeSideFile(relative)) return [];
     const parts = relative.split('/');
-    const base = parts.pop() ?? '';
-    if (parts.length > 0 && isNarrativeSideDirectory(parts[0] ?? '')) return [];
-    const stem = base.replace(YAML_FILE, '');
-    if (SIDE_BASENAMES.has(stem) || stem.endsWith('.cq-suite') || stem.endsWith('.schema')) return [];
-    if (PRESENTATION_SCHEMA_SAMPLE.test(relative) || MOTION_SIDECAR.test(relative)) return [];
-    if (parts.length === 0 && (ROOT_SIDE_STEMS.has(stem)
-      || FILM_TOKENS.test(stem) || GENERATED_ROOT_STEM.test(stem) || LOCALIZED_RENDER_STEM.test(stem))) return [];
+    parts.pop();
     if (parts.some((_, index) =>
       nestedRoots.has(prefix + parts.slice(0, index + 1).join('/') + '/narrative.yaml'))) return [];
     return [{

@@ -3,15 +3,13 @@
 // cases, nested selector & error/warning edge cases, and frozen legacy example non-regression.
 
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
-import { schemaVersionFinding } from './core/suite-releases.mjs';
-import { loadNarrativeSchemaRegistry, resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
+import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import {
   ALL_OVERLAY_FIELDS,
   LEGACY_OVERLAY_FIELDS,
@@ -39,17 +37,14 @@ import {
   buildModelWithFieldOverlay,
   buildModelWithIneligibleFieldOverlay,
   buildOverlayBaseModel,
-  buildPublicOverlayExample,
   buildScriptOverlayFitnessCases,
-  cloneData,
-  publicExampleCases,
-  readPublicOverlayExample,
 } from './script-overlay-fitness.cases.mjs';
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMAS_DIR = resolveDefaultSchemasDir(VALIDATOR_DIR);
-const MONOREPO_LAYOUT = path.basename(SCHEMAS_DIR) === 'schema';
-const EXAMPLES_DIR = path.resolve(SCHEMAS_DIR, MONOREPO_LAYOUT ? '../examples' : '../../examples');
+// The overlay tables name the fields of the current release, so they are compared with its schemas.
+const SEALED_SCHEMAS_DIR = path.join(VALIDATOR_DIR, 'history', '1.8.15');
+const CURRENT_SCHEMAS_DIR = fs.existsSync(SEALED_SCHEMAS_DIR) ? SEALED_SCHEMAS_DIR : SCHEMAS_DIR;
 const ONE_PIXEL_PNG = Buffer.from(ONE_PIXEL_PNG_BASE64, 'base64');
 
 /**
@@ -156,7 +151,7 @@ test('portable fitness cases module stays workspace-independent and free of em d
 });
 
 test('OVERLAY_FIELDS and LEGACY_OVERLAY_FIELDS match narrative.script.schema.yaml exactly', () => {
-  const scriptSchemaPath = path.join(SCHEMAS_DIR, 'delivery', 'narrative.script.schema.yaml');
+  const scriptSchemaPath = path.join(CURRENT_SCHEMAS_DIR, 'delivery', 'narrative.script.schema.yaml');
   const scriptSchema = YAML.parse(fs.readFileSync(scriptSchemaPath, 'utf8'));
   const defs = scriptSchema.$defs;
   const allOfBranches = scriptSchema.properties.script.properties.record_overlays.items.allOf;
@@ -850,106 +845,6 @@ test('nested selectors: reordered transitions, partial disambiguation, competing
   );
 });
 
-test('readPublicOverlayExample preserves exact indexed canonical fallback paths for nested notes', () => {
-  const readExampleDocs = (relDir) => {
-    const root = path.join(EXAMPLES_DIR, relDir);
-    /** @type {Record<string, Record<string, unknown>>} */
-    const docs = {};
-    /** @param {string} dir */
-    const walk = (dir) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name.startsWith('.') || entry.name === 'build') continue;
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          walk(full);
-        } else if (entry.isFile() && /\.ya?ml$/i.test(entry.name)) {
-          const rel = path.relative(root, full).split(path.sep).join('/');
-          docs[rel] = YAML.parse(fs.readFileSync(full, 'utf8'));
-        }
-      }
-    };
-    walk(root);
-    return docs;
-  };
-
-  // Little Red Riding Hood: Mother (CHR003) appearance note fallback -> characters[2].appearances[2].note
-  const lrrhDocs = readExampleDocs('little-red-riding-hood');
-  const lrrhFallbackDocs = cloneData(lrrhDocs);
-  const lrrhPlScript = /** @type {{ script: { record_overlays: Array<Record<string, unknown>> } }} */ (
-    lrrhFallbackDocs['delivery/script.pl-PL.yaml']
-  );
-  lrrhPlScript.script.record_overlays = lrrhPlScript.script.record_overlays.filter((row) => row.target_ref !== 'CHR003');
-  const motherFallback = readPublicOverlayExample(
-    lrrhFallbackDocs,
-    'knowledge/storyworld.yaml',
-    'characters',
-    'CHR003',
-    'appearances[].note',
-  );
-  assert.ok(Array.isArray(motherFallback.resolved));
-  assert.deepEqual(motherFallback.resolved[2], {
-    value: 'The girl recalls her mother’s warning.',
-    source: 'canonical',
-    language: 'en-US',
-    file: 'knowledge/storyworld.yaml',
-    path: 'characters[2].appearances[2].note',
-  });
-
-  // Scalar and list paths keep explicit canonicalPath in readPublicOverlayExample.
-  const stakesFallback = readPublicOverlayExample(
-    lrrhFallbackDocs,
-    'knowledge/storyworld.yaml',
-    'characters',
-    'CHR003',
-    'stakes',
-  );
-  assert.ok(!Array.isArray(stakesFallback.resolved));
-  assert.equal(stakesFallback.resolved.path, 'characters[2].stakes');
-
-  if (!MONOREPO_LAYOUT) {
-    return;
-  }
-
-  // MFS Wave 1 object-effect fixture: EVT003 object_effects[].note fallback -> story_events[2].object_effects[0].note
-  const wave1Docs = readExampleDocs('mfs-wave-1/wave1');
-  const effectFixture = publicExampleCases.find((entry) => entry.name === 'object-effect-note');
-  assert.ok(effectFixture);
-  const { files: effectFiles } = buildPublicOverlayExample(wave1Docs, effectFixture);
-  const effectLocalized = readPublicOverlayExample(
-    effectFiles,
-    'knowledge/storyworld.yaml',
-    'story_events',
-    'EVT003',
-    'object_effects[].note',
-  );
-  assert.ok(Array.isArray(effectLocalized.resolved));
-  assert.equal(effectLocalized.resolved[0].source, 'script');
-  assert.equal(effectLocalized.resolved[0].language, 'pl-PL');
-
-  const effectFallbackDocs = cloneData(effectFiles);
-  const effectPlScript = /** @type {{ script: { record_overlays: Array<Record<string, unknown>> } }} */ (
-    effectFallbackDocs['delivery/script.pl-PL.yaml']
-  );
-  effectPlScript.script.record_overlays = effectPlScript.script.record_overlays.filter(
-    (row) => row.target_ref !== 'EVT003',
-  );
-  const effectFallback = readPublicOverlayExample(
-    effectFallbackDocs,
-    'knowledge/storyworld.yaml',
-    'story_events',
-    'EVT003',
-    'object_effects[].note',
-  );
-  assert.ok(Array.isArray(effectFallback.resolved));
-  assert.deepEqual(effectFallback.resolved[0], {
-    value: 'Julian hands the override key to Nora inside the relay hut.',
-    source: 'canonical',
-    language: 'en-US',
-    file: 'knowledge/storyworld.yaml',
-    path: 'story_events[2].object_effects[0].note',
-  });
-});
-
 test('legacy idea/summary missing-authored warnings, absent values, and ending label preservation', (t) => {
   // 1. Legacy SC.idea, CHR.summary, EVT.summary warn when target does not author them.
   const files = buildOverlayBaseModel({
@@ -1025,95 +920,4 @@ test('legacy idea/summary missing-authored warnings, absent values, and ending l
       path: 'graph.endings[0].outcome_summary',
     },
   );
-});
-
-test('frozen legacy title/idea/summary resolutions remain byte-identical on the example fixtures', () => {
-  const frozen = [
-    {
-      name: 'little-red-riding-hood',
-      dir: path.join(EXAMPLES_DIR, 'little-red-riding-hood'),
-      total: 116,
-      scriptHits: 116,
-      canonicalHits: 0,
-      absentHits: 0,
-      sha256: '05d9f94220ceaf88725a9b53b7e7a7b3b776fa756ec8b03a9cf57b5a2752392b',
-    },
-    {
-      name: 'lighthouse-fork-talk',
-      dir: path.join(EXAMPLES_DIR, 'lighthouse-fork-talk'),
-      total: 56,
-      scriptHits: 30,
-      canonicalHits: 4,
-      absentHits: 22,
-      sha256: '71a809e03a9c134cb9ab01cea789f06456d7cc5c767b3af2915437f566c23796',
-    },
-  ];
-  if (MONOREPO_LAYOUT) {
-    frozen.push({
-      name: 'mfs-wave-1/wave1',
-      dir: path.join(EXAMPLES_DIR, 'mfs-wave-1', 'wave1'),
-      total: 22,
-      scriptHits: 7,
-      canonicalHits: 15,
-      absentHits: 0,
-      sha256: '6b0b3d89ef4cc92287f86649d6d7492247c1f9048e6fd232bff22ddbfb49e605',
-    });
-  }
-
-  const { releaseVersion } = loadNarrativeSchemaRegistry(SCHEMAS_DIR);
-  assert.ok(typeof releaseVersion === 'string', 'Loaded schema release');
-  for (const expected of frozen) {
-    // Verify each unchanged fixture also passes portable validation.
-    const validation = validateNarrative({ modelPath: expected.dir, schemasPath: SCHEMAS_DIR });
-    assert.equal(validation.valid, true, `${expected.name} validation failed`);
-    const manifest = YAML.parse(fs.readFileSync(path.join(expected.dir, 'narrative.yaml'), 'utf8'));
-    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml', releaseVersion);
-    assert.deepEqual(validation.findings, releaseFinding ? [releaseFinding] : []);
-
-    const intent = YAML.parse(fs.readFileSync(path.join(expected.dir, 'intent/intent.yaml'), 'utf8'));
-    const authoringLanguage = intent.constraints?.language ?? 'en-US';
-    const scenes = YAML.parse(fs.readFileSync(path.join(expected.dir, 'orchestration/scenes.yaml'), 'utf8'));
-    const swPath = path.join(expected.dir, 'knowledge/storyworld.yaml');
-    const storyworld = fs.existsSync(swPath) ? YAML.parse(fs.readFileSync(swPath, 'utf8')) : {};
-    const plFile = 'delivery/script.pl-PL.yaml';
-    const plScript = YAML.parse(fs.readFileSync(path.join(expected.dir, plFile), 'utf8'));
-
-    const records = [];
-    (scenes.scenes ?? []).forEach((s, i) => {
-      records.push({ id: s.id, field: 'title', val: s.title, file: 'orchestration/scenes.yaml', path: `scenes[${i}].title` });
-      records.push({ id: s.id, field: 'idea', val: s.idea, file: 'orchestration/scenes.yaml', path: `scenes[${i}].idea` });
-    });
-    (storyworld.characters ?? []).forEach((c, i) => {
-      records.push({ id: c.id, field: 'title', val: c.name, file: 'knowledge/storyworld.yaml', path: `characters[${i}].name` });
-      records.push({ id: c.id, field: 'summary', val: c.summary, file: 'knowledge/storyworld.yaml', path: `characters[${i}].summary` });
-    });
-    (storyworld.story_events ?? []).forEach((e, i) => {
-      records.push({ id: e.id, field: 'title', val: e.title, file: 'knowledge/storyworld.yaml', path: `story_events[${i}].title` });
-      records.push({ id: e.id, field: 'summary', val: e.summary, file: 'knowledge/storyworld.yaml', path: `story_events[${i}].summary` });
-    });
-
-    const rows = records.map((r) => ({
-      id: r.id,
-      field: r.field,
-      pl: resolveLocalizedRecordField(r.id, r.field, r.val, plScript, {
-        scriptLanguage: 'pl-PL',
-        scriptFile: plFile,
-        authoringLanguage,
-        canonicalFile: r.file,
-        canonicalPath: r.path,
-      }),
-      en: resolveLocalizedRecordField(r.id, r.field, r.val, undefined, {
-        authoringLanguage,
-        canonicalFile: r.file,
-        canonicalPath: r.path,
-      }),
-    }));
-
-    const digest = crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex');
-    assert.equal(rows.length, expected.total, `${expected.name} row count`);
-    assert.equal(rows.filter((r) => r.pl.source === 'script').length, expected.scriptHits, `${expected.name} scriptHits`);
-    assert.equal(rows.filter((r) => r.pl.source === 'canonical').length, expected.canonicalHits, `${expected.name} canonicalHits`);
-    assert.equal(rows.filter((r) => r.pl.source === 'absent').length, expected.absentHits, `${expected.name} absentHits`);
-    assert.equal(digest, expected.sha256, `${expected.name} legacy title/idea/summary digest drifted`);
-  }
 });

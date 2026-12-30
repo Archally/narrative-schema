@@ -21,6 +21,7 @@ import {
   resolveDefaultSchemasDir,
   validateNarrative,
 } from '../validator/index.mjs';
+import { SHARED_STORY_INTEGRITY_RULE_IDS } from './rules/story-integrity.mjs';
 import { toNarrativeCheckableModel } from './adapter.mjs';
 import {
   NarrativeSemanticInputError,
@@ -114,7 +115,10 @@ export async function listNarrativeSemanticRules(
     includeBuiltinCustomRules: false,
     customKindLabel: 'custom',
     profile: options.profile ?? 'all',
-  });
+  }).map((rule) => ({
+    ...rule,
+    provider_available: rule.kind !== 'lens' || SHARED_STORY_INTEGRITY_RULE_IDS.includes(rule.id),
+  }));
 }
 
 /**
@@ -293,6 +297,7 @@ function loadSemanticInput(inputPath, inputMode) {
       model: parsed,
       modelRootDir: path.dirname(inputPath),
       displayTarget: inputPath,
+      notices: [],
     };
   }
 
@@ -306,6 +311,7 @@ function loadSemanticInput(inputPath, inputMode) {
     model: built.model,
     modelRootDir: built.source.rootDir,
     displayTarget: built.source.manifestPath,
+    notices: built.notices ?? [],
   };
 }
 
@@ -326,7 +332,7 @@ export function getSemanticHelpText() {
     '',
     'Options:',
     '  --model, -m           Path to Narrative directory, manifest, or model.json',
-    `  --profile             Rule profile (${SEMANTIC_PROFILES.join('|')}; default: auto)`,
+    `  --profile             Rule profile (${SEMANTIC_PROFILES.join('|')}; default: auto). Full film requires Archally Pro.`,
     '  --lens                Add a semantic lens to the active profile (repeatable or comma-separated)',
     '  --variant             Select a declared delivery variant ID (DLV###)',
     '  --language            Select a declared delivery language tag',
@@ -336,7 +342,7 @@ export function getSemanticHelpText() {
     '  --skip-preflight      Skip source conformance validation when you validate separately',
     '  --strict              Treat warnings as failing (exit 1)',
     '  --json                Emit structured JSON output',
-    '  --list                List all rules and default severities',
+    '  --list                List rules, default severities and provider availability in this installation',
     '  --help, -h            Show this help message',
     '',
     'Exit codes:',
@@ -577,7 +583,9 @@ function buildEngineErrorReport(error) {
     error: {
       name: err.name || 'Error',
       ...(code ? { code } : {}),
-      message: err.message,
+      message: code === 'unavailable_provider'
+        ? `${err.message} Omit the unavailable lenses and use --profile auto for supported checks, or --profile base for base checks. Use --list to see which lenses have providers.`
+        : err.message,
       ...(details !== undefined ? { details } : {}),
     },
   };
@@ -617,10 +625,11 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
         io.stdout(JSON.stringify({ status: 'listed', rules }, null, 2));
         return 0;
       }
-      const lines = ['Available rules:', ''];
+      const lines = ['Rule catalog:', ''];
       for (const rule of rules) {
         const profileTag = rule.profiles.length > 0 ? `, profiles: ${rule.profiles.join('/')}` : ', opt-in lens';
-        lines.push(`  ${rule.id} (default: ${rule.severity}, ${rule.kind}${profileTag})`);
+        const availability = rule.provider_available ? 'provider available' : 'provider unavailable';
+        lines.push(`  ${rule.id} (default: ${rule.severity}, ${rule.kind}${profileTag}; ${availability})`);
         lines.push(`    ${rule.description}`);
         lines.push('');
       }
@@ -656,6 +665,7 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
     }
 
     const input = loadSemanticInput(args.model, inputMode);
+    const builderNotices = inputMode === 'source' && args.skipPreflight ? input.notices : [];
     const loadedConfig = loadNarrativeSemanticConfig(input.modelRootDir, args.config);
     const result = await runNarrativeSemanticCheck(input.model, {
       rulesPath: args.rules ?? DEFAULT_NARRATIVE_RULES_DIR,
@@ -668,11 +678,20 @@ export async function runSemanticCli(argv = process.argv, options = {}) {
       language: args.language ?? null,
     });
 
+    const reportNotices = validation?.notices ?? builderNotices;
     if (args.json) {
-      io.stdout(JSON.stringify({ ...result, input_mode: inputMode, validation }, null, 2));
+      io.stdout(JSON.stringify({
+        ...result,
+        input_mode: inputMode,
+        ...(reportNotices.length > 0 ? { notices: reportNotices } : {}),
+        validation,
+      }, null, 2));
       return result.exit_code;
     }
 
+    for (const notice of builderNotices) {
+      io.stderr(`Notice: ${notice.message}`);
+    }
     io.stdout(formatSemanticReportText(result, input.displayTarget));
     return result.exit_code;
   } catch (error) {

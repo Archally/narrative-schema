@@ -30,6 +30,10 @@ import {
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.join(VALIDATOR_DIR, 'cli.mjs');
 const SCHEMAS_DIR = resolveDefaultSchemasDir(VALIDATOR_DIR);
+const LEGACY_RELEASE = '1.8.15';
+const SEALED_SCHEMAS_DIR = path.join(VALIDATOR_DIR, 'history', LEGACY_RELEASE);
+/** The schemas of the current release; the schema folder may already hold a newer one. */
+const CURRENT_SCHEMAS_DIR = fs.existsSync(SEALED_SCHEMAS_DIR) ? SEALED_SCHEMAS_DIR : SCHEMAS_DIR;
 const DEPLOYED_EXAMPLE = path.resolve(VALIDATOR_DIR, '..', '..', 'examples', 'public-deck');
 const CORE_SHIM = path.resolve(VALIDATOR_DIR, '../../v1/validation/validate-narrative.mjs');
 
@@ -44,7 +48,8 @@ function put(root, relPath, content) {
   fs.writeFileSync(full, content, 'utf8');
 }
 
-test('declares supported suite releases in ascending order from 1.7.8 through 1.8.14 and 1.8.15', () => {
+test('declares supported suite releases in ascending order from 1.7.8 through 1.8.15 and 1.9.0', () => {
+  assert.equal(NARRATIVE_CURRENT_SUITE_RELEASE, '1.9.0');
   assert.deepEqual(NARRATIVE_SUPPORTED_SUITE_RELEASES, [
     '1.7.8',
     '1.8.0',
@@ -63,6 +68,7 @@ test('declares supported suite releases in ascending order from 1.7.8 through 1.
     '1.8.13',
     '1.8.14',
     '1.8.15',
+    '1.9.0',
   ]);
 });
 
@@ -71,15 +77,18 @@ test('distinguishes the declared suite release from the document version', (cont
   const manifest = fs.readFileSync(path.join(modelPath, 'narrative.yaml'), 'utf8');
   const current = NARRATIVE_CURRENT_SUITE_RELEASE;
   const supported = NARRATIVE_DISK_SUITE_RELEASES;
-  const older = supported.at(-2);
+  const currentIndex = supported.indexOf(current);
+  const older = supported[currentIndex - 1];
+  const candidate = supported.slice(currentIndex + 1);
   const [major, minor, patch] = current.split('.').map(Number);
-  const newer = [`${major}.${minor}.${patch + 1}`, `${major}.${minor}.${patch + 2}`, `${major}.${minor + 1}.0`];
+  const newer = [`${major}.${minor}.${patch + 1}`, `${major}.${minor}.${patch + 2}`, `${major}.${minor + 2}.0`];
   const unknownOld = '1.6.0';
   const cases = /** @type {const} */ ([
     [undefined, 0, []],
-    [current, 0, []],
-    [older, 0, [['schema_version_outdated', 'warning',
-      `Narrative schema release ${older} is older than ${current}. Run schema-update to upgrade the model.`]]],
+    [current, 1, []],
+    // A newer release is known, but its schemas refuse a manifest written for the current one.
+    ...candidate.map((release) => /** @type {const} */ ([release, 1, []])),
+    [older, 0, []],
     [unknownOld, 1, [['schema_version_unknown', 'error',
       `Unknown Narrative schema release ${unknownOld}. Supported releases: ${supported.join(', ')}.`]]],
   ]);
@@ -305,7 +314,7 @@ test('checks eight declared format sites in strict and compat with advisory find
     ['knowledge/concepts.yaml', ['concepts', 0, 'x-sources', 0], 'https://xn--bcher-kva.example/report', 'https://bücher.example/report'],
   ];
   editYaml(modelPath, 'narrative.yaml', (doc) => {
-    doc.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    doc.schemaVersion = LEGACY_RELEASE;
     const planes = fixtureRecord(doc.planes);
     fixtureRecord(planes.knowledge).assets = 'knowledge/assets.yaml';
     fixtureRecord(planes.delivery).script = 'delivery/script.yaml';
@@ -378,7 +387,7 @@ for (const compat of [false, true]) {
   test(`warns on out-of-range authored clock values with compat=${compat}`, (context) => {
     const modelPath = createMinimalModel(context);
     editYaml(modelPath, 'narrative.yaml', (doc) => {
-      doc.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+      doc.schemaVersion = LEGACY_RELEASE;
       fixtureRecord(fixtureRecord(doc.planes).delivery).script = 'delivery/script.yaml';
     });
     const script = {
@@ -413,7 +422,7 @@ for (const compat of [false, true]) {
   });
 }
 
-const currentRelease = NARRATIVE_CURRENT_SUITE_RELEASE;
+const currentRelease = LEGACY_RELEASE;
 /** @type {[label: string, selected: string, authored: string, warns: boolean, strictVersion: string[], compatVersion: string[], strictExit: number, compatExit: number][]} */
 const dispatchCases = [
   ['explicit 1.8.8', '1.8.8', '1.8.8', false, [], [], 0, 0],
@@ -437,12 +446,12 @@ for (const [label, selected, authored, warns, strictVersion, compatVersion, stri
         setFixtureValue(doc, ['evidence', 0, 'accessed_on'], '2026-02-29');
       });
 
-      let schemasPath = SCHEMAS_DIR;
+      let schemasPath = CURRENT_SCHEMAS_DIR;
       if (selected !== currentRelease) {
         schemasPath = path.join(modelPath, `schema-${selected}`);
         if (selected !== 'unavailable') {
           // Keep the format declaration fixed so the selected release alone determines policy.
-          fs.cpSync(SCHEMAS_DIR, schemasPath, { recursive: true });
+          fs.cpSync(CURRENT_SCHEMAS_DIR, schemasPath, { recursive: true });
           editYaml(schemasPath, 'narrative.metamodel.schema.yaml', (doc) => {
             fixtureRecord(doc['x-gdsm']).version = selected;
           });
@@ -468,7 +477,7 @@ test('surfaces an unrecognized format declaration in the current suite', (contex
   const modelPath = createMinimalModel(context);
   const localSchemas = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-unknown-format-'));
   context.after(() => fs.rmSync(localSchemas, { recursive: true, force: true }));
-  fs.cpSync(SCHEMAS_DIR, localSchemas, { recursive: true });
+  fs.cpSync(CURRENT_SCHEMAS_DIR, localSchemas, { recursive: true });
   const evidenceSchema = 'knowledge/narrative.evidence.schema.yaml';
   editYaml(localSchemas, evidenceSchema, (doc) => {
     setFixtureValue(doc, ['properties', 'evidence', 'items', 'properties', 'accessed_on', 'format'],
@@ -658,7 +667,7 @@ for (const { plane, role, document, breakDocument, paths } of schemaPointerCases
 test('requires the new schemas only when their plane files are loaded', (context) => {
   const modelPath = createMinimalModel(context);
   const schemasPath = path.join(modelPath, 'schemas');
-  fs.cpSync(SCHEMAS_DIR, schemasPath, {
+  fs.cpSync(CURRENT_SCHEMAS_DIR, schemasPath, {
     recursive: true,
     filter: (source) => !['narrative.screenplay.schema.yaml', 'narrative.infographics.schema.yaml']
       .includes(path.basename(source)),
@@ -884,6 +893,42 @@ test('malformed branching graph exits 1 in both strict and compat modes', (conte
     );
   }
 });
+
+for (const { format, timed, code } of [
+  { format: 'post_series', timed: false, code: undefined },
+  { format: 'reading_outline', timed: false, code: undefined },
+  { format: 'lecture', timed: false, code: 'timing_untimed_requires_reading_outline' },
+  { format: 'post_series', timed: true, code: 'post_series_requires_untimed' },
+]) {
+  test(`${code ? 'refuses' : 'accepts'} a ${format} with ${timed ? 'timed' : 'untimed'} scenes`, (context) => {
+    const modelPath = createMinimalModel(context);
+    fs.rmSync(path.join(modelPath, 'delivery'), { recursive: true });
+    editYaml(modelPath, 'narrative.yaml', (manifest) => {
+      delete manifest.planes.delivery.variants;
+    });
+    editYaml(modelPath, 'intent/intent.yaml', (intent) => {
+      intent.constraints.format = format;
+      if (!timed && format !== 'lecture') {
+        delete intent.constraints.duration_minutes;
+      }
+    });
+    if (!timed) {
+      editYaml(modelPath, 'orchestration/scenes.yaml', (document) => {
+        document.timing = 'untimed';
+        for (const scene of /** @type {Record<string, unknown>[]} */ (document.scenes)) {
+          delete scene.timebox;
+        }
+      });
+    }
+
+    const { findings } = validateNarrative({ modelPath, schemasPath: SCHEMAS_DIR });
+    assert.deepEqual(findings
+      .filter(({ severity, path: place }) => severity === 'error' && (code === undefined || place === 'timing'))
+      .map(({ code: found, file }) => ({ found, file })), code
+      ? [{ found: code, file: 'orchestration/scenes.yaml' }]
+      : []);
+  });
+}
 
 test('structure pays_off and beat errors, gap warnings, and malformed authored slides', (context) => {
   const dir = createMinimalModel(context);
@@ -1741,9 +1786,9 @@ for (const [plane, role] of [
 }
 
 
-test('dispatches every pointer declared in the root schema', (context) => {
+test('dispatches every pointer declared in the root schema of the current release', (context) => {
   const modelPath = createMinimalModel(context);
-  const schema = YAML.parse(fs.readFileSync(path.join(SCHEMAS_DIR, 'narrative.talk.schema.yaml'), 'utf8'));
+  const schema = YAML.parse(fs.readFileSync(path.join(CURRENT_SCHEMAS_DIR, 'narrative.talk.schema.yaml'), 'utf8'));
   const roles = Object.entries(schema.properties.planes.properties).flatMap(([plane, section]) =>
     Object.keys(section.properties).filter((role) => role !== 'folder').map((role) => [plane, role]));
 
@@ -2051,7 +2096,7 @@ test('derived graph, semantic check and next-ID agree on authored slide IDs', (c
 test('certainty fields, story_shape_basis, legacy character_relation.basis, and 1.8.14 guards behave consistently in strict and compat modes', (context) => {
   const dir = createMinimalModel(context);
   editYaml(dir, 'narrative.yaml', (manifest) => {
-    manifest.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    manifest.schemaVersion = LEGACY_RELEASE;
     manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
     manifest.planes.knowledge.evidence = 'knowledge/evidence.yaml';
   });
@@ -2133,7 +2178,7 @@ test('certainty fields, story_shape_basis, legacy character_relation.basis, and 
 
 test('presenceOrder matches the storyworld appearance presence enum and strongestPresence ranks in_story_off_stage', () => {
   const storyworldSchema = YAML.parse(
-    fs.readFileSync(path.join(SCHEMAS_DIR, 'knowledge/narrative.storyworld.schema.yaml'), 'utf8'),
+    fs.readFileSync(path.join(CURRENT_SCHEMAS_DIR, 'knowledge/narrative.storyworld.schema.yaml'), 'utf8'),
   );
   const schemaEnum = storyworldSchema.$defs.appearance.properties.presence.enum;
 
@@ -2148,7 +2193,7 @@ test('presenceOrder matches the storyworld appearance presence enum and stronges
 test('gap_unreferenced_evidence accepts every citing surface and reports only uncited evidence', (context) => {
   const dir = createMinimalModel(context);
   editYaml(dir, 'narrative.yaml', (manifest) => {
-    manifest.schemaVersion = NARRATIVE_CURRENT_SUITE_RELEASE;
+    manifest.schemaVersion = LEGACY_RELEASE;
     manifest.planes.knowledge.evidence = 'knowledge/evidence.yaml';
     manifest.planes.knowledge.storyworld = 'knowledge/storyworld.yaml';
     manifest.planes.delivery.script = 'delivery/script.yaml';
@@ -2352,4 +2397,25 @@ test('supported side files preserve the legacy records, verdict and bytes', (con
   for (const file of sideFiles) {
     assert.deepEqual(fs.readFileSync(path.join(modelPath, file)), Buffer.from(contents));
   }
+});
+
+test('historical compat ignores a root slides key when checking deck source conflicts', (context) => {
+  const modelPath = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-compat-slides-'));
+  context.after(() => fs.rmSync(modelPath, { recursive: true, force: true }));
+  const { stories } = JSON.parse(fs.readFileSync(path.join(VALIDATOR_DIR, 'contract-190.cases.json'), 'utf8'));
+  for (const [file, contents] of Object.entries(stories['story-1.8.15'])) {
+    put(modelPath, file, String(contents));
+  }
+  editYaml(modelPath, 'narrative.yaml', (doc) => {
+    doc.slides = doc.planes.delivery.slides;
+    delete doc.planes.delivery.slides;
+  });
+  editYaml(modelPath, 'orchestration/scenes.yaml', (doc) => {
+    doc.deck_projection = {};
+  });
+  const result = runCli(['--model', modelPath, '--schemas', SEALED_SCHEMAS_DIR, '--compat', '--json']);
+  const { findings } = JSON.parse(result.stdout);
+  assert.ok(!findings.some(({ code }) => code === 'slide_source_conflict'));
+  assert.ok(findings.some(({ code }) => code === 'compat_schema_warning'));
+  assert.equal(result.status, 0);
 });

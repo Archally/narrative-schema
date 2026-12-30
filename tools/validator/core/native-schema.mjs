@@ -7,6 +7,7 @@ import { createNarrativeFormatChecks, NARRATIVE_FORMAT_ANNOTATIONS } from './for
 import { suppressConditionalWrapper } from './story-time.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import Ajv2020Import from 'ajv/dist/2020.js';
 
@@ -152,6 +153,19 @@ export function formatAjvErrors(errors, resource) {
       formatted: `${instancePath} -> ${message}`,
     };
   });
+}
+
+const CORE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SEALED_HISTORICAL_1_8_15_DIR = path.resolve(CORE_DIR, '..', 'history', '1.8.15');
+
+/**
+ * Resolve the sealed historical 1.8.15 schema folder shipped beside the validator.
+ * Works in both source and installed layouts.
+ *
+ * @returns {string}
+ */
+export function resolveHistoricalSchemasDir() {
+  return SEALED_HISTORICAL_1_8_15_DIR;
 }
 
 /**

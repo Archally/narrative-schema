@@ -106,6 +106,7 @@ export interface LocationSemanticsContext {
   screenplayFile?: string;
   screenplayPointerLabel?: string;
   includeDuplicateLocations?: boolean;
+  authoredAddress?: (label: string, file: string, path: string) => string;
   shouldWithholdMissingReference?: (targetId: string) => boolean;
 }
 

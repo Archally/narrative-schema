@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════════════════
-// doc-snippet-validate — validate the YAML examples embedded in documentation.
+// doc-snippet-validate - validate the YAML examples embedded in documentation.
 //
 // A worked example in a prompt or a guide is not decoration: it is the shape a reader (human or
 // agent) will copy. When the schema moves and the example does not, the docs start teaching an
-// invalid model — and nothing catches it, because no validator has ever been pointed at a
+// invalid model - and nothing catches it, because no validator has ever been pointed at a
 // markdown file.
 //
 // This is not hypothetical. The flagship example in this project's own modeling prompt drifted to
@@ -26,7 +26,7 @@
 //
 // The named blocks in one document are materialized into a temp directory as a real model, and the
 // repository's OWN validator is run over it. Blocks with no filename heading are illustrative
-// fragments — skipped, and counted in the report so the skip is never silent.
+// fragments - skipped, and counted in the report so the skip is never silent.
 //
 // Usage:
 //   node cli.mjs <markdown...> --schemas <dir> [--validator "<template>"] [--keep] [--json]
@@ -181,7 +181,7 @@ function main() {
     const detail = result.status === "skipped"
       ? result.reason
       : `${result.blocks} named block(s)${result.unnamed ? `, ${result.unnamed} unnamed skipped` : ""}`;
-    console.log(`${mark} ${result.doc} — ${detail}`);
+    console.log(`${mark} ${result.doc} - ${detail}`);
     if (result.reason && result.status === "failed") console.log(`     ${result.reason}`);
     if (result.output) {
       for (const line of result.output.split("\n")) console.log(`     ${line}`);
@@ -191,7 +191,7 @@ function main() {
 
   if (failed > 0) {
     console.error(`\n${failed} document(s) contain YAML that does not validate against the shipped schema.`);
-    console.error("Fix the example — a doc that teaches an invalid shape costs every reader a failed round.");
+    console.error("Fix the example - a doc that teaches an invalid shape costs every reader a failed round.");
   }
 
   return failed === 0 ? 0 : 1;

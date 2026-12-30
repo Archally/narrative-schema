@@ -10,12 +10,17 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { resolveDefaultSchemasDir } from '../validator/index.mjs';
-import { updateNarrative } from './index.mjs';
-import { currentRelease, releaseLinks, upgradeReleases } from './release-links.mjs';
+import { updateNarrative as update } from './index.mjs';
+import { releaseLinks, upgradeReleases } from './release-links.mjs';
 
 const cli = fileURLToPath(new URL('./cli.mjs', import.meta.url));
 const validator = fileURLToPath(new URL('../validator/cli.mjs', import.meta.url));
 const version = '1.0.0';
+const currentRelease = '1.8.15';
+
+function updateNarrative(root, options = {}) {
+  return update(root, { to: currentRelease, ...options });
+}
 
 function read(root, file) {
   return YAML.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -113,7 +118,8 @@ function fixture(context, graph = false) {
 }
 
 function run(...args) {
-  return spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+  const target = args.includes('--to') || args.includes('--help') ? [] : ['--to', currentRelease];
+  return spawnSync(process.execPath, [cli, ...args, ...target], { encoding: 'utf8' });
 }
 
 function report(result, status = 0) {
@@ -145,11 +151,12 @@ for (const graph of [false, true]) {
     const applied = report(run(root, '--from', '1.7', '--output', output, '--json'));
     assert.equal(applied.outcome, 'updated');
     assert.equal(applied.from, upgradeReleases[0]);
+    const currentReleases = upgradeReleases.slice(0, upgradeReleases.indexOf(currentRelease) + 1);
     assert.deepEqual(applied.links, proposed.links);
-    assert.deepEqual(applied.links.map(({ to }) => to), upgradeReleases.slice(1));
+    assert.deepEqual(applied.links.map(({ to }) => to), currentReleases.slice(1));
     assert.deepEqual(applied.links[0].changed, applied.files.changed);
     assert.deepEqual(applied.links[0].created, []);
-    assert.deepEqual(applied.links.slice(1).map(({ changed }) => changed), upgradeReleases.slice(2).map(() => ['narrative.yaml']));
+    assert.deepEqual(applied.links.slice(1).map(({ changed }) => changed), currentReleases.slice(2).map(() => ['narrative.yaml']));
     assert.deepEqual(applied.counts, { slides: 2, assetsAdded: 3, assetsTotal: 4, scriptEntriesAdded: 1 });
     assert.equal(hashTree(root), digest);
     for (const file of ['slides.yaml', 'lantern.pl-PL.yaml', 'unrelated.txt', 'intent.yaml', 'lantern.pl-PL.svg']) {
@@ -199,12 +206,13 @@ test('requires a source release for undeclared models and skips a model on the c
     delete value.planes.delivery.slides;
     delete value.schemaVersion;
   });
+  const currentIndex = upgradeReleases.indexOf(currentRelease);
   assert.match(report(run(root, '--dry-run', '--json'), 2).issues[0].message, /--from/);
-  assert.equal(report(run(root, '--from', upgradeReleases.at(-2), '--dry-run', '--json')).links.length, 1);
+  assert.equal(report(run(root, '--from', upgradeReleases[currentIndex - 1], '--dry-run', '--json')).links.length, 1);
   change(root, 'narrative.yaml', (value) => { value.schemaVersion = currentRelease; });
   assert.equal(report(run(root, '--output', output, '--json')).outcome, 'already-updated');
   assert.equal(fs.existsSync(output), false);
-  assert.equal(run(root).status, 2);
+  assert.equal(report(run(root, '--json')).outcome, 'already-updated');
   assert.equal(run(root, '--dry-run', '--output', output).status, 2);
   assert.match(run('--help').stdout, /--output/);
 });
@@ -248,7 +256,7 @@ test('refuses symlinks, overlapping roots, and occupied destinations', (context)
 test('publishes exactly one copy when two applies select the same destination', async (context) => {
   const { root, output, parent } = fixture(context);
   const apply = () => new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cli, root, '--output', output], { stdio: 'ignore' });
+    const child = spawn(process.execPath, [cli, root, '--output', output, '--to', currentRelease], { stdio: 'ignore' });
     child.on('error', reject);
     child.on('exit', resolve);
   });
@@ -453,7 +461,7 @@ for (const [index, to] of upgradeReleases.slice(1).entries()) {
 
 test('updates a declared Wave 3 graph fixture through the final additive link', (context) => {
   const { root, output } = fixture(context, true);
-  const previous = upgradeReleases.at(-2);
+  const previous = upgradeReleases[upgradeReleases.indexOf(currentRelease) - 1];
   change(root, 'narrative.yaml', (value) => {
     value.schemaVersion = previous;
     delete value.planes.delivery.slides;
@@ -478,7 +486,8 @@ test('resumes at each declared release and changes only the root release on addi
   const manifestPath = path.join(root, 'narrative.yaml');
   const authored = fs.readFileSync(manifestPath, 'utf8');
   const scenes = fs.readFileSync(path.join(root, 'scenes.yaml'));
-  const releases = ['1.7.8', ...upgradeReleases.slice(1)];
+  const currentReleases = upgradeReleases.slice(0, upgradeReleases.indexOf(currentRelease) + 1);
+  const releases = ['1.7.8', ...currentReleases.slice(1)];
   for (const [index, release] of releases.entries()) {
     const output = path.join(parent, `from-${release}`);
     const original = authored.replace('schemaVersion: 1.7.8', `schemaVersion: "${release}" # Suite release`)
@@ -522,7 +531,7 @@ test('refuses malformed, conflicting and unsupported schema declarations without
   assert.equal(fs.existsSync(output), false);
 });
 
-const previousRelease = upgradeReleases.at(-2);
+const previousRelease = upgradeReleases[upgradeReleases.indexOf(currentRelease) - 1];
 
 test(`updates only the declaration from ${previousRelease} to ${currentRelease}`, (context) => {
   const { root, output, parent } = fixture(context);
@@ -689,3 +698,30 @@ test('rejects an installed metamodel declaring the wrong suite identity or versi
     assert.equal(hashTree(root), before, label);
   }
 });
+
+test('guides unpinned legacy manifests toward pinning or --from and refuses unpinned 1.9.0 manifests without planes', (context) => {
+  const { root } = fixture(context);
+  change(root, 'narrative.yaml', (value) => {
+    delete value.schemaVersion;
+    delete value.planes.delivery.slides;
+  });
+
+  const withoutFrom = report(run(root, '--dry-run', '--json'), 2);
+  assert.match(withoutFrom.issues[0]?.message ?? '', /Supply --from/u);
+  assert.match(withoutFrom.issues[0]?.message ?? '', /Write schemaVersion: "1\.8\.15"/u);
+
+  const withFrom = run(root, '--from', '1.8.14', '--dry-run', '--json');
+  assert.equal(withFrom.status, 0, withFrom.stderr);
+  assert.equal(withFrom.stderr, '');
+
+  change(root, 'narrative.yaml', (value) => {
+    delete value.planes;
+  });
+  const unpinned190 = report(run(root, '--from', '1.8.15', '--dry-run', '--json'), 2);
+  assert.equal(
+    unpinned190.issues[0]?.message,
+    'narrative.yaml has no schemaVersion, and its files follow release 1.9.0. Write schemaVersion: "1.9.0".',
+  );
+});
+
+import './migrate-190.suite.mjs';

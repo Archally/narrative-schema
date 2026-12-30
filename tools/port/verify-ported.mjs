@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 // Verify the shipped Narrative schema, tools, examples, and package resources against
-// tools/port/PORTED.sha256 without any monorepo access or external dependencies.
+// tools/port/PORTED.sha256 with only the files supplied by this package.
 //
 // Usage: node tools/port/verify-ported.mjs [--root <dir>] [--json] [--help]
 // Exit codes: 0 verified, 1 integrity failure, 2 usage or operational error.

@@ -1,14 +1,14 @@
 # Worked examples
 
-[Single-Source Narrative Delivery](public-deck/narrative.yaml) is a synthetic deck model that illustrates how claims and evidence connect to scenes. The manifest lists the YAML files that make up the example.
+[Single-Source Narrative Delivery](public-deck/narrative.yaml) is a synthetic deck model that illustrates how claims and evidence connect to scenes. Its 1.8.15 manifest lists the model files. The 1.9.0 examples below discover their documents by filename.
 
 [Revise a claim and validate the deck](walkthrough/2026-11-25-revise-a-claim.md).
 
 [Lighthouse Ladder](storyworld-linear/narrative.yaml) is a four-scene example with two characters and two story events.
 
-[The Paper Boat](story-minimal/narrative.yaml) is an untimed reading outline with two scenes, one character and one story event. Its manifest declares intent, storyworld and scenes. It omits concepts and claims.
+[The Paper Boat](story-minimal/narrative.yaml) is an untimed reading outline with two scenes, one character and one story event. Its intent, storyworld and scenes form a reading outline without a script, concepts or claims.
 
-[Poland and the core of Europe's economy](poland-talk/narrative.yaml) is a two-language talk whose claims each trace to public statistics. [Follow the catch-up chart to its source](poland-talk/2026-11-28-follow-the-catch-up-chart.md).
+[Poland and the core of Europe's economy](poland-talk/narrative.yaml) is a two-language talk whose claims each trace to public statistics. Its English deck is marked for independent reading (`read_alone`). [Follow the catch-up chart to its source](poland-talk/2026-11-28-follow-the-catch-up-chart.md).
 
 [Little Red Riding Hood](little-red-riding-hood/narrative.yaml) models Perrault's 1697 telling and the Grimms' 1812 first episode as two tellings of one storyworld. The Perrault tellings show an event pair that supports a theme and use `fall` with English and Polish shape explanations; the Grimm tellings use `fall_rise` with matching explanations. The storyworld and Perrault's errand also demonstrate `stated`, `inferred`, and `assumed` certainty grades with written bases and evidence citations. [Record certainty and run story checks](../docs/2026-12-26-author-certainty-and-checks.md). [Follow the theme and shapes](../docs/2026-12-22-author-theme-and-shape.md). [Source coverage and act index](little-red-riding-hood/2026-11-27-source-coverage.md).
 
@@ -16,7 +16,7 @@
 
 [The Garden Plan](storyworld-branching-accounts/2026-12-17-fixture-guide.md) follows two routes through a story with opposing objectives, a focal character and differing accounts of a fact.
 
-[Harbour Patrol](harbour-patrol/narrative.yaml) is a ten-scene bilingual branching story (`en-US` and `pl-PL`) about a missing ferry and an unchecked permit. It uses thread roles, nested groups with event-bounded leadership and membership, a fact about a group, false beliefs that end at different moments for Mira and the audience, an alleged rumour event, inline scene headings with and without a time, route closings, numbered group voices and an unnamed radio cue, full names, an abandoned objective with an obstacle, and a promise answered by a fact.
+[Harbour Patrol](harbour-patrol/narrative.yaml) is a ten-scene bilingual branching story (`en-US` and `pl-PL`) about a missing ferry and an unchecked permit. It uses thread roles, nested groups with event-bounded leadership and membership, a fact about a group, false beliefs that end at different moments for Mira and the audience, an alleged rumour event, inline scene headings with and without a time, route closings, numbered group voices and an unnamed radio cue, full names, an abandoned objective with an obstacle, and a promise answered by a fact. The Polish script translates a false belief and a scene objective and obstacle in `record_overlays`.
 
 [The Harbour Watch exercise](harbour-watch-exercise/README.md) provides a three-scene starting outline (`harbour-watch-exercise/narrative.yaml`) and a worked solution (`harbour-watch-exercise/solution/narrative.yaml`) for marking a group, adding a member, and recording one mistaken belief.
 

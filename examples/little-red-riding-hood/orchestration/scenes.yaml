@@ -6,29 +6,29 @@ dramatic_promises:
     prompt: "Will the girl reach her grandmother safely on the errand?"
     opened_in_scene_ref: SC002
     expectation: answer
-    closed_in_scene_refs: [SC008]
+    closed_in_scene_refs: [ SC008 ]
   - id: PRM002
     prompt: "Will the girl survive the errand and heed her mother’s warning about the path?"
     opened_in_scene_ref: SC003
     expectation: answer
-    closed_in_scene_refs: [SC015]
+    closed_in_scene_refs: [ SC015 ]
     basis: The mother warns the girl to stay on the path, and the girl recalls that warning after the rescue.
-    evidence: [E003]
+    evidence: [ E003 ]
   - id: PRM003
     prompt: "How do the two tellings end after the girl meets the wolf?"
     opened_in_scene_ref: SC017
     expectation: answer
-    closed_in_scene_refs: [SC026]
+    closed_in_scene_refs: [ SC026 ]
 plot_threads:
   - id: THD001
     label: "Perrault’s errand and warning"
-    scene_refs: [SC001, SC002, SC004, SC005, SC006, SC007, SC008, SC016, SC018, SC019, SC020, SC021]
+    scene_refs: [ SC001, SC002, SC004, SC005, SC006, SC007, SC008, SC016, SC018, SC019, SC020, SC021 ]
   - id: THD002
     label: "Grimm’s errand and rescue"
-    scene_refs: [SC001, SC003, SC004, SC009, SC010, SC011, SC012, SC013, SC014, SC015, SC022, SC023, SC024, SC025, SC026]
+    scene_refs: [ SC001, SC003, SC004, SC009, SC010, SC011, SC012, SC013, SC014, SC015, SC022, SC023, SC024, SC025, SC026 ]
   - id: THD003
     label: "Comparing the tellings and tracing the rescue"
-    scene_refs: [SC017, SC027, SC028, SC029, SC030, SC031, SC032, SC033, SC034]
+    scene_refs: [ SC017, SC027, SC028, SC029, SC030, SC031, SC032, SC033, SC034 ]
 scenes:
   - id: SC001
     title: A red head covering
@@ -43,6 +43,14 @@ scenes:
     supports_goals:
       - G001
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: The opening names her as the giver of the red head covering.
+        character_ref: CHR002
+      - presence: [ heard ]
+        character_ref: CHR007
   - id: SC002
     title: Perrault’s errand
     idea: Her mother sends her to visit the ill grandmother with custard and butter.
@@ -63,6 +71,14 @@ scenes:
       - G001
       - G002
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: The mother sends the girl to visit her.
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR003
   - id: SC003
     title: Grimm’s errand
     idea: Her mother sends her with cake and wine and tells her to stay on the path.
@@ -79,6 +95,14 @@ scenes:
       - G003
       - G005
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: The mother sends the girl with provisions.
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR003
   - id: SC004
     title: A wolf in the woods
     idea: The girl tells the wolf she is going to her grandmother.
@@ -95,6 +119,14 @@ scenes:
       - G002
       - G003
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: The girl tells the wolf whom she is visiting.
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC005
     title: Two routes to the village
     idea: Nearby woodcutters deter an immediate attack, and the wolf proposes separate routes and takes the shorter one.
@@ -109,6 +141,13 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR004
+      - presence: [ on_screen ]
+        character_ref: CHR006
   - id: SC006
     title: The wolf takes the bed
     idea: The wolf imitates the girl, gains entry, eats the grandmother and waits in her bed.
@@ -123,6 +162,11 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC007
     title: A voice behind the door
     idea: The girl explains away the strange voice and follows the hidden wolf’s instruction to open the door.
@@ -137,9 +181,15 @@ scenes:
     supports_goals:
       - G002
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ heard ]
+        note: Speaks to the girl through the closed door.
+        character_ref: CHR004
   - id: SC008
     title: The wolf wins
-    theme_refs: [THM001]
+    theme_refs: [ THM001 ]
     idea: The girl joins the wolf in bed, questions his appearance and is eaten.
     beat: resolution
     role: payoff
@@ -159,6 +209,11 @@ scenes:
     pays_off:
       - SC006
       - SC007
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC009
     title: Flowers beyond the path
     idea: The wolf points out flowers, drawing the girl off the path while he goes straight to the house.
@@ -173,6 +228,11 @@ scenes:
     supports_goals:
       - G003
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC010
     title: The grandmother’s clothes
     idea: The wolf gains entry by claiming to be the girl, swallows the grandmother and puts on her clothes.
@@ -187,6 +247,11 @@ scenes:
     supports_goals:
       - G003
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC011
     title: Behind the bed curtains
     idea: The girl comes through the open door, draws back the curtains and is swallowed after questioning the disguise.
@@ -201,6 +266,11 @@ scenes:
     supports_goals:
       - G003
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC012
     title: Snoring reaches the path
     idea: A passing huntsman hears the hidden wolf snoring and stops to investigate.
@@ -215,6 +285,12 @@ scenes:
     supports_goals:
       - G005
     covers: {}
+    appearances:
+      - presence: [ heard ]
+        note: Snores inside the house before the huntsman enters.
+        character_ref: CHR004
+      - presence: [ on_screen ]
+        character_ref: CHR005
   - id: SC013
     title: Both victims escape
     idea: The huntsman opens the wolf and frees the girl and her grandmother alive.
@@ -224,7 +300,7 @@ scenes:
     time: day
     tension_level: 3
     tension_basis: The huntsman opens the wolf before he knows whether either victim is alive.
-    tension_evidence: [E003]
+    tension_evidence: [ E003 ]
     cover_asset: A028
     timebox:
       target: 1
@@ -239,6 +315,15 @@ scenes:
       - SC010
       - SC011
       - SC012
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR002
+      - presence: [ on_screen ]
+        character_ref: CHR004
+      - presence: [ on_screen ]
+        character_ref: CHR005
   - id: SC014
     title: Stones stop the wolf
     idea: The girl brings stones to fill the wolf, and he falls dead when he tries to get away.
@@ -252,6 +337,11 @@ scenes:
     supports_goals:
       - G005
     covers: {}
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR004
   - id: SC015
     title: The first errand is over
     idea: The huntsman takes the pelt, the grandmother eats and drinks, and the girl resolves to heed her mother.
@@ -267,6 +357,18 @@ scenes:
     covers: {}
     pays_off:
       - SC003
+    appearances:
+      - presence: [ on_screen ]
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        character_ref: CHR002
+      - presence: [ mentioned ]
+        note: The girl recalls her mother’s warning.
+        character_ref: CHR003
+      - presence: [ on_screen ]
+        character_ref: CHR004
+      - presence: [ on_screen ]
+        character_ref: CHR005
   - id: SC016
     title: The moral
     idea: Perrault steps out of the story and warns young readers that the gentlest wolves are the most dangerous.
@@ -282,6 +384,9 @@ scenes:
     covers:
       claims:
         - CLM003
+    appearances:
+      - presence: [ heard ]
+        character_ref: CHR007
   - id: SC017
     title: Little Red Riding Hood
     idea: A red hood, an errand and a wolf. Two tellings of the same tale.

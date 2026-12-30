@@ -24,4 +24,9 @@ Use the public checkout's validator to check YAML and references. This procedure
    (cd "$SCHEMA_ROOT" && npm run validate -- --model "$MODEL_DIR")
    ```
 
-4. **Report what happened.** Give the directory checked, the exit status, and any diagnostics, including warnings on a successful check. An "Unread YAML file" warning means that the model does not contain the records in that file: name the file in `narrative.yaml`, or tell the author that it is not part of the model. If the check could not run, report the missing prerequisite or path problem separately from any schema or reference findings.
+4. **Report what happened.** Give the directory checked, the exit status, and any diagnostics, including warnings on a successful check. If the check could not run, report the missing prerequisite or path problem separately from any schema or reference findings.
+
+   A message about a file that is not read means that its records are missing from the model. The remedy depends on `schemaVersion` in `narrative.yaml`:
+
+   - **1.9.0** reports an error. Name the file after its kind, such as `scenes.yaml` or `fog.scenes.yaml`, and keep it beside `narrative.yaml`, in the folder of its plane or in a folder listed under `slices`.
+   - **1.8.x** reports the warning "Unread YAML file". Name the file under `planes` in `narrative.yaml`, or tell the author that it is not part of the model.

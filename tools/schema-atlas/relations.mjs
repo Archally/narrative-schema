@@ -38,9 +38,8 @@ export function relationKind({ schema, label, pointer, keyword, shape, resolve }
   }
 
   const path = pointer.split('/');
-  const manifestPointer = schema === 'talk' && path[1] === 'properties' &&
-    path[2] === 'planes' && path.length === 7 && label !== 'folder';
-  if (manifestPointer) {
+  const planeFile = path[2] === 'planes' && path.length === 7 && label !== 'folder';
+  if (schema === 'talk' && path[1] === 'properties' && (planeFile || pointer === '/properties/slides')) {
     return 'Local link';
   }
 

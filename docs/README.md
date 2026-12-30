@@ -1,9 +1,11 @@
 # Narrative format
 
-Start with [the worked deck example](../examples/README.md). Its `narrative.yaml` manifest names the model's plane files. Follow those paths to see how the model records audience intent, claims and evidence, scene order, and delivery.
+Start with the [four-file reading outline](minimal-model-guide.md) for Narrative 1.9.0. The [worked deck](../examples/README.md) shows how a 1.8.15 model with explicit file pointers connects claims and evidence to scenes.
 
-The [schema directory](../schema/v1.8/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.8/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.8/narrative.metamodel.schema.yaml) for shared definitions.
+The [schema directory](../schema/v1.9/) contains the JSON Schema 2020-12 definitions. Use the [root schema](../schema/v1.9/narrative.talk.schema.yaml) for the model manifest and the [metamodel](../schema/v1.9/narrative.metamodel.schema.yaml) for shared definitions.
 
+- [Author a Narrative 1.9.0 model](2026-12-28-author-a-narrative-1-9-0-model.md), with scenes, split files, language scripts and decks.
+- [Migrate an existing model to 1.9.0](2026-12-28-narrative-1-9-0-migration.md).
 - [Minimal Narrative model guide](minimal-model-guide.md) with a four-file reading outline checked by `npm run doc-snippets`.
 - [Record false beliefs, groups, thread roles and mid-scene headings](2026-12-28-author-beliefs-groups-threads-and-headings.md), new in Narrative 1.8.15.
 - [Migrate to Narrative 1.8.15](2026-12-28-narrative-1-8-15-migration.md) for optional upgrades, pins and compatibility.

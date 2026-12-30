@@ -3,8 +3,10 @@
 // Runs JSON Schema 2020-12, duplicate-ID, cross-file reference, structure, branching-graph,
 // delivery-variant, film, picture, external-link, and gap checks into one structured report.
 
+import { selectedVariantScenes } from './normalize-190.mjs';
 import { NARRATIVE_ENTITY_ID_PATTERN } from './id-format.mjs';
 import { NARRATIVE_DISK_SUITE_RELEASES, schemaVersionFinding } from './suite-releases.mjs';
+import { isHistoricalNarrativeRelease, selectNarrativeRelease } from './release-selection.mjs';
 import {
   collectStoryReleaseFindings,
   isCertaintySchemaError,
@@ -62,6 +64,18 @@ import {
   supportsStageAnnotations,
 } from './stage-metadata.mjs';
 import { collectStageAnnotationFindingsForSource, stageAnnotationSchemaErrorKeys } from './stage-annotations.mjs';
+import {
+  buildNormalizedValidationModel,
+  checkFilmSpans190,
+  checkRecordOverlays190,
+  checkSceneAppearances190,
+  checkSceneDurations190,
+  narrativeReleaseCapabilities,
+  provenanceDocKey,
+  remapFindingLocation,
+  resolveAuthoredLocation,
+  rewriteSchemaErrors190,
+} from './validation-190.mjs';
 
 const ID_RE = NARRATIVE_ENTITY_ID_PATTERN;
 
@@ -849,8 +863,9 @@ function formatTypedRefLocation(pointerLabel, yamlPath) {
  * @param {readonly any[]} entityOccurrences
  * @param {readonly any[]} references
  * @param {any[]} findings
+ * @param {{ sceneOwnedPresence?: boolean, authoredAddress?: (label: string, file: string, path: string) => string }} [options]
  */
-function collectStoryworldFindings(pointerMap, entityOccurrences, references, findings) {
+function collectStoryworldFindings(pointerMap, entityOccurrences, references, findings, options = {}) {
   /** @type {Map<string, Set<string>>} */
   const kindsById = new Map();
   /** @type {Map<string, number>} */
@@ -883,7 +898,7 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
     if (count === 1) {
       return rawTarget;
     }
-    const loc = formatTypedRefLocation(pointerLabel, yamlPath);
+    const loc = formatTypedRefLocation(pointerLabel, options.authoredAddress?.(pointerLabel, file, yamlPath) ?? yamlPath);
     if (count > 1) {
       findings.push({
         layer: 'reference',
@@ -1063,12 +1078,14 @@ function collectStoryworldFindings(pointerMap, entityOccurrences, references, fi
       }
     }
 
-    checkAppearanceEntries(rawChar, cIdx, {
-      hasGraph,
-      transitions: transitionsById,
-      checkRef: (target, kind, path) => checkTypedRef(target, kind, swFile, path, 'knowledge.storyworld'),
-      issue: pushSwError,
-    });
+    if (!options.sceneOwnedPresence) {
+      checkAppearanceEntries(rawChar, cIdx, {
+        hasGraph,
+        transitions: transitionsById,
+        checkRef: (target, kind, path) => checkTypedRef(target, kind, swFile, path, 'knowledge.storyworld'),
+        issue: pushSwError,
+      });
+    }
   });
 
   /** @type {Set<string>} */
@@ -1552,8 +1569,11 @@ function readOutsideScenes(variant) {
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {any[]} findings
  * @param {boolean} [checkChoiceAssessments]
+ * @param {{ readAloneSkipsTimeboxChecks?: boolean, normalizedModel?: any }} [options]
  */
-function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = false) {
+function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = false, options = {}) {
+  const readAloneSkipsTimeboxChecks = options.readAloneSkipsTimeboxChecks === true;
+  const normalizedModel = options.normalizedModel ?? null;
   const variantsDoc = getDoc(pointerMap, 'delivery.variants');
   if (!variantsDoc) {
     return;
@@ -1592,15 +1612,34 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
     const basePath = `variants[${variantIndex}]`;
     const label = `${String(rawVariant.id ?? '?')} (${String(rawVariant.name ?? 'unnamed')})`;
     const selection = isRecord(rawVariant.scene_selection) ? rawVariant.scene_selection : {};
-    const selected = Array.isArray(selection.scene_ids) ? selection.scene_ids : [];
+    if (normalizedModel && typeof rawVariant.path_ref === 'string') {
+      const pathRef = rawVariant.path_ref;
+      const declared = Object.hasOwn(normalizedModel.paths, pathRef);
+      if (!declared || normalizedModel.paths[pathRef] === null) {
+        const path = `${basePath}.path_ref`;
+        const pointerLabel = 'delivery.variants';
+        findings.push({
+          layer: declared ? 'graph' : 'reference',
+          code: declared ? 'graph_path_not_replayable' : 'missing_reference',
+          severity: 'error',
+          file, path, pointerLabel,
+          section: 'cross',
+          message: declared
+            ? `Variant ${label}: path ${pathRef} cannot be replayed from the story graph entry`
+            : `Missing reference '${pathRef}' at ${formatRefLocation({ pointerLabel, location: { path } })}`,
+        });
+        return;
+      }
+    }
+    const selected = selectedVariantScenes(rawVariant, normalizedModel);
 
     /** @type {Set<string>} */
     const seen = new Set();
-    selected.forEach((id, selIdx) => {
+    selected.ids?.forEach((id, selIdx) => {
       if (typeof id !== 'string') {
         return;
       }
-      if (seen.has(id)) {
+      if (selected.field === 'scene_selection.scene_ids' && seen.has(id)) {
         findings.push({
           layer: 'variant',
           code: 'variant_duplicate_scene',
@@ -1646,7 +1685,10 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
 
     const outsideRows = readOutsideScenes(rawVariant);
     if (outsideRows.length > 0) {
-      const delivered = declaredPathVisits(scenesDoc, rawVariant.path_ref)?.map((visit) => visit.scene_id) ??
+      const visits = normalizedModel && typeof rawVariant.path_ref === 'string'
+        ? normalizedModel.paths[rawVariant.path_ref]?.visits.map((visit) => visit.sceneId)
+        : declaredPathVisits(scenesDoc, rawVariant.path_ref)?.map((visit) => visit.scene_id);
+      const delivered = visits ??
         (seen.size > 0 ? [...seen] : [...scenes.keys()]);
       for (const row of outsideRows) {
         if (row.afterSceneRef === null) {
@@ -1681,6 +1723,7 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
     }
 
     if (isUntimed(scenesDoc)) return;
+    if (readAloneSkipsTimeboxChecks && rawVariant.read_alone === true) return;
 
     const durationMinutes = rawVariant.duration_minutes;
     if (typeof durationMinutes !== 'number') {
@@ -1694,6 +1737,8 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
       const budget = resolveEffectiveSceneBudget(scenes.get(id), overrides.get(id));
       if (budget.effective.minutes !== null) {
         sum += budget.effective.minutes;
+      } else if (typeof normalizedModel?.scenes?.[id]?.durationMs === 'number') {
+        sum += normalizedModel.scenes[id].durationMs / 60000;
       } else {
         missingTimeboxes.push(id);
       }
@@ -1709,7 +1754,7 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
         code: 'variant_missing_timebox',
         severity: 'warning',
         file,
-        path: `${basePath}.scene_selection`,
+        path: `${basePath}.${selected.field === 'path_ref' ? 'path_ref' : 'scene_selection'}`,
         pointerLabel: 'delivery.variants',
         section: 'warnings',
         message:
@@ -1755,8 +1800,10 @@ function collectVariantFindings(pointerMap, findings, checkChoiceAssessments = f
  * @param {readonly any[]} schemaBackedPointers
  * @param {ReturnType<typeof extractNarrativeOccurrences>} occurrences
  * @param {any[]} findings
+ * @param {import('./normalize-190.mjs').NormalizedNarrativeModel | null} [normalizedModel]
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
-function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, findings) {
+function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, findings, normalizedModel = null, authoredAddress = undefined) {
   const scripts = loadedScripts(schemaBackedPointers);
   const optedIn = hasDeckProjection(getDoc(pointerMap, 'orchestration.scenes'));
   /** @type {Map<string, string>} */
@@ -1810,7 +1857,7 @@ function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences
     const expectedKind = field === 'scene_ref' ? 'scene' : 'suggested_slide';
     const actualKinds = entityKinds.get(targetId);
     if (!actualKinds?.has(expectedKind)) {
-      const location = `${pointerLabel}.${path}`;
+      const location = `${pointerLabel}.${authoredAddress?.(pointerLabel, file, path) ?? path}`;
       findings.push({
         layer: 'reference',
         code: actualKinds ? 'invalid_reference_kind' : 'missing_reference',
@@ -1846,7 +1893,7 @@ function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences
   const authoringLanguage = isRecord(constraints) ? constraints['language'] : undefined;
   const variants = getDoc(pointerMap, 'delivery.variants')?.['variants'];
   findings.push(...checkRecordTitles(
-    occurrences, scripts, authoringLanguage, variants, getFile(pointerMap, 'delivery.variants'),
+    occurrences, scripts, authoringLanguage, variants, getFile(pointerMap, 'delivery.variants'), normalizedModel, authoredAddress,
   ));
 
   if (optedIn) {
@@ -1862,13 +1909,13 @@ function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences
     const language = variant['language'];
     if (typeof language !== 'string' || language === authoringLanguage) return;
 
-    const selection = variant['scene_selection'];
-    if (!isRecord(selection) || !Array.isArray(selection['scene_ids'])) return;
+    const selection = selectedVariantScenes(variant, normalizedModel);
+    if (!selection.ids) return;
     const scriptLabel = scriptLabelsByLanguage.get(language);
     const wordedSlides = scriptLabel ? slideWordsByScript.get(scriptLabel) : undefined;
     /** @type {Map<string, string>} */
     const missing = new Map();
-    for (const sceneId of selection['scene_ids']) {
+    for (const sceneId of selection.ids) {
       for (const slideId of slidesByScene.get(sceneId) ?? []) {
         if (!wordedSlides?.has(slideId)) missing.set(slideId, sceneId);
       }
@@ -1882,7 +1929,7 @@ function collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences
       code: 'deck_slide_missing_words',
       severity: 'warning',
       file: getFile(pointerMap, 'delivery.variants'),
-      path: `variants[${index}].scene_selection.scene_ids`,
+      path: `variants[${index}].${selection.field}`,
       pointerLabel: 'delivery.variants',
       section: 'warnings',
       message: `Deck variant ${String(variant['id'] ?? '?')} has no ${language} wording for ${unworded}.` +
@@ -1907,7 +1954,9 @@ function loadedScripts(schemaBackedPointers) {
         label: p.label,
         file: p.location.file,
         doc,
-        language: typeof voice?.language === 'string' ? voice.language : undefined,
+        language: typeof p.language === 'string'
+          ? p.language
+          : (typeof voice?.language === 'string' ? voice.language : undefined),
       };
     });
 }
@@ -1916,8 +1965,11 @@ function loadedScripts(schemaBackedPointers) {
  * @param {ReadonlyMap<string, any>} pointerMap
  * @param {readonly any[]} schemaBackedPointers
  * @param {any[]} findings
+ * @param {{ newFilmCrossSceneMessage?: boolean, normalizedModel?: any, provenance?: any }} [options]
  */
-function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
+function collectFilmFindings(pointerMap, schemaBackedPointers, findings, options = {}) {
+  const newFilmCrossSceneMessage = options.newFilmCrossSceneMessage === true;
+  const normalizedModel = options.normalizedModel ?? null;
   const film = getDoc(pointerMap, 'orchestration.film');
   if (!film) {
     return;
@@ -2013,12 +2065,8 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
     .map((variant, index) => ({ variant, index }))
     .filter((entry) => isRecord(entry.variant) && isRecord(entry.variant.film))
     .map(({ variant, index }) => {
-      const selection = isRecord(variant.scene_selection) ? variant.scene_selection : {};
-      const selected = new Set(
-        (Array.isArray(selection.scene_ids) ? selection.scene_ids : []).filter(
-          (id) => typeof id === 'string',
-        ),
-      );
+      const selection = selectedVariantScenes(variant, normalizedModel);
+      const selected = new Set((selection.ids ?? []).filter((id) => typeof id === 'string'));
       const filmBlock = /** @type {Record<string, unknown>} */ (variant.film);
       const voice = isRecord(filmBlock.voice) ? filmBlock.voice : undefined;
       return {
@@ -2026,6 +2074,7 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
         index,
         label: `${String(variant.id ?? '?')} (${String(variant.name ?? 'unnamed')})`,
         selected,
+        selectionField: selection.field ?? 'scene_selection.scene_ids',
         committed: typeof variant.status === 'string' && COMMITTED.has(variant.status),
         source: typeof voice?.source === 'string' ? voice.source : undefined,
       };
@@ -2055,9 +2104,16 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
     previousScene = sceneRef;
   });
 
+  const effectiveShotScene = (/** @type {Record<string, unknown>} */ shot) => {
+    const derived = normalizedModel?.shots?.[String(shot.id)]?.sceneId;
+    if (typeof derived === 'string') {
+      return derived;
+    }
+    return String(shot.scene_ref ?? '');
+  };
   const scenesWithLines = new Set(lines.map((line) => String(line.scene_ref ?? '')));
   const scenesShowingText = new Set(
-    shots.filter((shot) => shotTexts(shot).length > 0).map((shot) => String(shot.scene_ref ?? '')),
+    shots.filter((shot) => shotTexts(shot).length > 0).map(effectiveShotScene),
   );
   for (const cut of filmVariants) {
     const silent = [...cut.selected].filter((sceneId) => {
@@ -2081,7 +2137,7 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
         code: 'film_silent_scene',
         severity: 'warning',
         file: variantsFile,
-        path: `variants[${cut.index}].scene_selection.scene_ids`,
+        path: `variants[${cut.index}].${cut.selectionField}`,
         pointerLabel: 'delivery.variants',
         section: 'warnings',
         message:
@@ -2093,57 +2149,69 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
 
   /** @type {Map<string, string[]>} */
   const coveredBy = new Map();
-  shots.forEach((shot, shotIdx) => {
-    const spans = isRecord(shot.spans) ? shot.spans : undefined;
-    const from = typeof spans?.from_line_ref === 'string' ? spans.from_line_ref : undefined;
-    if (!from) {
-      return;
-    }
-    const to = typeof spans?.to_line_ref === 'string' ? spans.to_line_ref : from;
-    if (!lineIndex.has(from) || !lineIndex.has(to)) {
-      return;
-    }
-    const start = lineIndex.get(from) ?? 0;
-    const end = lineIndex.get(to) ?? 0;
-    const shotId = String(shot.id);
-    if (end < start) {
-      findings.push({
-        layer: 'film',
-        code: 'film_span_backwards',
-        severity: 'error',
-        file: filmFile,
-        path: `shots[${shotIdx}].spans`,
-        pointerLabel: 'orchestration.film',
-        section: 'cross',
-        message: `Film check 3: shot ${shotId} spans runs backwards, from_line_ref ${from} to to_line_ref ${to}`,
-      });
-      return;
-    }
-    for (let i = start; i <= end; i += 1) {
-      const line = lines[i];
-      if (!line) {
-        continue;
+  const addLineOwner = (shotId, lineId) => {
+    const owners = coveredBy.get(lineId) ?? [];
+    owners.push(shotId);
+    coveredBy.set(lineId, owners);
+  };
+  if (newFilmCrossSceneMessage) {
+    findings.push(...checkFilmSpans190({
+      filmDoc: film,
+      filmFile,
+      provenance: options.provenance,
+      addLineOwner,
+    }));
+  } else {
+    shots.forEach((shot, shotIdx) => {
+      const spans = isRecord(shot.spans) ? shot.spans : undefined;
+      const from = typeof spans?.from_line_ref === 'string' ? spans.from_line_ref : undefined;
+      if (!from) {
+        return;
       }
-      const lineId = String(line.id);
-      if (line.scene_ref !== shot.scene_ref) {
+      const to = typeof spans?.to_line_ref === 'string' ? spans.to_line_ref : from;
+      if (!lineIndex.has(from) || !lineIndex.has(to)) {
+        return;
+      }
+      const start = lineIndex.get(from) ?? 0;
+      const end = lineIndex.get(to) ?? 0;
+      const shotId = String(shot.id);
+      if (end < start) {
         findings.push({
           layer: 'film',
-          code: 'film_span_cross_scene',
+          code: 'film_span_backwards',
           severity: 'error',
           file: filmFile,
           path: `shots[${shotIdx}].spans`,
           pointerLabel: 'orchestration.film',
           section: 'cross',
-          message:
-            `Film check 3: shot ${shotId} (scene_ref ${String(shot.scene_ref)}) spans line ${lineId} of scene ` +
-            `${String(line.scene_ref)}, outside its own scene`,
+          message: `Film check 3: shot ${shotId} spans runs backwards, from_line_ref ${from} to to_line_ref ${to}`,
         });
+        return;
       }
-      const owners = coveredBy.get(lineId) ?? [];
-      owners.push(shotId);
-      coveredBy.set(lineId, owners);
-    }
-  });
+      for (let i = start; i <= end; i += 1) {
+        const line = lines[i];
+        if (!line) {
+          continue;
+        }
+        const lineId = String(line.id);
+        if (line.scene_ref !== shot.scene_ref) {
+          findings.push({
+            layer: 'film',
+            code: 'film_span_cross_scene',
+            severity: 'error',
+            file: filmFile,
+            path: `shots[${shotIdx}].spans`,
+            pointerLabel: 'orchestration.film',
+            section: 'cross',
+            message:
+              `Film check 3: shot ${shotId} (scene_ref ${String(shot.scene_ref)}) spans line ${lineId} of scene ` +
+              `${String(line.scene_ref)}, outside its own scene`,
+          });
+        }
+        addLineOwner(shotId, lineId);
+      }
+    });
+  }
   for (const [lineId, owners] of coveredBy) {
     if (owners.length > 1) {
       findings.push({
@@ -2299,7 +2367,7 @@ function collectFilmFindings(pointerMap, schemaBackedPointers, findings) {
     : undefined;
 
   for (const cut of filmVariants) {
-    const cutShots = shots.filter((shot) => cut.selected.has(String(shot.scene_ref ?? '')));
+    const cutShots = shots.filter((shot) => cut.selected.has(effectiveShotScene(shot)));
     const cutLines = lines.filter((line) => cut.selected.has(String(line.scene_ref ?? '')));
     const shownTexts = [...new Set(cutShots.flatMap((shot) => shotTexts(shot)))];
 
@@ -2798,18 +2866,65 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   /** @type {any[]} */
   const schemaFindings = [];
   const fatalStageSchemaFindings = new Set();
+  const releaseSelection = selectNarrativeRelease(source.root, source.manifestFile);
+  const effectiveRelease = releaseSelection.schemaTarget === '1.9.0' ? '1.9.0' : source.root.schemaVersion;
+  const caps = narrativeReleaseCapabilities(effectiveRelease);
+  const normalizedModel = caps.is190 ? buildNormalizedValidationModel(source) : null;
+  const discoveryFindings = caps.discoveryOwnsLoadChecks && Array.isArray(source.discoveryFindings)
+    ? source.discoveryFindings
+    : [];
+  const hasDiscoveryLoadError = discoveryFindings.some((f) => f.severity === 'error');
+  const hasManifestListsFiles = discoveryFindings.some((f) => f.code === 'manifest_lists_files');
+  /** @type {WeakSet<object>} */
+  const authoredLocationMapped = new WeakSet();
   /** @type {any[]} */
-  const otherFindings = collectUnreadModelFiles(source, listNarrativeFileNames(source.rootDir));
+  const otherFindings = caps.discoveryOwnsLoadChecks
+    ? discoveryFindings.map((f) => {
+        const entry = {
+          ...f,
+          pointerLabel: f.file === source.manifestFile ? 'root' : 'discovery',
+          section: f.severity === 'error' ? 'schema' : 'warnings',
+        };
+        authoredLocationMapped.add(entry);
+        return entry;
+      })
+    : collectUnreadModelFiles(source, listNarrativeFileNames(source.rootDir));
   let filesChecked = 1;
   const pointerMap = getPointerMap(schemaBackedPointers);
+  /** @type {Map<string, string | null>} */
+  const docKeyByLabel = new Map();
+  if (caps.is190) {
+    for (const pointer of schemaBackedPointers) {
+      if (pointer.status === 'loaded') {
+        docKeyByLabel.set(pointer.label, provenanceDocKey(pointer.label, pointer.language));
+      }
+    }
+  }
+  const authoredLocation = (pointerLabel, file, path) => {
+    const mapped = remapFindingLocation({ pointerLabel, file, path }, source.provenance, docKeyByLabel);
+    return { file: mapped.file, path: mapped.path };
+  };
+  const authoredAddress = (pointerLabel, file, path) => authoredLocation(pointerLabel, file, path).path;
+  const checkFormats = (urn, doc, file, label) => {
+    const findings = caps.is190 && source.provenance ? [] : otherFindings;
+    registry.checkFormats?.(urn, doc, file, label, findings, authoredLocation);
+    if (findings !== otherFindings) {
+      for (const finding of findings) {
+        authoredLocationMapped.add(finding);
+        otherFindings.push(finding);
+      }
+    }
+  };
   const scenesPointer = pointerMap.get('orchestration.scenes');
   const optedIn = hasDeckProjection(scenesPointer?.content);
-  const storyFieldsSupported = supportsStoryFields(source.root.schemaVersion);
-  const certaintyFieldsSupported = supportsCertaintyFields(source.root.schemaVersion);
-  const stageSupported = supportsStageAnnotations(source.root.schemaVersion);
+  const storyFieldsSupported = supportsStoryFields(effectiveRelease);
+  const certaintyFieldsSupported = supportsCertaintyFields(effectiveRelease);
+  const stageSupported = supportsStageAnnotations(effectiveRelease);
   const stagePolicy = { stageSupported, minimumRelease: STAGE_ANNOTATIONS_MIN_RELEASE };
 
-  const compatibilityRelease = registry.checkFormats ? registry.releaseVersion : undefined;
+  const compatibilityRelease = registry.checkFormats && isHistoricalNarrativeRelease(registry.releaseVersion)
+    ? registry.releaseVersion
+    : undefined;
   const matchingRelease = source.root.schemaVersion === registry.releaseVersion
     && NARRATIVE_DISK_SUITE_RELEASES.includes(registry.releaseVersion);
   const releaseFinding = matchingRelease
@@ -2821,7 +2936,22 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
 
   const validateRoot = registry.getValidator(source.rootSchemaUrn);
   if (validateRoot && !validateRoot(source.root)) {
-    for (const err of formatAjvErrors(validateRoot.errors)) {
+    let rootRawErrors = validateRoot.errors;
+    if (caps.plainRemovedAndCalculableMessages) {
+      const rewritten = rewriteSchemaErrors190({
+        urn: source.rootSchemaUrn,
+        doc: source.root,
+        rawErrors: rootRawErrors,
+        pointerLabel: 'root',
+        file: source.manifestFile,
+        docKey: null,
+        normalizedModel,
+        suppressManifestPlanes: hasManifestListsFiles,
+      });
+      schemaFindings.push(...rewritten.findings);
+      rootRawErrors = rewritten.remainingErrors;
+    }
+    for (const err of formatAjvErrors(rootRawErrors)) {
       schemaFindings.push({
         layer: 'schema',
         code: 'schema_violation',
@@ -2835,20 +2965,22 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     }
   }
 
-  registry.checkFormats?.(source.rootSchemaUrn, source.root, source.manifestFile, 'root', otherFindings);
+  checkFormats(source.rootSchemaUrn, source.root, source.manifestFile, 'root');
 
-  for (const pointer of source.pointers) {
-    if (pointer.status === 'missing' && !(optedIn && pointer.role === 'slides')) {
-      otherFindings.push({
-        layer: 'schema',
-        code: 'missing_model_file',
-        severity: 'error',
-        file: source.manifestFile,
-        path: pointer.pointerPath,
-        pointerLabel: pointer.label,
-        section: 'schema',
-        message: `Missing model file for ${pointer.label}: ${pointer.declaredFile ?? ''}`,
-      });
+  if (!caps.discoveryOwnsLoadChecks) {
+    for (const pointer of source.pointers) {
+      if (pointer.status === 'missing' && !(optedIn && pointer.role === 'slides')) {
+        otherFindings.push({
+          layer: 'schema',
+          code: 'missing_model_file',
+          severity: 'error',
+          file: source.manifestFile,
+          path: pointer.pointerPath,
+          pointerLabel: pointer.label,
+          section: 'schema',
+          message: `Missing model file for ${pointer.label}: ${pointer.declaredFile ?? ''}`,
+        });
+      }
     }
   }
 
@@ -2904,22 +3036,44 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     }
 
     filesChecked += 1;
-    registry.checkFormats?.(pointer.schemaUrn, pointer.content, pointer.location.file, pointer.label, otherFindings);
+    const pointerDocKey = caps.is190 ? (docKeyByLabel.get(pointer.label) ?? null) : null;
+    checkFormats(pointer.schemaUrn, pointer.content, pointer.location.file, pointer.label);
     const validatePlane = registry.getValidator(pointer.schemaUrn);
     if (!validatePlane(pointer.content)) {
+      let planeRawErrors = validatePlane.errors;
+      if (caps.plainRemovedAndCalculableMessages) {
+        const rewritten = rewriteSchemaErrors190({
+          urn: pointer.schemaUrn,
+          doc: pointer.content,
+          rawErrors: planeRawErrors,
+          pointerLabel: pointer.label,
+          file: pointer.location.file,
+          docKey: pointerDocKey,
+          provenance: source.provenance,
+          normalizedModel,
+        });
+        schemaFindings.push(...rewritten.findings);
+        planeRawErrors = rewritten.remainingErrors;
+      }
       const fatalStageKeys = mode === 'compat'
-        ? stageAnnotationSchemaErrorKeys(stagePolicy, validatePlane.errors, pointer.content)
+        ? stageAnnotationSchemaErrorKeys(stagePolicy, planeRawErrors, pointer.content)
         : undefined;
-      for (const err of formatAjvErrors(validatePlane.errors, pointer.schemaUrn)) {
+      for (const err of formatAjvErrors(planeRawErrors, pointer.schemaUrn)) {
+        const loc = caps.is190 && source.provenance && pointerDocKey
+          ? resolveAuthoredLocation(source.provenance, pointerDocKey, err.instancePath, pointer.location.file)
+          : { file: pointer.location.file, path: err.instancePath };
+        const formatted = loc.path === err.instancePath
+          ? err.formatted
+          : `${loc.path} -> ${err.message}`;
         const finding = {
           layer: 'schema',
           code: 'schema_violation',
           severity: 'error',
-          file: pointer.location.file,
-          path: err.instancePath,
+          file: loc.file,
+          path: loc.path,
           pointerLabel: pointer.label,
           section: 'schema',
-          message: `${pointer.label}: ${err.formatted}`,
+          message: `${pointer.label}: ${formatted}`,
         };
         schemaFindings.push(finding);
         if (fatalStageKeys?.has(err.formatted)) {
@@ -2929,225 +3083,314 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     }
   }
 
-  const validationSource = {
-    ...source,
-    pointers: [...schemaBackedPointers],
-  };
-  const occurrences = extractNarrativeOccurrences(validationSource);
+  const storyworldDoc = getDoc(pointerMap, 'knowledge.storyworld');
   const graphTransitionProps = registry.getScenesSchema('urn:narrative:scenes:1.1.0').$defs?.graph_transition?.properties;
   const supportsWave4 = isRecord(graphTransitionProps) && hasOwn(graphTransitionProps, 'consequence_event_refs');
   const supportsChoiceAssessment = isRecord(graphTransitionProps) && hasOwn(graphTransitionProps, 'assessment');
+  const storyworldSchema = registry.getValidator('urn:narrative:storyworld:1.0.0')?.schema;
+  const supportsTypedEventDependencies = schemaSupportsTypedEventDependencies(storyworldSchema);
 
-  for (const duplicate of occurrences.duplicates) {
-    if (stageSupported) {
-      if (/^INT[0-9]{3}$/u.test(duplicate.id)) {
-        if (duplicate.occurrences.every((occ) => occ.entityType === 'interaction')) {
-          continue;
+  const skipSemanticAfterLoadError = caps.discoveryOwnsLoadChecks && hasDiscoveryLoadError;
+  if (!skipSemanticAfterLoadError) {
+    const validationSource = {
+      ...source,
+      pointers: [...schemaBackedPointers],
+    };
+    const occurrences = extractNarrativeOccurrences(validationSource);
+
+    for (const duplicate of occurrences.duplicates) {
+      if (stageSupported) {
+        if (/^INT[0-9]{3}$/u.test(duplicate.id)) {
+          if (duplicate.occurrences.every((occ) => occ.entityType === 'interaction')) {
+            continue;
+          }
+        }
+      }
+      if (!ID_RE.test(duplicate.id)) {
+        continue;
+      }
+      if (duplicate.occurrences.every((occ) => STORYWORLD_ENTITY_TYPES.has(occ.entityType))) {
+        continue;
+      }
+      if (duplicate.occurrences.every((occ) => PLANE_SPECIFIC_DUPLICATE_TYPES.has(occ.entityType))) {
+        continue;
+      }
+      if (supportsWave4 && duplicate.occurrences.every((occ) => occ.entityType === 'scene_segment')) {
+        continue;
+      }
+      if (optedIn && duplicate.occurrences.every((occurrence) => occurrence.entityType === 'suggested_slide')) {
+        continue;
+      }
+      const first = duplicate.occurrences[0];
+      const locs = duplicate.occurrences.map((entry) => formatOccurrenceLocation({
+        ...entry,
+        location: authoredLocation(entry.pointerLabel, entry.location.file, entry.location.path),
+      }));
+      otherFindings.push({
+        layer: 'duplicate',
+        code: 'duplicate_id',
+        severity: 'warning',
+        file: first.location.file,
+        path: first.location.path,
+        pointerLabel: first.pointerLabel,
+        section: 'warnings',
+        message: `Potential duplicate ID '${duplicate.id}' in: ${locs.join(', ')}`,
+      });
+    }
+
+    for (const ref of occurrences.unresolvedReferences) {
+      if (ref.targetEntityType) {
+        continue;
+      }
+      if (!ID_RE.test(ref.targetId)) {
+        continue;
+      }
+      if (
+        caps.newFilmCrossSceneMessage &&
+        (ref.relationType === 'spans_from_line' || ref.relationType === 'spans_to_line')
+      ) {
+        continue;
+      }
+      if (
+        ref.relationType === GRAPH_PICTURE_RELATION ||
+        ref.relationType === 'script_words_slide' ||
+        ref.relationType === 'script_titles_record' ||
+        ref.relationType === 'script_overlays_record' ||
+        DECK_REFERENCE_RELATIONS.has(ref.relationType) ||
+        STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType) ||
+        WAVE1_REFERENCE_RELATIONS.has(ref.relationType) ||
+        WAVE2_REFERENCE_KINDS.has(ref.relationType) ||
+        PICTURE_CONTRACT_REFERENCE_RELATIONS.has(ref.relationType) ||
+        LOCATION_SEMANTICS_REFERENCE_RELATIONS.has(ref.relationType)
+      ) {
+        continue;
+      }
+      if (!isCheckedRefField(ref.field)) {
+        continue;
+      }
+      const formattedLoc = formatRefLocation({
+        ...ref,
+        location: authoredLocation(ref.pointerLabel, ref.location.file, ref.location.path),
+      });
+      otherFindings.push({
+        layer: 'reference',
+        code: 'missing_reference',
+        severity: 'error',
+        file: ref.location.file,
+        path: ref.location.path,
+        pointerLabel: ref.pointerLabel,
+        section: 'cross',
+        message: `Missing reference '${ref.targetId}' at ${formattedLoc}`,
+      });
+    }
+
+    collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
+    collectGraphFindings(pointerMap, otherFindings, supportsWave4, supportsChoiceAssessment);
+    for (const finding of graphPictureFindings(occurrences)) {
+      otherFindings.push(finding);
+    }
+    collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, occurrences.references, otherFindings, {
+      sceneOwnedPresence: caps.sceneOwnedPresence,
+      authoredAddress,
+    });
+    if (caps.sceneOwnedPresence) {
+      for (const finding of checkSceneAppearances190({
+        scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+        scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+        storyworldDoc,
+        provenance: source.provenance,
+      })) {
+        authoredLocationMapped.add(finding);
+        otherFindings.push(finding);
+      }
+    }
+    if (caps.sceneLengthMissingCheck && normalizedModel) {
+      for (const finding of checkSceneDurations190({
+        scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+        scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+        normalizedModel,
+        provenance: source.provenance,
+      })) {
+        authoredLocationMapped.add(finding);
+        otherFindings.push(finding);
+      }
+    }
+    otherFindings.push(
+      ...collectAudienceAgeRangeFindings(
+        getDoc(pointerMap, 'intent'),
+        getFile(pointerMap, 'intent'),
+      ),
+    );
+    for (const { missingTargetId, ...finding } of occurrences.stageFindings ?? []) {
+      otherFindings.push(finding);
+    }
+    otherFindings.push(...collectStageAnnotationFindingsForSource(
+      effectiveRelease, schemaBackedPointers, { ...stagePolicy, pointers: source.pointers },
+    ));
+    if (storyworldDoc) {
+      otherFindings.push(
+        ...collectTypedEventDependencyReleaseFindings(
+          source.root,
+          storyworldDoc,
+          getFile(pointerMap, 'knowledge.storyworld'),
+        ),
+      );
+    }
+    otherFindings.push(...collectStoryReleaseFindings(effectiveRelease, pointerMap));
+    otherFindings.push(...collectFeatureReleaseFindings(effectiveRelease, pointerMap, { mode, stageSupported }));
+    otherFindings.push(...collectFeatureChecks(effectiveRelease, pointerMap, occurrences.entityOccurrences));
+    otherFindings.push(...collectPortableHeadingAdjacencyFindings(
+      effectiveRelease, pointerMap.get('orchestration.screenplay'),
+    ));
+    if (supportsWave4) {
+      const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
+      const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
+      const engine = isRecord(graph) && entry !== undefined
+        ? createDeliveryGraph(graph, getDoc(pointerMap, 'orchestration.screenplay'))
+        : undefined;
+      collectWave4Findings(pointerMap, otherFindings, schemaFindings, storyFieldsSupported,
+        engine && entry !== undefined ? (choice, event) => proveChoiceConsequence(engine, entry, choice, event) : undefined);
+    }
+    otherFindings.push(...checkLocationSemantics({
+      occurrences,
+      storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+      storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+      scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+      scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+      screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
+      screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
+      authoredAddress,
+    }));
+    checkOutlineTiming(
+      getDoc(pointerMap, 'orchestration.scenes'),
+      getDoc(pointerMap, 'intent'),
+      getDoc(pointerMap, 'delivery.variants'),
+      (code, label, path, message) => otherFindings.push({
+        layer: 'timing',
+        code,
+        severity: 'error',
+        file: getFile(pointerMap, label),
+        path,
+        pointerLabel: label,
+        section: 'cross',
+        message,
+      }),
+    );
+    collectVariantFindings(pointerMap, otherFindings, stageSupported, {
+      readAloneSkipsTimeboxChecks: caps.readAloneSkipsTimeboxChecks,
+      normalizedModel,
+    });
+    const scriptsList = loadedScripts(schemaBackedPointers);
+    collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings, normalizedModel, authoredAddress);
+    otherFindings.push(
+      ...checkRecordOverlays(
+        occurrences,
+        scriptsList,
+        getDoc(pointerMap, 'orchestration.scenes'),
+        { sceneOwnedPresence: caps.sceneOwnedPresence, authoredAddress },
+      ),
+    );
+    if (caps.sceneOwnedPresence) {
+      for (const finding of checkRecordOverlays190({
+        scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+        storyworldDoc,
+        scripts: scriptsList,
+        provenance: source.provenance,
+      })) {
+        authoredLocationMapped.add(finding);
+        otherFindings.push(finding);
+      }
+    }
+    otherFindings.push(...checkCharacterWording(scriptsList, authoredAddress));
+    checkHeadingPlaces(
+      getDoc(pointerMap, 'orchestration.screenplay'),
+      getDoc(pointerMap, 'orchestration.scenes'),
+      (path, message) => otherFindings.push({
+        layer: 'screenplay',
+        code: 'screenplay_heading_without_place',
+        severity: 'error',
+        file: getFile(pointerMap, 'orchestration.screenplay'),
+        path,
+        pointerLabel: 'orchestration.screenplay',
+        section: 'cross',
+        message: `orchestration.screenplay.${path}: ${message}`,
+      }),
+    );
+    const intentDoc = getDoc(pointerMap, 'intent');
+    const intentConstraints = isRecord(intentDoc?.constraints) ? intentDoc.constraints : undefined;
+    const pictureAvailabilityProbe = typeof options.pictureProbe === 'function'
+      ? options.pictureProbe
+      : (typeof source.rootDir === 'string' && source.rootDir.length > 0
+        ? createFilesystemPictureProbe(source.rootDir)
+        : undefined);
+    otherFindings.push(...checkWave1Static({
+      occurrences,
+      scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
+      scenesFile: getFile(pointerMap, 'orchestration.scenes'),
+      screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
+      screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
+      storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+      storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+      assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
+      assetsFile: getFile(pointerMap, 'knowledge.assets'),
+      variantsDoc: getDoc(pointerMap, 'delivery.variants'),
+      variantsFile: getFile(pointerMap, 'delivery.variants'),
+      authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
+      pictureAvailabilityProbe,
+      skipStaticDurationSumCheck: caps.sceneLengthMissingCheck,
+      authoredAddress,
+    }));
+    const pictureDimensionsProbe = typeof options.pictureDimensionsProbe === 'function'
+      ? options.pictureDimensionsProbe
+      : (typeof options.pictureProbe !== 'function' && typeof source.rootDir === 'string' && source.rootDir.length > 0
+        ? createFilesystemPictureDimensionsProbe(source.rootDir)
+        : undefined);
+    otherFindings.push(...checkPictureContract({
+      occurrences,
+      storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
+      storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
+      assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
+      assetsFile: getFile(pointerMap, 'knowledge.assets'),
+      variantsDoc: getDoc(pointerMap, 'delivery.variants'),
+      authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
+      pictureAvailabilityProbe,
+      pictureDimensionsProbe,
+      authoredAddress,
+    }));
+    otherFindings.push(...collectDeckSourceFindings(source, scriptsList, {
+      legacySlidesDeprecated: caps.legacySlidesDeprecated,
+      slidesDeclaration: caps.slidesDeclaration,
+      authoredLocation,
+      normalizedModel,
+    }));
+    const filmStart = otherFindings.length;
+    collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings, {
+      newFilmCrossSceneMessage: caps.newFilmCrossSceneMessage,
+      normalizedModel,
+      provenance: source.provenance,
+    });
+    if (caps.newFilmCrossSceneMessage) {
+      for (let i = filmStart; i < otherFindings.length; i += 1) {
+        if (otherFindings[i]?.pointerLabel === 'orchestration.film' && typeof otherFindings[i]?.path === 'string' && otherFindings[i].path.startsWith('/')) {
+          authoredLocationMapped.add(otherFindings[i]);
         }
       }
     }
-    if (!ID_RE.test(duplicate.id)) {
-      continue;
-    }
-    if (duplicate.occurrences.every((occ) => STORYWORLD_ENTITY_TYPES.has(occ.entityType))) {
-      continue;
-    }
-    if (duplicate.occurrences.every((occ) => PLANE_SPECIFIC_DUPLICATE_TYPES.has(occ.entityType))) {
-      continue;
-    }
-    if (supportsWave4 && duplicate.occurrences.every((occ) => occ.entityType === 'scene_segment')) {
-      continue;
-    }
-    if (optedIn && duplicate.occurrences.every((occurrence) => occurrence.entityType === 'suggested_slide')) {
-      continue;
-    }
-    const first = duplicate.occurrences[0];
-    const locs = duplicate.occurrences.map(formatOccurrenceLocation);
-    otherFindings.push({
-      layer: 'duplicate',
-      code: 'duplicate_id',
-      severity: 'warning',
-      file: first.location.file,
-      path: first.location.path,
-      pointerLabel: first.pointerLabel,
-      section: 'warnings',
-      message: `Potential duplicate ID '${duplicate.id}' in: ${locs.join(', ')}`,
-    });
+    collectPictureFindings(pointerMap, otherFindings);
+    collectLinkFindings(pointerMap, otherFindings);
+    collectGapFindings(source, pointerMap, occurrences, otherFindings);
   }
 
-  for (const ref of occurrences.unresolvedReferences) {
-    if (ref.targetEntityType) {
-      continue;
+  if (caps.is190 && source.provenance) {
+    for (let i = 0; i < otherFindings.length; i += 1) {
+      if (!authoredLocationMapped.has(otherFindings[i])) {
+        const finding = remapFindingLocation(otherFindings[i], source.provenance, docKeyByLabel);
+        otherFindings[i] = Array.isArray(finding.related)
+          ? { ...finding, related: finding.related.map((entry) => remapFindingLocation(entry, source.provenance, docKeyByLabel)) }
+          : finding;
+      }
     }
-    if (!ID_RE.test(ref.targetId)) {
-      continue;
-    }
-    if (
-      ref.relationType === GRAPH_PICTURE_RELATION ||
-      ref.relationType === 'script_words_slide' ||
-      ref.relationType === 'script_titles_record' ||
-      ref.relationType === 'script_overlays_record' ||
-      DECK_REFERENCE_RELATIONS.has(ref.relationType) ||
-      STORYWORLD_EXPLICIT_REF_RELATIONS.has(ref.relationType) ||
-      WAVE1_REFERENCE_RELATIONS.has(ref.relationType) ||
-      WAVE2_REFERENCE_KINDS.has(ref.relationType) ||
-      PICTURE_CONTRACT_REFERENCE_RELATIONS.has(ref.relationType) ||
-      LOCATION_SEMANTICS_REFERENCE_RELATIONS.has(ref.relationType)
-    ) {
-      continue;
-    }
-    if (!isCheckedRefField(ref.field)) {
-      continue;
-    }
-    const formattedLoc = formatRefLocation(ref);
-    otherFindings.push({
-      layer: 'reference',
-      code: 'missing_reference',
-      severity: 'error',
-      file: ref.location.file,
-      path: ref.location.path,
-      pointerLabel: ref.pointerLabel,
-      section: 'cross',
-      message: `Missing reference '${ref.targetId}' at ${formattedLoc}`,
-    });
   }
-
-  collectStructureFindings(pointerMap, registry.getScenesSchema(scenesPointer?.schemaUrn), otherFindings);
-  collectGraphFindings(pointerMap, otherFindings, supportsWave4, supportsChoiceAssessment);
-  for (const finding of graphPictureFindings(occurrences)) {
-    otherFindings.push(finding);
-  }
-  collectStoryworldFindings(pointerMap, occurrences.entityOccurrences, occurrences.references, otherFindings);
-  otherFindings.push(
-    ...collectAudienceAgeRangeFindings(
-      getDoc(pointerMap, 'intent'),
-      getFile(pointerMap, 'intent'),
-    ),
-  );
-  const storyworldDoc = getDoc(pointerMap, 'knowledge.storyworld');
-  for (const { missingTargetId, ...finding } of occurrences.stageFindings ?? []) {
-    otherFindings.push(finding);
-  }
-  otherFindings.push(...collectStageAnnotationFindingsForSource(
-    source.root.schemaVersion, schemaBackedPointers, { ...stagePolicy, pointers: source.pointers },
-  ));
-  const storyworldSchema = registry.getValidator('urn:narrative:storyworld:1.0.0')?.schema;
-  const supportsTypedEventDependencies = schemaSupportsTypedEventDependencies(storyworldSchema);
-  if (storyworldDoc) {
-    otherFindings.push(
-      ...collectTypedEventDependencyReleaseFindings(
-        source.root,
-        storyworldDoc,
-        getFile(pointerMap, 'knowledge.storyworld'),
-      ),
-    );
-  }
-  otherFindings.push(...collectStoryReleaseFindings(source.root.schemaVersion, pointerMap));
-  otherFindings.push(...collectFeatureReleaseFindings(source.root.schemaVersion, pointerMap, { mode, stageSupported }));
-  otherFindings.push(...collectFeatureChecks(source.root.schemaVersion, pointerMap, occurrences.entityOccurrences));
-  otherFindings.push(...collectPortableHeadingAdjacencyFindings(
-    source.root.schemaVersion, pointerMap.get('orchestration.screenplay'),
-  ));
-  if (supportsWave4) {
-    const graph = getDoc(pointerMap, 'orchestration.scenes')?.graph;
-    const entry = isRecord(graph) && typeof graph.entry === 'string' ? graph.entry : undefined;
-    const engine = isRecord(graph) && entry !== undefined
-      ? createDeliveryGraph(graph, getDoc(pointerMap, 'orchestration.screenplay'))
-      : undefined;
-    collectWave4Findings(pointerMap, otherFindings, schemaFindings, storyFieldsSupported,
-      engine && entry !== undefined ? (choice, event) => proveChoiceConsequence(engine, entry, choice, event) : undefined);
-  }
-  otherFindings.push(...checkLocationSemantics({
-    occurrences,
-    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
-    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
-    scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
-    scenesFile: getFile(pointerMap, 'orchestration.scenes'),
-    screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
-    screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
-  }));
-  checkOutlineTiming(
-    getDoc(pointerMap, 'orchestration.scenes'),
-    getDoc(pointerMap, 'intent'),
-    getDoc(pointerMap, 'delivery.variants'),
-    (code, label, path, message) => otherFindings.push({
-      layer: 'timing',
-      code,
-      severity: 'error',
-      file: getFile(pointerMap, label),
-      path,
-      pointerLabel: label,
-      section: 'cross',
-      message,
-    }),
-  );
-  collectVariantFindings(pointerMap, otherFindings, stageSupported);
-  collectScriptWordFindings(pointerMap, schemaBackedPointers, occurrences, otherFindings);
-  otherFindings.push(
-    ...checkRecordOverlays(
-      occurrences,
-      loadedScripts(schemaBackedPointers),
-      getDoc(pointerMap, 'orchestration.scenes'),
-    ),
-  );
-  otherFindings.push(...checkCharacterWording(loadedScripts(schemaBackedPointers)));
-  checkHeadingPlaces(
-    getDoc(pointerMap, 'orchestration.screenplay'),
-    getDoc(pointerMap, 'orchestration.scenes'),
-    (path, message) => otherFindings.push({
-      layer: 'screenplay',
-      code: 'screenplay_heading_without_place',
-      severity: 'error',
-      file: getFile(pointerMap, 'orchestration.screenplay'),
-      path,
-      pointerLabel: 'orchestration.screenplay',
-      section: 'cross',
-      message: `orchestration.screenplay.${path}: ${message}`,
-    }),
-  );
-  const intentDoc = getDoc(pointerMap, 'intent');
-  const intentConstraints = isRecord(intentDoc?.constraints) ? intentDoc.constraints : undefined;
-  const pictureAvailabilityProbe = typeof options.pictureProbe === 'function'
-    ? options.pictureProbe
-    : (typeof source.rootDir === 'string' && source.rootDir.length > 0
-      ? createFilesystemPictureProbe(source.rootDir)
-      : undefined);
-  otherFindings.push(...checkWave1Static({
-    occurrences,
-    scenesDoc: getDoc(pointerMap, 'orchestration.scenes'),
-    scenesFile: getFile(pointerMap, 'orchestration.scenes'),
-    screenplayDoc: getDoc(pointerMap, 'orchestration.screenplay'),
-    screenplayFile: getFile(pointerMap, 'orchestration.screenplay'),
-    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
-    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
-    assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
-    assetsFile: getFile(pointerMap, 'knowledge.assets'),
-    variantsDoc: getDoc(pointerMap, 'delivery.variants'),
-    variantsFile: getFile(pointerMap, 'delivery.variants'),
-    authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
-    pictureAvailabilityProbe,
-  }));
-  const pictureDimensionsProbe = typeof options.pictureDimensionsProbe === 'function'
-    ? options.pictureDimensionsProbe
-    : (typeof options.pictureProbe !== 'function' && typeof source.rootDir === 'string' && source.rootDir.length > 0
-      ? createFilesystemPictureDimensionsProbe(source.rootDir)
-      : undefined);
-  otherFindings.push(...checkPictureContract({
-    occurrences,
-    storyworldDoc: getDoc(pointerMap, 'knowledge.storyworld'),
-    storyworldFile: getFile(pointerMap, 'knowledge.storyworld'),
-    assetsDoc: getDoc(pointerMap, 'knowledge.assets'),
-    assetsFile: getFile(pointerMap, 'knowledge.assets'),
-    variantsDoc: getDoc(pointerMap, 'delivery.variants'),
-    authoringLanguage: typeof intentConstraints?.language === 'string' ? intentConstraints.language : undefined,
-    pictureAvailabilityProbe,
-    pictureDimensionsProbe,
-  }));
-  otherFindings.push(...collectDeckSourceFindings(source, loadedScripts(schemaBackedPointers)));
-  collectFilmFindings(pointerMap, schemaBackedPointers, otherFindings);
-  collectPictureFindings(pointerMap, otherFindings);
-  collectLinkFindings(pointerMap, otherFindings);
-  collectGapFindings(source, pointerMap, occurrences, otherFindings);
 
   /** @type {any[]} */
   const finalFindings = [];
@@ -3170,7 +3413,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
         finalFindings.push(schemaErr);
         continue;
       }
-      if (isFeatureSchemaError(source.root.schemaVersion, schemaErr, pointerMap)) {
+      if (isFeatureSchemaError(effectiveRelease, schemaErr, pointerMap)) {
         finalFindings.push(schemaErr);
         continue;
       }
@@ -3221,6 +3464,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
   const totalErrors = schemaErrorsCount + crossErrorsCount;
   /** @type {0 | 1} */
   const exitCode = totalErrors > 0 ? 1 : 0;
+  const notices = releaseSelection.notice ? [releaseSelection.notice] : [];
 
   return {
     valid: exitCode === 0,
@@ -3230,6 +3474,7 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
     load_error: null,
     model_path: source.manifestPath,
     schemas_path: registry.suiteDir,
+    notices,
     findings: finalFindings,
     ...collectWave2DeliveryResults(pointerMap),
     lens_findings: [],
@@ -3253,6 +3498,8 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
  * @param {{
  *   modelPath: string,
  *   schemasPath: string,
+ *   explicitSchemasDir?: boolean,
+ *   sourceReleaseWhenUnpinned?: string,
  *   compat?: boolean,
  *   pictureProbe?: (uri: string, context?: any) => 'available' | 'missing' | 'unsafe' | 'unknown',
  *   pictureDimensionsProbe?: (uri: string, context?: any) => { width: number, height: number } | null | undefined,
@@ -3261,7 +3508,10 @@ function validateLoadedNarrative(source, registry, schemaBackedPointers, mode, o
 export function validateNarrative(options) {
   /** @type {'strict' | 'compat'} */
   const mode = options.compat ? 'compat' : 'strict';
-  const loaded = loadValidationInputs(options.modelPath, options.schemasPath);
+  const loaded = loadValidationInputs(options.modelPath, options.schemasPath, {
+    explicitSchemasDir: Boolean(options.explicitSchemasDir),
+    sourceReleaseWhenUnpinned: options.sourceReleaseWhenUnpinned,
+  });
 
   if (loaded.status === 'load_error') {
     const loadFinding = {
@@ -3281,6 +3531,7 @@ export function validateNarrative(options) {
       load_error: loaded.loadError,
       model_path: loaded.attemptedModelPath,
       schemas_path: loaded.attemptedSchemasPath,
+      notices: [],
       findings: [loadFinding],
       lens_findings: [],
       lenses: [],

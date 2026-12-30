@@ -2,7 +2,7 @@
 
 The catch-up chart shows Poland’s GDP per person rising from 44 to 81 on a scale where the EU average is 100. The values are adjusted for differences in prices. Start with this chart when sharing the example on its own.
 
-1. Find `SL003` in the [slides](delivery/slides.yaml). Its picture uses the [catch-up chart specification](visuals/gdp-catch-up.en-US.yaml).
+1. Find the catch-up slide hook on `SC003` in the [deck projection and scenes](orchestration/scenes.yaml). Its picture uses the [catch-up chart specification](visuals/gdp-catch-up.en-US.yaml).
 2. Find its scene, `SC003`, in the [story](orchestration/scenes.yaml). The scene makes the claim labeled `CLM001` in the [claims](knowledge/claims.yaml).
 3. Follow the claim to `E001` through `E007` in the [evidence](knowledge/evidence.yaml). The first six records identify the plotted observations. The last explains the EU reference line. Open Eurostat’s table from any of the records.
 

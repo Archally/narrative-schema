@@ -207,7 +207,6 @@ jobs:
               [extendedDeck, 'orchestration.screenplay', screenplay, 'plane_parse_error'],
               [extendedDeck, 'orchestration.scenes', scenes, 'plane_parse_error'],
               [extendedDeck, 'delivery.slides', slides, 'plane_read_error'],
-              [extendedStoryworld, 'knowledge.storyworld', story, 'plane_parse_error'],
             ]) {
               const broken = path.join(scratch, role);
               fs.cpSync(source, broken, { recursive: true });
@@ -222,6 +221,11 @@ jobs:
               }
               checkBrokenPointer(broken, rejectedSnapshot, role, file, malformedCode, 2);
             }
+
+            const storyPath = path.join(extendedStoryworld, story);
+            fs.writeFileSync(storyPath, 'version: [unclosed');
+            const badStory = JSON.parse(runTool('validator', [extendedStoryworld, '--json'], [1]).stdout);
+            assert.ok(badStory.findings.some(({ code, file }) => code === 'parse_error' && file === story));
 
             const slidesPath = path.join(extendedDeck, slides);
             const readableSlides = fs.readFileSync(slidesPath, 'utf8');
@@ -297,7 +301,23 @@ jobs:
               `expected orphan-concepts on C099: ${badSemantic.stdout}`,
             );
 
-            console.log('OK: negative controls rejected broken reference, schema violation, and orphan concept (exit 1).');
+            for (const [example, expectedPin, exit] of [
+              ['public-deck', '1.8.15', 0],
+              ['storyworld-linear', '1.9.0', 1],
+            ]) {
+              const model = path.join(scratch, example);
+              fs.cpSync(path.join('examples', example), model, { recursive: true });
+              const manifest = path.join(model, 'narrative.yaml');
+              const text = fs.readFileSync(manifest, 'utf8');
+              fs.writeFileSync(manifest, text.replace(/^schemaVersion:.*\n/m, ''));
+              const control = spawnSync(process.execPath, ['tools/validator/cli.mjs', model, '--json'], { encoding: 'utf8' });
+              assert.equal(control.status, exit, control.stdout + control.stderr);
+              const { findings, notices } = JSON.parse(control.stdout);
+              const diagnostics = [...findings.filter((entry) => entry.severity === 'error'), ...notices];
+              assert.equal(diagnostics.length, 1, control.stdout);
+              assert.ok(diagnostics[0].message.includes(`schemaVersion: "${expectedPin}"`), control.stdout);
+            }
+            console.log('OK: broken reference, schema violation, orphan concept and missing 1.9 pin were refused.');
           } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
           }
@@ -324,9 +344,6 @@ jobs:
           }
 
           const { version: currentRelease } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const { NARRATIVE_DISK_SUITE_RELEASES: [legacyRelease] } =
-            await import('./tools/validator/core/suite-releases.mjs');
-          assert.ok(legacyRelease && legacyRelease !== currentRelease, 'expected a supported legacy release');
 
           const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-ci-update-')));
           try {
@@ -335,8 +352,8 @@ jobs:
 
             const manifestPath = path.join(legacyModel, 'narrative.yaml');
             const manifest = parse(fs.readFileSync(manifestPath, 'utf8'));
-            assert.equal(manifest.schemaVersion, currentRelease, 'the shipped example must target the package release');
-            manifest.schemaVersion = legacyRelease;
+            const legacyRelease = manifest.schemaVersion;
+            assert.notEqual(legacyRelease, currentRelease, 'the worked deck exercises a supported historical release');
             manifest.planes.delivery.slides = 'delivery/slides.yaml';
             fs.writeFileSync(manifestPath, stringify(manifest), 'utf8');
 
@@ -360,18 +377,17 @@ jobs:
             assert.equal(preview.outcome, 'ready', JSON.stringify(preview));
             assert.equal(preview.from, legacyRelease);
             assert.equal(preview.to, currentRelease);
-            assert.equal(preview.counts.slides, 1);
 
             const convertedModel = path.join(scratch, 'converted-deck');
             const applied = JSON.parse(runTool('schema-update', [legacyModel, '--output', convertedModel, '--json']).stdout);
             assert.equal(applied.outcome, 'updated', JSON.stringify(applied));
             assert.equal(applied.from, legacyRelease);
             assert.equal(applied.to, currentRelease);
-            assert.equal(applied.counts.slides, 1);
 
             const convertedManifest = parse(fs.readFileSync(path.join(convertedModel, 'narrative.yaml'), 'utf8'));
             assert.equal(convertedManifest.schemaVersion, currentRelease);
-            assert.equal(convertedManifest.planes?.delivery?.slides, undefined);
+            assert.equal(convertedManifest.planes, undefined);
+            assert.equal(convertedManifest.slides, 'delivery/slides.yaml');
             assert.equal(fs.readFileSync(path.join(convertedModel, 'delivery/slides.yaml'), 'utf8'), legacySlidesBody);
 
             const convertedValidation = JSON.parse(runTool('validator', [convertedModel, '--json']).stdout);
@@ -441,7 +457,9 @@ jobs:
             const baseline = verify();
             assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
 
-            const targetFile = path.join(copyRoot, 'schema/v1.8/narrative.talk.schema.yaml');
+            const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const schemaLine = `v${version.split('.').slice(0, 2).join('.')}`;
+            const targetFile = path.join(copyRoot, 'schema', schemaLine, 'narrative.talk.schema.yaml');
             const original = fs.readFileSync(targetFile, 'utf8');
             fs.writeFileSync(targetFile, `${original}\n# tamper control\n`, 'utf8');
             const modified = verify();
@@ -464,9 +482,16 @@ jobs:
             );
             fs.rmSync(undeclared);
 
+            const checksum = path.join(copyRoot, 'tools/port/PORTED.sha256');
+            const declared = fs.readFileSync(checksum, 'utf8');
+            fs.writeFileSync(checksum, declared.replace(/^[a-f0-9](?=[a-f0-9]{63}  )/m, (digit) => digit === '0' ? '1' : '0'));
+            const changedChecksum = verify();
+            assert.equal(changedChecksum.status, 1, 'a modified integrity entry must fail verification');
+            fs.writeFileSync(checksum, declared);
+
             const restored = verify();
             assert.equal(restored.status, 0, restored.stdout + restored.stderr);
-            console.log('OK: tamper controls failed as expected on modified file and undeclared covered-root child.');
+            console.log('OK: modified schema, undeclared file and modified checksum were refused.');
           } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
           }

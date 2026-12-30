@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.9.0] - 2026-12-30
+
+- **Files and order.** A model discovers documents by filename at its root, in
+  reserved plane folders and in declared slices. Split scenes use one explicit
+  `linear_scene_order`. Language scripts are named by language.
+- **Scene cast and timing.** Scenes own the ordered presence of their characters.
+  Scene neighbours come from the order, a path supplies its first-visit scene
+  selection, timed segments supply scene length, and spanned shots derive their scene.
+- **Sources and pictures.** Claims name their evidence. Assets name the claims and
+  concepts they illustrate. Readers can follow all three links in either direction.
+- **Translations and decks.** Language overlays can translate mistaken beliefs and
+  scene objectives and obstacles. `read_alone` marks a deck for independent reading
+  whether it uses a projection or a slide file bound in the manifest.
+- **Validation and migration.** Malformed dates, timestamps, source URIs and post
+  links are errors. The portable validator accepts a post series with untimed scenes and
+  reports `post_series_requires_untimed` when its scenes are timed. See the [migration guide](docs/2026-12-28-narrative-1-9-0-migration.md) to preview a move and validate a copy.
+
 ## [1.8.15]
 
 - **Groups, bounded membership and full names.** A character record can mark a collective with

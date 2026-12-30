@@ -733,6 +733,7 @@ function buildEntityIndex(context) {
  *   screenplayPointerLabel?: string,
  *   includeDuplicateLocations?: boolean,
  *   shouldWithholdMissingReference?: (targetId: string) => boolean,
+ *   authoredAddress?: (label: string, file: string, path: string) => string,
  * }} context
  * @returns {any[]}
  */
@@ -777,7 +778,7 @@ export function checkLocationSemantics(context) {
     if (count === 1) {
       return rawTarget;
     }
-    const loc = formatLocation(pointerLabel, yamlPath);
+    const loc = formatLocation(pointerLabel, context.authoredAddress?.(pointerLabel, file, yamlPath) ?? yamlPath);
     if (count > 1) {
       findings.push({
         layer: 'reference',

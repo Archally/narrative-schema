@@ -55,15 +55,6 @@ variants:
     status: planned
     duration_minutes: 4
     path_ref: PTH002
-    scene_selection:
-      scene_ids:
-        - SC002
-        - SC003
-        - SC004
-        - SC018
-        - SC005
-        - SC006
-        - SC007
   - id: DLV004
     name: Rozdroże przy latarni - Droga przez klif
     language: pl-PL
@@ -71,15 +62,6 @@ variants:
     status: planned
     duration_minutes: 4
     path_ref: PTH002
-    scene_selection:
-      scene_ids:
-        - SC002
-        - SC003
-        - SC004
-        - SC018
-        - SC005
-        - SC006
-        - SC007
   - id: DLV005
     name: Lighthouse Fork - The Direct Pier
     language: en-US
@@ -88,15 +70,6 @@ variants:
     duration_minutes: 4
     path_ref: PTH001
     choice_assessments: hidden
-    scene_selection:
-      scene_ids:
-        - SC002
-        - SC003
-        - SC004
-        - SC017
-        - SC005
-        - SC006
-        - SC008
   - id: DLV006
     name: Rozdroże przy latarni - Prosto pomostem
     language: pl-PL
@@ -104,12 +77,3 @@ variants:
     status: planned
     duration_minutes: 4
     path_ref: PTH001
-    scene_selection:
-      scene_ids:
-        - SC002
-        - SC003
-        - SC004
-        - SC017
-        - SC005
-        - SC006
-        - SC008

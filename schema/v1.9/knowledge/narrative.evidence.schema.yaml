@@ -1,0 +1,97 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:evidence:1.0.0"
+title: "Narrative Evidence"
+description: "Identify the sources that support the argument so a reader can locate and assess them."
+type: object
+additionalProperties: false
+
+properties:
+  version:
+    description: "Document version used for these supporting source records."
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+  evidence:
+    type: array
+    description: "Sources, data points, citations, demos that back claims."
+    items:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^E[0-9]{3}$", description: "Stable identifier used by claims and scenes that cite this source." }
+        title: { type: string, description: "Short source label for reviewers scanning the evidence." }
+
+        kind:
+          description: "Classify the source so reviewers know what to inspect. A `web_page` requires a URL and a nonblank publisher. A `first_party_page` is a public page on which the party the narrative speaks for describes its own product or service; it shows what that party states and is no independent confirmation, and it needs a URL and an author."
+          type: string
+          enum: [ paper, book, blog, dataset, benchmark, internal, quote, demo, standard, law, first_party_page, web_page ]
+        citation:
+          examples:
+            - Synthetic workshop team, Rollback drill notes (2026), section 2.
+          type: string
+          description: "Give enough attribution for a speaker or reviewer to locate the original, such as author, title, date, and page or section."
+
+        url: { type: string, description: "Direct link where a reader can inspect the cited source." }
+        author: { type: string, description: "Person or organization credited with producing the source." }
+        publisher: { type: string, description: "Person or organization that published the source, such as a book or web page. Assess credibility separately." }
+        year: { type: integer, description: "Year the cited edition or result was published." }
+        accessed_on:
+          type: string
+          format: date
+          description: "Exact calendar day when the linked source was read, in YYYY-MM-DD form. Omit when the exact day is unknown."
+          examples: [ "2026-12-06" ]
+
+        excerpt:
+          type: string
+          description: "Quote only the passage needed to support the argument."
+
+        supports_concepts:
+          type: array
+          description: "Concepts this evidence clarifies or substantiates."
+          items: { type: string, pattern: "^C[0-9]{3}$" }
+
+        used_in_scenes:
+          type: array
+          description: "Scenes where this evidence is presented."
+          items: { type: string, pattern: "^SC[0-9]{3}$" }
+
+        credibility:
+          examples:
+            - low
+          description: "Rate source reliability for the point it supports by considering method, provenance, and corroboration. A single informal observation can have low credibility even when it backs a strong claim."
+          type: string
+          enum: [ low, medium, high ]
+        notes:
+          type: string
+          description: "Caveats, limitations, what not to overclaim."
+
+        license:
+          type: string
+          description: "Record reuse terms or attribution needed when presenting this source."
+
+      required: [ id, title, kind, citation ]
+      if:
+        required: [ kind ]
+        properties: { kind: { const: first_party_page } }
+      then:
+        required: [ url, author ]
+      allOf:
+        - if:
+            required: [ kind ]
+            properties: { kind: { const: web_page } }
+          then:
+            required: [ url, publisher ]
+            properties:
+              publisher: { pattern: "\\S" }
+
+required: [ version, evidence ]
+
+x-gdsm:
+  version: "1.2.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: knowledge
+  design_notes: >
+    An evidence record identifies one source and says which claims, concepts and scenes it backs. Its kind tells a reviewer what to inspect. A first-party page is kept apart from a quote, a demo and a standard, because it shows what the party the narrative speaks for states about itself and confirms nothing independently; it names its address and its author, and the day it was read can be recorded because a page changes.
+  non_goals:
+    - "Archived copies of a linked page and automatic checks that a link still resolves"
+  status: review

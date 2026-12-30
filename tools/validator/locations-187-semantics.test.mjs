@@ -11,8 +11,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
-import { schemaVersionFinding } from './core/suite-releases.mjs';
-import { loadNarrativeSchemaRegistry, resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
+import { NARRATIVE_CURRENT_SUITE_RELEASE, schemaVersionFinding } from './core/suite-releases.mjs';
+import { resolveDefaultSchemasDir, validateNarrative } from './index.mjs';
 import { extractNarrativeOccurrences } from './core/occurrences.mjs';
 import { readNarrativeSource } from './core/reader.mjs';
 import {
@@ -27,8 +27,8 @@ import { ONE_PIXEL_PNG_BASE64, cloneData } from './script-overlay-fitness.cases.
 
 const VALIDATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMAS_DIR = resolveDefaultSchemasDir(VALIDATOR_DIR);
-const MONOREPO_LAYOUT = path.basename(SCHEMAS_DIR) === 'schema';
-const EXAMPLES_DIR = path.resolve(SCHEMAS_DIR, MONOREPO_LAYOUT ? '../examples' : '../../examples');
+const SOURCE_SCHEMA_LAYOUT = path.basename(SCHEMAS_DIR) === 'schema';
+const EXAMPLES_DIR = path.resolve(SCHEMAS_DIR, SOURCE_SCHEMA_LAYOUT ? '../examples' : '../../examples');
 const ONE_PIXEL_PNG = Buffer.from(ONE_PIXEL_PNG_BASE64, 'base64');
 
 /**
@@ -899,17 +899,15 @@ test('CQ-LOC08: world physical_connections with parallel names, directed reverse
 
 test('example models retain their validation verdicts across patch releases', () => {
   const examples = ['little-red-riding-hood', 'lighthouse-fork-talk', 'poland-talk'];
-  if (MONOREPO_LAYOUT) {
+  if (SOURCE_SCHEMA_LAYOUT) {
     examples.push(path.join('mfs-wave-1', 'wave1'));
   }
-  const { releaseVersion } = loadNarrativeSchemaRegistry(SCHEMAS_DIR);
-  assert.ok(typeof releaseVersion === 'string', 'Loaded schema release');
   for (const relDir of examples) {
     const modelDir = path.join(EXAMPLES_DIR, relDir);
     const report = validateNarrative({ modelPath: modelDir, schemasPath: SCHEMAS_DIR });
     assert.equal(report.valid, true, `${relDir} failed: ${JSON.stringify(report.findings)}`);
     const manifest = YAML.parse(fs.readFileSync(path.join(modelDir, 'narrative.yaml'), 'utf8'));
-    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml', releaseVersion);
+    const releaseFinding = schemaVersionFinding(manifest, 'narrative.yaml', NARRATIVE_CURRENT_SUITE_RELEASE);
     assert.deepEqual(report.findings, releaseFinding ? [releaseFinding] : []);
   }
 });

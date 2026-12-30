@@ -6,25 +6,25 @@ dramatic_promises:
     prompt: "Can Poland join Europe’s economic core on the three tests of output per person, firms’ reach and trade with smaller neighbours?"
     opened_in_scene_ref: SC001
     expectation: answer
-    closed_in_scene_refs: [SC012]
+    closed_in_scene_refs: [ SC012 ]
   - id: PRM002
     prompt: "How can a reader trace the catch-up chart from its slide back to the source?"
     opened_in_scene_ref: SC023
     expectation: answer
-    closed_in_scene_refs: [SC019]
+    closed_in_scene_refs: [ SC019 ]
 plot_threads:
   - id: THD001
     label: "GDP catch-up and conditions for parity"
-    scene_refs: [SC001, SC002, SC003, SC021, SC004, SC005, SC011, SC012]
+    scene_refs: [ SC001, SC002, SC003, SC021, SC004, SC005, SC011, SC012 ]
   - id: THD002
     label: "Firms abroad and outward investment"
-    scene_refs: [SC001, SC006, SC007, SC012]
+    scene_refs: [ SC001, SC006, SC007, SC012 ]
   - id: THD003
     label: "Regional trade and ties with Czechia"
-    scene_refs: [SC001, SC022, SC008, SC009, SC010, SC012]
+    scene_refs: [ SC001, SC022, SC008, SC009, SC010, SC012 ]
   - id: THD004
     label: "From audience goal to evidence and slide"
-    scene_refs: [SC023, SC013, SC014, SC015, SC016, SC017, SC018, SC019, SC020]
+    scene_refs: [ SC023, SC013, SC014, SC015, SC016, SC017, SC018, SC019, SC020 ]
 scenes:
   - id: SC001
     title: What would count as joining the core?
@@ -49,9 +49,14 @@ scenes:
               - CLM011
     covers:
       claims: *id001
-    sequence:
-      next: SC002
     beat: and
+    appearances:
+      - presence: [ on_screen ]
+        note: Opens with the three tests for joining Europe's economic core.
+        character_ref: CHR001
+      - presence: [ mentioned ]
+        note: Invited at the hook to weigh the three tests for joining the core.
+        character_ref: CHR004
   - id: SC002
     title: From market reform to the single market
     idea: Reform in 1990, EU membership in 2004
@@ -83,10 +88,11 @@ scenes:
     covers:
       claims: *id002
       evidence: *id003
-    sequence:
-      prev: SC001
-      next: SC003
     beat: and
+    appearances:
+      - presence: [ heard ]
+        note: Narrates the timeline from 1990 reform to 2004 EU entry.
+        character_ref: CHR001
   - id: SC003
     title: Poland moves closer to the EU average
     idea: Poland rose from 44 to 81 on the EU scale
@@ -123,10 +129,11 @@ scenes:
       evidence: *id005
       concepts:
         - C001
-    sequence:
-      prev: SC002
-      next: SC021
     beat: and
+    appearances:
+      - presence: [ mentioned ]
+        note: Supplies the six-year Eurostat series behind the catch-up line.
+        character_ref: CHR003
   - id: SC021
     title: Compare with earlier entrants
     idea: Earlier entrants show catch-up can reverse
@@ -156,10 +163,11 @@ scenes:
       evidence: *id102
       concepts:
         - C001
-    sequence:
-      prev: SC003
-      next: SC004
     beat: but
+    appearances:
+      - presence: [ mentioned ]
+        note: Raises the counter-example of earlier EU entrants whose catch-up reversed.
+        character_ref: CHR002
   - id: SC004
     title: See where Poland stands among selected economies
     idea: Italy and France are nearer the EU average
@@ -193,9 +201,6 @@ scenes:
       evidence: *id007
       concepts:
         - C001
-    sequence:
-      prev: SC021
-      next: SC005
     beat: and
   - id: SC005
     title: Check the pace required by 2035
@@ -229,10 +234,11 @@ scenes:
       evidence: *id009
       concepts:
         - C001
-    sequence:
-      prev: SC004
-      next: SC006
     beat: but
+    appearances:
+      - presence: [ heard ]
+        note: Presses on how much faster the pace must be to reach parity by 2035.
+        character_ref: CHR002
   - id: SC006
     title: Check what company reach looks like
     idea: More firms based in Poland report units abroad
@@ -265,9 +271,6 @@ scenes:
       evidence: *id011
       concepts:
         - C002
-    sequence:
-      prev: SC005
-      next: SC007
     beat: but
   - id: SC007
     title: Compare how much capital firms hold abroad
@@ -303,10 +306,11 @@ scenes:
       evidence: *id013
       concepts:
         - C002
-    sequence:
-      prev: SC006
-      next: SC022
     beat: but
+    appearances:
+      - presence: [ mentioned ]
+        note: Highlights how little capital firms hold abroad relative to economy size.
+        character_ref: CHR002
   - id: SC022
     title: Compare how much the economy sells abroad
     idea: Poland’s exports reached half of its GDP
@@ -335,9 +339,6 @@ scenes:
       evidence: *id104
       concepts:
         - C003
-    sequence:
-      prev: SC007
-      next: SC008
     beat: but
   - id: SC008
     title: Compare where nearby economies buy and sell
@@ -371,10 +372,11 @@ scenes:
       evidence: *id015
       concepts:
         - C003
-    sequence:
-      prev: SC022
-      next: SC009
     beat: but
+    appearances:
+      - presence: [ mentioned ]
+        note: Points out that nearby Czech exports still lean toward Germany.
+        character_ref: CHR002
   - id: SC009
     title: Use travel as a limited sign of closer contact
     idea: More Czech arrivals at Polish lodgings
@@ -402,9 +404,6 @@ scenes:
     covers:
       claims: *id016
       evidence: *id017
-    sequence:
-      prev: SC008
-      next: SC010
     beat: but
   - id: SC010
     title: See how Czechs view Poland
@@ -438,9 +437,6 @@ scenes:
     covers:
       claims: *id018
       evidence: *id019
-    sequence:
-      prev: SC009
-      next: SC011
     beat: but
   - id: SC011
     title: Name what has to go right
@@ -473,10 +469,11 @@ scenes:
     covers:
       claims: *id020
       evidence: *id021
-    sequence:
-      prev: SC010
-      next: SC012
     beat: but
+    appearances:
+      - presence: [ mentioned ]
+        note: Demands explicit conditions on people, investment, energy, and funding.
+        character_ref: CHR002
   - id: SC012
     title: Return to the three tests
     idea: Poland has a path to Europe’s economic core
@@ -502,9 +499,6 @@ scenes:
               - CLM010
     covers:
       claims: *id022
-    sequence:
-      prev: SC011
-      next: SC023
     beat: therefore
     pays_off:
       - SC001
@@ -512,6 +506,10 @@ scenes:
       - SC005
       - SC008
       - SC011
+    appearances:
+      - presence: [ on_screen ]
+        note: Returns to the three tests to synthesize the Part 1 conclusion.
+        character_ref: CHR001
   - id: SC023
     title: See what the model is
     idea: Say in plain words what the model is before showing any of it
@@ -533,10 +531,11 @@ scenes:
     covers:
       concepts:
         - C006
-    sequence:
-      prev: SC012
-      next: SC013
     beat: and
+    appearances:
+      - presence: [ on_screen ]
+        note: Introduces the linked-notes model in plain words before Part 2.
+        character_ref: CHR001
   - id: SC013
     title: Set the intent
     idea: Start with what your audience should take away
@@ -561,9 +560,6 @@ scenes:
     covers:
       concepts:
         - C004
-    sequence:
-      prev: SC023
-      next: SC014
     beat: and
   - id: SC014
     title: Write a claim
@@ -593,10 +589,11 @@ scenes:
       claims: *id023
       concepts:
         - C004
-    sequence:
-      prev: SC013
-      next: SC015
     beat: and
+    appearances:
+      - presence: [ on_screen ]
+        note: Shown as the claim record listing its backing source links.
+        character_ref: CHR003
   - id: SC015
     title: Record the evidence
     idea: Save a source card for one point on the chart
@@ -634,10 +631,11 @@ scenes:
       evidence: *id025
       concepts:
         - C004
-    sequence:
-      prev: SC014
-      next: SC016
     beat: and
+    appearances:
+      - presence: [ on_screen ]
+        note: Revealed as individual evidence cards for each plotted year.
+        character_ref: CHR003
   - id: SC016
     title: Arrange the scenes
     idea: Give each step in the talk a job
@@ -662,9 +660,6 @@ scenes:
     covers:
       concepts:
         - C005
-    sequence:
-      prev: SC015
-      next: SC017
     beat: and
   - id: SC017
     title: Turn a scene into a slide
@@ -692,9 +687,6 @@ scenes:
             asset_ref: A017
     covers:
       claims: *id026
-    sequence:
-      prev: SC016
-      next: SC018
     beat: therefore
   - id: SC018
     title: Find a path on the story map
@@ -722,10 +714,11 @@ scenes:
     covers:
       concepts:
         - C005
-    sequence:
-      prev: SC017
-      next: SC019
     beat: but
+    appearances:
+      - presence: [ on_screen ]
+        note: Uses the A4 story map to locate the step carrying Slide 3's chart.
+        character_ref: CHR004
   - id: SC019
     title: Check the worked path from slide to source
     idea: Follow the catch-up slide back to Eurostat
@@ -761,10 +754,17 @@ scenes:
       concepts:
         - C004
         - C005
-    sequence:
-      prev: SC018
-      next: SC020
     beat: therefore
+    appearances:
+      - presence: [ on_screen ]
+        note: Walks through the traced path from Slide 3 back to Eurostat.
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        note: Reached as the terminal source node in the worked Slide 3 trace.
+        character_ref: CHR003
+      - presence: [ on_screen ]
+        note: Compares their traced path with the worked slide-to-Eurostat answer.
+        character_ref: CHR004
   - id: SC020
     title: Take the method into another talk
     idea: Use the same path to check your next presentation
@@ -787,7 +787,12 @@ scenes:
       concepts:
         - C004
         - C005
-    sequence:
-      prev: SC019
     beat: therefore
+    appearances:
+      - presence: [ on_screen ]
+        note: Closes by handing the verification habit to the audience.
+        character_ref: CHR001
+      - presence: [ on_screen ]
+        note: Carries the claim-and-source check into their next presentation.
+        character_ref: CHR004
 deck_projection: {}

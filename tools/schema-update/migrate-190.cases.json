@@ -1,0 +1,763 @@
+{
+  "cases": [
+    {
+      "case": "divide-in-an-accepted-order",
+      "layer": "migrate",
+      "says": "The same order change, accepted for this list.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/assets.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/assets/1"
+            },
+            {
+              "op": "add",
+              "path": "/assets/0",
+              "value": {
+                "id": "A002",
+                "title": "An escapement drawing",
+                "kind": "example",
+                "illustrates": {
+                  "concepts": [
+                    "C001"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "options": [
+          "--split-plan",
+          "split-plan.yaml",
+          "--accept-order",
+          "assets.assets"
+        ],
+        "split_plan": {
+          "files": {
+            "knowledge/drawings.assets.yaml": [
+              "A002"
+            ]
+          }
+        },
+        "order_changes": [
+          {
+            "list": "assets.assets",
+            "before": [
+              "A002",
+              "A001"
+            ],
+            "after": [
+              "A001",
+              "A002"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "divide-while-migrating",
+      "layer": "migrate",
+      "says": "A split plan divides the copy. The result is the same story as story-1.9.0-split.",
+      "base": "story-1.8.15",
+      "expect": {
+        "options": [
+          "--split-plan",
+          "split-plan.yaml"
+        ],
+        "split_plan": {
+          "slices": [
+            "workshop",
+            "festival"
+          ],
+          "files": {
+            "workshop/apprentice.storyworld.yaml": [
+              "CHR002"
+            ],
+            "festival/visitors.storyworld.yaml": [
+              "CHR003"
+            ],
+            "workshop/search.scenes.yaml": [
+              "SC003"
+            ],
+            "festival/parade.scenes.yaml": [
+              "SC002",
+              "SC004"
+            ],
+            "workshop/search.en-GB.script.yaml": [
+              "SC003"
+            ],
+            "workshop/search.pl-PL.script.yaml": [
+              "SC003"
+            ]
+          }
+        },
+        "same_story_as": "story-1.9.0-split"
+      }
+    },
+    {
+      "case": "language-with-a-private-part",
+      "layer": "migrate",
+      "says": "The whole tag goes into the file name.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/script.pl-PL.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/voice/language",
+              "value": "pl-PL-x-demo"
+            }
+          ]
+        },
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/variants/1/language",
+              "value": "pl-PL-x-demo"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "renamed": {
+          "delivery/script.yaml": "delivery/en-GB.script.yaml",
+          "delivery/script.pl-PL.yaml": "delivery/pl-PL-x-demo.script.yaml"
+        },
+        "scripts": [
+          "en-GB",
+          "pl-PL-x-demo"
+        ]
+      }
+    },
+    {
+      "case": "leave-out-a-file",
+      "layer": "migrate",
+      "says": "The report names the file that the copy leaves out.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/old-slides.yaml": {
+          "content": {
+            "slides": []
+          }
+        }
+      },
+      "expect": {
+        "options": [
+          "--leave-out",
+          "delivery/old-slides.yaml"
+        ],
+        "result": "story-1.9.0",
+        "left_out": [
+          "delivery/old-slides.yaml"
+        ]
+      }
+    },
+    {
+      "case": "links-written-in-another-order",
+      "layer": "migrate",
+      "says": "CLM001 lists A002, A001 and A002 again. A link is there or not, so the repeat goes, and the report shows the list as it was written.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/claims.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/claims/0/asset_refs",
+              "value": [
+                "A002",
+                "A001",
+                "A002"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "links": {
+          "assetsByClaim": {
+            "CLM001": [
+              "A001",
+              "A002"
+            ]
+          }
+        },
+        "one_sided_links": [
+          {
+            "relation": "claim_evidence",
+            "from": "CLM001",
+            "to": "E002",
+            "held_by": "evidence.backs_claims"
+          },
+          {
+            "relation": "asset_claim",
+            "from": "A002",
+            "to": "CLM001",
+            "held_by": "claims.asset_refs"
+          },
+          {
+            "relation": "asset_concept",
+            "from": "A002",
+            "to": "C001",
+            "held_by": "concepts.illustrated_by_assets"
+          }
+        ],
+        "link_order_changes": [
+          {
+            "field": "claims.asset_refs",
+            "id": "CLM001",
+            "written": [
+              "A002",
+              "A001",
+              "A002"
+            ],
+            "now": [
+              "A001",
+              "A002"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "order-stays-without-a-split-plan",
+      "layer": "migrate",
+      "says": "The same list in one file keeps its written order.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/assets.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/assets/1"
+            },
+            {
+              "op": "add",
+              "path": "/assets/0",
+              "value": {
+                "id": "A002",
+                "title": "An escapement drawing",
+                "kind": "example",
+                "illustrates": {
+                  "concepts": [
+                    "C001"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "order_changes": [],
+        "order_of": {
+          "assets.assets": [
+            "A002",
+            "A001"
+          ]
+        }
+      }
+    },
+    {
+      "case": "refuse-appearances-out-of-scene-order",
+      "layer": "migrate",
+      "says": "The character lists SC002 before SC003, and the story tells SC003 first. The order would be lost.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/characters/0/appearances/1/scene",
+              "value": "SC002"
+            },
+            {
+              "op": "replace",
+              "path": "/characters/0/appearances/2/scene",
+              "value": "SC003"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_appearance_order_lost",
+          "file": "knowledge/storyworld.yaml",
+          "path": "/characters/0/appearances/2"
+        },
+        "message": "CHR001 lists SC002 before SC003, but the scenes run SC003, SC002. Put the appearances of CHR001 in the order of the scenes."
+      }
+    },
+    {
+      "case": "refuse-duration-that-differs",
+      "layer": "migrate",
+      "says": "The written number is not the sum.",
+      "base": "story-1.8.15",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/0/duration_seconds",
+              "value": 25
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_duration_conflict",
+          "file": "orchestration/scenes.yaml",
+          "path": "/scenes/0/duration_seconds"
+        },
+        "message": "Scene SC001 has duration_seconds 25, but its segments add up to 20 seconds. Correct one of them."
+      }
+    },
+    {
+      "case": "refuse-language-that-is-no-tag",
+      "layer": "migrate",
+      "says": "A file is named after its language, so the language is a tag.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/script.pl-PL.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/voice/language",
+              "value": "polski"
+            }
+          ]
+        },
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/variants/1/language",
+              "value": "polski"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_language_invalid",
+          "file": "delivery/script.pl-PL.yaml",
+          "path": "/voice/language"
+        },
+        "message": "\"polski\" in \"delivery/script.pl-PL.yaml\" is no language tag. Write a tag such as \"pl-PL\" there and in the variants that use it."
+      }
+    },
+    {
+      "case": "refuse-malformed-date",
+      "layer": "migrate",
+      "says": "1.9.0 reads no malformed date, and nobody but the author knows the right one.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/evidence.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/evidence/0/accessed_on",
+              "value": "March 2026"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_format_invalid",
+          "file": "knowledge/evidence.yaml",
+          "path": "/evidence/0/accessed_on"
+        },
+        "message": "\"March 2026\" must match the \"date\" format. Correct the value, or remove it."
+      }
+    },
+    {
+      "case": "refuse-model-that-does-not-validate",
+      "layer": "migrate",
+      "says": "The transform starts from a model that its own release accepts.",
+      "base": "story-1.8.15",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/scenes/0/title"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_source_invalid",
+          "file": "orchestration/scenes.yaml",
+          "path": "/scenes/0"
+        },
+        "message": "The model does not pass its release 1.8.15. Repair the errors that nr validate names, then run the command again."
+      }
+    },
+    {
+      "case": "refuse-neighbour-that-is-not-next",
+      "layer": "migrate",
+      "says": "A written neighbour contradicts the list.",
+      "base": "story-1.8.15",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/0/sequence/next",
+              "value": "SC002"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_scene_order_conflict",
+          "file": "orchestration/scenes.yaml",
+          "path": "/scenes/0/sequence/next"
+        },
+        "message": "Scene SC001 names SC002 as the next scene, but SC003 follows it in the list. Put the scenes in the order you mean, or correct sequence."
+      }
+    },
+    {
+      "case": "refuse-overlay-without-source",
+      "layer": "migrate",
+      "says": "The translated note has no authored appearance.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/script.pl-PL.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays/0/appearances/0/scene",
+              "value": "SC004"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_overlay_unmatched",
+          "file": "delivery/script.pl-PL.yaml",
+          "path": "/script/record_overlays/0/appearances/0"
+        },
+        "message": "The note for CHR002 in SC004 matches no appearance. Correct its scene or its transitions."
+      }
+    },
+    {
+      "case": "refuse-presence-summary-that-differs",
+      "layer": "migrate",
+      "says": "The one value is not the strongest of the list.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/characters/0/appearances/2/presence",
+              "value": "heard"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_presence_conflict",
+          "file": "knowledge/storyworld.yaml",
+          "path": "/characters/0/appearances/2/presence"
+        },
+        "message": "CHR001 in SC002 has presence heard, but its presence_sequence heard, on_screen gives on_screen. Correct one of them."
+      }
+    },
+    {
+      "case": "refuse-scenes-that-differ-from-the-path",
+      "layer": "migrate",
+      "says": "The list leaves out a scene of the path.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/variants/0/scene_selection/scene_ids",
+              "value": [
+                "SC001",
+                "SC002",
+                "SC004"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_path_scenes_conflict",
+          "file": "delivery/variants.yaml",
+          "path": "/variants/0/scene_selection/scene_ids"
+        },
+        "message": "Variant DLV001 selects SC001, SC002, SC004, but path PTH001 visits SC001, SC003, SC002, SC004. Correct the list, or remove path_ref."
+      }
+    },
+    {
+      "case": "refuse-shot-of-another-scene",
+      "layer": "migrate",
+      "says": "The shot names SC001, and its lines belong to two scenes.",
+      "base": "story-1.8.15",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/planes/orchestration/film",
+              "value": "orchestration/film.yaml"
+            }
+          ]
+        },
+        "orchestration/film.yaml": {
+          "copy": "documents/film.yaml",
+          "patch": [
+            {
+              "op": "add",
+              "path": "/shots/1/scene_ref",
+              "value": "SC001"
+            },
+            {
+              "op": "replace",
+              "path": "/shots/1/spans/to_line_ref",
+              "value": "LN003"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_shot_scene_conflict",
+          "file": "orchestration/film.yaml",
+          "path": "/shots/1/spans"
+        },
+        "message": "Shot SH002 belongs to SC001, but its lines belong to SC001 and SC003. Divide the shot, or correct its lines."
+      }
+    },
+    {
+      "case": "refuse-to-divide-in-another-order",
+      "layer": "migrate",
+      "says": "The split plan would turn the list round.",
+      "base": "story-1.8.15",
+      "files": {
+        "knowledge/assets.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/assets/1"
+            },
+            {
+              "op": "add",
+              "path": "/assets/0",
+              "value": {
+                "id": "A002",
+                "title": "An escapement drawing",
+                "kind": "example",
+                "illustrates": {
+                  "concepts": [
+                    "C001"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "options": [
+          "--split-plan",
+          "split-plan.yaml"
+        ],
+        "split_plan": {
+          "files": {
+            "knowledge/drawings.assets.yaml": [
+              "A002"
+            ]
+          }
+        },
+        "refused": {
+          "code": "migrate_list_order_changes",
+          "file": "knowledge/assets.yaml",
+          "path": "/assets"
+        },
+        "message": "Dividing assets.assets would change its order from A002, A001 to A001, A002. Keep the list in one file, or accept the new order with --accept-order assets.assets."
+      }
+    },
+    {
+      "case": "refuse-unread-file",
+      "layer": "migrate",
+      "says": "The file has two ways out.",
+      "base": "story-1.8.15",
+      "files": {
+        "delivery/old-slides.yaml": {
+          "content": {
+            "slides": []
+          }
+        }
+      },
+      "expect": {
+        "refused": {
+          "code": "migrate_unread_file",
+          "file": "delivery/old-slides.yaml",
+          "path": "root"
+        },
+        "message": "\"delivery/old-slides.yaml\" is no part of the model. Name it under planes.delivery.slides, or leave it out of the copy with --leave-out delivery/old-slides.yaml."
+      }
+    },
+    {
+      "case": "translated-notes-join-the-row-of-the-scene",
+      "layer": "migrate",
+      "says": "The Polish script already translates the idea of SC001 and the summary of CHR002. The notes move, and every other text stays where it is.",
+      "base": "story-1.8.15",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/idea",
+              "value": "A clock is stopped on purpose."
+            }
+          ]
+        },
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/characters/1/summary",
+              "value": "The apprentice."
+            },
+            {
+              "op": "add",
+              "path": "/characters/2/appearances/0/note",
+              "value": "She watches from across the street."
+            }
+          ]
+        },
+        "delivery/script.pl-PL.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays",
+              "value": [
+                {
+                  "target_ref": "CHR002",
+                  "summary": "Uczeń zegarmistrza.",
+                  "appearances": [
+                    {
+                      "scene": "SC001",
+                      "on_transitions": [
+                        "TR001"
+                      ],
+                      "note": "Woła ze schodów."
+                    }
+                  ]
+                },
+                {
+                  "target_ref": "SC001",
+                  "idea": "Ktoś zatrzymał zegar celowo."
+                },
+                {
+                  "target_ref": "CHR003",
+                  "appearances": [
+                    {
+                      "scene": "SC001",
+                      "note": "Patrzy z drugiej strony ulicy."
+                    }
+                  ]
+                },
+                {
+                  "target_ref": "CHR001",
+                  "appearances": [
+                    {
+                      "scene": "SC002",
+                      "note": "Jej głos dobiega zza szyby."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "record_overlays": {
+          "pl-PL": [
+            {
+              "target_ref": "CHR002",
+              "summary": "Uczeń zegarmistrza."
+            },
+            {
+              "target_ref": "SC001",
+              "idea": "Ktoś zatrzymał zegar celowo.",
+              "appearances": [
+                {
+                  "character_ref": "CHR002",
+                  "on_transitions": [
+                    "TR001"
+                  ],
+                  "note": "Woła ze schodów."
+                },
+                {
+                  "character_ref": "CHR003",
+                  "note": "Patrzy z drugiej strony ulicy."
+                }
+              ]
+            },
+            {
+              "target_ref": "SC002",
+              "appearances": [
+                {
+                  "character_ref": "CHR001",
+                  "note": "Jej głos dobiega zza szyby."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "whole-story",
+      "layer": "migrate",
+      "says": "Every written fact survives. The result is story-1.9.0, file by file.",
+      "base": "story-1.8.15",
+      "expect": {
+        "result": "story-1.9.0",
+        "renamed": {
+          "delivery/script.yaml": "delivery/en-GB.script.yaml",
+          "delivery/script.pl-PL.yaml": "delivery/pl-PL.script.yaml"
+        },
+        "one_sided_links": [
+          {
+            "relation": "claim_evidence",
+            "from": "CLM001",
+            "to": "E002",
+            "held_by": "evidence.backs_claims"
+          },
+          {
+            "relation": "asset_claim",
+            "from": "A001",
+            "to": "CLM001",
+            "held_by": "assets.illustrates.claims"
+          },
+          {
+            "relation": "asset_concept",
+            "from": "A002",
+            "to": "C001",
+            "held_by": "concepts.illustrated_by_assets"
+          }
+        ]
+      }
+    }
+  ]
+}

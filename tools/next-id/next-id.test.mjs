@@ -560,3 +560,112 @@ test('continues SB allocation past SB999 while keeping three-digit exhaustion fo
     entitiesScanned: 1,
   });
 });
+
+test('next-id reads only model.json with no discovery imports, allocates across a divided 1.9.0 story, and does not double-count translated scripts', (context) => {
+  for (const name of ['index.mjs', 'cli.mjs']) {
+    const text = fs.readFileSync(path.join(NEXT_ID_DIR, name), 'utf8');
+    assert.doesNotMatch(text, /discovery-190|normalize-190|reader\.mjs/, `${name} must contain no discovery imports`);
+  }
+
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-next-id-190-split-'));
+  context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const write = (relPath, data) => {
+    const full = path.join(directory, ...relPath.split('/'));
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, YAML.stringify(data), 'utf8');
+  };
+
+  write('narrative.yaml', {
+    version: '1.0.0',
+    schemaVersion: '1.9.0',
+    id: 'N001',
+    name: 'Divided Bilingual Story',
+    slices: ['workshop', 'festival'],
+    primary_language: 'en-GB',
+  });
+  write('intent.yaml', {
+    version: '1.0.0',
+    goals: [{ id: 'G001', statement: 'Share one model.', priority: 'must' }],
+  });
+  write('scenes.yaml', {
+    version: '1.0.0',
+    linear_scene_order: ['SC001', 'SC003', 'SC002', 'SC004'],
+    scenes: [{ id: 'SC001', title: 'Opening', role: 'hook' }],
+  });
+  write('workshop/search.scenes.yaml', {
+    scenes: [{ id: 'SC003', title: 'Search', role: 'turn' }],
+  });
+  write('festival/parade.scenes.yaml', {
+    scenes: [
+      { id: 'SC004', title: 'Finale', role: 'close' },
+      { id: 'SC002', title: 'Dawn', role: 'proof' },
+    ],
+  });
+  write('knowledge/storyworld.yaml', {
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Ida' }],
+  });
+  write('workshop/apprentice.storyworld.yaml', {
+    characters: [{ id: 'CHR002', name: 'Tobias' }],
+  });
+  write('festival/visitors.storyworld.yaml', {
+    characters: [{ id: 'CHR003', name: 'Mrs Quill' }],
+  });
+  write('en-GB.script.yaml', {
+    version: '1.0.0',
+    narrative_id: 'N001',
+    voice: { language: 'en-GB' },
+    script: {
+      scenes: [{ scene_id: 'SC001', interactive: [{ id: 'INT001', prompt: 'Open the case?' }] }],
+      appendix: { callouts: [{ id: 'CO001', text: 'Check the gear.' }] },
+    },
+  });
+  write('workshop/search.en-GB.script.yaml', {
+    script: {
+      scenes: [{ scene_id: 'SC003', interactive: [{ id: 'INT002', prompt: 'Search the bench?' }] }],
+    },
+  });
+  write('pl-PL.script.yaml', {
+    version: '1.0.0',
+    narrative_id: 'N001',
+    voice: { language: 'pl-PL' },
+    script: {
+      scenes: [{ scene_id: 'SC001', interactive: [{ id: 'INT001', prompt: 'Otworzyć obudowę?' }] }],
+      appendix: { callouts: [{ id: 'CO001', text: 'Sprawdź koło zębate.' }] },
+    },
+  });
+  write('workshop/search.pl-PL.script.yaml', {
+    script: {
+      scenes: [{ scene_id: 'SC003', interactive: [{ id: 'INT002', prompt: 'Przeszukać stół?' }] }],
+    },
+  });
+
+  const builder = path.resolve(NEXT_ID_DIR, '../model-builder/cli.mjs');
+  const snapshot = path.join(directory, 'model.json');
+  const buildRun = spawnSync(process.execPath, [builder, directory, '--output', snapshot], { encoding: 'utf8' });
+  assert.equal(buildRun.status, 0, buildRun.stderr);
+
+  const graph = JSON.parse(fs.readFileSync(snapshot, 'utf8'));
+  const interaction = graph.entities.find((entity) => entity.id === 'INT002');
+  assert.equal(interaction.ambiguous, false);
+  assert.deepEqual(interaction.occurrences.map(({ file }) => file), [
+    'workshop/search.en-GB.script.yaml', 'workshop/search.pl-PL.script.yaml',
+  ]);
+  assert.equal(graph.occurrences.duplicates.some(({ id }) => id === 'INT002'), false);
+  const sceneRelations = graph.relations.filter(({ source, type }) => source === 'INT002' && type === 'in_scene');
+  assert.deepEqual(sceneRelations.map(({ target }) => target), ['SC003']);
+  assert.deepEqual(sceneRelations[0].occurrences.map(({ file }) => file), interaction.occurrences.map(({ file }) => file));
+
+  for (const [prefix, expectedId, expectedOccupied] of [
+    ['SC', 'SC005', 4],
+    ['CHR', 'CHR004', 3],
+    ['INT', 'INT003', 2],
+    ['CO', 'CO002', 1],
+  ]) {
+    const res = runCli([snapshot, prefix, '--json']);
+    assert.equal(res.status, 0, res.stderr);
+    const parsed = JSON.parse(res.stdout);
+    assert.equal(parsed.id, expectedId, `${prefix} next id`);
+    assert.equal(parsed.occupiedCount, expectedOccupied, `${prefix} occupiedCount`);
+  }
+});

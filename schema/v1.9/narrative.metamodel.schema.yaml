@@ -1,0 +1,545 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:metamodel:1.0.0"
+title: "Narrative Metamodel"
+description: "Define reusable identifiers, references, and timing budgets shared across the narrative suite."
+type: object
+additionalProperties: false
+examples:
+  - example_instance: "examples/story-minimal/narrative.yaml"
+    files:
+      - "narrative.yaml"
+      - "intent/intent.yaml"
+      - "knowledge/storyworld.yaml"
+      - "orchestration/scenes.yaml"
+
+$defs:
+  id_ref:
+    type: string
+    pattern: "^[A-Z]{1,5}[0-9]{3}$"
+
+  entity_base:
+    description: "Shared identity and display metadata for an authored narrative entity."
+    type: object
+    additionalProperties: false
+    properties:
+      id: { $ref: "#/$defs/id_ref", description: "Stable identifier used by links to this entity." }
+      title: { type: string, description: "Human-readable label that identifies the entity in views." }
+      summary: { type: string, description: "Short explanation for readers scanning a list of entities." }
+      tags:
+        description: "Editorial labels that help readers group related entities."
+        type: array
+        items: { type: string }
+    required: [ id, title ]
+
+  refs:
+    description: "Group links by target kind using identifiers from the same narrative."
+    type: object
+    additionalProperties: false
+    properties:
+      goals:
+        description: "Links to audience outcomes owned by the intent plane."
+        type: array
+        items: { type: string, pattern: "^G[0-9]{3}$" }
+      concepts:
+        description: "Links to canonical terms owned by the knowledge plane."
+        type: array
+        items: { type: string, pattern: "^C[0-9]{3}$" }
+      claims:
+        description: "Links to assertions made by the narrative's argument."
+        type: array
+        items: { type: string, pattern: "^CLM[0-9]{3}$" }
+      evidence:
+        description: "Links to sources that support or qualify the argument."
+        type: array
+        items: { type: string, pattern: "^E[0-9]{3}$" }
+      assets:
+        description: "Links to reusable material such as demos or illustrations."
+        type: array
+        items: { type: string, pattern: "^A[0-9]{3}$" }
+      scenes:
+        description: "Links to steps in the shared authored argument."
+        type: array
+        items: { type: string, pattern: "^SC[0-9]{3}$" }
+      questions:
+        description: "Links to anticipated questions and their prepared answers."
+        type: array
+        items: { type: string, pattern: "^AQ[0-9]{3}$" }
+
+  timebox:
+    examples:
+      - min: 0.5
+        target: 1.5
+        max: 2
+    type: object
+    additionalProperties: false
+    description: "Budget in fractional minutes. Record a planned target and add a minimum or maximum when helpful. Keep min at or below target and max at or above target when supplied."
+    properties:
+      min: { type: number, minimum: 0, examples: [ 0.5 ], description: "Shortest useful run time for this material, in minutes." }
+      target: { type: number, minimum: 0, examples: [ 1.5 ], description: "Planned run time in minutes for the authored material." }
+      max: { type: number, minimum: 0, examples: [ 2 ], description: "Longest useful run time for this material, in minutes." }
+      basis:
+        type: string
+        enum: [ estimate, measured, booked ]
+        description: "How the time budget was set. Omit when its basis is unknown. A measurement can inform the budget, while elapsed playback time is recorded separately."
+      basis_note:
+        type: string
+        description: "Explain how the stated basis was used to set the budget."
+    required: [ target ]
+    dependentRequired:
+      basis_note: [ basis ]
+
+  external_link:
+    type: object
+    title: "External Link"
+    description: >
+      A link to an entity held in another model, such as a learning outcome or a concept of a course model, by model family, project and entity id. The linked model stays the source of that entity and its definition; the narrative never copies it. The validator checks the link's form and does not resolve it.
+    additionalProperties: false
+    properties:
+      model:
+        type: string
+        pattern: "^[a-z][a-z0-9-]*$"
+        title: "Model Family"
+        description: "Family of the model that holds the linked entity, in lowercase."
+        examples: [ "course" ]
+      project:
+        type: string
+        pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        title: "Project"
+        description: "Identifier of the project that owns the linked model, starting with an alphanumeric character and allowing dots, underscores, or hyphens."
+        examples: [ "sample" ]
+      entity_id:
+        type: string
+        pattern: "^(?:[a-z][a-z0-9-]*\\.)?[A-Z]{1,5}[0-9]{3,}$"
+        title: "Entity Id"
+        description: "Identifier of the linked entity in its own model, optionally qualified by a slice."
+        examples: [ "LO001", "CON004" ]
+      note:
+        type: string
+        minLength: 1
+        title: "Note"
+        description: "How the narrative entity relates to the linked one."
+        examples: [ "The workshop's opening scenes reach this outcome." ]
+    required: [ model, project, entity_id ]
+
+  external_links:
+    type: array
+    title: "External Links"
+    description: "Entities held in other models that a narrative entity serves or stands for; at least one when present."
+    minItems: 1
+    items:
+      $ref: "#/$defs/external_link"
+
+  scene_ref:
+    type: string
+    pattern: "^SC[0-9]{3}$"
+    description: "Typed reference to a declared scene identifier (`SC###`) within the narrative's scenes document."
+    examples: [ "SC001" ]
+
+  asset_ref:
+    type: string
+    pattern: "^A[0-9]{3}$"
+    description: "Typed reference to a declared asset identifier (`A###`) within the narrative's asset catalog."
+    examples: [ "A001" ]
+
+  theme_id:
+    type: string
+    pattern: "^THM[0-9]{3}$"
+    description: "Stable identifier of a thematic throughline declared in this storyworld."
+    examples: [ "THM001" ]
+  event_ref:
+    type: string
+    pattern: "^EVT[0-9]{3}$"
+    description: "Typed reference to a declared story event identifier (`EVT###`) within the narrative's storyworld document."
+    examples: [ "EVT001" ]
+
+  promise_id:
+    type: string
+    pattern: "^PRM[0-9]{3}$"
+    description: "Stable identifier (`PRM###`) for a dramatic promise declared in the narrative's scenes document."
+    examples: [ "PRM001" ]
+
+  thread_id:
+    type: string
+    pattern: "^THD[0-9]{3}$"
+    description: "Stable identifier (`THD###`) for a plot thread declared in the narrative's scenes document."
+    examples: [ "THD001" ]
+
+  fact_id:
+    type: string
+    pattern: "^FCT[0-9]{3}$"
+    description: "Stable identifier (`FCT###`) for a story fact declared in the narrative's storyworld document."
+    examples: [ "FCT001" ]
+
+  certainty:
+    type: string
+    enum: [ stated, inferred, assumed ]
+    description: >
+      How firmly the described work supports this record, as the modeler declares it. `stated`: the work says or shows it. `inferred`: the work points to it, and no other reading fits as well. `assumed`: the modeler's reading, which the work neither settles nor contradicts. For a work still being written, the work is its current text and the author's decisions. Leave it out to say nothing about certainty; a missing value does not mean `stated`. No check compares this value with the evidence.
+    examples: [ "inferred" ]
+
+  record_basis:
+    type: string
+    pattern: '\S'
+    description: "Why the record is stated this way, such as the passage it follows from. Required when `certainty` is `inferred` or `assumed`."
+    examples: [ "The unsigned letter holds the violet that only Anna grows." ]
+
+  record_evidence:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: "Declared evidence records (`E###`) in the evidence catalog that support this record."
+    items: { type: string, pattern: "^E[0-9]{3}$" }
+    examples: [ [ "E001" ] ]
+
+  playback_seconds:
+    type: number
+    minimum: 0.001
+    maximum: 86400
+    multipleOf: 0.001
+    description: "Elapsed playback time in seconds with whole-millisecond precision (0.001 through 86400 inclusive, up to 24 hours)."
+    examples: [ 1.001, 45.5 ]
+
+  scene_place:
+    type: string
+    enum: [ interior, exterior, interior_exterior ]
+    description: "Whether a scene plays inside, outside, or moves between the two, as a screenplay heading prints it."
+    examples: [ "exterior" ]
+
+  scene_time:
+    type: string
+    enum: [ day, night, dawn, dusk, morning, evening, continuous, later ]
+    description: "Time of day of a scene, or its relation to the scene told before it (`continuous`, `later`), as a screenplay heading prints it."
+    examples: [ "dawn" ]
+
+  screenplay_heading_setting:
+    title: "Heading Setting"
+    description: >
+      Where and when the blocks under a heading take place: the blocks after a heading block, or the blocks that close a scene for named story transitions. Place and location are required because such a heading always states both; the time is optional.
+    type: object
+    additionalProperties: false
+    properties:
+      place:
+        $ref: "#/$defs/scene_place"
+        description: "Whether the blocks play inside, outside, or move between the two. The heading prints the matching abbreviation of the delivery language."
+        examples: [ "exterior" ]
+      location_ref:
+        type: string
+        pattern: "^LOC[0-9]{3}$"
+        description: "The storyworld location the blocks under the heading are set in."
+        examples: [ "LOC001" ]
+      time:
+        $ref: "#/$defs/scene_time"
+        description: "Time of day the heading states, or its relation to the action before it. Omit it to print a heading without a time."
+        examples: [ "dawn" ]
+    required: [ place, location_ref ]
+    examples:
+      - { place: exterior, location_ref: "LOC001", time: dawn }
+
+  screenplay_block:
+    title: "Screenplay Block"
+    description: >
+      One printed block of a scene. Blocks print in list order. Consecutive speech and parenthetical blocks with the same ordered speakers, member number and cue in one delivery form a single turn under one cue. Every block needs an identifier and a kind. A speech names one speaker, an ordered list of joint speakers, or nobody when the scripts give the cue of a voice outside the cast. A transition needs its transition name, and a heading its setting. Speaker, delivery and line fields apply to a speech only. A transition or an action block may name the story transitions it closes the scene for. A decision block marks where the choices of a branching story appear and carries no other field.
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SB([0-9]{3}|[1-9][0-9]{3,})$"
+        description: "Stable identifier that each language's script uses to word the block. Three digits up to SB999, then SB1000 and on."
+        examples: [ "SB004", "SB1000" ]
+      kind:
+        type: string
+        enum: [ action, speech, parenthetical, transition, decision, heading ]
+        description: "What the block prints: action prose, one speech by one or more characters, a direction placed before a speech, a transition between scenes, a heading that moves the scene to another place or time, or the point where the choices of a branching story appear. Blocks after a decision block play while the choices are shown, except a block that names the story transitions it closes the scene for. A script may word a decision block as the prompt; without words it prints the choices only."
+        examples: [ "speech" ]
+      speaker_ref:
+        type: string
+        pattern: "^CHR[0-9]{3}$"
+        description: "The character who speaks a speech block. A narrator is a character."
+        examples: [ "CHR002" ]
+      speaker_refs:
+        type: array
+        minItems: 2
+        uniqueItems: true
+        description: "Ordered references to the characters who speak this block together. The speech is one turn with one duration and credits each speaker's participation. Use this list in place of speaker_ref and supply the words through the script."
+        items:
+          type: string
+          pattern: "^CHR[0-9]{3}$"
+        examples: [ [ "CHR003", "CHR001" ] ]
+      delivery:
+        type: string
+        enum: [ off_screen, voice_over ]
+        description: "How a speech is heard when its speaker is not seen speaking: off_screen for a speaker present in the scene but out of view, voice_over for a voice from outside the scene. Omit it when the speaker is seen speaking."
+        examples: [ "voice_over" ]
+      line_ref:
+        type: string
+        pattern: "^LN[0-9]{3}$"
+        description: "A film line of the same scene whose words a speech block prints. The block then has no entry of its own in the scripts."
+        examples: [ "LN004" ]
+      stage_cue:
+        title: "Stage Sound Cue"
+        description: "A music or sound effect cue placed at this action. The script supplies the printed action words."
+        type: object
+        additionalProperties: false
+        properties:
+          number:
+            type: string
+            pattern: '\S'
+            description: "The cue label used on the run sheet."
+            examples: [ "4" ]
+          title:
+            type: string
+            pattern: '\S'
+            description: "The name of the cue."
+            examples: [ "Basket theme" ]
+          role: { type: string, enum: [ music, sfx ], description: "Whether the cue is music or a sound effect." }
+          source: { type: string, enum: [ recorded, live ], description: "Whether the sound is recorded or made live." }
+          start: { type: string, enum: [ on_action, on_call ], description: "Whether the sound starts at the action or on a call." }
+          stop: { type: string, enum: [ auto, on_call, fade ], description: "Whether the sound ends automatically, on a call, or with a fade." }
+          started_by_ref:
+            type: string
+            pattern: "^CHR[0-9]{3}$"
+            description: "Optional reference to the character who starts the cue."
+            examples: [ "CHR003" ]
+        required: [ number, title, role, source, start, stop ]
+      sung:
+        const: true
+        description: "Marks that the words of this speech are sung."
+      transition:
+        type: string
+        enum: [ cut_to, match_cut_to, smash_cut_to, dissolve_to, fade_in, fade_out ]
+        description: "The transition a transition block prints. The standard name of the delivery language is printed unless a script words the block."
+        examples: [ "match_cut_to" ]
+      story_transition_refs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        description: "The story transitions this block closes the scene for. The block plays and prints only when one of them is taken: a screenplay of the whole story prints it with that choice, and a screenplay of one route prints it only if the route takes the transition. A block without the list belongs to every way out of the scene. Use it on a transition block, or on an action block that closes the scene."
+        items:
+          type: string
+          pattern: "^TR[0-9]{3}$"
+        examples: [ [ "TR002" ] ]
+      setting:
+        $ref: "#/$defs/screenplay_heading_setting"
+        description: "The place, location and optional time that a heading block prints. They hold for the blocks after it, up to the next heading in the scene. The opening heading comes from the scene's own `setting`, so a heading block is never the first block. It starts no new scene or segment and has no words in a script. Blocks that close the scene in a route setting print that setting's heading instead."
+      speaker_member:
+        type: integer
+        minimum: 1
+        description: "Number of an unnamed member of the group in `speaker_ref`, such as 2 for the second patroller. The cue prints the member's name from the script and this number. The number holds inside one scene: the same number in another scene can be another person. It cannot stand with `speaker_refs` or `line_ref`."
+        examples: [ 2 ]
+    required: [ id, kind ]
+    dependentSchemas:
+      story_transition_refs:
+        properties: { kind: { enum: [ transition, action ] } }
+      speaker_ref:
+        properties: { kind: { const: speech } }
+      speaker_refs:
+        properties:
+          kind: { const: speech }
+          speaker_ref: false
+          line_ref: false
+      delivery:
+        properties: { kind: { const: speech } }
+      line_ref:
+        properties: { kind: { const: speech } }
+      stage_cue:
+        properties: { kind: { const: action } }
+      sung:
+        properties: { kind: { const: speech } }
+      transition:
+        properties: { kind: { const: transition } }
+      setting:
+        properties: { kind: { const: heading } }
+      speaker_member:
+        required: [ speaker_ref ]
+        properties: { line_ref: false }
+    allOf:
+      - if:
+          properties: { kind: { const: speech } }
+          required: [ kind, line_ref ]
+          not: { required: [ speaker_refs ] }
+        then:
+          required: [ speaker_ref ]
+      - if:
+          properties: { kind: { const: transition } }
+          required: [ kind ]
+        then:
+          required: [ transition ]
+      - if:
+          properties: { kind: { const: heading } }
+          required: [ kind ]
+        then:
+          required: [ setting ]
+    examples:
+      - { id: "SB003", kind: action }
+      - { id: "SB004", kind: speech, speaker_ref: "CHR002", delivery: voice_over }
+      - { id: "SB009", kind: parenthetical }
+      - { id: "SB011", kind: transition, transition: match_cut_to }
+      - { id: "SB012", kind: decision }
+      - { id: "SB013", kind: transition, transition: cut_to, story_transition_refs: [ "TR003" ] }
+  scene_appearance:
+    title: Scene Appearance
+    description: "How one character figures in a scene, on every visit or only on the visits that take named transitions."
+    type: object
+    additionalProperties: false
+    properties:
+      character_ref:
+        title: Character
+        description: "The storyworld character (`CHR###`) whose presence is recorded."
+        type: string
+        pattern: "^CHR[0-9]{3}$"
+        examples: [ CHR001 ]
+      presence:
+        title: Presence
+        description: >
+          What the character does in the scene, in the order in which it changes. on_screen: the character is visible. heard: audible and unseen. in_story_off_stage: takes part in the scene's story, unseen and silent. mentioned: only spoken of. One value is enough when nothing changes; heard and then on_screen says that the voice comes first. Where a reader needs one value, it takes the strongest in the order on_screen, heard, in_story_off_stage, mentioned. A route's first visible entrance is the first visit with an applicable entry that contains on_screen.
+        type: array
+        minItems: 1
+        items:
+          type: string
+          enum: [ on_screen, heard, in_story_off_stage, mentioned ]
+        examples:
+          - [ on_screen ]
+          - [ heard, on_screen ]
+      on_transitions:
+        title: Transitions
+        description: >
+          In a branching story, this entry holds only on a visit to the scene that takes one of these transitions. Each transition enters or leaves the scene. The order of the list has no meaning. An entry without this field holds on every visit. On one visit a character's presence is the strongest among the entries that hold.
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: { type: string, pattern: "^TR[0-9]{3}$" }
+        examples: [ [ TR003 ] ]
+      note:
+        title: Note
+        description: "A short note on the character's part in the scene, in the authoring language."
+        type: string
+        examples: [ "She counts the seconds under her breath." ]
+    required: [ character_ref, presence ]
+    examples:
+      - { character_ref: CHR001, presence: [ on_screen ] }
+      - { character_ref: CHR002, presence: [ heard, on_screen ], on_transitions: [ TR003 ] }
+
+x-gdsm:
+  version: "1.9.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  epistemic_basis:
+    local_field: certainty
+    maps:
+      stated: claimed
+      inferred: inferred
+      assumed: assumed
+    unmapped: []
+  suite_name: "narrative"
+  suite_description: >
+    Model one argument or story for delivery as a talk, a workshop with a deck, a film, or a series of posts with infographics. The model is divided into six planes. A plane answers one main question about the narrative, and each of its layers is one kind of content with its own schema. Intent and knowledge describe what the narrative conveys. Orchestration orders the scenes. Delivery supplies wording by language and occasion, assurance defines checks, and presentation supplies the visual form. A file belongs to the layer its name ends with, such as `scenes.yaml` or `repairs.scenes.yaml`, and lies in the model folder, in the folder of its plane or in a slice that the manifest declares. A script file is named after its language, such as `en-GB.script.yaml`. Concepts, claims, evidence, assets, storyworld, infographics, scenes and scripts can be divided between several files; every other layer is one file. The file without a subject owns the values of the whole document.
+  design_rationale: >
+    One argument or story can support many deliverables. Scenes, claims, concepts, characters and story events are shared by every deliverable, so an edit reaches every deck and film that uses it. Words live only in the per-language scripts; structure that must survive a change of language (scenes, film lines, on-screen texts, shots) carries identifiers and no words. Time is derived where it can be: a deck scene has a budget in minutes, while a film shot takes its length from its lines, its texts or a design token, and an authored number only raises it. A reading outline can declare its scenes untimed, and then has no time budget at all, and neither has a series of posts. An infographic states what a picture names and leaves its arrangement to a renderer. Story time is a partial order between story events, kept apart from the scenes and positions that tell them. Across all planes, connections are derived from canonical atomic facts wherever possible, and a relationship is authored only when its truth can vary while those atomic facts stay the same: telling transitions between locations follow from the selected telling's visits and effective scene settings, whereas spatial containment and named directed physical connections record world geography independently of telling order. Visual styling belongs to presentation.
+  status: review
+  planes:
+    - id: intent
+      question: "Who is it for, and what should change for them?"
+      names: { pl: "Intencja" }
+      description: "Audience, goals, constraints and the north star of the narrative."
+      schemas: [ "intent/narrative.intent.schema.yaml" ]
+      layers:
+        - { id: intent, schemas: [ "intent/narrative.intent.schema.yaml" ] }
+    - id: knowledge
+      question: "What is true in this story or argument, and what supports or shows it?"
+      names: { pl: "Wiedza" }
+      description: "Concepts, claims, evidence, delivery assets with the pictures and words a deck shows for them, credited visual references and the moodboards that collect them, characters with their portraits, their stages of life, their story roles, archetypes, dramatic arcs or steadfast states and dramatic profiles, character relationships including kinship, story events told by scenes or untold, dreamed or imagined, their order in story time and fixture uses, story facts and which events reveal or require them for the audience and for characters, story objects with their holders and pictures, storyworld locations with their pictures, owned fixed scenic elements, optional single-parent spatial containment, and optional directed physical connections, and infographics: what each picture names, which scenes it illustrates and which renderer draws it."
+      schemas: [ "knowledge/narrative.concepts.schema.yaml", "knowledge/narrative.claims.schema.yaml", "knowledge/narrative.evidence.schema.yaml", "knowledge/narrative.assets.schema.yaml", "knowledge/narrative.storyworld.schema.yaml", "knowledge/narrative.infographics.schema.yaml" ]
+      layers:
+        - { id: concepts, schemas: [ "knowledge/narrative.concepts.schema.yaml" ] }
+        - { id: claims, schemas: [ "knowledge/narrative.claims.schema.yaml" ] }
+        - { id: evidence, schemas: [ "knowledge/narrative.evidence.schema.yaml" ] }
+        - { id: assets, schemas: [ "knowledge/narrative.assets.schema.yaml" ] }
+        - { id: storyworld, schemas: [ "knowledge/narrative.storyworld.schema.yaml" ] }
+        - { id: infographics, schemas: [ "knowledge/narrative.infographics.schema.yaml" ] }
+    - id: orchestration
+      question: "Which scenes tell it, in what order, and what does each one hold?"
+      names: { pl: "Układ scen" }
+      description: "Scene order, arc, the characters present in each scene, scene places, locations, times of day and scene-wide scenic element uses, dramatic promises and their basis, plot threads, scene tension levels and their basis, scene playback durations, cover asset bindings, and timing or an untimed reading outline; the slides of a deck generated from the model, with their kinds, pictures, trace subjects and order; opt-in branching story graphs; a film's lines, on-screen texts and shots; a screenplay's scene settings, numbers, segments with optional playback durations, ordered blocks and title pages; a branching story's decisions, named paths, packets and recorded paths. A scenes file that holds a `graph` follows the 1.1 scenes schema, and every other scenes file the 1.0 schema."
+      schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml", "orchestration/narrative.film.schema.yaml", "orchestration/narrative.screenplay.schema.yaml" ]
+      layers:
+        - { id: scenes, schemas: [ "orchestration/narrative.scenes.schema.yaml", "orchestration/narrative.scenes.v1.1.schema.yaml" ] }
+        - { id: film, schemas: [ "orchestration/narrative.film.schema.yaml" ] }
+        - { id: screenplay, schemas: [ "orchestration/narrative.screenplay.schema.yaml" ] }
+    - id: delivery
+      question: "What is said, in which language and on which occasion?"
+      names: { pl: "Opowiedzenie" }
+      description: >
+        Per-language scripts with localized record titles, including scenic element names, whole sentences for character relations and statements of story facts, closed per-kind record overlays for reader-facing prose including scenic element summaries, appearance notes, character intentions and false beliefs, ending label and outcome summary translations, and each character's age wording, pronouns and grammatical agreement with their basis, and per-occasion variants with optional sequence groups, including whether a deck is read without a speaker, how a variant is cut as a film and the material a cut holds outside its scenes, which named path of a branching story it delivers, where a slide appears in a scene's spoken text, on which channel a variant is delivered as written posts, and each language's words for posts and infographics. The manifest can also name a separate slide file under `slides`; it is read only and has no schema.
+      schemas: [ "delivery/narrative.script.schema.yaml", "delivery/narrative.variants.schema.yaml" ]
+      layers:
+        - { id: script, schemas: [ "delivery/narrative.script.schema.yaml" ] }
+        - { id: variants, schemas: [ "delivery/narrative.variants.schema.yaml" ] }
+    - id: assurance
+      question: "Is it ready to deliver, and what will people ask?"
+      names: { pl: "Sprawdzenie" }
+      description: "Questions and answers, rehearsal checklists and view contracts."
+      schemas: [ "assurance/narrative.qa.schema.yaml", "assurance/narrative.rehearsal.schema.yaml", "assurance/narrative.views.schema.yaml" ]
+      layers:
+        - { id: qa, schemas: [ "assurance/narrative.qa.schema.yaml" ] }
+        - { id: rehearsal, schemas: [ "assurance/narrative.rehearsal.schema.yaml" ] }
+        - { id: views, schemas: [ "assurance/narrative.views.schema.yaml" ] }
+    - id: presentation
+      question: "What does the audience see?"
+      names: { pl: "Oprawa wizualna" }
+      description: "Generated deck and film content and the visual configuration that controls their appearance. A build writes the deck content (`presentation`) and each resolved film cut (`film-ir`) from the other planes. An author writes the visual configuration (`visual-config`), which a renderer takes as a separate file."
+      schemas: [ "presentation/narrative.presentation.schema.yaml", "presentation/narrative.film-ir.schema.yaml", "presentation/narrative.visual-config.schema.yaml" ]
+      layers:
+        - { id: presentation, schemas: [ "presentation/narrative.presentation.schema.yaml" ] }
+        - { id: film-ir, schemas: [ "presentation/narrative.film-ir.schema.yaml" ] }
+        - { id: visual-config, schemas: [ "presentation/narrative.visual-config.schema.yaml" ], record_kind: single-object }
+  outside_planes:
+    - { schema: "narrative.talk.schema.yaml", kind: root }
+  schema_graph:
+    N: { schema: "narrative.talk.schema.yaml", entity: "Narrative", description: "The narrative root." }
+    G: { schema: "intent/narrative.intent.schema.yaml", entity: "Goal", description: "An audience transformation outcome." }
+    C: { schema: "knowledge/narrative.concepts.schema.yaml", entity: "Concept", description: "A term the narrative teaches." }
+    CLM: { schema: "knowledge/narrative.claims.schema.yaml", entity: "Claim", description: "A statement the narrative makes." }
+    E: { schema: "knowledge/narrative.evidence.schema.yaml", entity: "Evidence", description: "A source that backs a claim." }
+    A: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Asset", description: "A delivery building block, including a picture." }
+    MBD: { schema: "knowledge/narrative.assets.schema.yaml", entity: "Moodboard", description: "An ordered collection of pictures that sets the visual direction of the whole narrative, one variant or a run of scenes, with pins to the story elements each picture hangs beside." }
+    CHR: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character", description: "A person, a personified agent or a group whose presence the story tracks." }
+    CRL: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Character relation", description: "A directed assertion between two characters, or a character's place in a group, optionally anchored to the scene that shows a shift or to the events where membership begins and ends." }
+    THM: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Thematic throughline", description: "A statement about the story supported by a choice or story event and its consequence." }
+    EVT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story event", description: "An occurrence in the story that a scene tells, or that no scene tells because it is backstory or happens off screen." }
+    OBJ: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story object", description: "A thing whose holder or availability the story's events change." }
+    LOC: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Location", description: "A named storyworld place that may host scenes or events, contain another place, or own fixed scenic elements." }
+    SCE: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Scenic element", description: "A fixed fixture owned by one storyworld location." }
+    FCT: { schema: "knowledge/narrative.storyworld.schema.yaml", entity: "Story fact", description: "A statement that is true in the story, which events reveal to the audience or to characters and which an event can require to be known." }
+    IG: { schema: "knowledge/narrative.infographics.schema.yaml", entity: "Infographic", description: "A picture that names things, their grouping and what leads to what, illustrates scenes and is worded per language." }
+    SC: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Scene", description: "One step in the telling of an argument or story." }
+    SL: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Suggested slide", description: "A slide a scene contributes to a deck, with its kind, pictures and trace subjects when the deck is generated from the model." }
+    PRM: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Dramatic promise", description: "A dramatic question or expectation opened in one scene and discharged in nominated later scenes or left deliberately open." }
+    THD: { schema: "orchestration/narrative.scenes.schema.yaml", entity: "Plot thread", description: "A named main plot, subplot or thematic thread grouping scenes across deliveries." }
+    TR: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Transition", description: "An authored choice or default move between two scenes in an opt-in branching story graph." }
+    PTH: { schema: "orchestration/narrative.scenes.v1.1.schema.yaml", entity: "Path", description: "A named route through a branching story, written as the transitions taken from the entry scene." }
+    LN: { schema: "orchestration/narrative.film.schema.yaml", entity: "Line", description: "One sentence or one idea of a film, worded per language." }
+    OT: { schema: "orchestration/narrative.film.schema.yaml", entity: "On-screen text", description: "A text a film shows rather than speaks, worded per language." }
+    SH: { schema: "orchestration/narrative.film.schema.yaml", entity: "Shot", description: "One picture or card on a film's picture track." }
+    AC: { schema: "orchestration/narrative.film.schema.yaml", entity: "Audio cue", description: "An authored music or sound effect cue at a film anchor." }
+    AW: { schema: "orchestration/narrative.film.schema.yaml", entity: "Silence window", description: "An authored interval of silence for selected audio buses." }
+    SB: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Screenplay block", description: "One printed block of a scene: action, a speech, a parenthetical, a transition, a heading or the point where choices appear, worded per language." }
+    SEG: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Scene segment", description: "One ordered segment of a scene: the unit that is recorded, that a decision can follow, and that reads as a heading inside the scene." }
+    PKT: { schema: "orchestration/narrative.screenplay.schema.yaml", entity: "Packet", description: "One document of a branching story printed in parts: the scenes its paths visit between two scenes." }
+    CO: { schema: "delivery/narrative.script.schema.yaml", entity: "Callout", description: "A reusable emphasis in a script." }
+    INT: { schema: "delivery/narrative.script.schema.yaml", entity: "Interaction", description: "An audience interaction moment." }
+    DLV: { schema: "delivery/narrative.variants.schema.yaml", entity: "Variant", description: "One occasion the narrative is delivered on, as a session or a film." }
+    AQ: { schema: "assurance/narrative.qa.schema.yaml", entity: "Anticipated question", description: "A question the audience is likely to ask." }
+    CHK: { schema: "assurance/narrative.rehearsal.schema.yaml", entity: "Rehearsal check", description: "A rehearsal checklist item." }
+    VW: { schema: "assurance/narrative.views.schema.yaml", entity: "View", description: "A view contract." }
+    MU: { schema: null, entity: "Music cue", description: "Reserved identifier prefix for music cues." }
+  non_goals:
+    - "Spatial geometry, coordinates, distances, inferred travel itineraries, or stored graph canvas layout"
+    - "Publishing, scheduling and analytics of posts; channel length limits and hashtag counts; a post without a scene"
+    - "For an infographic: picture shapes other than a square, pixel sizes, custom palettes, explicit colours, fonts, icons, positions, rows and routes; a brand mark with a logo; node kinds beyond step, output, source and layer"
+    - "Shot headings, dual dialogue, page locks, revision marks, runtime estimates, and act or sequence headings in a screenplay"
+    - "In a branching story: an outcome of silence that is never offered as a choice, choices shown but unavailable, group voting, segments inside segments, and a packet that starts inside a scene or on a later visit"
+    - "Simulating character relationship state across story paths or generating actor performances"
+    - "A film with a voice: recordings, their alignment to lines, captions and timing by recording"
+    - "Final audio mixing is outside this schema. Authors can declare music and sound effect cues (AC###) and silence windows (AW###) in the film."
+    - "Frame shapes other than the theme's own"
+    - "Element motion inside a picture, frame rate and every duration, which belong to design tokens and renderer settings"

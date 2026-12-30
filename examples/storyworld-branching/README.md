@@ -15,7 +15,7 @@ From the repository root (after `npm ci`):
 ```sh
 npm run validate -- --model examples/storyworld-branching
 npm run check:semantic -- examples/storyworld-branching
-node tools/renderer/cli.mjs examples/storyworld-branching --graph
+node tools/renderer/index.mjs examples/storyworld-branching --graph
 ```
 
 See the companion [Lighthouse Fork talk](../lighthouse-fork-talk/) and [all examples](../README.md).

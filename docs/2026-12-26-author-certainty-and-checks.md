@@ -78,7 +78,9 @@ The `film` semantic profile includes six story-integrity rules in addition to th
 | `fact_revealed_again` | `info` | Archally Pro only | Two distinct events reveal the same story fact to the audience on one selected telling or reachable route. |
 | `account_before_knowledge` | `info` | Archally Pro only | A character asserts a story fact on a visit strictly earlier than the visit where that character first learns it. |
 
-The four shared `warn` rules evaluate identically in the standalone semantic checker and in Archally Pro. The two telling-order `info` rules (`fact_revealed_again` and `account_before_knowledge`) require Archally Pro's telling-order engine; the standalone checker lists them under `unavailable_rules` in `auto` mode and exits `2` if you request them explicitly with `--lens` or `--profile film`.
+The four shared `warn` rules evaluate in both checkers. The standalone checker lacks providers for the two telling-order rules and the three continuity rules `character-entrance-after-need`, `character-absent-from-event` and `event-before-its-requirement`. Explicitly requesting an unavailable rule or the full `film` profile exits `2`. Archally Pro can run the full profile.
+
+Run `npm run check:semantic -- --list` to see which rules have providers in your installation. Add `--json` for the `provider_available` field. A provider can still need facts or timing that your model does not supply. Use the default `--profile auto` to run supported checks and report unavailable coverage, or `--profile base` for base checks. With either profile, use `--lens` to select an additional rule marked provider available.
 
 When a branching story has more routes than Archally Pro's telling-order check can explore within its search limit, the check reports partial coverage (`status: incomplete`, `coverage: partial`) instead of passing silently.
 

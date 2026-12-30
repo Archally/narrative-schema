@@ -30,7 +30,7 @@ same cast and story events for two tellings, with delivery scripts in English an
 ## Validate or update a model
 
 Run `npm run validate -- --model examples/stage-show` from the package checkout. The stage-show example
-declares 1.8.12. A model using typed dependencies must declare 1.8.11 or newer.
+declares 1.9.0. A model using typed dependencies must declare 1.8.11 or newer.
 The validator reports `release_feature_unsupported` for a typed entry when the
 model lacks a release declaration or declares a release older than 1.8.11.
 

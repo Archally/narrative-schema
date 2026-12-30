@@ -1,0 +1,296 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:presentation:1.0.0"
+title: "Narrative Presentation IR"
+description: >
+  Render-ready slide model (the "IR") projected from a narrative model. This is the human-inspectable checkpoint between the narrative (content) and a rendered deck (appearance). The generated artifact normally lives at <narrative-root>/build/presentation.yaml. Every slide carries provenance back to the source narrative. Appearance, including fonts, colors, and layout geometry, lives in the separate visual-config.
+type: object
+additionalProperties: false
+
+$defs:
+  visual:
+    type: object
+    additionalProperties: false
+    description: >
+      Slide-level hero/background directive. Distinct from an inline body_blocks[image_ref]: this describes the slide's dominant visual, while an image_ref block is placed content.
+    properties:
+      kind:
+        type: string
+        description: "Author-chosen visual archetype (e.g. layered-diagram, split-image, full-bleed-photo). Free-form on purpose; the theme decides how to render it."
+      description:
+        type: string
+        description: "What the visual should convey, for the person who makes it."
+      background_prompt:
+        type: string
+        description: "METADATA ONLY. A prompt describing a background image; the deck pipeline does not generate images from it."
+      uri:
+        type: string
+        description: "Optional author-supplied hero raster/vector by local path or URI. Local assets only are covered by the determinism guarantee."
+      alt:
+        type: string
+        description: "Accessible description of the hero asset when uri is set."
+    required: [ kind ]
+
+  provenance:
+    type: object
+    additionalProperties: false
+    description: "Traceability from a rendered slide back to the narrative. scene_ref is structural and required."
+    properties:
+      scene_ref:
+        type: string
+        pattern: "^SC[0-9]{3}$"
+        description: "Owning scene. Supplied structurally by the projecting scene, not from a ref list."
+      claim_refs:
+        title: "Claim Refs"
+        description: "Identifiers of claims (`CLM###`) that this slide asserts or advances. Record the sources or measurements that back them in `evidence_refs`, not here."
+        type: array
+        items: { type: string, pattern: "^CLM[0-9]{3}$" }
+      concept_refs:
+        description: "Identifiers of concepts explained or used in the slide's argument."
+        type: array
+        items: { type: string, pattern: "^C[0-9]{3}$" }
+      asset_refs:
+        description: "Identifiers of authored assets used as source material for this slide."
+        type: array
+        items: { type: string, pattern: "^A[0-9]{3}$" }
+      evidence_refs:
+        title: "Evidence Refs"
+        description: "Identifiers of evidence records (`E###`) that back the assertions made on this slide, such as studies or measurements. Record the assertions themselves in `claim_refs`, not here."
+        type: array
+        items: { type: string, pattern: "^E[0-9]{3}$" }
+      words:
+        type: object
+        additionalProperties: false
+        description: "The language and source of the slide's title and points."
+        properties:
+          language:
+            type: string
+            pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+            description: "Language of the wording selected for this slide's title and points."
+            examples: [ "pl-PL" ]
+          source:
+            type: string
+            enum: [ script, scene ]
+            description: "Script wording comes from on_slide. Scene wording comes from the suggested slide or the scene title and key points."
+            examples: [ "script" ]
+        required: [ language, source ]
+    required: [ scene_ref ]
+
+  body_block:
+    description: "A typed unit of slide content. bullets[] is a convenience shorthand the renderer normalizes into text blocks."
+    oneOf:
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: text, description: "Selects a paragraph for prose that reads as one block." }
+          text: { type: string, description: "Text of the paragraph in the language selected for this slide." }
+        required: [ type, text ]
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: code, description: "Selects a formatted code block for a literal example or command." }
+          language: { type: string, description: "Syntax highlighting hint for the code sample, such as a language name." }
+          text: { type: string, description: "Code content to present with its line breaks and indentation preserved." }
+        required: [ type, text ]
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: quote, description: "Selects the quote layout for an excerpt with optional attribution." }
+          text: { type: string, description: "Wording to display as the quotation in the language of this slide." }
+          attribution: { type: string, description: "Speaker or source credited for the quotation, when one is supplied." }
+        required: [ type, text ]
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: image_ref, description: "Selects an image block whose picture comes from the resolved source." }
+          uri: { type: string, description: "Author-supplied by local path or URI; never generated. A local path keeps the render deterministic." }
+          alt: { type: string, description: "Text alternative describing the image's contribution to the slide." }
+          caption: { type: string, description: "Optional caption displayed with the image to explain its context." }
+        required: [ type, uri ]
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: diagram_ref, description: "Selects an SVG visual in the slide's ordered body blocks." }
+          uri: { type: string, description: "Author-supplied vector/diagram by local path or URI; never generated." }
+          alt: { type: string, description: "Text alternative describing the visual content conveyed by this SVG." }
+          caption: { type: string, description: "Optional caption displayed with the SVG to explain its context." }
+        required: [ type, uri ]
+      - type: object
+        additionalProperties: false
+        properties:
+          type: { const: table, description: "Selects a table for material whose values belong in named columns." }
+          headers:
+            description: "Display labels for the table's columns in their intended order."
+            type: array
+            items: { type: string }
+          rows:
+            description: "Table body values arranged by row in the same order as the headers."
+            type: array
+            items:
+              type: array
+              items: { type: string }
+          caption: { type: string, description: "Optional caption explaining what the rows of the table show." }
+        required: [ type, rows ]
+
+  slide:
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        pattern: "^SL[0-9]{3}$"
+        description: "Stable slide identity. Kept stable so refinement can reorder without renumbering."
+      order:
+        type: integer
+        minimum: 1
+        description: "Sequence position. REQUIRED and independent of id so a refinement pass can reorder/split/merge without touching ids."
+      kind:
+        type: string
+        enum: [ title, concept, diagram, code, demo, quote, recap, appendix ]
+        description: "Reuses the slide kind enum of the scenes schema."
+      layout:
+        type: string
+        description: "Optional override key into visual-config.layouts (otherwise kind selects the layout)."
+      title: { type: string, description: "Display heading naming the subject of this slide for the audience." }
+      subtitle: { type: string, description: "Secondary line of wording to show beneath the slide's title when present." }
+      key_message:
+        type: string
+        description: "Main idea the audience should take away from seeing this slide."
+      bullets:
+        type: array
+        description: "Convenience shorthand; may coexist with body_blocks. The renderer normalizes bullets into text blocks."
+        items: { type: string }
+      body_blocks:
+        type: array
+        description: "General typed content form; may coexist with bullets."
+        items: { $ref: "#/$defs/body_block" }
+      visual: { $ref: "#/$defs/visual", description: "Visual to show with the slide when the delivery includes one." }
+      speaker_notes:
+        type: string
+        description: "Presenter notes. Live in the IR; PDF externalizes them to a notes.md sidecar, PPTX to native notes."
+      build_steps:
+        type: array
+        description: "Progressive-reveal step labels. The renderer may expand these into N incremental slides or one composite slide."
+        items: { type: string }
+      provenance: { $ref: "#/$defs/provenance", description: "Trace back to the authored scene, source records and projected wording." }
+    required: [ id, order, kind, title, provenance ]
+
+  demo_plan:
+    type: object
+    additionalProperties: false
+    description: "Carried through from the narrative for demo slides; guidance, not rendered chrome."
+    properties:
+      use_live_demo: { type: boolean, description: "Indicates whether the delivery should run the demonstration live when available." }
+      max_seconds: { type: integer, minimum: 0, description: "Upper limit in seconds for the time allotted to the demonstration." }
+      narrative:
+        description: "Short description of what the presenter will show and why it matters."
+        type: array
+        items: { type: string }
+      recommended_proof:
+        description: "Evidence the presenter should show so the audience can check the result."
+        type: array
+        items: { type: string }
+      anti_patterns:
+        description: "Practices to avoid while presenting the demonstration to the audience."
+        type: array
+        items: { type: string }
+      fallback:
+        description: "Prepared alternative the presenter can use if the live demonstration cannot run."
+        type: array
+        items: { type: string }
+
+properties:
+  deck:
+    description: "Metadata that identifies the deck, its delivery language and source."
+    type: object
+    additionalProperties: false
+    properties:
+      title: { type: string, description: "Display title naming this deck for the reader or audience." }
+      subtitle: { type: string, description: "Secondary line identifying the deck's subject or occasion when supplied." }
+      language:
+        type: string
+        pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+        description: "Language tag identifying the deck's wording, such as en-US or pl-PL."
+      aspect_ratio:
+        description: "Ratio of slide width to height used to lay out the deck."
+        type: string
+        enum: [ "16:9", "4:3", "16:10" ]
+        default: "16:9"
+      format:
+        type: string
+        enum: [ talk, partner-briefing, lightning, workshop ]
+        description: >
+          Choose the deck's presentation format independently of the talk-oriented intent.constraints.format enum.
+      trace_titles:
+        title: "Trace record titles"
+        description: >
+          Resolved labels by model ID for the deck trace and for the goals that head the deck's parts. When present, this lookup is the source of record labels. A goal appears only with source script.
+        type: object
+        patternProperties:
+          "^(SC|CLM|E|G)[0-9]{3}$":
+            type: object
+            additionalProperties: false
+            properties:
+              title:
+                title: "Resolved title"
+                description: "Complete record label, shown beside its ID in a trace or as the title of the part a goal heads."
+                type: string
+                pattern: '\S'
+                examples: [ "Publiczna próba walidatora dla dwóch zmian" ]
+              language:
+                title: "Title language"
+                description: "Language in which this trace label is written for the reader."
+                type: string
+                pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+                examples: [ "pl-PL", "en-US" ]
+              source:
+                title: "Title source"
+                description: "Use script for a record_titles entry and model for the base record label."
+                type: string
+                enum: [ script, model ]
+                examples: [ "script" ]
+            required: [ title, language, source ]
+        additionalProperties: false
+      source_narrative:
+        description: "Narrative model that supplied the source material for this deck."
+        type: object
+        additionalProperties: false
+        properties:
+          id: { type: string, pattern: "^N[0-9]{3}$", description: "Stable identifier of the source Narrative model when one is declared." }
+          path: { type: string, description: "Relative path from the IR to the source narrative root." }
+          variant_ref:
+            type: string
+            pattern: "^DLV[0-9]{3}$"
+            description: "The selected delivery variant. It determines the scene selection and order and supplies the default deck language."
+            examples: [ "DLV002" ]
+        required: [ id, path ]
+      generated_by:
+        description: "Details of the generator that produced this presentation document."
+        type: object
+        additionalProperties: false
+        properties:
+          tool: { type: string, description: "Identifier of the generator that wrote the deck, such as narrative-presentation@v1." }
+          mode:
+            type: string
+            enum: [ projection, ai-refined, hand ]
+            description: >
+              How this IR was produced. projection = the deterministic default; ai-refined = an optional AI pass; hand = human-authored. Generation refuses to overwrite a non-projection IR without --force.
+        required: [ tool, mode ]
+    required: [ title, language, format, source_narrative, generated_by ]
+
+  slides:
+    description: "Slides arranged in the order that the audience will see them."
+    type: array
+    minItems: 1
+    items: { $ref: "#/$defs/slide" }
+
+  demo_plan: { $ref: "#/$defs/demo_plan", description: "Instructions for the presenter to run a demonstration and handle fallback." }
+
+required: [ deck, slides ]
+
+x-gdsm:
+  version: "1.3.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: presentation
+  design_notes: >
+    The deck records its selected variant when one is named. Each slide can record the language of its wording and whether the words come from a script or a scene.
+  status: review

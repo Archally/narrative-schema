@@ -96,16 +96,26 @@ try {
       throw new Error('--output and --language require nonempty values.');
     }
     const modelPath = positionals[0];
+    let noticesPrinted = false;
     if (!values['skip-preflight']) {
       const validation = validateForRender(modelPath);
       if (validation.exit_code !== 0) {
         throw new Error(`Conformance preflight failed.\n${formatValidationReportText(validation)}`);
+      }
+      for (const notice of validation.notices ?? []) {
+        process.stderr.write(`Notice: ${notice.message}\n`);
+        noticesPrinted = true;
       }
     }
     const built = loadAndBuildNarrativeModel(modelPath);
     const blocking = getBlockingPointerDiagnostics(built.model);
     if (blocking.length > 0) {
       throw new Error(blocking.map((diagnostic) => diagnostic.message).join('\n'));
+    }
+    if (!noticesPrinted) {
+      for (const notice of built.notices ?? []) {
+        process.stderr.write(`Notice: ${notice.message}\n`);
+      }
     }
     const outline = renderOutline(built, { language: values.language, noGraph: values['no-graph'] });
     if (values.output) {

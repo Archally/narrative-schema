@@ -6,13 +6,13 @@
 
 # Archally Narrative Schema
 
-Narrative is a YAML format for modeling talks, presentations, films, stage performances, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.8/) describe the format.
+Narrative is a YAML format for modeling talks, presentations, films, stage performances, and reading outlines. It connects audience goals, claims and evidence, scenes, and delivery scripts. The [JSON Schema definitions](schema/v1.9/) describe the format.
 
 **Website:** [narrative.archally.pro](https://narrative.archally.pro) · [Archally](https://archally.pro)
 
 ## Quickstart
 
-With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.8.15) ships the `v1.8` schema line in `schema/v1.8`. The standalone validator automatically selects the latest installed line. Use `--schemas PATH` on the standalone CLI to select another schema folder.
+With Node.js 22 or newer, clone the repository and install its dependencies. This release (1.9.0) ships the `v1.9` schema line in `schema/v1.9`. The standalone validator automatically selects the latest installed line. The package also exports the frozen `v1.8` schemas for existing integrations.
 
 ```sh
 git clone https://github.com/Archally/narrative-schema.git
@@ -32,7 +32,7 @@ npm run next-id -- "$SNAPSHOT_DIR/model.json" CLM
 | `check:semantic` | Evaluates enabled semantic rules on the snapshot. Strict mode counts warnings as failures. Use the validator for schema conformance. | `0` rules passed. `1` failing findings. `2` usage or runner failure. |
 | `next-id` | Suggests an ID from the authored IDs in the snapshot without reserving it. Rebuild the snapshot after edits. | `0` suggestion printed. `1` ID range exhausted. `2` usage or input failure. |
 | `schema:update` | Previews or writes a validated upgraded copy from a legacy 1.7 deck or an earlier 1.8 release. | `0` ready, converted, or already current. `1` blocking content. `2` usage or file failure. |
-| `atlas` / `atlas:check` | Generates or verifies the Markdown schema atlas under `docs/atlas/` from `schema/v1.8`. | `0` current or generated. `1` missing, stale, or obsolete pages. `2` usage or read failure. |
+| `atlas` / `atlas:check` | Generates or verifies the Markdown schema atlas under `docs/atlas/` from `schema/v1.9`. | `0` current or generated. `1` missing, stale, or obsolete pages. `2` usage or read failure. |
 | `doc-snippets` | Extracts named YAML examples from guides and validates them with the shipped validator while counting fragments. | `0` all named examples valid. `1` invalid example or path collision. `2` usage or file failure. |
 
 Explore the [worked examples](examples/README.md) and the [format and tools](docs/README.md). See the [1.8.0 migration and authoring guide](docs/2026-12-08-narrative-1-8-0-migration.md) to work with model-derived decks.

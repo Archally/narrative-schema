@@ -67,7 +67,9 @@ export interface Wave1StaticContext {
   variantsPointerLabel?: string;
   authoringLanguage?: string;
   pictureAvailabilityProbe?: CoverPictureAvailabilityProbe;
+  authoredAddress?: (label: string, file: string, path: string) => string;
   shouldWithholdMissingReference?: (targetId: string) => boolean;
+  skipStaticDurationSumCheck?: boolean;
 }
 
 export interface Wave1RouteVisitInput {

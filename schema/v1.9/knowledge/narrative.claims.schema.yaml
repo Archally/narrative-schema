@@ -1,0 +1,102 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:narrative:claims:1.0.0"
+title: "Narrative Claims"
+description: "Record the argument's assertions and trace each to its prerequisites, delivery scenes, and supporting material."
+type: object
+additionalProperties: false
+
+properties:
+  version:
+    description: "Document version used for this set of claims."
+    type: string
+    pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+  claims:
+    type: array
+    description: "Theses you want the audience to believe/remember."
+    items:
+      type: object
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: "^CLM[0-9]{3}$", description: "Stable identifier used by scenes and evidence that reference the claim." }
+        title: { type: string, description: "State the assertion the audience should be able to repeat." }
+        summary: { type: string, description: "Briefly explain the assertion and why it matters here." }
+
+        strength:
+          examples:
+            - strong
+          type: string
+          enum: [ weak, moderate, strong ]
+          description: "Rate how assertively the argument makes this claim. A strong claim can have weak or missing evidence. Assess each source separately through evidence.credibility."
+
+        falsifiable:
+          type: boolean
+          description: "If true, claim should be testable or refutable."
+
+        supports_goals:
+          description: "Audience outcomes this assertion helps the speaker achieve."
+          type: array
+          items: { type: string, pattern: "^G[0-9]{3}$" }
+
+        depends_on_claims:
+          type: array
+          description: "Reference the claims (CLM###) that the argument must establish before this assertion."
+          items: { type: string, pattern: "^CLM[0-9]{3}$" }
+
+        key_terms:
+          type: array
+          description: "Concept IDs that should be defined before or during this claim."
+          items: { type: string, pattern: "^C[0-9]{3}$" }
+
+        evidence_refs:
+          type: array
+          description: "Reference the evidence records (E###) that support this assertion so readers can trace its basis. The claims that a source supports are read from these references."
+          items: { type: string, pattern: "^E[0-9]{3}$" }
+
+        scene_refs:
+          type: array
+          description: "Scenes where this claim is taught or reinforced."
+          items: { type: string, pattern: "^SC[0-9]{3}$" }
+
+        theme_refs:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "urn:narrative:metamodel:1.0.0#/$defs/theme_id" }
+          description: "Themes this record concerns. Each theme supplies its own cause and consequence pairs. Omit when this record has no theme link."
+        question_refs:
+          type: array
+          description: "Q&A entries that challenge or clarify this claim."
+          items: { type: string, pattern: "^AQ[0-9]{3}$" }
+
+        counterpoints:
+          type: array
+          description: "Record objections or competing interpretations worth addressing explicitly."
+          items: { type: string }
+
+        scope_conditions:
+          type: array
+          description: "State the assumptions, limits or conditions under which the assertion holds."
+          items: { type: string }
+
+        risk:
+          type: string
+          enum: [ none, low, medium, high ]
+          description: "Rate the likelihood or consequence of misunderstanding or controversy."
+
+        x-sources:
+          type: array
+          description: "List external URLs for further reading or preparation related to this assertion."
+          items: { type: string, format: uri, description: "Absolute URI, including a URN, for an external source related to this assertion." }
+
+      required: [ id, title, strength, supports_goals ]
+
+required: [ version, claims ]
+
+x-gdsm:
+  version: "1.2.0"
+  methodology: "GDSM v1.0 (Goal-Driven Schema Modeling)"
+  plane: knowledge
+  design_notes: >
+    A claim records what the argument asks the audience to accept. Prerequisite claims and evidence make its basis traceable, while scope conditions state where it applies.
+  status: review

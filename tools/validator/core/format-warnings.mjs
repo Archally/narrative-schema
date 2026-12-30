@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import formats from 'ajv-formats';
+import { releaseAtLeast } from './suite-releases.mjs';
 
 const ADVISORY_FORMAT_RELEASES = new Set(['1.8.10', '1.8.11', '1.8.12', '1.8.13', '1.8.14', '1.8.15']);
 
@@ -105,9 +106,14 @@ function compileChecks(schema, schemaAddress) {
 }
 
 export function createNarrativeFormatChecks(release, schemas) {
-  if (!ADVISORY_FORMAT_RELEASES.has(release)) {
+  const advisory = ADVISORY_FORMAT_RELEASES.has(release);
+  const strict = !advisory && releaseAtLeast(release, '1.9.0');
+  if (!advisory && !strict) {
     return undefined;
   }
+  const code = strict ? 'schema_format_invalid' : 'schema_format_warning';
+  const severity = strict ? 'error' : 'warning';
+  const section = strict ? 'schema' : 'warnings';
   const byUrn = new Map();
   for (const schema of schemas) {
     const check = compileChecks(schema, `${schema.$id}#`);
@@ -115,22 +121,24 @@ export function createNarrativeFormatChecks(release, schemas) {
       byUrn.set(schema.$id, check);
     }
   }
-  return (urn, document, file, pointerLabel, findings) => {
-    byUrn.get(urn)?.(document, '', (path, requirement) => {
-      const alreadyReported = findings.some((finding) => finding.code === 'schema_format_warning'
-        && finding.file === file
+  return (urn, document, file, pointerLabel, findings, locate) => {
+    byUrn.get(urn)?.(document, '', (composedPath, requirement) => {
+      const location = locate?.(pointerLabel, file, composedPath) ?? { file, path: composedPath };
+      const { path } = location;
+      const alreadyReported = findings.some((finding) => finding.code === code
+        && finding.file === location.file
         && finding.path === path);
       if (alreadyReported) {
         return;
       }
       findings.push({
         layer: 'schema',
-        code: 'schema_format_warning',
-        severity: 'warning',
-        file,
+        code,
+        severity,
+        file: location.file,
         path,
         pointerLabel,
-        section: 'warnings',
+        section,
         message: `${pointerLabel}: ${path} -> must match ${requirement}`,
       });
     });

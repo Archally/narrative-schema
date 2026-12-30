@@ -22,9 +22,16 @@ export function hasDeckProjection(document) {
   return deckRecord(document) !== undefined && Object.hasOwn(document, 'deck_projection');
 }
 
-/** @param {any} root */
-export function declaresLegacySlides(root) {
-  const delivery = deckRecord(root.planes?.delivery);
+/**
+ * @param {any} root
+ * @param {'slides' | 'planes.delivery.slides'} [declaration]
+ */
+export function declaresLegacySlides(root, declaration) {
+  const hasRootSlides = deckRecord(root) !== undefined && Object.hasOwn(root, 'slides') && root.slides !== undefined;
+  if (declaration === 'slides' || (declaration === undefined && hasRootSlides)) {
+    return hasRootSlides;
+  }
+  const delivery = deckRecord(root?.planes?.delivery);
   return delivery !== undefined && Object.hasOwn(delivery, 'slides');
 }
 

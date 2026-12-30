@@ -77,15 +77,33 @@ export function toNarrativeCheckableModel(builtModel) {
   /** @type {any[]} */
   const entities = [];
 
+  /** @type {Set<string>} */
+  const sliceIds = new Set();
+  const declaredSlices = Array.isArray(builtModel?.slices)
+    ? builtModel.slices
+    : Array.isArray(builtModel?.metadata?.slices)
+      ? builtModel.metadata.slices
+      : [];
+  for (const slice of declaredSlices) {
+    const id = asNonEmptyString(slice);
+    if (id !== undefined) {
+      sliceIds.add(id);
+    }
+  }
+
   for (const entity of authoredEntities) {
     authoredById.set(entity.id, entity);
+    const entitySlice = asNonEmptyString(entity.slice);
+    if (entitySlice !== undefined) {
+      sliceIds.add(entitySlice);
+    }
     entities.push({
       id: entity.id,
       displayId: entity.id,
       name: entity.name,
       type: entity.type,
       plane: entity.plane,
-      slices: [],
+      slices: entitySlice !== undefined ? [entitySlice] : [],
       fileOrigin: entity.location?.file,
       data: isRecord(entity.data) ? entity.data : {},
     });
@@ -227,7 +245,7 @@ export function toNarrativeCheckableModel(builtModel) {
     structure: {
       planes: NARRATIVE_CHECKER_PLANES.map((id) => ({ id })),
       layers: [],
-      slices: [],
+      slices: [...sliceIds].sort((a, b) => a.localeCompare(b)).map((id) => ({ id })),
     },
     entities,
     relations,

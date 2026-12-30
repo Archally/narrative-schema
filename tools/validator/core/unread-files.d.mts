@@ -12,3 +12,7 @@ export function collectUnreadModelFiles(
   names: Iterable<string>,
 ): UnreadModelFileFinding[];
 export function isNarrativeSideDirectory(name: string): boolean;
+export function isNarrativeSideFile(
+  relative: string,
+  options?: { includeSlides?: boolean; presentationPlane?: boolean; caseSensitiveYaml?: boolean },
+): boolean;

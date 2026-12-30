@@ -1,10 +1,11 @@
 // @ts-check
 // Portable unit and CLI tests for the Narrative model builder.
-// Runs in both the deployed public repository and the monorepo without external fixtures.
+// Runs in both source and installed layouts without external fixtures.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -12,15 +13,22 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import {
   NARRATIVE_MODEL_PLANES,
+  buildNarrativeModelFromSource,
+  buildSemanticFactsFromSource,
   getBlockingPointerDiagnostics,
   loadAndBuildNarrativeModel,
   parseBuilderCliArgs,
   runBuilderCli,
 } from './index.mjs';
 
+import { readNarrativeSource } from '../validator/core/reader.mjs';
+
 const BUILDER_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SHARED_DIR = path.resolve(BUILDER_DIR, '..');
 const CLI_PATH = path.join(BUILDER_DIR, 'cli.mjs');
 const DEPLOYED_EXAMPLE = path.resolve(BUILDER_DIR, '..', '..', 'examples', 'public-deck');
+const CONTRACT_BUNDLE_PATH = path.join(SHARED_DIR, 'validator', 'contract-190.cases.json');
+const REQUIRE = createRequire(import.meta.url);
 
 /**
  * @param {string} root
@@ -35,13 +43,16 @@ function put(root, relPath, content) {
 
 /**
  * @param {import('node:test').TestContext} context
+ * @param {{ schemaVersion?: string | null }} [options]
  */
-function createSampleModel(context) {
+function createSampleModel(context, options = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-builder-'));
   context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const schemaVersion = options.schemaVersion === undefined ? '1.8.15' : options.schemaVersion;
 
   put(dir, 'narrative.yaml', YAML.stringify({
     version: '1.0.0',
+    ...(schemaVersion !== null ? { schemaVersion } : {}),
     id: 'N001',
     name: 'Builder Test Model',
     planes: {
@@ -758,4 +769,474 @@ test('extracts 1.8.7 scenic elements, inverse ownership, containment, physical c
       'LOC003->LOC002:Forest shortcut',
     ],
   );
+});
+
+test('emits the unpinned-model notice on stderr while keeping model.json byte-for-byte identical', (context) => {
+  const pinnedDir = createSampleModel(context, { schemaVersion: '1.8.15' });
+  const unpinnedDir = createSampleModel(context, { schemaVersion: null });
+
+  const pinnedRun = runCli([pinnedDir]);
+  const unpinnedRun = runCli([unpinnedDir]);
+  assert.equal(pinnedRun.status, 0, pinnedRun.stderr);
+  assert.equal(unpinnedRun.status, 0, unpinnedRun.stderr);
+  assert.equal(pinnedRun.stderr, '');
+  assert.match(
+    unpinnedRun.stderr,
+    /Notice: narrative\.yaml has no schemaVersion, and its planes list files as releases up to 1\.8\.15 do\. Write schemaVersion: "1\.8\.15" to keep the model as it is, or run schema-update --from 1\.8\.15 --to 1\.9\.0 to bring it to 1\.9\.0\./u,
+  );
+  const unpinnedModel = JSON.parse(unpinnedRun.stdout);
+  assert.equal(Object.hasOwn(unpinnedModel, 'notices'), false);
+  const { model: directModel } = loadAndBuildNarrativeModel(unpinnedDir);
+  assert.equal(unpinnedRun.stdout, `${JSON.stringify(directModel)}\n`);
+});
+
+/**
+ * Create a self-contained divided and sliced 1.9.0 story (or use the bundled split story when present).
+ * @param {import('node:test').TestContext} context
+ */
+function createSplit190Model(context) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-builder-190-split-'));
+  context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  if (fs.existsSync(CONTRACT_BUNDLE_PATH)) {
+    const bundle = JSON.parse(fs.readFileSync(CONTRACT_BUNDLE_PATH, 'utf8'));
+    for (const [relPath, content] of Object.entries(bundle.stories['story-1.9.0-split'])) {
+      put(dir, relPath, String(content));
+    }
+    return dir;
+  }
+
+  put(dir, 'narrative.yaml', YAML.stringify({
+    version: '1.0.0',
+    schemaVersion: '1.9.0',
+    id: 'N001',
+    name: "The Clockmaker's Window",
+    slices: ['workshop', 'festival'],
+    primary_language: 'en-GB',
+    slides: 'delivery/slides.yaml',
+  }));
+  put(dir, 'intent.yaml', YAML.stringify({
+    version: '1.0.0',
+    topic_statement: 'A town clock stopped on purpose.',
+    audience: { level: 'mixed' },
+    goals: [{ id: 'G001', statement: 'See why repairs need a witness.', priority: 'must' }],
+    constraints: { language: 'en-GB', format: 'keynote', duration_minutes: 20 },
+  }));
+  put(dir, 'concepts.yaml', YAML.stringify({
+    version: '1.0.0',
+    concepts: [{ id: 'C001', term: 'Escapement', definition: 'Moves the wheel one tooth at a time.' }],
+  }));
+  put(dir, 'claims.yaml', YAML.stringify({
+    version: '1.0.0',
+    claims: [{ id: 'CLM001', title: 'Stopped by hand.', strength: 'strong', supports_goals: ['G001'], evidence_refs: ['E001', 'E002'] }],
+  }));
+  put(dir, 'evidence.yaml', YAML.stringify({
+    version: '1.0.0',
+    evidence: [
+      { id: 'E001', title: 'Diary', kind: 'book', citation: 'Workshop diary.', accessed_on: '2026-03-14' },
+      { id: 'E002', title: 'List', kind: 'book', citation: 'Tower keeper list.' },
+    ],
+  }));
+  put(dir, 'assets.yaml', YAML.stringify({
+    version: '1.0.0',
+    assets: [
+      { id: 'A001', title: 'Clock face', kind: 'example', illustrates: { claims: ['CLM001'] } },
+      { id: 'A002', title: 'Escapement drawing', kind: 'example', illustrates: { concepts: ['C001'] } },
+    ],
+  }));
+  put(dir, 'knowledge/storyworld.yaml', YAML.stringify({
+    version: '1.0.0',
+    characters: [{ id: 'CHR001', name: 'Ida Marlow' }],
+    story_events: [{ id: 'EVT001', title: 'The clock stops', occurs_in: 'SC001' }],
+    story_facts: [{ id: 'FCT001', statement: 'Stopped by hand.' }],
+  }));
+  put(dir, 'workshop/apprentice.storyworld.yaml', YAML.stringify({
+    characters: [{ id: 'CHR002', name: 'Tobias Reed' }],
+  }));
+  put(dir, 'festival/visitors.storyworld.yaml', YAML.stringify({
+    characters: [{ id: 'CHR003', name: 'Mrs Quill' }],
+  }));
+  put(dir, 'scenes.yaml', YAML.stringify({
+    version: '1.1.0',
+    narrative_arc: 'mystery',
+    linear_scene_order: ['SC001', 'SC003', 'SC002', 'SC004'],
+    scenes: [
+      {
+        id: 'SC001',
+        title: 'The stopped clock',
+        role: 'hook',
+        timebox: { target: 5 },
+        covers: { claims: ['CLM001'] },
+        appearances: [{ character_ref: 'CHR001', presence: ['on_screen'] }],
+      },
+    ],
+    graph: {
+      entry: 'SC001',
+      main_path: 'PTH001',
+      transitions: [
+        { id: 'TR001', from: 'SC001', to: 'SC003', kind: 'choice', label: 'Look for key' },
+        { id: 'TR002', from: 'SC001', to: 'SC002', kind: 'choice', label: 'Wait' },
+        { id: 'TR003', from: 'SC003', to: 'SC001', kind: 'default', label: 'Return' },
+        { id: 'TR004', from: 'SC002', to: 'SC004', kind: 'default', label: 'Follow drums' },
+      ],
+      endings: [{ scene_id: 'SC004', code: 'clock_runs', label: 'The clock runs' }],
+      paths: [{ id: 'PTH001', name: 'Down and back', transitions: ['TR001', 'TR003', 'TR002', 'TR004'] }],
+    },
+  }));
+  put(dir, 'workshop/search.scenes.yaml', YAML.stringify({
+    scenes: [
+      {
+        id: 'SC003',
+        title: 'The missing key',
+        role: 'turn',
+        timebox: { target: 5 },
+        covers: { concepts: ['C001'], goals: ['G001'] },
+        duration_seconds: 30,
+        appearances: [{ character_ref: 'CHR001', presence: ['on_screen'] }],
+      },
+    ],
+  }));
+  put(dir, 'festival/parade.scenes.yaml', YAML.stringify({
+    scenes: [
+      {
+        id: 'SC004',
+        title: 'The square at noon',
+        role: 'close',
+        timebox: { target: 5 },
+        covers: { assets: ['A001'] },
+        appearances: [{ character_ref: 'CHR003', presence: ['on_screen'] }],
+      },
+      {
+        id: 'SC002',
+        title: 'The window at dawn',
+        role: 'proof',
+        timebox: { target: 5 },
+        covers: { assets: ['A002'] },
+        pays_off: ['SC001'],
+        appearances: [{ character_ref: 'CHR002', presence: ['on_screen'] }],
+      },
+    ],
+  }));
+  put(dir, 'screenplay.yaml', YAML.stringify({
+    version: '1.0.0',
+    scenes: [
+      {
+        scene_ref: 'SC001',
+        segments: [
+          { id: 'SEG001', duration_seconds: 12, blocks: [{ id: 'SB001', kind: 'action' }] },
+          { id: 'SEG002', duration_seconds: 18, blocks: [{ id: 'SB002', kind: 'action' }] },
+        ],
+      },
+      { scene_ref: 'SC003', blocks: [{ id: 'SB003', kind: 'action' }, { id: 'SB004', kind: 'action' }] },
+      { scene_ref: 'SC002', blocks: [{ id: 'SB005', kind: 'action' }] },
+    ],
+  }));
+  put(dir, 'variants.yaml', YAML.stringify({
+    version: '1.0.0',
+    variants: [
+      { id: 'DLV001', name: 'Main cut', path_ref: 'PTH001' },
+      { id: 'DLV002', name: 'Reading deck', read_alone: true, duration_minutes: 10, scene_selection: { scene_ids: ['SC001', 'SC002'] } },
+    ],
+  }));
+  put(dir, 'en-GB.script.yaml', YAML.stringify({
+    version: '1.0.0',
+    narrative_id: 'N001',
+    voice: { language: 'en-GB' },
+    script: { screenplay: [{ block_ref: 'SB001', text: 'Ida lifts the cloth.' }] },
+  }));
+  put(dir, 'workshop/search.en-GB.script.yaml', YAML.stringify({
+    script: { screenplay: [{ block_ref: 'SB003', text: 'Tobias searches.' }] },
+  }));
+  put(dir, 'pl-PL.script.yaml', YAML.stringify({
+    version: '1.0.0',
+    narrative_id: 'N001',
+    voice: { language: 'pl-PL' },
+    script: { screenplay: [{ block_ref: 'SB001', text: 'Ida zdejmuje sukno.' }] },
+  }));
+  put(dir, 'workshop/search.pl-PL.script.yaml', YAML.stringify({
+    script: { screenplay: [{ block_ref: 'SB003', text: 'Tobiasz szuka.' }] },
+  }));
+  put(dir, 'delivery/slides.yaml', YAML.stringify({
+    slides: [
+      { id: 'S001', scene_id: 'SC001', title: 'The stopped clock' },
+      { id: 'S002', scene_id: 'SC002', title: 'The window at dawn' },
+    ],
+  }));
+  return dir;
+}
+
+test('builds normalized 1.9.0 model.json with per-entity file, plane, layer, slice and file_prefix provenance', (context) => {
+  const dir = createSplit190Model(context);
+  const run = runCli([dir]);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stderr, '');
+  const model = JSON.parse(run.stdout);
+
+  assert.ok(model.normalized, '1.9.0 model.json must include normalized read model');
+  assert.equal(model.normalized.shape, 1);
+  assert.deepEqual(model.normalized.sceneOrder, ['SC001', 'SC003', 'SC002', 'SC004']);
+  assert.deepEqual(model.semantic_facts.selection.scene_order, ['SC001', 'SC003', 'SC002', 'SC004']);
+  assert.deepEqual(model.semantic_facts.selection.variants.DLV001.scene_ids, ['SC001', 'SC003', 'SC002', 'SC004']);
+
+  /** @param {string} id */
+  const byId = (id) => model.entities.find((entity) => entity.id === id);
+
+  for (const entity of model.entities) {
+    assert.equal(typeof entity.file, 'string', `${entity.id}.file`);
+    assert.equal(typeof entity.plane, 'string', `${entity.id}.plane`);
+    assert.equal(typeof entity.layer, 'string', `${entity.id}.layer`);
+    assert.ok(entity.slice === null || typeof entity.slice === 'string', `${entity.id}.slice`);
+    assert.ok(entity.file_prefix === null || typeof entity.file_prefix === 'string', `${entity.id}.file_prefix`);
+  }
+
+  assert.deepEqual(
+    {
+      file: byId('SC001').file,
+      plane: byId('SC001').plane,
+      layer: byId('SC001').layer,
+      slice: byId('SC001').slice,
+      file_prefix: byId('SC001').file_prefix,
+      location: byId('SC001').location,
+    },
+    {
+      file: 'scenes.yaml',
+      plane: 'orchestration',
+      layer: 'scenes',
+      slice: null,
+      file_prefix: null,
+      location: { file: 'scenes.yaml', path: 'scenes[0]' },
+    },
+  );
+  assert.deepEqual(
+    {
+      file: byId('SC003').file,
+      plane: byId('SC003').plane,
+      layer: byId('SC003').layer,
+      slice: byId('SC003').slice,
+      file_prefix: byId('SC003').file_prefix,
+      location: byId('SC003').location,
+    },
+    {
+      file: 'workshop/search.scenes.yaml',
+      plane: 'orchestration',
+      layer: 'scenes',
+      slice: 'workshop',
+      file_prefix: 'search',
+      location: { file: 'workshop/search.scenes.yaml', path: 'scenes[0]' },
+    },
+  );
+  assert.deepEqual(
+    {
+      file: byId('SC002').file,
+      plane: byId('SC002').plane,
+      layer: byId('SC002').layer,
+      slice: byId('SC002').slice,
+      file_prefix: byId('SC002').file_prefix,
+      location: byId('SC002').location,
+    },
+    {
+      file: 'festival/parade.scenes.yaml',
+      plane: 'orchestration',
+      layer: 'scenes',
+      slice: 'festival',
+      file_prefix: 'parade',
+      location: { file: 'festival/parade.scenes.yaml', path: 'scenes[1]' },
+    },
+  );
+  assert.deepEqual(
+    {
+      file: byId('SC004').file,
+      plane: byId('SC004').plane,
+      layer: byId('SC004').layer,
+      slice: byId('SC004').slice,
+      file_prefix: byId('SC004').file_prefix,
+      location: byId('SC004').location,
+    },
+    {
+      file: 'festival/parade.scenes.yaml',
+      plane: 'orchestration',
+      layer: 'scenes',
+      slice: 'festival',
+      file_prefix: 'parade',
+      location: { file: 'festival/parade.scenes.yaml', path: 'scenes[0]' },
+    },
+  );
+  assert.deepEqual(
+    {
+      file: byId('CHR002').file,
+      plane: byId('CHR002').plane,
+      layer: byId('CHR002').layer,
+      slice: byId('CHR002').slice,
+      file_prefix: byId('CHR002').file_prefix,
+      location: byId('CHR002').location,
+    },
+    {
+      file: 'workshop/apprentice.storyworld.yaml',
+      plane: 'knowledge',
+      layer: 'storyworld',
+      slice: 'workshop',
+      file_prefix: 'apprentice',
+      location: { file: 'workshop/apprentice.storyworld.yaml', path: 'characters[0]' },
+    },
+  );
+  assert.equal(Object.hasOwn(byId('CHR001').data, 'appearances'), false);
+  assert.ok(Array.isArray(byId('SC001').data.appearances));
+  assert.ok(model.relations.some((r) => r.id === 'SC003--follows_scene--SC001'));
+  assert.ok(model.relations.some((r) => r.id === 'SC001--precedes_scene--SC003'));
+  assert.ok(model.relations.some((r) => r.id === 'CHR001--appears_in_scene--SC001'));
+});
+
+test('stops with exit 2 on an unpinned 1.9.0 model without planes', (context) => {
+  const dir = createSplit190Model(context);
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  delete manifest.schemaVersion;
+  put(dir, 'narrative.yaml', YAML.stringify(manifest));
+
+  const run = runCli([dir]);
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, '');
+  assert.match(run.stderr, /narrative\.yaml has no schemaVersion, and its files follow release 1\.9\.0\. Write schemaVersion: "1\.9\.0"\./);
+});
+
+test('runs isolated outside the repository with zero workspace imports on a split 1.9.0 story', (context) => {
+  const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-isolated-190-'));
+  context.after(() => fs.rmSync(stageDir, { recursive: true, force: true }));
+
+  const toolsDir = path.join(stageDir, 'tools');
+  for (const tool of ['validator', 'model-builder', 'next-id']) {
+    fs.cpSync(path.join(SHARED_DIR, tool), path.join(toolsDir, tool), {
+      recursive: true,
+      filter: (src) => !src.endsWith('.test.mjs') && !src.endsWith('contract-190.cases.json'),
+    });
+  }
+
+  const schemaSourceCandidates = [
+    path.resolve(SHARED_DIR, '..', 'v1', 'schema'),
+    path.resolve(SHARED_DIR, '..', 'schema', 'v1.9'),
+    path.resolve(SHARED_DIR, '..', 'schema', 'v1.6'),
+  ];
+  const schemaSource = schemaSourceCandidates.find((candidate) =>
+    fs.existsSync(path.join(candidate, 'narrative.metamodel.schema.yaml')));
+  assert.ok(schemaSource, 'expected schema directory with narrative.metamodel.schema.yaml');
+  fs.cpSync(schemaSource, path.join(stageDir, 'schema', 'v1.9'), { recursive: true });
+
+  fs.writeFileSync(
+    path.join(stageDir, 'package.json'),
+    JSON.stringify({ name: 'narrative-isolated-proof', private: true, type: 'module' }, null, 2),
+    'utf8',
+  );
+
+  // Copy only the single public runtime package `yaml` (zero workspace packages).
+  const yamlPkgDir = path.dirname(REQUIRE.resolve('yaml/package.json'));
+  fs.cpSync(yamlPkgDir, path.join(stageDir, 'node_modules', 'yaml'), { recursive: true });
+
+  // Verify zero workspace imports across all copied tool .mjs files.
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.mjs')) {
+        const text = fs.readFileSync(full, 'utf8');
+        for (const line of text.split('\n').filter((l) => /^\s*import\s/.test(l))) {
+          assert.doesNotMatch(line, /@archally\/|tsx/, `Disallowed import in ${full}: ${line}`);
+        }
+      }
+    }
+  };
+  walk(toolsDir);
+
+  const storyDir = createSplit190Model(context);
+  const snapshotPath = path.join(stageDir, 'model.json');
+  const buildRun = spawnSync(
+    process.execPath,
+    [path.join(toolsDir, 'model-builder', 'cli.mjs'), storyDir, '--output', snapshotPath],
+    { cwd: stageDir, encoding: 'utf8' },
+  );
+  assert.equal(buildRun.status, 0, buildRun.stderr);
+
+  const built = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+  assert.equal(built.entities.find((e) => e.id === 'SC003')?.slice, 'workshop');
+  assert.equal(built.entities.find((e) => e.id === 'SC002')?.file_prefix, 'parade');
+
+  for (const [prefix, expectedId, expectedOccupied] of [
+    ['SC', 'SC005', 4],
+    ['CHR', 'CHR004', 3],
+    ['SB', 'SB006', 5],
+  ]) {
+    const nextRun = spawnSync(
+      process.execPath,
+      [path.join(toolsDir, 'next-id', 'cli.mjs'), snapshotPath, prefix, '--json'],
+      { cwd: stageDir, encoding: 'utf8' },
+    );
+    assert.equal(nextRun.status, 0, nextRun.stderr);
+    const parsed = JSON.parse(nextRun.stdout);
+    assert.equal(parsed.id, expectedId);
+    assert.equal(parsed.occupiedCount, expectedOccupied);
+  }
+});
+
+test('review 5: appearance references retain written indexes and failed resolutions', (context) => {
+  const dir = createSplit190Model(context);
+  const file = path.join(dir, 'scenes.yaml');
+  const scenes = YAML.parse(fs.readFileSync(file, 'utf8'));
+  scenes.scenes[0].appearances = [
+    { character_ref: 'CHR999', presence: ['on_screen'] },
+    { character_ref: 'CHR001', presence: ['on_screen'], on_transitions: ['TR001'] },
+    { character_ref: 'CHR002', presence: ['on_screen'], on_transitions: ['TR003', 'TR002', 'TR999'] },
+  ];
+  fs.writeFileSync(file, YAML.stringify(scenes));
+  const graph = buildNarrativeModelFromSource(readNarrativeSource(dir));
+  const transitions = graph.relations.filter(({ type, target }) => type === 'appears_on_transition' && ['TR002', 'TR003'].includes(target));
+  assert.deepEqual(transitions.map(({ target, location }) => [target, location.path]), [
+    ['TR002', 'scenes[0].appearances[2].on_transitions[1]'],
+    ['TR003', 'scenes[0].appearances[2].on_transitions[0]'],
+  ]);
+  const unresolved = graph.occurrences.unresolvedReferences.filter(({ targetId }) => ['CHR999', 'TR999'].includes(targetId));
+  assert.deepEqual(unresolved.map(({ targetId, location }) => [targetId, location.path]), [
+    ['CHR999', 'scenes[0].appearances[0].character_ref'],
+    ['TR999', 'scenes[0].appearances[2].on_transitions[2]'],
+  ]);
+});
+
+test('review 6: duplicate diagnostics and reference occurrences carry the discovered address', (context) => {
+  const dir = createSplit190Model(context);
+  const file = path.join(dir, 'workshop/apprentice.storyworld.yaml');
+  const storyworld = YAML.parse(fs.readFileSync(file, 'utf8'));
+  storyworld.characters[0].id = 'CHR001';
+  fs.writeFileSync(file, YAML.stringify(storyworld));
+  const scriptFile = path.join(dir, 'workshop/search.en-GB.script.yaml');
+  const script = YAML.parse(fs.readFileSync(scriptFile, 'utf8'));
+  script.script.record_titles = [{ target_ref: 'CHR998', title: 'Unknown character' }];
+  fs.writeFileSync(scriptFile, YAML.stringify(script));
+  const graph = buildNarrativeModelFromSource(readNarrativeSource(dir));
+  const address = ({ plane, layer, slice, file_prefix }) => ({ plane, layer, slice, file_prefix });
+  const expected = { plane: 'knowledge', layer: 'storyworld', slice: 'workshop', file_prefix: 'apprentice' };
+  const finding = graph.diagnostics.find(({ code }) => code === 'record_written_twice');
+  assert.deepEqual(address(finding), expected);
+  const duplicate = graph.occurrences.duplicates.find(({ id }) => id === 'CHR001');
+  assert.deepEqual(address(duplicate.occurrences.find(({ location }) => location.file === 'workshop/apprentice.storyworld.yaml')), expected);
+  const ref = graph.occurrences.unresolvedReferences.find(({ targetId }) => targetId === 'CHR998');
+  assert.ok(ref);
+  assert.deepEqual(address(ref), { plane: 'delivery', layer: 'script', slice: 'workshop', file_prefix: 'search' });
+});
+
+test('review 7: semantic facts agree with the builder and path-selected relations', (context) => {
+  const source = readNarrativeSource(createSplit190Model(context));
+  const graph = buildNarrativeModelFromSource(source);
+  assert.deepEqual(buildSemanticFactsFromSource(source), graph.semantic_facts);
+  assert.deepEqual(
+    graph.relations.filter(({ source, type }) => source === 'DLV001' && type === 'selects_scene').map(({ target }) => target),
+    [...graph.semantic_facts.selection.variants.DLV001.scene_ids].sort(),
+  );
+});
+
+test('review 8: equivalent language tags collapse in the 1.9.0 inventory', (context) => {
+  const dir = createSplit190Model(context);
+  const file = path.join(dir, 'en-GB.script.yaml');
+  const script = YAML.parse(fs.readFileSync(file, 'utf8'));
+  script.voice.language = 'EN-gb';
+  fs.writeFileSync(file, YAML.stringify(script));
+  const graph = buildNarrativeModelFromSource(readNarrativeSource(dir));
+  assert.deepEqual(graph.semantic_facts.selection.available_languages, ['en-GB', 'pl-PL']);
 });

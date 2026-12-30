@@ -1,4 +1,4 @@
-# Registers the role defined in .agents/agents/narrative-modeler.md (sha256 011327916fa189427aa82f1d5ddc7819535555e6def671e8abd030effd820065 of that file as shipped).
+# Registers the role defined in .agents/agents/narrative-modeler.md (sha256 73c0df2701f79762def3e6aa97446a49a0e226ea839e3be4720b1ed64b66a744 of that file as shipped).
 name = "narrative-modeler"
 description = "Helps authors plan, write, and revise Narrative YAML for a talk or deck. Use for audience goals, throughlines, claims, evidence, scene order, or a first script."
 developer_instructions = "Read `.agents/agents/narrative-modeler.md` completely before you start and follow it as your role prompt.\nIt is the canonical method; this file only registers the role. If that file is missing, say so\nand stop instead of improvising the role."

@@ -183,7 +183,7 @@ For unnamed members of a group, add integer `speaker_member` (`>= 1`) beside a s
 In **Delivery** (`delivery/script.<lang>.yaml`), `character_wording[].member_cue` gives the singular cue printed before `speaker_member` (falling back to the localized group name when omitted). Every script that words a castless speech supplies `script.screenplay[].speaker_cue` without a `(V.O.)` or `(O.S.)` suffix, which the print formatter appends.
 
 ```yaml
-# examples/harbour-patrol/delivery/script.en-US.yaml
+# examples/harbour-patrol/delivery/en-US.script.yaml
 script:
   character_wording:
     - character_ref: CHR005
@@ -194,7 +194,7 @@ script:
       text: "North Quay, the Albatross missed the six o'clock buoy. No answer on channel sixteen."
 ```
 
-In `delivery/script.pl-PL.yaml`, the same blocks use `member_cue: Strażnik` and `speaker_cue: "Dyspozytor radiowy"`.
+In `delivery/pl-PL.script.yaml`, the same blocks use `member_cue: Strażnik` and `speaker_cue: "Dyspozytor radiowy"`.
 
 ## Diagnostics
 

@@ -4,9 +4,9 @@ A full two-language (**English `en-US`** and **Polish `pl-PL`**) model-derived t
 
 ## What it demonstrates
 
-- **Model-derived 1.8 deck**: slide structure, order, and visual bindings live in [`orchestration/scenes.yaml`](./orchestration/scenes.yaml) (`deck_projection` and `slide_hooks`), picture metadata in [`knowledge/assets.yaml`](./knowledge/assets.yaml) (`deck_picture`), and localized slide wording and trace titles in `delivery/script.en-US.yaml` and `delivery/script.pl-PL.yaml`.
+- **Model-derived deck**: slide structure, order, and visual bindings live in [`orchestration/scenes.yaml`](./orchestration/scenes.yaml) (`deck_projection` and `slide_hooks`), picture metadata in [`knowledge/assets.yaml`](./knowledge/assets.yaml) (`deck_picture`), and localized slide wording and trace titles in `delivery/en-US.script.yaml` and `delivery/pl-PL.script.yaml`.
 - **Evidence traceability**: claims and charts link back to dated sources in [`knowledge/evidence.yaml`](./knowledge/evidence.yaml). Follow a worked trace in [`2026-11-28-follow-the-catch-up-chart.md`](./2026-11-28-follow-the-catch-up-chart.md).
-- **Localized visuals**: charts, map, story maps, and cards ship in both languages under `visuals/`. A detached `delivery/slides.yaml` comparison snapshot sits beside the converted model.
+- **Localized visuals**: charts, map, story maps, and cards ship in both languages under `visuals/`.
 
 ## Validate and inspect
 

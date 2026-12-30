@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.8.15';
-export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.8.15';
+export const NARRATIVE_CURRENT_SUITE_RELEASE = '1.9.0';
+export const NARRATIVE_BUNDLED_CURRENT_SUITE_RELEASE = '1.9.0';
 
 export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.7.8',
@@ -19,7 +19,8 @@ export const NARRATIVE_SUPPORTED_SUITE_RELEASES = Object.freeze([
   '1.8.12',
   '1.8.13',
   '1.8.14',
-  NARRATIVE_CURRENT_SUITE_RELEASE,
+  '1.8.15',
+  '1.9.0',
 ]);
 
 export const NARRATIVE_DISK_SUITE_RELEASES = NARRATIVE_SUPPORTED_SUITE_RELEASES;
@@ -62,6 +63,9 @@ export function schemaVersionFinding(root, manifestFile, currentRelease = NARRAT
     return undefined;
   }
   const known = supported.includes(release);
+  if (known && targetsNewerRelease(release, currentRelease)) {
+    return undefined;
+  }
   let message;
   if (known) {
     message = `Narrative schema release ${release} is older than ${currentRelease}. Run schema-update to upgrade the model.`;

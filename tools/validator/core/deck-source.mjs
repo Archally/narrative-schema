@@ -1,3 +1,4 @@
+import { selectedVariantScenes } from './normalize-190.mjs';
 import { deckRecord, deckRows, declaresLegacySlides, hasDeckProjection } from './deck-bindings.mjs';
 import { inspectSelectedDeckPictures, readDeckPictures } from './deck-pictures.mjs';
 
@@ -71,13 +72,14 @@ function defaultSlideId(start, occupied) {
   return undefined;
 }
 
-function readBaseSlides(pointer, scenes, authoredSlides, issue) {
+function readBaseSlides(pointer, scenes, authoredSlides, issue, locate) {
   const byId = new Map();
   for (const slide of authoredSlides) {
     const previous = byId.get(slide.id);
     if (previous) {
+      const first = locate(previous.file, previous.path);
       issue('slide_id_duplicate', 'error', slide.file, `${slide.path}.id`,
-        `${slide.id} is already defined at ${previous.file}:${previous.path}.`);
+        `${slide.id} is already defined at ${first.file}:${first.path}.`);
     } else {
       byId.set(slide.id, slide);
     }
@@ -162,7 +164,7 @@ function indexSlideWords(scripts) {
   return words;
 }
 
-function checkSlideWords(selected, words, language, authoringLanguage, issue) {
+function checkSlideWords(selected, words, language, authoringLanguage, issue, locate) {
   if (language === authoringLanguage) {
     return;
   }
@@ -182,15 +184,17 @@ function checkSlideWords(selected, words, language, authoringLanguage, issue) {
       }
     }
     const location = script ?? fallback;
+    const authoredFallback = locate(fallback.file, fallback.path);
     issue('slide_words_missing', 'warning', location.file, location.path,
-      `${slide.id} has no complete words in ${language}; using ${authoringLanguage} at ${fallback.file}:${fallback.path}.`);
+      `${slide.id} has no complete words in ${language}; using ${authoringLanguage} at ${authoredFallback.file}:${authoredFallback.path}.`);
   }
 }
 
-function selectVariantSlides(variant, baseSlides, scenesById, issue) {
-  const sceneIds = variant.record.scene_selection?.scene_ids;
-  if (!Array.isArray(sceneIds)) {
-    return baseSlides;
+function selectVariantSlides(variant, baseSlides, scenesById, issue, normalizedModel) {
+  const selection = selectedVariantScenes(variant.record, normalizedModel);
+  const sceneIds = selection.ids;
+  if (!sceneIds) {
+    return selection.field === 'path_ref' ? [] : baseSlides;
   }
   const slidesByScene = new Map();
   for (const slide of baseSlides) {
@@ -201,7 +205,7 @@ function selectVariantSlides(variant, baseSlides, scenesById, issue) {
   const seen = new Set();
   return sceneIds.flatMap((id, index) => {
     if (!scenesById.has(id)) {
-      issue('deck_variant_scene_unknown', 'error', variant.file, `${variant.path}.scene_selection.scene_ids[${index}]`,
+      issue('deck_variant_scene_unknown', 'error', variant.file, `${variant.path}.${selection.field === 'path_ref' ? 'path_ref' : `scene_selection.scene_ids[${index}]`}`,
         `Delivery references unknown scene ${String(id)}.`);
       return [];
     }
@@ -213,7 +217,7 @@ function selectVariantSlides(variant, baseSlides, scenesById, issue) {
   });
 }
 
-function checkCues(scripts, baseSlides, issue) {
+function checkCues(scripts, baseSlides, issue, locate) {
   for (const script of scripts) {
     deckRows(script.doc.script?.scenes).forEach((scene, sceneIndex) => {
       if (!deckIdentifier(scene?.scene_id)) {
@@ -229,7 +233,8 @@ function checkCues(scripts, baseSlides, issue) {
         const path = `script.scenes[${sceneIndex}].cues[${index}]`;
         const issueCue = (code, severity, field, message) => {
           const fieldPath = `${path}.${field}`;
-          issue(code, severity, script.file, fieldPath, `${script.label}.${fieldPath}: ${message}`, script.label);
+          const authored = locate(script.file, fieldPath);
+          issue(code, severity, script.file, fieldPath, `${script.label}.${authored.path}: ${message}`, script.label);
         };
         const position = shown.indexOf(cue.slide_ref);
         if (position === -1) {
@@ -264,35 +269,44 @@ function checkCues(scripts, baseSlides, issue) {
   }
 }
 
-export function collectDeckSourceFindings(source, scripts) {
+export function collectDeckSourceFindings(source, scripts, options = {}) {
+  const legacySlidesDeprecated = options.legacySlidesDeprecated ?? true;
+  const slidesDeclaration = options.slidesDeclaration ?? 'planes.delivery.slides';
   const findings = [];
   const seen = new Set();
   const pointers = new Map(source.pointers.map((pointer) => [pointer.label, pointer]));
+  const labelsByFile = new Map(source.pointers.map((pointer) => [pointer.location.file, pointer.label]));
+  const locate = (file, path) => options.authoredLocation?.(labelsByFile.get(file), file, path) ?? { file, path };
   const scenesPointer = pointers.get('orchestration.scenes');
   if (!deckRecord(scenesPointer?.content)) {
     return findings;
   }
   const optedIn = hasDeckProjection(scenesPointer.content);
   const issue = (code, severity, file, path, message, label) => {
-    const key = JSON.stringify([code, severity, file, path, message, label]);
+    const authored = locate(file, path);
+    const key = JSON.stringify([code, severity, authored.file, authored.path, message, label]);
     if (seen.has(key)) {
       return;
     }
     seen.add(key);
     findings.push({
-      code, severity, file, path, message,
+      code, severity, ...(label ? { file, path } : authored), message,
       ...(label ? { pointerLabel: label } : {}),
       layer: label ? 'variant' : 'deck', section: severity === 'error' ? 'cross' : 'warnings',
     });
   };
 
-  if (optedIn && declaresLegacySlides(source.root)) {
-    const pointerPath = 'planes.delivery.slides';
-    issue('legacy_slides_deprecated', 'warning', source.manifestFile, pointerPath,
-      'The legacy slide pointer is deprecated. Use deck_projection when migrating this model.');
-    issue('slide_source_conflict', 'error', scenesPointer.location.file, 'deck_projection',
+  if (optedIn && declaresLegacySlides(source.root, slidesDeclaration)) {
+    const pointerPath = slidesDeclaration;
+    if (legacySlidesDeprecated) {
+      issue('legacy_slides_deprecated', 'warning', source.manifestFile, pointerPath,
+        'The legacy slide pointer is deprecated. Use deck_projection when migrating this model.');
+    }
+    issue('slide_source_conflict', 'error',
+      legacySlidesDeprecated ? scenesPointer.location.file : source.manifestFile,
+      legacySlidesDeprecated ? 'deck_projection' : pointerPath,
       `deck_projection competes with ${source.manifestFile}:${pointerPath}.`);
-    checkCues(scripts, [], issue);
+    checkCues(scripts, [], issue, locate);
     return findings;
   }
 
@@ -302,7 +316,7 @@ export function collectDeckSourceFindings(source, scripts) {
   }
 
   const authoredSlides = scenes.flatMap((scene) => scene.hooks);
-  const baseSlides = readBaseSlides(scenesPointer, scenes, authoredSlides, issue);
+  const baseSlides = readBaseSlides(scenesPointer, scenes, authoredSlides, issue, locate);
   const baseIds = new Set(baseSlides.filter((slide) => slide.record).map((slide) => slide.id));
   const assets = pointers.get('knowledge.assets');
   const variantsPointer = pointers.get('delivery.variants');
@@ -315,7 +329,7 @@ export function collectDeckSourceFindings(source, scripts) {
 
   const checkSelection = (selected, language) => {
     checkTraces(authoredSlides, baseIds, new Set(selected.map((slide) => slide.id)), issue);
-    checkSlideWords(selected, words, language, authoringLanguage, issue);
+    checkSlideWords(selected, words, language, authoringLanguage, issue, locate);
     if (!picturesByLanguage.has(language)) {
       picturesByLanguage.set(language, readDeckPictures(assets, authoredSlides, language, issue));
     }
@@ -333,9 +347,9 @@ export function collectDeckSourceFindings(source, scripts) {
     if (typeof variant?.id === 'string' && !Object.hasOwn(variant, 'film')) {
       const selected = firstVariantById.get(variant.id);
       const language = typeof selected.record.language === 'string' ? selected.record.language : authoringLanguage;
-      checkSelection(selectVariantSlides(selected, baseSlides, scenesById, issue), language);
+      checkSelection(selectVariantSlides(selected, baseSlides, scenesById, issue, options.normalizedModel), language);
     }
   }
-  checkCues(scripts, baseSlides, issue);
+  checkCues(scripts, baseSlides, issue, locate);
   return findings;
 }

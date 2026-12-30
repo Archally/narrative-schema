@@ -1,4 +1,5 @@
 import { extractValidEventDependencyRef } from './event-dependencies.mjs';
+import { strongestPresence } from './route-scope.mjs';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const rows = (value) => Array.isArray(value) ? value : [];
@@ -6,6 +7,8 @@ const owns = (record, field) => isRecord(record) && Object.hasOwn(record, field)
 
 export const storyTimeFields = ['before', 'overlaps', 'recounts_events'];
 
+// One list serves every release, because a resource keeps its URN. The scenes paths under `else` belong to releases
+// up to 1.8.15, whose schemas ask a timed scene for a timebox; the variants paths belong to 1.9.0.
 const conditionalPathsByResource = new Map([
   ['urn:narrative:scenes:1.0.0', new Set(['#/if', '#/properties/dramatic_promises/items/if', '#/else/properties/scenes/items/if'])],
   ['urn:narrative:scenes:1.1.0', new Set(['#/if', '#/properties/dramatic_promises/items/if', '#/else/properties/scenes/items/if'])],
@@ -16,6 +19,7 @@ const conditionalPathsByResource = new Map([
       ...[0, 1, 2, 3, 5].map((index) => `#/$defs/story_event/allOf/${index}/if`),
       ...[0, 1, 2, 3, 5].map((index) => `#/allOf/${index}/if`),
     ])],
+  ['urn:narrative:variants:1.0.0', new Set([0, 1].map((index) => `#/properties/variants/items/allOf/${index}/if`))],
   ['urn:narrative:script:1.0.0', new Set([
     '#/properties/script/properties/record_overlays/items/if',
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => `#/properties/script/properties/record_overlays/items/allOf/${index}/if`),
@@ -123,7 +127,7 @@ export function checkStoryTime(doc, transitions, checkRef, issue) {
     rows(character?.appearances).forEach((appearance, appearanceIndex) => {
       const sequence = appearance?.presence_sequence;
       if (!Array.isArray(sequence) || sequence.length < 2) return;
-      const summary = ['on_screen', 'heard', 'in_story_off_stage', 'mentioned'].find((presence) => sequence.includes(presence));
+      const summary = strongestPresence(sequence);
       if (summary && summary !== appearance.presence) {
         issue('storyworld_presence_summary_mismatch', `characters[${characterIndex}].appearances[${appearanceIndex}].presence`,
           `presence sequence summarizes to ${summary}`);
@@ -202,15 +206,19 @@ export function isUntimed(scenes) {
 
 export function checkOutlineTiming(scenes, intent, variants, issue) {
   const constraints = isRecord(intent?.constraints) ? intent.constraints : undefined;
+  const isPostSeries = constraints?.format === 'post_series';
   if (!isUntimed(scenes)) {
+    if (scenes && isPostSeries) {
+      issue('post_series_requires_untimed', 'orchestration.scenes', 'timing', 'A post series has untimed scenes: set timing to untimed');
+    }
     if (scenes && constraints?.format === 'reading_outline' && !owns(constraints, 'duration_minutes')) {
       issue('timing_reading_outline_requires_duration', 'intent', 'constraints', 'Timed reading outlines require an intent duration');
     }
     return;
   }
   if (!intent) return;
-  if (constraints?.format !== 'reading_outline') {
-    issue('timing_untimed_requires_reading_outline', 'orchestration.scenes', 'timing', 'Untimed scenes require the reading_outline format');
+  if (constraints?.format !== 'reading_outline' && !isPostSeries) {
+    issue('timing_untimed_requires_reading_outline', 'orchestration.scenes', 'timing', 'Untimed scenes require the reading_outline or post_series format');
   }
   if (owns(constraints, 'duration_minutes')) {
     issue('timing_untimed_intent_duration', 'intent', 'constraints.duration_minutes', 'Untimed reading outlines cannot declare an intent duration');

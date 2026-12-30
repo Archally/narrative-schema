@@ -5,22 +5,33 @@ scenes:
     title: Harbour at dawn
     role: hook
     timebox: { target: 1 }
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ mentioned ], note: Mara says only Tomas has a spare lens., character_ref: CHR002 }
   - id: SC002
     title: The storm warning
     role: setup
     timebox: { target: 1 }
-    supports_goals: [G001]
-    covers: { concepts: [C002] }
+    supports_goals: [ G001 ]
+    covers: { concepts: [ C002 ] }
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ heard ], note: His voice on the radio., character_ref: CHR002 }
   - id: SC003
     title: Tomas brings the lens
     role: turn
     timebox: { target: 1 }
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR002 }
   - id: SC004
     title: The lamp is relit
     role: payoff
     timebox: { target: 1 }
-    covers: { concepts: [C003], claims: [CLM001] }
+    covers: { concepts: [ C003 ], claims: [ CLM001 ] }
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }

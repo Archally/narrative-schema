@@ -246,7 +246,7 @@ export function checkPictureContract(context) {
     if (count === 1) {
       return rawTarget;
     }
-    const loc = formatLocation(pointerLabel, yamlPath);
+    const loc = formatLocation(pointerLabel, context.authoredAddress?.(pointerLabel, file, yamlPath) ?? yamlPath);
     if (count > 1) {
       findings.push({
         layer: 'reference',
@@ -310,7 +310,7 @@ export function checkPictureContract(context) {
     const picture = resolveStoryPicture(indexed.record, authoringLanguage);
     const relatedPath = picture.fieldPath ? `${assetPath}.${picture.fieldPath}` : assetPath;
     const related = [{ file: assetsFile, path: relatedPath, pointerLabel: assetsLabel }];
-    const loc = formatLocation(binding.pointerLabel, binding.path);
+    const loc = formatLocation(binding.pointerLabel, context.authoredAddress?.(binding.pointerLabel, binding.file, binding.path) ?? binding.path);
     if (picture.status === 'not_picture') {
       findings.push({
         layer: 'picture',
@@ -321,7 +321,7 @@ export function checkPictureContract(context) {
         pointerLabel: binding.pointerLabel,
         section: 'cross',
         related,
-        message: `${loc}: asset '${assetId}' (${assetsLabel}.${relatedPath}) does not resolve to a picture`,
+        message: `${loc}: asset '${assetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) does not resolve to a picture`,
       });
       return;
     }
@@ -343,7 +343,7 @@ export function checkPictureContract(context) {
           pointerLabel: binding.pointerLabel,
           section: 'cross',
           related,
-          message: `${loc}: picture '${picture.uri}' for '${assetId}' (${assetsLabel}.${relatedPath}) has an unsafe path`,
+          message: `${loc}: picture '${picture.uri}' for '${assetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) has an unsafe path`,
         });
         return;
       }
@@ -357,7 +357,7 @@ export function checkPictureContract(context) {
           pointerLabel: binding.pointerLabel,
           section: 'warnings',
           related,
-          message: `${loc}: picture '${picture.uri}' for '${assetId}' (${assetsLabel}.${relatedPath}) is unavailable`,
+          message: `${loc}: picture '${picture.uri}' for '${assetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) is unavailable`,
         });
         return;
       }
@@ -441,7 +441,7 @@ export function checkPictureContract(context) {
           path: `${basePath}.id`,
           pointerLabel: assetsLabel,
           section: 'cross',
-          message: `${assetsLabel}.${basePath}.id: duplicate moodboard ID '${boardId}' (first declared at ${firstPath})`,
+          message: `${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, `${basePath}.id`) ?? `${basePath}.id`}: duplicate moodboard ID '${boardId}' (first declared at ${context.authoredAddress?.(assetsLabel, assetsFile, firstPath) ?? firstPath})`,
         });
       } else {
         seenBoards.set(boardId, `${basePath}.id`);
@@ -463,7 +463,7 @@ export function checkPictureContract(context) {
             path: `${basePath}.scope.film_variant_ref`,
             pointerLabel: assetsLabel,
             section: 'cross',
-            message: `${assetsLabel}.${basePath}.scope.film_variant_ref: variant '${filmVariant}' declares no film cut`,
+            message: `${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, `${basePath}.scope.film_variant_ref`) ?? `${basePath}.scope.film_variant_ref`}: variant '${filmVariant}' declares no film cut`,
           });
         }
       }

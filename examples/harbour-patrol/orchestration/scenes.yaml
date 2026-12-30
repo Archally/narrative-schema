@@ -6,7 +6,7 @@ dramatic_promises:
     prompt: "What happened to the ferry Albatross?"
     opened_in_scene_ref: SC001
     expectation: answer
-    closed_in_scene_refs: [SC004]
+    closed_in_scene_refs: [ SC004 ]
     answer_fact_ref: FCT001
     basis: "Broken planks wash onto North Quay right as the radio reports the ferry overdue."
 
@@ -14,18 +14,18 @@ plot_threads:
   - id: THD001
     label: "The missing ferry"
     role: main
-    scene_refs: [SC001, SC003, SC004, SC008, SC009]
+    scene_refs: [ SC001, SC003, SC004, SC008, SC009 ]
   - id: THD002
     label: "Duty and silence"
-    scene_refs: [SC002, SC005, SC009, SC010]
+    scene_refs: [ SC002, SC005, SC009, SC010 ]
   - id: THD003
     label: "The unchecked permit"
     role: main
-    scene_refs: [SC002, SC005, SC006, SC007, SC010]
+    scene_refs: [ SC002, SC005, SC006, SC007, SC010 ]
   - id: THD004
     label: "Henrik's command"
     role: subplot
-    scene_refs: [SC005, SC007, SC009, SC010]
+    scene_refs: [ SC005, SC007, SC009, SC010 ]
 
 scenes:
   - id: SC001
@@ -36,8 +36,13 @@ scenes:
     place: exterior
     location_ref: LOC001
     time: dawn
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ mentioned ], note: "The crew on the quay fears Nora went down with the ferry.", character_ref: CHR003 }
+      - { presence: [ on_screen ], character_ref: CHR005 }
   - id: SC002
     title: "Rumour at the desk"
     role: setup
@@ -46,8 +51,14 @@ scenes:
     place: interior
     location_ref: LOC002
     time: morning
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ on_screen ], character_ref: CHR004 }
+      - { presence: [ mentioned ], note: "Karel hints that the Patrol missed a saboteur on the pier.", character_ref: CHR005 }
+      - { presence: [ mentioned ], note: "Karel arrives carrying the Authority's seal.", character_ref: CHR006 }
   - id: SC003
     title: "The narrow-band signal"
     role: deepen
@@ -56,13 +67,17 @@ scenes:
     place: interior
     location_ref: LOC002
     time: morning
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
     scene_intents:
       - character_ref: CHR001
         objective: "Launch the rescue cutter into the outer channel."
         objective_result: abandoned
         obstacle: "Thick fog and a falling tide have closed the outer channel."
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ heard ], note: "Her coded beacon reaches Mira through the radio headset.", character_ref: CHR003 }
   - id: SC004
     title: "Inside Fog Cove"
     role: turn
@@ -71,8 +86,11 @@ scenes:
     place: exterior
     location_ref: LOC004
     time: morning
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR003 }
   - id: SC005
     title: "The unchecked permit"
     role: turn
@@ -81,8 +99,12 @@ scenes:
     place: interior
     location_ref: LOC002
     time: day
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ mentioned ], note: "The Patrol's inspection ledger sits open between Mira and Henrik.", character_ref: CHR005 }
   - id: SC006
     title: "Before the Authority"
     role: proof
@@ -91,11 +113,17 @@ scenes:
     place: interior
     location_ref: LOC005
     time: day
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
     accounts:
       - { source_character_ref: CHR001, fact_ref: FCT002, stance: asserts }
       - { source_character_ref: CHR004, fact_ref: FCT002, stance: denies }
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ on_screen ], character_ref: CHR003 }
+      - { presence: [ on_screen ], character_ref: CHR004 }
+      - { presence: [ on_screen ], character_ref: CHR006 }
   - id: SC007
     title: "Henrik steps down"
     role: payoff
@@ -104,8 +132,13 @@ scenes:
     place: interior
     location_ref: LOC005
     time: evening
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ on_screen ], character_ref: CHR005 }
+      - { presence: [ on_screen ], character_ref: CHR006 }
   - id: SC008
     title: "Tow past the breakwater"
     role: payoff
@@ -114,8 +147,12 @@ scenes:
     place: exterior
     location_ref: LOC006
     time: evening
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR003 }
+      - { presence: [ on_screen ], character_ref: CHR005 }
   - id: SC009
     title: "First watch under new command"
     role: close
@@ -124,8 +161,12 @@ scenes:
     place: exterior
     location_ref: LOC001
     time: dusk
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR003 }
+      - { presence: [ on_screen ], character_ref: CHR005 }
   - id: SC010
     title: "The locked cabinet"
     role: close
@@ -134,8 +175,12 @@ scenes:
     place: interior
     location_ref: LOC002
     time: night
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ mentioned ], note: "Henrik speaks for the Patrol's quiet record.", character_ref: CHR005 }
 
 graph:
   entry: SC001
@@ -161,8 +206,8 @@ graph:
   paths:
     - id: PTH001
       name: "Public Inquiry"
-      transitions: [TR001, TR002, TR003, TR004, TR005, TR007, TR008]
+      transitions: [ TR001, TR002, TR003, TR004, TR005, TR007, TR008 ]
     - id: PTH002
       name: "Quiet Repair"
-      transitions: [TR001, TR002, TR003, TR004, TR006, TR009]
+      transitions: [ TR001, TR002, TR003, TR004, TR006, TR009 ]
   main_path: PTH001

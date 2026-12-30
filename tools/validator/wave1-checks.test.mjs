@@ -41,6 +41,7 @@ const BROWSER_SAFE_CORE_FILES = [
   'deck-bindings.mjs',
   'route-scope.mjs',
   'route-places.mjs',
+  'validation-190.mjs',
 ];
 
 /**

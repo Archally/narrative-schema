@@ -1,6 +1,6 @@
 // @ts-check
 // Shared SHA-256 integrity primitives for Narrative publication and public CI.
-// Depends only on Node built-ins so the public repository verifies itself with zero monorepo imports.
+// Depends only on Node built-ins so the public package can verify itself.
 
 import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';

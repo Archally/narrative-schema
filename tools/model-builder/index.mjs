@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { compareNarrativeIds } from '../validator/core/id-format.mjs';
+import { isLanguageTag, normalizeLanguageTag } from '../validator/core/discovery-190.mjs';
+import { createNormalizedSourceView, createOccurrenceRemapper, normalizeSource, references190 } from './source-190.mjs';
 import { extractNarrativeOccurrences } from '../validator/core/occurrences.mjs';
-import { NarrativeReadError, readNarrativeSource } from '../validator/core/reader.mjs';
+import { NarrativeReadError, readNarrativeSource, selectNarrativeRelease } from '../validator/core/reader.mjs';
 import { indexLocationGeography } from '../validator/core/route-places.mjs';
 import { isUntimed } from '../validator/core/story-time.mjs';
 
@@ -76,6 +78,7 @@ function toSerializableReference(ref) {
     field: ref.field,
     plane: ref.plane,
     pointerLabel: ref.pointerLabel,
+    ...authoredAddress(ref),
     ...(ref.language !== undefined ? { language: ref.language } : {}),
     location: ref.location,
   };
@@ -89,12 +92,20 @@ function toSerializableDiagnostic(diagnostic) {
     code: diagnostic.code,
     plane: diagnostic.plane,
     role: diagnostic.role,
+    ...authoredAddress(diagnostic),
     label: diagnostic.label,
     pointerPath: diagnostic.pointerPath,
     declaredFile: diagnostic.declaredFile,
     required: diagnostic.required,
     message: diagnostic.message,
     location: diagnostic.location,
+  };
+}
+
+/** @param {any} entry */
+function authoredAddress(entry) {
+  return entry.slice === undefined ? {} : {
+    layer: entry.layer, slice: entry.slice, file_prefix: entry.file_prefix,
   };
 }
 
@@ -184,12 +195,58 @@ function resolveDefaultSceneOrder(scenesDoc) {
 }
 
 /**
+ * Add or merge a deduplicated relation entry into `relationMap`.
+ *
+ * @param {Map<string, any>} relationMap
+ * @param {{
+ *   id: string,
+ *   source: string,
+ *   target: string,
+ *   type: string,
+ *   predicate: string,
+ *   plane: string,
+ *   location: { file: string, path: string },
+ *   name?: string,
+ * }} entry
+ */
+function upsertRelation(relationMap, entry) {
+  const existing = relationMap.get(entry.id);
+  if (existing) {
+    const alreadyPresent = existing.occurrences.some(
+      (loc) => loc.file === entry.location.file && loc.path === entry.location.path,
+    );
+    if (!alreadyPresent) {
+      existing.occurrences.push(entry.location);
+      existing.occurrences.sort(compareLocations);
+    }
+    return;
+  }
+  relationMap.set(entry.id, {
+    id: entry.id,
+    source: entry.source,
+    target: entry.target,
+    type: entry.type,
+    predicate: entry.predicate,
+    ...(entry.name !== undefined ? { name: entry.name } : {}),
+    plane: entry.plane,
+    location: entry.location,
+    occurrences: [entry.location],
+  });
+}
+
+/**
  * Project additive `semantic_facts` (version 1) for declared loaded planes, timing availability,
  * default selection metadata, and model-relative source addresses.
  *
  * @param {any} source
+ * @param {ReturnType<typeof normalizeSource>} [normalized]
  */
-export function buildSemanticFactsFromSource(source) {
+export function buildSemanticFactsFromSource(source, normalized = normalizeSource(source)) {
+  return projectSemanticFacts(normalized ? createNormalizedSourceView(source, normalized) : source, normalized);
+}
+
+/** @param {any} source @param {ReturnType<typeof normalizeSource>} normalized */
+function projectSemanticFacts(source, normalized) {
   const pointers = Array.isArray(source?.pointers) ? source.pointers : [];
   /** @type {Set<string>} */
   const loadedPlaneSet = new Set();
@@ -201,6 +258,7 @@ export function buildSemanticFactsFromSource(source) {
   const sourceFilePairs = [];
   /** @type {Set<string>} */
   const languages = new Set();
+  const canonicalLanguage = (language) => normalized && isLanguageTag(language) ? normalizeLanguageTag(language) : language;
 
   for (const pointer of pointers) {
     if (pointer?.status !== 'loaded') {
@@ -219,18 +277,21 @@ export function buildSemanticFactsFromSource(source) {
     if (typeof pointer.label === 'string' && pointer.label.startsWith('delivery.scripts.')) {
       const labelLang = asNonEmptyString(pointer.label.slice('delivery.scripts.'.length));
       if (labelLang) {
-        languages.add(labelLang);
+        languages.add(canonicalLanguage(labelLang));
       }
+    }
+    if (typeof pointer.language === 'string' && pointer.language.length > 0) {
+      languages.add(canonicalLanguage(pointer.language));
     }
     if (isRecord(pointer.content)) {
       const voice = isRecord(pointer.content.voice) ? pointer.content.voice : undefined;
       const voiceLang = asNonEmptyString(voice?.language);
       if (voiceLang) {
-        languages.add(voiceLang);
+        languages.add(canonicalLanguage(voiceLang));
       }
       const contentLang = asNonEmptyString(pointer.content.language);
       if (contentLang) {
-        languages.add(contentLang);
+        languages.add(canonicalLanguage(contentLang));
       }
     }
   }
@@ -239,14 +300,23 @@ export function buildSemanticFactsFromSource(source) {
   if (isRecord(intentContent) && isRecord(intentContent.constraints)) {
     const intentLang = asNonEmptyString(intentContent.constraints.language);
     if (intentLang) {
-      languages.add(intentLang);
+      languages.add(canonicalLanguage(intentLang));
     }
   }
 
   const scenesContent = loadedByLabel.get('orchestration.scenes')?.content;
   const scenesDoc = isRecord(scenesContent) ? scenesContent : undefined;
   const untimed = scenesDoc !== undefined && isUntimed(scenesDoc);
-  const { orderSource, sceneOrder } = resolveDefaultSceneOrder(scenesDoc);
+  const { orderSource, sceneOrder } = normalized
+    ? {
+      orderSource: normalized.sceneOrder.length === 0
+        ? null
+        : (scenesDoc !== undefined && Object.hasOwn(scenesDoc, 'graph')
+          ? /** @type {const} */ ('graph')
+          : /** @type {const} */ ('file')),
+      sceneOrder: [...normalized.sceneOrder],
+    }
+    : resolveDefaultSceneOrder(scenesDoc);
   const validSceneIds = new Set(sceneOrder);
 
   /** @type {string[]} */
@@ -262,26 +332,34 @@ export function buildSemanticFactsFromSource(source) {
       const id = asNonEmptyString(rawVariant.id);
       const variantLang = asNonEmptyString(rawVariant.language);
       if (variantLang) {
-        languages.add(variantLang);
+        languages.add(canonicalLanguage(variantLang));
       }
       if (id) {
         availableVariants.push(id);
-        const sceneSelection = isRecord(rawVariant.scene_selection)
-          ? rawVariant.scene_selection
-          : undefined;
-        const rawSceneIds = Array.isArray(sceneSelection?.scene_ids)
-          ? sceneSelection.scene_ids
-            .map((item) => asNonEmptyString(item))
-            .filter((item) => item !== undefined)
-          : [];
-        const sceneIds = rawSceneIds.length > 0
-          ? rawSceneIds.filter((sceneId) => validSceneIds.has(sceneId))
-          : null;
+        let sceneIds;
+        if (normalized && Object.hasOwn(normalized.variants, id)) {
+          const normalizedSceneIds = normalized.variants[id]?.sceneIds ?? null;
+          sceneIds = normalizedSceneIds && normalizedSceneIds.length > 0
+            ? normalizedSceneIds.filter((sceneId) => validSceneIds.has(sceneId))
+            : null;
+        } else {
+          const sceneSelection = isRecord(rawVariant.scene_selection)
+            ? rawVariant.scene_selection
+            : undefined;
+          const rawSceneIds = Array.isArray(sceneSelection?.scene_ids)
+            ? sceneSelection.scene_ids
+              .map((item) => asNonEmptyString(item))
+              .filter((item) => item !== undefined)
+            : [];
+          sceneIds = rawSceneIds.length > 0
+            ? rawSceneIds.filter((sceneId) => validSceneIds.has(sceneId))
+            : null;
+        }
         variantRoutePairs.push([
           id,
           {
             scene_ids: sceneIds,
-            language: variantLang ?? null,
+            language: canonicalLanguage(variantLang) ?? null,
           },
         ]);
       }
@@ -343,9 +421,17 @@ export function buildSemanticFactsFromSource(source) {
  * @param {any} source
  */
 export function buildNarrativeModelFromSource(source) {
-  const extracted = extractNarrativeOccurrences(source);
-  const storyworldPointer = Array.isArray(source?.pointers)
-    ? source.pointers.find((pointer) => pointer?.status === 'loaded' && pointer?.role === 'storyworld')
+  const composed = isRecord(source?.composed) ? source.composed : null;
+  const provenance = composed && isRecord(source?.provenance)
+    ? source.provenance
+    : (composed && isRecord(composed.provenance) ? composed.provenance : null);
+  const normalized = normalizeSource(source);
+  const activeSource = normalized ? createNormalizedSourceView(source, normalized) : source;
+  const remapOccurrence = createOccurrenceRemapper(activeSource, provenance);
+  const extracted = extractNarrativeOccurrences(activeSource);
+  const duplicateIds = new Set(extracted.duplicates.map(({ id }) => id));
+  const storyworldPointer = Array.isArray(activeSource?.pointers)
+    ? activeSource.pointers.find((pointer) => pointer?.status === 'loaded' && pointer?.role === 'storyworld')
     : undefined;
   const storyworldDoc = isRecord(storyworldPointer?.content) ? storyworldPointer.content : undefined;
   const geography = storyworldDoc
@@ -354,7 +440,8 @@ export function buildNarrativeModelFromSource(source) {
 
   /** @type {Map<string, any[]>} */
   const occurrencesById = new Map();
-  for (const occ of extracted.entityOccurrences) {
+  for (const rawOcc of extracted.entityOccurrences) {
+    const occ = remapOccurrence(rawOcc);
     const list = occurrencesById.get(occ.id);
     if (list) {
       list.push(occ);
@@ -365,7 +452,9 @@ export function buildNarrativeModelFromSource(source) {
 
   /** @type {Map<string, any[]>} */
   const externalByOwner = new Map();
-  for (const ext of extracted.externalLinks) {
+  for (const rawExt of extracted.externalLinks) {
+    const { location } = remapOccurrence(rawExt);
+    const ext = provenance ? { ...rawExt, location } : rawExt;
     const list = externalByOwner.get(ext.ownerId);
     if (list) {
       list.push(ext);
@@ -382,7 +471,9 @@ export function buildNarrativeModelFromSource(source) {
     entities.push({
       id,
       type: primary.entityType,
+      ...(provenance ? { file: primary.file } : {}),
       plane: primary.plane,
+      ...authoredAddress(primary),
       pointerLabel: primary.pointerLabel,
       name: primary.name,
       ...(primary.parentId !== undefined ? { parentId: primary.parentId } : {}),
@@ -401,21 +492,26 @@ export function buildNarrativeModelFromSource(source) {
         : {}),
       location: primary.location,
       occurrences: occs.map((occ) => occ.location),
-      ambiguous: occs.length > 1,
+      ambiguous: normalized ? duplicateIds.has(id) : occs.length > 1,
       externalLinks: externalByOwner.get(id) ?? [],
       data: primary.data,
     });
   }
   entities.sort((a, b) => compareNarrativeIds(a.id, b.id) || compareLocations(a.location, b.location));
 
+  const references = normalized
+    ? references190(source, normalized, extracted, occurrencesById, duplicateIds)
+    : extracted.references;
+  const resolvedReferences = references.map(remapOccurrence);
+
   /** @type {Map<string, any>} */
   const relationMap = new Map();
-  for (const ref of extracted.references) {
+  for (const ref of resolvedReferences) {
     if (!ref.sourceId || !ref.resolved) {
       continue;
     }
     const sourceOccs = occurrencesById.get(ref.sourceId);
-    if (!sourceOccs || sourceOccs.length !== 1) {
+    if (!sourceOccs || (normalized ? duplicateIds.has(ref.sourceId) : sourceOccs.length !== 1)) {
       continue;
     }
     const targetOccs = occurrencesById.get(ref.targetId);
@@ -426,36 +522,28 @@ export function buildNarrativeModelFromSource(source) {
       continue;
     }
 
+    // The written appearance references its character from the scene. The graph points from character to scene.
+    const reverse = normalized && ref.relationType === 'appears_in_scene';
+    const relationSource = reverse ? ref.targetId : ref.sourceId;
+    const relationTarget = reverse ? ref.sourceId : ref.targetId;
     const relId = ref.connectionName !== undefined
-      ? `${ref.sourceId}--${ref.relationType}--${ref.targetId}--${ref.connectionName}`
-      : `${ref.sourceId}--${ref.relationType}--${ref.targetId}`;
-    const existing = relationMap.get(relId);
-    if (existing) {
-      const alreadyPresent = existing.occurrences.some(
-        (loc) => loc.file === ref.location.file && loc.path === ref.location.path,
-      );
-      if (!alreadyPresent) {
-        existing.occurrences.push(ref.location);
-        existing.occurrences.sort(compareLocations);
-      }
-    } else {
-      relationMap.set(relId, {
-        id: relId,
-        source: ref.sourceId,
-        target: ref.targetId,
-        type: ref.relationType,
-        predicate: ref.field,
-        ...(ref.connectionName !== undefined ? { name: ref.connectionName } : {}),
-        plane: ref.plane,
-        location: ref.location,
-        occurrences: [ref.location],
-      });
-    }
+      ? `${relationSource}--${ref.relationType}--${relationTarget}--${ref.connectionName}`
+      : `${relationSource}--${ref.relationType}--${relationTarget}`;
+    upsertRelation(relationMap, {
+      id: relId,
+      source: relationSource,
+      target: relationTarget,
+      type: ref.relationType,
+      predicate: ref.field,
+      ...(ref.connectionName !== undefined ? { name: ref.connectionName } : {}),
+      plane: ref.plane,
+      location: ref.location,
+    });
 
     if (ref.relationType === 'location_part_of' && ref.sourceId !== ref.targetId) {
       const inverseRelId = `${ref.targetId}--location_contains--${ref.sourceId}`;
       if (!relationMap.has(inverseRelId)) {
-        relationMap.set(inverseRelId, {
+        upsertRelation(relationMap, {
           id: inverseRelId,
           source: ref.targetId,
           target: ref.sourceId,
@@ -463,7 +551,38 @@ export function buildNarrativeModelFromSource(source) {
           predicate: 'part_of_location_ref',
           plane: ref.plane,
           location: ref.location,
-          occurrences: [ref.location],
+        });
+      }
+    }
+  }
+
+  if (normalized) {
+    for (const [sceneId, normScene] of Object.entries(normalized.scenes)) {
+      const sceneOccs = occurrencesById.get(sceneId);
+      if (!sceneOccs || sceneOccs.length !== 1) {
+        continue;
+      }
+      const sceneLoc = sceneOccs[0].location;
+      if (normScene.prev && occurrencesById.get(normScene.prev)?.length === 1) {
+        upsertRelation(relationMap, {
+          id: `${sceneId}--follows_scene--${normScene.prev}`,
+          source: sceneId,
+          target: normScene.prev,
+          type: 'follows_scene',
+          predicate: 'scene_order',
+          plane: 'orchestration',
+          location: sceneLoc,
+        });
+      }
+      if (normScene.next && occurrencesById.get(normScene.next)?.length === 1) {
+        upsertRelation(relationMap, {
+          id: `${sceneId}--precedes_scene--${normScene.next}`,
+          source: sceneId,
+          target: normScene.next,
+          type: 'precedes_scene',
+          predicate: 'scene_order',
+          plane: 'orchestration',
+          location: sceneLoc,
         });
       }
     }
@@ -479,23 +598,24 @@ export function buildNarrativeModelFromSource(source) {
 
   const duplicates = extracted.duplicates.map((dup) => ({
     id: dup.id,
-    occurrences: dup.occurrences.map((occ) => ({
+    occurrences: dup.occurrences.map(remapOccurrence).map((occ) => ({
       entityType: occ.entityType,
       plane: occ.plane,
       pointerLabel: occ.pointerLabel,
+      ...authoredAddress(occ),
       location: occ.location,
     })),
   }));
 
-  const unresolvedReferences = extracted.unresolvedReferences
+  const unresolvedReferences = resolvedReferences.filter((ref) => !ref.resolved && !ref.ambiguous)
     .map(toSerializableReference)
     .sort(compareRefs);
 
-  const ambiguousReferences = extracted.ambiguousReferences
+  const ambiguousReferences = resolvedReferences.filter((ref) => ref.ambiguous)
     .map(toSerializableReference)
     .sort(compareRefs);
 
-  const resolvedReferencesWithoutSource = extracted.references
+  const resolvedReferencesWithoutSource = resolvedReferences
     .filter((reference) => reference.sourceId === null && reference.resolved)
     .map(toSerializableReference)
     .sort(compareRefs);
@@ -503,7 +623,7 @@ export function buildNarrativeModelFromSource(source) {
   const diagnostics = (source.diagnostics ?? []).map(toSerializableDiagnostic);
 
   const rootVersion = typeof source.root?.version === 'string' ? source.root.version : null;
-  const semanticFacts = buildSemanticFactsFromSource(source);
+  const semanticFacts = projectSemanticFacts(activeSource, normalized);
 
   return {
     schema: 'narrative',
@@ -520,6 +640,7 @@ export function buildNarrativeModelFromSource(source) {
     },
     diagnostics,
     semantic_facts: semanticFacts,
+    ...(normalized ? { normalized } : {}),
     metadata: {
       name: source.name ?? null,
       id: source.id ?? null,
@@ -547,9 +668,12 @@ export function buildNarrativeModelFromSource(source) {
  */
 export function loadAndBuildNarrativeModel(inputPath) {
   const source = readNarrativeSource(inputPath);
+  const releaseSelection = source.releaseSelection ?? selectNarrativeRelease(source.root, source.manifestFile);
   return {
     source,
     model: buildNarrativeModelFromSource(source),
+    releaseSelection,
+    notices: releaseSelection.notice ? [releaseSelection.notice] : [],
   };
 }
 
@@ -767,12 +891,20 @@ export function runBuilderCli(argv = process.argv, options = {}) {
     return 2;
   }
 
+  const emitNotices = () => {
+    for (const notice of built.notices ?? []) {
+      io.stderr(`Notice: ${notice.message}`);
+    }
+  };
+
   const indentation = args.pretty ? 2 : undefined;
   if (args.stats && args.json) {
+    emitNotices();
     io.stdout(`${JSON.stringify(built.model.metadata, null, indentation)}\n`);
     return 0;
   }
   if (args.stats) {
+    emitNotices();
     io.stderr(formatBuilderStats(built.model));
     return 0;
   }
@@ -793,12 +925,14 @@ export function runBuilderCli(argv = process.argv, options = {}) {
       io.stderr(`Model builder failed to write ${args.output}: ${message}`);
       return 2;
     }
+    emitNotices();
     io.stderr(`Entities:  ${built.model.metadata.totalEntities}`);
     io.stderr(`Relations: ${built.model.metadata.totalRelations}`);
     io.stderr(`Written:   ${args.output}`);
     return 0;
   }
 
+  emitNotices();
   io.stdout(json);
   return 0;
 }

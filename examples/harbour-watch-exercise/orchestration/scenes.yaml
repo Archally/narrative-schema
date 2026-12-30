@@ -6,17 +6,27 @@ scenes:
     title: "A green flare over the pier"
     role: hook
     idea: "Lena spots a green flare above the breakwater and assumes the signal lantern has failed."
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
   - id: SC002
     title: "The climb to the tower"
     role: setup
     idea: "Lena climbs the wet stone steps carrying spare oil while Bram waits at the upper door."
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ mentioned ], note: "Lena calls out for whoever is on watch.", character_ref: CHR003 }
   - id: SC003
     title: "The lantern still burns"
     role: payoff
     idea: "Bram welcomes Lena inside, showing the burning lantern and the trawler the green flare guided home."
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], character_ref: CHR002 }
+      - { presence: [ on_screen ], character_ref: CHR003 }

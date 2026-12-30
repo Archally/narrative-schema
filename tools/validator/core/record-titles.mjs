@@ -1,5 +1,7 @@
 // @ts-check
 
+import { selectedVariantScenes } from './normalize-190.mjs';
+
 const TARGET_KINDS = new Map([
   ['SC', 'scene'],
   ['CLM', 'claim'],
@@ -581,8 +583,9 @@ function indexEntities(entityOccurrences) {
  * @param {Map<string, Map<string, number>>} countsByKind
  * @param {Map<string, Map<string, Record<string, unknown>>>} entities
  * @returns {Finding | undefined}
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
-function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
+function checkTypedTargetReference(ref, expectedKind, countsByKind, entities, authoredAddress) {
   if (!expectedKind) {
     return undefined;
   }
@@ -592,6 +595,7 @@ function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
   if (matchCount === 1) {
     return undefined;
   }
+  const address = authoredAddress?.(pointerLabel, file, path) ?? path;
   if (matchCount > 1) {
     return {
       layer: 'reference',
@@ -601,7 +605,7 @@ function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
       path,
       pointerLabel,
       section: 'cross',
-      message: `Ambiguous reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${path}`,
+      message: `Ambiguous reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${address}`,
     };
   }
   const actualKinds = entities.get(targetId);
@@ -614,8 +618,8 @@ function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
     pointerLabel,
     section: 'cross',
     message: actualKinds
-      ? `Invalid reference '${targetId}' at ${pointerLabel}.${path}: expected ${expectedKind}, found ${[...actualKinds.keys()].sort().join(', ')}`
-      : `Missing reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${path}`,
+      ? `Invalid reference '${targetId}' at ${pointerLabel}.${address}: expected ${expectedKind}, found ${[...actualKinds.keys()].sort().join(', ')}`
+      : `Missing reference '${targetId}' (${expectedKind}) at ${pointerLabel}.${address}`,
   };
 }
 
@@ -625,9 +629,11 @@ function checkTypedTargetReference(ref, expectedKind, countsByKind, entities) {
  * @param {unknown} authoringLanguage
  * @param {unknown} variants
  * @param {string} variantsFile
+ * @param {import('./normalize-190.mjs').NormalizedNarrativeModel | null} [normalizedModel]
  * @returns {Finding[]}
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
-export function checkRecordTitles(occurrences, scripts, authoringLanguage, variants, variantsFile) {
+export function checkRecordTitles(occurrences, scripts, authoringLanguage, variants, variantsFile, normalizedModel = null, authoredAddress = undefined) {
   /** @type {Finding[]} */
   const findings = [];
   const { entities, countsByKind, scenes } = indexEntities(occurrences.entityOccurrences);
@@ -645,14 +651,14 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
       findings.push({
         layer: 'duplicate', code: 'script_duplicate_record_title', severity: 'error',
         file, path, pointerLabel, section: 'cross',
-        message: `${pointerLabel} titles ${targetId} twice at ${first} and ${path}.`,
+        message: `${pointerLabel} titles ${targetId} twice at ${authoredAddress?.(pointerLabel, file, first) ?? first} and ${authoredAddress?.(pointerLabel, file, path) ?? path}.`,
       });
     } else {
       seen.set(targetId, path);
       seenByScript.set(pointerLabel, seen);
     }
 
-    const refFinding = checkTypedTargetReference(ref, recordTitleKind(targetId), countsByKind, entities);
+    const refFinding = checkTypedTargetReference(ref, recordTitleKind(targetId), countsByKind, entities, authoredAddress);
     if (refFinding) {
       findings.push(refFinding);
     }
@@ -660,7 +666,7 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
 
   if (typeof authoringLanguage !== 'string' || !Array.isArray(variants)) return findings;
 
-  findings.push(...checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile));
+  findings.push(...checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile, normalizedModel));
 
   const includedSlideIds = new Set(occurrences.references
     .filter((ref) => ref.relationType === 'orders_deck_slide').map((ref) => ref.targetId));
@@ -677,10 +683,10 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
     const localized = new Set(records(body?.record_titles)
       .filter((entry) => nonblank(entry.title))
       .map((entry) => entry.target_ref));
-    const selectedIds = asRecord(variant.scene_selection)?.scene_ids;
-    const selection = !Array.isArray(selectedIds) && (includedSlideIds.size > 0 || hasExplicitTraces)
-      ? [...scenes.keys()] : strings(selectedIds);
-    const shown = displayedTitles(scenes, selection, records(body?.on_slide), includedSlideIds);
+    const selection = selectedVariantScenes(variant, normalizedModel);
+    const sceneIds = selection.field === null && (includedSlideIds.size > 0 || hasExplicitTraces)
+      ? [...scenes.keys()] : strings(selection.ids);
+    const shown = displayedTitles(scenes, sceneIds, records(body?.on_slide), includedSlideIds);
     const missing = shown.filter((id) => !localized.has(id));
     if (missing.length === 0) return;
 
@@ -692,7 +698,7 @@ export function checkRecordTitles(occurrences, scripts, authoringLanguage, varia
     const scriptNote = matchingScript ? '' : ` No script declares ${language}.`;
     findings.push({
       layer: 'variant', code: 'deck_trace_missing_title', severity: 'warning',
-      file: variantsFile, path: `variants[${index}].scene_selection.scene_ids`,
+      file: variantsFile, path: `variants[${index}].${selection.field ?? 'scene_selection.scene_ids'}`,
       pointerLabel: 'delivery.variants', section: 'warnings',
       message: `Deck variant ${String(variant.id ?? '?')} has no ${language} trace titles for ${fallbacks.join(', ')}.${scriptNote}`,
     });
@@ -728,8 +734,9 @@ function describeNestedSelector(spec, overlayItem) {
  * @param {string} subjectDescription
  * @param {string} fieldName
  * @returns {Finding}
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
-function createMissingAuthoredFieldWarning(scriptFile, pointerLabel, path, subjectDescription, fieldName) {
+function createMissingAuthoredFieldWarning(scriptFile, pointerLabel, path, subjectDescription, fieldName, authoredAddress) {
   return {
     layer: 'variant',
     code: 'script_overlay_field_not_authored',
@@ -738,7 +745,7 @@ function createMissingAuthoredFieldWarning(scriptFile, pointerLabel, path, subje
     path,
     pointerLabel,
     section: 'warnings',
-    message: `${pointerLabel}.${path}: ${subjectDescription} does not author '${fieldName}'.`,
+    message: `${pointerLabel}.${authoredAddress?.(pointerLabel, scriptFile, path) ?? path}: ${subjectDescription} does not author '${fieldName}'.`,
   };
 }
 
@@ -754,6 +761,7 @@ function createMissingAuthoredFieldWarning(scriptFile, pointerLabel, path, subje
  * @param {string} scriptFile
  * @param {string} pointerLabel
  * @param {Finding[]} findings
+ * @param {(label: string, file: string, path: string) => string} [authoredAddress]
  */
 function checkNestedOverlayItems(
   spec,
@@ -764,6 +772,7 @@ function checkNestedOverlayItems(
   scriptFile,
   pointerLabel,
   findings,
+  authoredAddress,
 ) {
   const rawOverlayItems = entry[spec.containerPath];
   if (!Array.isArray(rawOverlayItems)) return;
@@ -787,7 +796,7 @@ function checkNestedOverlayItems(
         path: itemPath,
         pointerLabel,
         section: 'cross',
-        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches no canonical item in ${targetId}.${spec.containerPath}.`,
+        message: `${pointerLabel}.${authoredAddress?.(pointerLabel, scriptFile, itemPath) ?? itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches no canonical item in ${targetId}.${spec.containerPath}.`,
       });
       return;
     }
@@ -800,7 +809,7 @@ function checkNestedOverlayItems(
         path: itemPath,
         pointerLabel,
         section: 'cross',
-        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches ${matches.length} canonical items in ${targetId}.${spec.containerPath}.`,
+        message: `${pointerLabel}.${authoredAddress?.(pointerLabel, scriptFile, itemPath) ?? itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) matches ${matches.length} canonical items in ${targetId}.${spec.containerPath}.`,
       });
       return;
     }
@@ -816,7 +825,7 @@ function checkNestedOverlayItems(
         path: itemPath,
         pointerLabel,
         section: 'cross',
-        message: `${pointerLabel}.${itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) resolves to ${targetId}.${spec.containerPath}[${matchedIndex}], which is already localized at ${earlierPath}.`,
+        message: `${pointerLabel}.${authoredAddress?.(pointerLabel, scriptFile, itemPath) ?? itemPath}: selector (${describeNestedSelector(spec, overlayItem)}) resolves to ${targetId}.${spec.containerPath}[${matchedIndex}], which is already localized at ${authoredAddress?.(pointerLabel, scriptFile, earlierPath) ?? earlierPath}.`,
       });
       return;
     }
@@ -831,6 +840,7 @@ function checkNestedOverlayItems(
           `${itemPath}.${spec.itemField}`,
           `${targetId}.${spec.containerPath}[${matchedIndex}]`,
           spec.itemField,
+          authoredAddress,
         ),
       );
     }
@@ -852,8 +862,11 @@ function checkNestedOverlayItems(
  * @param {readonly Script[]} [scripts]
  * @param {Record<string, unknown> | undefined} [scenesDoc]
  * @returns {Finding[]}
+ * @param {{ authoredAddress?: (label: string, file: string, path: string) => string, sceneOwnedPresence?: boolean }} [options]
  */
-export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undefined) {
+export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undefined, options = {}) {
+  const skipCharacterAppearances = options.sceneOwnedPresence === true;
+  const { authoredAddress } = options;
   /** @type {Finding[]} */
   const findings = [];
   const { entities, countsByKind } = indexEntities(occurrences.entityOccurrences);
@@ -881,14 +894,14 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
         path,
         pointerLabel,
         section: 'cross',
-        message: `${pointerLabel} declares duplicate record overlay for ${targetId} at ${first} and ${path}.`,
+        message: `${pointerLabel} declares duplicate record overlay for ${targetId} at ${authoredAddress?.(pointerLabel, file, first) ?? first} and ${authoredAddress?.(pointerLabel, file, path) ?? path}.`,
       });
     } else {
       seen.set(targetId, path);
       seenByScript.set(pointerLabel, seen);
     }
 
-    const refFinding = checkTypedTargetReference(ref, recordOverlayKind(targetId), countsByKind, entities);
+    const refFinding = checkTypedTargetReference(ref, recordOverlayKind(targetId), countsByKind, entities, authoredAddress);
     if (refFinding) {
       findings.push(refFinding);
     }
@@ -956,6 +969,7 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
                 `script.record_overlays[${overlayIndex}].${spec.path}`,
                 targetId,
                 spec.path,
+                authoredAddress,
               ),
             );
           }
@@ -974,6 +988,7 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
                 `script.record_overlays[${overlayIndex}].${spec.path}`,
                 targetId,
                 spec.path,
+                authoredAddress,
               ),
             );
           }
@@ -981,7 +996,10 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
         }
 
         if (spec.shape === 'nested') {
-          checkNestedOverlayItems(spec, entry, targetData, targetId, overlayIndex, scriptFile, pointerLabel, findings);
+          if (skipCharacterAppearances && spec.kind === 'character' && spec.containerPath === 'appearances') {
+            continue;
+          }
+          checkNestedOverlayItems(spec, entry, targetData, targetId, overlayIndex, scriptFile, pointerLabel, findings, authoredAddress);
         }
       }
     });
@@ -1001,6 +1019,7 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
             `script.ending_labels[${endingIndex}].outcome_summary`,
             `ending '${entry.ending_code}'`,
             'outcome_summary',
+            authoredAddress,
           ),
         );
       }
@@ -1018,9 +1037,10 @@ export function checkRecordOverlays(occurrences, scripts = [], scenesDoc = undef
  * @param {string} authoringLanguage
  * @param {unknown[]} variants
  * @param {string} variantsFile
+ * @param {import('./normalize-190.mjs').NormalizedNarrativeModel | null} [normalizedModel]
  * @returns {Finding[]}
  */
-function checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile) {
+function checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsFile, normalizedModel = null) {
   /** @type {Record<string, string[]>} */
   const sceneGoals = {};
   for (const [id, scene] of scenes) {
@@ -1033,9 +1053,8 @@ function checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsF
     if (!variant || Object.hasOwn(variant, 'film')) return;
 
     const language = typeof variant.language === 'string' ? variant.language : authoringLanguage;
-    const selection = asRecord(variant.scene_selection);
-    const selected = Array.isArray(selection?.scene_ids);
-    const sceneIds = selected ? strings(selection?.scene_ids) : [...scenes.keys()];
+    const selection = selectedVariantScenes(variant, normalizedModel);
+    const sceneIds = selection.field === null ? [...scenes.keys()] : strings(selection.ids);
     const goals = deckPartGoals(sceneIds, sceneGoals);
     if (goals.length === 0) return;
 
@@ -1049,7 +1068,7 @@ function checkPartTitles(scenes, scripts, authoringLanguage, variants, variantsF
       if (titled.has(goal)) continue;
       findings.push({
         layer: 'variant', code: 'deck_part_missing_title', severity: 'warning',
-        file: variantsFile, path: selected ? `variants[${index}].scene_selection.scene_ids` : `variants[${index}]`,
+        file: variantsFile, path: selection.field ? `variants[${index}].${selection.field}` : `variants[${index}]`,
         pointerLabel: 'delivery.variants', section: 'warnings',
         message: `Deck variant ${String(variant.id ?? '?')} has no ${language} title for ${goal}, which heads a part; the part shows no title.${scriptNote}`,
       });

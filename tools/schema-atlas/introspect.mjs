@@ -38,6 +38,27 @@ export function readSuite(directory) {
   return inspectSuite(files);
 }
 
+/**
+ * The planes and schema files every narrative has. A manifest that lists its files names them;
+ * one that does not still needs an intent and scenes.
+ */
+function requiredParts(manifest) {
+  const envelopes = manifest.properties.planes;
+  if (envelopes === undefined) {
+    return {
+      planes: ['intent', 'orchestration'],
+      schemas: ['intent/narrative.intent.schema.yaml', 'orchestration/narrative.scenes.schema.yaml'],
+    };
+  }
+  const planes = envelopes.required ?? [];
+  return {
+    planes,
+    schemas: planes.flatMap(plane => (envelopes.properties[plane].required ?? [])
+      .filter(name => name !== 'folder')
+      .map(name => `${plane}/narrative.${name}.schema.yaml`)),
+  };
+}
+
 function inspectSuite(files) {
   const byFile = new Map(files.map(source => [source.file, source]));
   const byId = new Map();
@@ -63,18 +84,8 @@ function inspectSuite(files) {
     throw new Error(`Missing ${manifestFile}`);
   }
 
-  const envelopes = manifest.properties.planes;
-  const requiredEnvelopes = envelopes.required ?? [];
-  const requiredFiles = new Set([manifestFile]);
-  for (const plane of requiredEnvelopes) {
-    const envelope = envelopes.properties[plane];
-    for (const name of envelope.required ?? []) {
-      if (name === 'folder') {
-        continue;
-      }
-      requiredFiles.add(`schema/${plane}/narrative.${name}.schema.yaml`);
-    }
-  }
+  const required = requiredParts(manifest);
+  const requiredFiles = new Set([manifestFile, ...required.schemas.map(schema => `schema/${schema}`)]);
 
   const rows = [];
   const assignedFiles = new Set();
@@ -100,7 +111,7 @@ function inspectSuite(files) {
     });
     const row = {
       kind: 'plane', file: metamodelFile, pointer: `/x-gdsm/planes/${index}`,
-      label: plane.id, description: plane.description, required: requiredEnvelopes.includes(plane.id), schemas,
+      label: plane.id, description: plane.description, required: required.planes.includes(plane.id), schemas,
     };
     rows.push(row);
     return row;
@@ -134,7 +145,9 @@ function inspectSuite(files) {
     fileRows.set(file, rows.slice(start));
   }
 
-  return { version: metadata.version, planes, files, rows, fileRows };
+  return {
+    version: metadata.version, manifestListsFiles: manifest.properties.planes !== undefined, planes, files, rows, fileRows,
+  };
 }
 
 function resolver(document, byId) {

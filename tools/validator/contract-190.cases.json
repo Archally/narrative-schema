@@ -1,0 +1,6084 @@
+{
+  "stories": {
+    "story-1.8.15": {
+      "delivery/script.pl-PL.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft }\nvoice: { language: pl-PL }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida zdejmuje płótno z zegara. }\n    - { block_ref: SB002, text: Wskazówki stoją na za cztery piątej. }\n    - { block_ref: SB003, text: Otwiera każdą szufladę. }\n    - { block_ref: SB004, text: Ostatnia szuflada jest pusta. }\n    - { block_ref: SB005, text: Ktoś zgiął tę wskazówkę. }\n  record_overlays:\n    - target_ref: CHR002\n      appearances:\n        - { scene: SC001, on_transitions: [TR001], note: Woła ze schodów. }\n",
+      "delivery/script.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft, created_at: \"2026-03-14T09:00:00Z\" }\nvoice: { language: en-GB }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida lifts the cloth from the clock. }\n    - { block_ref: SB002, text: The hands stand at four minutes to five. }\n    - { block_ref: SB003, text: She opens every drawer. }\n    - { block_ref: SB004, text: The last drawer is empty. }\n    - { block_ref: SB005, text: Somebody bent this hand. }\n",
+      "delivery/slides.yaml": "slides:\n  - { id: S001, scene_id: SC001, title: The stopped clock }\n  - { id: S002, scene_id: SC002, title: The window at dawn }\n",
+      "delivery/variants.yaml": "version: \"1.0.0\"\nvariants:\n  - id: DLV001\n    name: Evening reading\n    date: \"2026-04-02\"\n    language: en-GB\n    path_ref: PTH001\n    duration_minutes: 20\n    scene_selection: { scene_ids: [SC001, SC003, SC002, SC004] }\n  - id: DLV002\n    name: Deck sent by mail\n    language: pl-PL\n    duration_minutes: 10\n    scene_selection: { scene_ids: [SC001, SC002] }\n",
+      "intent/intent.yaml": "version: \"1.0.0\"\ntopic_statement: A town clock that somebody stopped on purpose.\naudience: { level: mixed }\ngoals:\n  - { id: G001, statement: The reader sees why small repairs need a witness., priority: must }\nconstraints: { language: en-GB, format: keynote, duration_minutes: 20 }\nnorth_star: { statement: A clock is repaired by the people who listen to it. }\n",
+      "knowledge/assets.yaml": "version: \"1.0.0\"\nassets:\n  - { id: A001, title: The stopped clock face, kind: example, illustrates: { claims: [CLM001] } }\n  - { id: A002, title: An escapement drawing, kind: example, illustrates: {} }\n",
+      "knowledge/claims.yaml": "version: \"1.0.0\"\nclaims:\n  - id: CLM001\n    title: A clock that stops at the same minute was stopped by a person.\n    strength: strong\n    supports_goals: [G001]\n    evidence_refs: [E001]\n",
+      "knowledge/concepts.yaml": "version: \"1.0.0\"\nconcepts:\n  - id: C001\n    term: Escapement\n    definition: The part of a clock that lets the wheel move one tooth at a time.\n    illustrated_by_assets: [A002]\n",
+      "knowledge/evidence.yaml": "version: \"1.0.0\"\nevidence:\n  - { id: E001, title: The workshop diary, kind: book, citation: \"I. Marlow, The Workshop Diary.\", accessed_on: \"2026-03-14\", backs_claims: [CLM001] }\n  - { id: E002, title: The tower keeper's list, kind: book, citation: \"Tower keeper's list of the winter.\", backs_claims: [CLM001] }\n",
+      "knowledge/storyworld.yaml": "version: \"1.0.0\"\ncharacters:\n  - id: CHR001\n    name: Ida Marlow\n    appearances:\n      - { scene: SC001, presence: on_screen }\n      - { scene: SC003, presence: on_screen }\n      - { scene: SC002, presence: on_screen, presence_sequence: [heard, on_screen], note: Her voice comes from behind the glass. }\n  - id: CHR002\n    name: Tobias Reed\n    appearances:\n      - { scene: SC001, presence: heard, on_transitions: [TR001], note: He calls from the stairs. }\n      - { scene: SC001, presence: on_screen, on_transitions: [TR003, TR002] }\n      - { scene: SC002, presence: heard }\n  - id: CHR003\n    name: Mrs Quill\n    appearances:\n      - { scene: SC001, presence: in_story_off_stage }\n      - { scene: SC004, presence: mentioned }\nstory_events:\n  - id: EVT001\n    title: The clock stops\n    occurs_in: SC001\n    false_beliefs:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002], belief: The clock has broken for ever. }\n  - id: EVT002\n    title: Tobias finds the bent hand\n    occurs_in: SC002\n    reveals_facts:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002] }\nstory_facts:\n  - { id: FCT001, statement: Somebody stopped the clock by hand., known_from_start: { character_refs: [CHR001] } }\n",
+      "narrative.yaml": "version: \"1.0.0\"\nschemaVersion: \"1.8.15\"\nid: N001\nname: The Clockmaker's Window\nplanes:\n  intent: { folder: intent, intent: intent/intent.yaml }\n  knowledge:\n    folder: knowledge\n    concepts: knowledge/concepts.yaml\n    claims: knowledge/claims.yaml\n    evidence: knowledge/evidence.yaml\n    assets: knowledge/assets.yaml\n    storyworld: knowledge/storyworld.yaml\n  orchestration:\n    folder: orchestration\n    scenes: orchestration/scenes.yaml\n    screenplay: orchestration/screenplay.yaml\n  delivery:\n    folder: delivery\n    script: delivery/script.yaml\n    scripts: [delivery/script.pl-PL.yaml]\n    slides: delivery/slides.yaml\n    variants: delivery/variants.yaml\n  assurance: { folder: assurance }\n",
+      "orchestration/scenes.yaml": "version: \"1.1.0\"\nnarrative_arc: mystery\nscenes:\n  - id: SC001\n    title: The stopped clock\n    role: hook\n    timebox: { target: 5 }\n    covers: { claims: [CLM001] }\n    sequence: { next: SC003 }\n    duration_seconds: 20\n    scene_intents:\n      - { character_ref: CHR001, objective: Start the clock before dawn., obstacle: The winding key is missing. }\n  - id: SC003\n    title: The missing key\n    role: turn\n    timebox: { target: 5 }\n    covers: { concepts: [C001], goals: [G001] }\n    sequence: { prev: SC001, next: SC002 }\n    duration_seconds: 30\n  - id: SC002\n    title: The window at dawn\n    role: payoff\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    pays_off: [SC001]\n    sequence: { prev: SC003, next: SC004 }\n  - id: SC004\n    title: The parade\n    role: close\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    sequence: { prev: SC002 }\ngraph:\n  entry: SC001\n  main_path: PTH001\n  transitions:\n    - { id: TR001, from: SC001, to: SC003, kind: choice, label: Look for the key }\n    - { id: TR002, from: SC001, to: SC002, kind: choice, label: Wait by the window }\n    - { id: TR003, from: SC003, to: SC001, kind: default, label: Go back upstairs }\n    - { id: TR004, from: SC002, to: SC004, kind: default, label: Follow the drums }\n  endings:\n    - { scene_id: SC004, code: clock_runs, label: The clock runs again }\n  paths:\n    - { id: PTH001, name: Down the stairs and back, transitions: [TR001, TR003, TR002, TR004] }\n",
+      "orchestration/screenplay.yaml": "version: \"1.0.0\"\nscenes:\n  - scene_ref: SC001\n    segments:\n      - { id: SEG001, duration_seconds: 12.5, blocks: [{ id: SB001, kind: action }] }\n      - { id: SEG002, duration_seconds: 7.5, blocks: [{ id: SB002, kind: action }] }\n  - scene_ref: SC003\n    segments:\n      - { id: SEG003, duration_seconds: 10, blocks: [{ id: SB003, kind: action }] }\n      - { id: SEG004, blocks: [{ id: SB004, kind: action }] }\n  - scene_ref: SC002\n    blocks:\n      - { id: SB005, kind: speech, speaker_ref: CHR002 }\n"
+    },
+    "story-1.9.0": {
+      "delivery/en-GB.script.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft, created_at: \"2026-03-14T09:00:00Z\" }\nvoice: { language: en-GB }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida lifts the cloth from the clock. }\n    - { block_ref: SB002, text: The hands stand at four minutes to five. }\n    - { block_ref: SB003, text: She opens every drawer. }\n    - { block_ref: SB004, text: The last drawer is empty. }\n    - { block_ref: SB005, text: Somebody bent this hand. }\n",
+      "delivery/pl-PL.script.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft }\nvoice: { language: pl-PL }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida zdejmuje płótno z zegara. }\n    - { block_ref: SB002, text: Wskazówki stoją na za cztery piątej. }\n    - { block_ref: SB003, text: Otwiera każdą szufladę. }\n    - { block_ref: SB004, text: Ostatnia szuflada jest pusta. }\n    - { block_ref: SB005, text: Ktoś zgiął tę wskazówkę. }\n  record_overlays:\n    - target_ref: SC001\n      appearances:\n        - { character_ref: CHR002, on_transitions: [TR001], note: Woła ze schodów. }\n",
+      "delivery/slides.yaml": "slides:\n  - { id: S001, scene_id: SC001, title: The stopped clock }\n  - { id: S002, scene_id: SC002, title: The window at dawn }\n",
+      "delivery/variants.yaml": "version: \"1.0.0\"\nvariants:\n  - id: DLV001\n    name: Evening reading\n    date: \"2026-04-02\"\n    language: en-GB\n    path_ref: PTH001\n    duration_minutes: 20\n  - id: DLV002\n    name: Deck sent by mail\n    language: pl-PL\n    duration_minutes: 10\n    scene_selection: { scene_ids: [SC001, SC002] }\n",
+      "intent/intent.yaml": "version: \"1.0.0\"\ntopic_statement: A town clock that somebody stopped on purpose.\naudience: { level: mixed }\ngoals:\n  - { id: G001, statement: The reader sees why small repairs need a witness., priority: must }\nconstraints: { language: en-GB, format: keynote, duration_minutes: 20 }\nnorth_star: { statement: A clock is repaired by the people who listen to it. }\n",
+      "knowledge/assets.yaml": "version: \"1.0.0\"\nassets:\n  - { id: A001, title: The stopped clock face, kind: example, illustrates: { claims: [CLM001] } }\n  - { id: A002, title: An escapement drawing, kind: example, illustrates: { concepts: [C001] } }\n",
+      "knowledge/claims.yaml": "version: \"1.0.0\"\nclaims:\n  - id: CLM001\n    title: A clock that stops at the same minute was stopped by a person.\n    strength: strong\n    supports_goals: [G001]\n    evidence_refs: [E001, E002]\n",
+      "knowledge/concepts.yaml": "version: \"1.0.0\"\nconcepts:\n  - id: C001\n    term: Escapement\n    definition: The part of a clock that lets the wheel move one tooth at a time.\n",
+      "knowledge/evidence.yaml": "version: \"1.0.0\"\nevidence:\n  - { id: E001, title: The workshop diary, kind: book, citation: \"I. Marlow, The Workshop Diary.\", accessed_on: \"2026-03-14\" }\n  - { id: E002, title: The tower keeper's list, kind: book, citation: \"Tower keeper's list of the winter.\" }\n",
+      "knowledge/storyworld.yaml": "version: \"1.0.0\"\ncharacters:\n  - id: CHR001\n    name: Ida Marlow\n  - id: CHR002\n    name: Tobias Reed\n  - id: CHR003\n    name: Mrs Quill\nstory_events:\n  - id: EVT001\n    title: The clock stops\n    occurs_in: SC001\n    false_beliefs:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002], belief: The clock has broken for ever. }\n  - id: EVT002\n    title: Tobias finds the bent hand\n    occurs_in: SC002\n    reveals_facts:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002] }\nstory_facts:\n  - { id: FCT001, statement: Somebody stopped the clock by hand., known_from_start: { character_refs: [CHR001] } }\n",
+      "narrative.yaml": "version: \"1.0.0\"\nschemaVersion: \"1.9.0\"\nid: N001\nname: The Clockmaker's Window\nprimary_language: en-GB\nslides: delivery/slides.yaml\n",
+      "orchestration/scenes.yaml": "version: \"1.1.0\"\nnarrative_arc: mystery\nscenes:\n  - id: SC001\n    title: The stopped clock\n    role: hook\n    timebox: { target: 5 }\n    covers: { claims: [CLM001] }\n    scene_intents:\n      - { character_ref: CHR001, objective: Start the clock before dawn., obstacle: The winding key is missing. }\n    appearances:\n      - { character_ref: CHR001, presence: [on_screen] }\n      - { character_ref: CHR002, presence: [heard], on_transitions: [TR001], note: He calls from the stairs. }\n      - { character_ref: CHR002, presence: [on_screen], on_transitions: [TR002, TR003] }\n      - { character_ref: CHR003, presence: [in_story_off_stage] }\n  - id: SC003\n    title: The missing key\n    role: turn\n    timebox: { target: 5 }\n    covers: { concepts: [C001], goals: [G001] }\n    duration_seconds: 30\n    appearances:\n      - { character_ref: CHR001, presence: [on_screen] }\n  - id: SC002\n    title: The window at dawn\n    role: payoff\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    pays_off: [SC001]\n    appearances:\n      - { character_ref: CHR001, presence: [heard, on_screen], note: Her voice comes from behind the glass. }\n      - { character_ref: CHR002, presence: [heard] }\n  - id: SC004\n    title: The parade\n    role: close\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    appearances:\n      - { character_ref: CHR003, presence: [mentioned] }\ngraph:\n  entry: SC001\n  main_path: PTH001\n  transitions:\n    - { id: TR001, from: SC001, to: SC003, kind: choice, label: Look for the key }\n    - { id: TR002, from: SC001, to: SC002, kind: choice, label: Wait by the window }\n    - { id: TR003, from: SC003, to: SC001, kind: default, label: Go back upstairs }\n    - { id: TR004, from: SC002, to: SC004, kind: default, label: Follow the drums }\n  endings:\n    - { scene_id: SC004, code: clock_runs, label: The clock runs again }\n  paths:\n    - { id: PTH001, name: Down the stairs and back, transitions: [TR001, TR003, TR002, TR004] }\n",
+      "orchestration/screenplay.yaml": "version: \"1.0.0\"\nscenes:\n  - scene_ref: SC001\n    segments:\n      - { id: SEG001, duration_seconds: 12.5, blocks: [{ id: SB001, kind: action }] }\n      - { id: SEG002, duration_seconds: 7.5, blocks: [{ id: SB002, kind: action }] }\n  - scene_ref: SC003\n    segments:\n      - { id: SEG003, duration_seconds: 10, blocks: [{ id: SB003, kind: action }] }\n      - { id: SEG004, blocks: [{ id: SB004, kind: action }] }\n  - scene_ref: SC002\n    blocks:\n      - { id: SB005, kind: speech, speaker_ref: CHR002 }\n"
+    },
+    "story-1.9.0-split": {
+      "assets.yaml": "version: \"1.0.0\"\nassets:\n  - { id: A001, title: The stopped clock face, kind: example, illustrates: { claims: [CLM001] } }\n  - { id: A002, title: An escapement drawing, kind: example, illustrates: { concepts: [C001] } }\n",
+      "claims.yaml": "version: \"1.0.0\"\nclaims:\n  - id: CLM001\n    title: A clock that stops at the same minute was stopped by a person.\n    strength: strong\n    supports_goals: [G001]\n    evidence_refs: [E001, E002]\n",
+      "concepts.yaml": "version: \"1.0.0\"\nconcepts:\n  - id: C001\n    term: Escapement\n    definition: The part of a clock that lets the wheel move one tooth at a time.\n",
+      "delivery/slides.yaml": "slides:\n  - { id: S001, scene_id: SC001, title: The stopped clock }\n  - { id: S002, scene_id: SC002, title: The window at dawn }\n",
+      "en-GB.script.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft, created_at: \"2026-03-14T09:00:00Z\" }\nvoice: { language: en-GB }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida lifts the cloth from the clock. }\n    - { block_ref: SB002, text: The hands stand at four minutes to five. }\n    - { block_ref: SB005, text: Somebody bent this hand. }\n",
+      "evidence.yaml": "version: \"1.0.0\"\nevidence:\n  - { id: E001, title: The workshop diary, kind: book, citation: \"I. Marlow, The Workshop Diary.\", accessed_on: \"2026-03-14\" }\n  - { id: E002, title: The tower keeper's list, kind: book, citation: \"Tower keeper's list of the winter.\" }\n",
+      "festival/parade.scenes.yaml": "scenes:\n  - id: SC004\n    title: The parade\n    role: close\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    appearances:\n      - { character_ref: CHR003, presence: [mentioned] }\n  - id: SC002\n    title: The window at dawn\n    role: payoff\n    timebox: { target: 5 }\n    covers: { goals: [G001] }\n    pays_off: [SC001]\n    appearances:\n      - { character_ref: CHR001, presence: [heard, on_screen], note: Her voice comes from behind the glass. }\n      - { character_ref: CHR002, presence: [heard] }\n",
+      "festival/visitors.storyworld.yaml": "characters:\n  - id: CHR003\n    name: Mrs Quill\n",
+      "intent.yaml": "version: \"1.0.0\"\ntopic_statement: A town clock that somebody stopped on purpose.\naudience: { level: mixed }\ngoals:\n  - { id: G001, statement: The reader sees why small repairs need a witness., priority: must }\nconstraints: { language: en-GB, format: keynote, duration_minutes: 20 }\nnorth_star: { statement: A clock is repaired by the people who listen to it. }\n",
+      "knowledge/storyworld.yaml": "version: \"1.0.0\"\ncharacters:\n  - id: CHR001\n    name: Ida Marlow\nstory_events:\n  - id: EVT001\n    title: The clock stops\n    occurs_in: SC001\n    false_beliefs:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002], belief: The clock has broken for ever. }\n  - id: EVT002\n    title: Tobias finds the bent hand\n    occurs_in: SC002\n    reveals_facts:\n      - { fact_ref: FCT001, audience: true, character_refs: [CHR002] }\nstory_facts:\n  - { id: FCT001, statement: Somebody stopped the clock by hand., known_from_start: { character_refs: [CHR001] } }\n",
+      "narrative.yaml": "version: \"1.0.0\"\nschemaVersion: \"1.9.0\"\nid: N001\nname: The Clockmaker's Window\nslices: [workshop, festival]\nprimary_language: en-GB\nslides: delivery/slides.yaml\n",
+      "pl-PL.script.yaml": "version: \"1.0.0\"\nnarrative_id: N001\ngeneration: { status: draft }\nvoice: { language: pl-PL }\nscript:\n  screenplay:\n    - { block_ref: SB001, text: Ida zdejmuje płótno z zegara. }\n    - { block_ref: SB002, text: Wskazówki stoją na za cztery piątej. }\n    - { block_ref: SB005, text: Ktoś zgiął tę wskazówkę. }\n  record_overlays:\n    - target_ref: SC001\n      appearances:\n        - { character_ref: CHR002, on_transitions: [TR001], note: Woła ze schodów. }\n",
+      "scenes.yaml": "version: \"1.1.0\"\nnarrative_arc: mystery\nlinear_scene_order: [SC001, SC003, SC002, SC004]\nscenes:\n  - id: SC001\n    title: The stopped clock\n    role: hook\n    timebox: { target: 5 }\n    covers: { claims: [CLM001] }\n    scene_intents:\n      - { character_ref: CHR001, objective: Start the clock before dawn., obstacle: The winding key is missing. }\n    appearances:\n      - { character_ref: CHR001, presence: [on_screen] }\n      - { character_ref: CHR002, presence: [heard], on_transitions: [TR001], note: He calls from the stairs. }\n      - { character_ref: CHR002, presence: [on_screen], on_transitions: [TR002, TR003] }\n      - { character_ref: CHR003, presence: [in_story_off_stage] }\ngraph:\n  entry: SC001\n  main_path: PTH001\n  transitions:\n    - { id: TR001, from: SC001, to: SC003, kind: choice, label: Look for the key }\n    - { id: TR002, from: SC001, to: SC002, kind: choice, label: Wait by the window }\n    - { id: TR003, from: SC003, to: SC001, kind: default, label: Go back upstairs }\n    - { id: TR004, from: SC002, to: SC004, kind: default, label: Follow the drums }\n  endings:\n    - { scene_id: SC004, code: clock_runs, label: The clock runs again }\n  paths:\n    - { id: PTH001, name: Down the stairs and back, transitions: [TR001, TR003, TR002, TR004] }\n",
+      "screenplay.yaml": "version: \"1.0.0\"\nscenes:\n  - scene_ref: SC001\n    segments:\n      - { id: SEG001, duration_seconds: 12.5, blocks: [{ id: SB001, kind: action }] }\n      - { id: SEG002, duration_seconds: 7.5, blocks: [{ id: SB002, kind: action }] }\n  - scene_ref: SC003\n    segments:\n      - { id: SEG003, duration_seconds: 10, blocks: [{ id: SB003, kind: action }] }\n      - { id: SEG004, blocks: [{ id: SB004, kind: action }] }\n  - scene_ref: SC002\n    blocks:\n      - { id: SB005, kind: speech, speaker_ref: CHR002 }\n",
+      "variants.yaml": "version: \"1.0.0\"\nvariants:\n  - id: DLV001\n    name: Evening reading\n    date: \"2026-04-02\"\n    language: en-GB\n    path_ref: PTH001\n    duration_minutes: 20\n  - id: DLV002\n    name: Deck sent by mail\n    language: pl-PL\n    duration_minutes: 10\n    scene_selection: { scene_ids: [SC001, SC002] }\n",
+      "workshop/apprentice.storyworld.yaml": "characters:\n  - id: CHR002\n    name: Tobias Reed\n",
+      "workshop/search.en-GB.script.yaml": "script:\n  screenplay:\n    - { block_ref: SB003, text: She opens every drawer. }\n    - { block_ref: SB004, text: The last drawer is empty. }\n",
+      "workshop/search.pl-PL.script.yaml": "script:\n  screenplay:\n    - { block_ref: SB003, text: Otwiera każdą szufladę. }\n    - { block_ref: SB004, text: Ostatnia szuflada jest pusta. }\n",
+      "workshop/search.scenes.yaml": "scenes:\n  - id: SC003\n    title: The missing key\n    role: turn\n    timebox: { target: 5 }\n    covers: { concepts: [C001], goals: [G001] }\n    duration_seconds: 30\n    appearances:\n      - { character_ref: CHR001, presence: [on_screen] }\n"
+    }
+  },
+  "documents": {
+    "documents/film.yaml": "# A film of the same story, used by the cases about shots. Its lines belong to scenes of the story.\nversion: \"1.0.0\"\nwork: { version: 1 }\nlines:\n  - { id: LN001, scene_ref: SC001 }\n  - { id: LN002, scene_ref: SC001 }\n  - { id: LN003, scene_ref: SC003 }\nshots:\n  - { id: SH001, scene_ref: SC001, visual: { asset_ref: A001 } }\n  - { id: SH002, visual: { asset_ref: A002 }, spans: { from_line_ref: LN001, to_line_ref: LN002 } }\n"
+  },
+  "expected": {
+    "normalized": {
+      "shape": 1,
+      "sourceRelease": "1.9.0",
+      "manifest": {
+        "id": "N001",
+        "name": "The Clockmaker's Window",
+        "version": "1.0.0",
+        "primaryLanguage": "en-GB",
+        "slides": "delivery/slides.yaml"
+      },
+      "documents": {
+        "intent": {
+          "version": "1.0.0",
+          "topic_statement": "A town clock that somebody stopped on purpose.",
+          "audience": {
+            "level": "mixed"
+          },
+          "goals": [
+            {
+              "id": "G001",
+              "statement": "The reader sees why small repairs need a witness.",
+              "priority": "must"
+            }
+          ],
+          "constraints": {
+            "language": "en-GB",
+            "format": "keynote",
+            "duration_minutes": 20
+          },
+          "north_star": {
+            "statement": "A clock is repaired by the people who listen to it."
+          }
+        },
+        "concepts": {
+          "version": "1.0.0",
+          "concepts": [
+            {
+              "id": "C001",
+              "term": "Escapement",
+              "definition": "The part of a clock that lets the wheel move one tooth at a time."
+            }
+          ]
+        },
+        "claims": {
+          "version": "1.0.0",
+          "claims": [
+            {
+              "id": "CLM001",
+              "title": "A clock that stops at the same minute was stopped by a person.",
+              "strength": "strong",
+              "supports_goals": [
+                "G001"
+              ],
+              "evidence_refs": [
+                "E001",
+                "E002"
+              ]
+            }
+          ]
+        },
+        "evidence": {
+          "version": "1.0.0",
+          "evidence": [
+            {
+              "id": "E001",
+              "title": "The workshop diary",
+              "kind": "book",
+              "citation": "I. Marlow, The Workshop Diary.",
+              "accessed_on": "2026-03-14"
+            },
+            {
+              "id": "E002",
+              "title": "The tower keeper's list",
+              "kind": "book",
+              "citation": "Tower keeper's list of the winter."
+            }
+          ]
+        },
+        "assets": {
+          "version": "1.0.0",
+          "assets": [
+            {
+              "id": "A001",
+              "title": "The stopped clock face",
+              "kind": "example",
+              "illustrates": {
+                "claims": [
+                  "CLM001"
+                ]
+              }
+            },
+            {
+              "id": "A002",
+              "title": "An escapement drawing",
+              "kind": "example",
+              "illustrates": {
+                "concepts": [
+                  "C001"
+                ]
+              }
+            }
+          ]
+        },
+        "storyworld": {
+          "version": "1.0.0",
+          "characters": [
+            {
+              "id": "CHR001",
+              "name": "Ida Marlow"
+            },
+            {
+              "id": "CHR002",
+              "name": "Tobias Reed"
+            },
+            {
+              "id": "CHR003",
+              "name": "Mrs Quill"
+            }
+          ],
+          "story_events": [
+            {
+              "id": "EVT001",
+              "title": "The clock stops",
+              "occurs_in": "SC001",
+              "false_beliefs": [
+                {
+                  "fact_ref": "FCT001",
+                  "audience": true,
+                  "character_refs": [
+                    "CHR002"
+                  ],
+                  "belief": "The clock has broken for ever."
+                }
+              ]
+            },
+            {
+              "id": "EVT002",
+              "title": "Tobias finds the bent hand",
+              "occurs_in": "SC002",
+              "reveals_facts": [
+                {
+                  "fact_ref": "FCT001",
+                  "audience": true,
+                  "character_refs": [
+                    "CHR002"
+                  ]
+                }
+              ]
+            }
+          ],
+          "story_facts": [
+            {
+              "id": "FCT001",
+              "statement": "Somebody stopped the clock by hand.",
+              "known_from_start": {
+                "character_refs": [
+                  "CHR001"
+                ]
+              }
+            }
+          ]
+        },
+        "infographics": null,
+        "scenes": {
+          "version": "1.1.0",
+          "narrative_arc": "mystery",
+          "scenes": [
+            {
+              "id": "SC001",
+              "title": "The stopped clock",
+              "role": "hook",
+              "timebox": {
+                "target": 5
+              },
+              "covers": {
+                "claims": [
+                  "CLM001"
+                ]
+              },
+              "scene_intents": [
+                {
+                  "character_ref": "CHR001",
+                  "objective": "Start the clock before dawn.",
+                  "obstacle": "The winding key is missing."
+                }
+              ],
+              "appearances": [
+                {
+                  "character_ref": "CHR001",
+                  "presence": [
+                    "on_screen"
+                  ]
+                },
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "heard"
+                  ],
+                  "on_transitions": [
+                    "TR001"
+                  ],
+                  "note": "He calls from the stairs."
+                },
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "on_screen"
+                  ],
+                  "on_transitions": [
+                    "TR002",
+                    "TR003"
+                  ]
+                },
+                {
+                  "character_ref": "CHR003",
+                  "presence": [
+                    "in_story_off_stage"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "SC003",
+              "title": "The missing key",
+              "role": "turn",
+              "timebox": {
+                "target": 5
+              },
+              "covers": {
+                "concepts": [
+                  "C001"
+                ],
+                "goals": [
+                  "G001"
+                ]
+              },
+              "duration_seconds": 30,
+              "appearances": [
+                {
+                  "character_ref": "CHR001",
+                  "presence": [
+                    "on_screen"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "SC002",
+              "title": "The window at dawn",
+              "role": "payoff",
+              "timebox": {
+                "target": 5
+              },
+              "covers": {
+                "goals": [
+                  "G001"
+                ]
+              },
+              "pays_off": [
+                "SC001"
+              ],
+              "appearances": [
+                {
+                  "character_ref": "CHR001",
+                  "presence": [
+                    "heard",
+                    "on_screen"
+                  ],
+                  "note": "Her voice comes from behind the glass."
+                },
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "heard"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "SC004",
+              "title": "The parade",
+              "role": "close",
+              "timebox": {
+                "target": 5
+              },
+              "covers": {
+                "goals": [
+                  "G001"
+                ]
+              },
+              "appearances": [
+                {
+                  "character_ref": "CHR003",
+                  "presence": [
+                    "mentioned"
+                  ]
+                }
+              ]
+            }
+          ],
+          "graph": {
+            "entry": "SC001",
+            "main_path": "PTH001",
+            "transitions": [
+              {
+                "id": "TR001",
+                "from": "SC001",
+                "to": "SC003",
+                "kind": "choice",
+                "label": "Look for the key"
+              },
+              {
+                "id": "TR002",
+                "from": "SC001",
+                "to": "SC002",
+                "kind": "choice",
+                "label": "Wait by the window"
+              },
+              {
+                "id": "TR003",
+                "from": "SC003",
+                "to": "SC001",
+                "kind": "default",
+                "label": "Go back upstairs"
+              },
+              {
+                "id": "TR004",
+                "from": "SC002",
+                "to": "SC004",
+                "kind": "default",
+                "label": "Follow the drums"
+              }
+            ],
+            "endings": [
+              {
+                "scene_id": "SC004",
+                "code": "clock_runs",
+                "label": "The clock runs again"
+              }
+            ],
+            "paths": [
+              {
+                "id": "PTH001",
+                "name": "Down the stairs and back",
+                "transitions": [
+                  "TR001",
+                  "TR003",
+                  "TR002",
+                  "TR004"
+                ]
+              }
+            ]
+          }
+        },
+        "film": null,
+        "screenplay": {
+          "version": "1.0.0",
+          "scenes": [
+            {
+              "scene_ref": "SC001",
+              "segments": [
+                {
+                  "id": "SEG001",
+                  "duration_seconds": 12.5,
+                  "blocks": [
+                    {
+                      "id": "SB001",
+                      "kind": "action"
+                    }
+                  ]
+                },
+                {
+                  "id": "SEG002",
+                  "duration_seconds": 7.5,
+                  "blocks": [
+                    {
+                      "id": "SB002",
+                      "kind": "action"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "scene_ref": "SC003",
+              "segments": [
+                {
+                  "id": "SEG003",
+                  "duration_seconds": 10,
+                  "blocks": [
+                    {
+                      "id": "SB003",
+                      "kind": "action"
+                    }
+                  ]
+                },
+                {
+                  "id": "SEG004",
+                  "blocks": [
+                    {
+                      "id": "SB004",
+                      "kind": "action"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "scene_ref": "SC002",
+              "blocks": [
+                {
+                  "id": "SB005",
+                  "kind": "speech",
+                  "speaker_ref": "CHR002"
+                }
+              ]
+            }
+          ]
+        },
+        "variants": {
+          "version": "1.0.0",
+          "variants": [
+            {
+              "id": "DLV001",
+              "name": "Evening reading",
+              "date": "2026-04-02",
+              "language": "en-GB",
+              "path_ref": "PTH001",
+              "duration_minutes": 20
+            },
+            {
+              "id": "DLV002",
+              "name": "Deck sent by mail",
+              "language": "pl-PL",
+              "duration_minutes": 10,
+              "scene_selection": {
+                "scene_ids": [
+                  "SC001",
+                  "SC002"
+                ]
+              }
+            }
+          ]
+        },
+        "qa": null,
+        "rehearsal": null,
+        "views": null,
+        "scripts": {
+          "en-GB": {
+            "version": "1.0.0",
+            "narrative_id": "N001",
+            "generation": {
+              "status": "draft",
+              "created_at": "2026-03-14T09:00:00Z"
+            },
+            "voice": {
+              "language": "en-GB"
+            },
+            "script": {
+              "screenplay": [
+                {
+                  "block_ref": "SB001",
+                  "text": "Ida lifts the cloth from the clock."
+                },
+                {
+                  "block_ref": "SB002",
+                  "text": "The hands stand at four minutes to five."
+                },
+                {
+                  "block_ref": "SB003",
+                  "text": "She opens every drawer."
+                },
+                {
+                  "block_ref": "SB004",
+                  "text": "The last drawer is empty."
+                },
+                {
+                  "block_ref": "SB005",
+                  "text": "Somebody bent this hand."
+                }
+              ]
+            }
+          },
+          "pl-PL": {
+            "version": "1.0.0",
+            "narrative_id": "N001",
+            "generation": {
+              "status": "draft"
+            },
+            "voice": {
+              "language": "pl-PL"
+            },
+            "script": {
+              "screenplay": [
+                {
+                  "block_ref": "SB001",
+                  "text": "Ida zdejmuje płótno z zegara."
+                },
+                {
+                  "block_ref": "SB002",
+                  "text": "Wskazówki stoją na za cztery piątej."
+                },
+                {
+                  "block_ref": "SB003",
+                  "text": "Otwiera każdą szufladę."
+                },
+                {
+                  "block_ref": "SB004",
+                  "text": "Ostatnia szuflada jest pusta."
+                },
+                {
+                  "block_ref": "SB005",
+                  "text": "Ktoś zgiął tę wskazówkę."
+                }
+              ],
+              "record_overlays": [
+                {
+                  "target_ref": "SC001",
+                  "appearances": [
+                    {
+                      "character_ref": "CHR002",
+                      "on_transitions": [
+                        "TR001"
+                      ],
+                      "note": "Woła ze schodów."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "slides": {
+          "slides": [
+            {
+              "id": "S001",
+              "scene_id": "SC001",
+              "title": "The stopped clock"
+            },
+            {
+              "id": "S002",
+              "scene_id": "SC002",
+              "title": "The window at dawn"
+            }
+          ]
+        }
+      },
+      "sceneOrder": [
+        "SC001",
+        "SC003",
+        "SC002",
+        "SC004"
+      ],
+      "scenes": {
+        "SC001": {
+          "id": "SC001",
+          "position": 0,
+          "prev": null,
+          "next": "SC003",
+          "durationMs": 20000,
+          "durationSource": "segments",
+          "segments": [
+            {
+              "id": "SEG001",
+              "durationMs": 12500
+            },
+            {
+              "id": "SEG002",
+              "durationMs": 7500
+            }
+          ],
+          "appearances": [
+            {
+              "index": 0,
+              "characterId": "CHR001",
+              "presence": [
+                "on_screen"
+              ],
+              "strongest": "on_screen",
+              "onTransitions": null,
+              "note": null
+            },
+            {
+              "index": 1,
+              "characterId": "CHR002",
+              "presence": [
+                "heard"
+              ],
+              "strongest": "heard",
+              "onTransitions": [
+                "TR001"
+              ],
+              "note": "He calls from the stairs."
+            },
+            {
+              "index": 2,
+              "characterId": "CHR002",
+              "presence": [
+                "on_screen"
+              ],
+              "strongest": "on_screen",
+              "onTransitions": [
+                "TR002",
+                "TR003"
+              ],
+              "note": null
+            },
+            {
+              "index": 3,
+              "characterId": "CHR003",
+              "presence": [
+                "in_story_off_stage"
+              ],
+              "strongest": "in_story_off_stage",
+              "onTransitions": null,
+              "note": null
+            }
+          ]
+        },
+        "SC003": {
+          "id": "SC003",
+          "position": 1,
+          "prev": "SC001",
+          "next": "SC002",
+          "durationMs": 30000,
+          "durationSource": "written",
+          "segments": [
+            {
+              "id": "SEG003",
+              "durationMs": 10000
+            },
+            {
+              "id": "SEG004",
+              "durationMs": null
+            }
+          ],
+          "appearances": [
+            {
+              "index": 0,
+              "characterId": "CHR001",
+              "presence": [
+                "on_screen"
+              ],
+              "strongest": "on_screen",
+              "onTransitions": null,
+              "note": null
+            }
+          ]
+        },
+        "SC002": {
+          "id": "SC002",
+          "position": 2,
+          "prev": "SC003",
+          "next": "SC004",
+          "durationMs": null,
+          "durationSource": null,
+          "segments": [],
+          "appearances": [
+            {
+              "index": 0,
+              "characterId": "CHR001",
+              "presence": [
+                "heard",
+                "on_screen"
+              ],
+              "strongest": "on_screen",
+              "onTransitions": null,
+              "note": "Her voice comes from behind the glass."
+            },
+            {
+              "index": 1,
+              "characterId": "CHR002",
+              "presence": [
+                "heard"
+              ],
+              "strongest": "heard",
+              "onTransitions": null,
+              "note": null
+            }
+          ]
+        },
+        "SC004": {
+          "id": "SC004",
+          "position": 3,
+          "prev": "SC002",
+          "next": null,
+          "durationMs": null,
+          "durationSource": null,
+          "segments": [],
+          "appearances": [
+            {
+              "index": 0,
+              "characterId": "CHR003",
+              "presence": [
+                "mentioned"
+              ],
+              "strongest": "mentioned",
+              "onTransitions": null,
+              "note": null
+            }
+          ]
+        }
+      },
+      "characters": {
+        "CHR001": {
+          "id": "CHR001",
+          "appearances": [
+            {
+              "sceneId": "SC001",
+              "index": 0
+            },
+            {
+              "sceneId": "SC003",
+              "index": 0
+            },
+            {
+              "sceneId": "SC002",
+              "index": 0
+            }
+          ]
+        },
+        "CHR002": {
+          "id": "CHR002",
+          "appearances": [
+            {
+              "sceneId": "SC001",
+              "index": 1
+            },
+            {
+              "sceneId": "SC001",
+              "index": 2
+            },
+            {
+              "sceneId": "SC002",
+              "index": 1
+            }
+          ]
+        },
+        "CHR003": {
+          "id": "CHR003",
+          "appearances": [
+            {
+              "sceneId": "SC001",
+              "index": 3
+            },
+            {
+              "sceneId": "SC004",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "links": {
+        "claimsByEvidence": {
+          "E001": [
+            "CLM001"
+          ],
+          "E002": [
+            "CLM001"
+          ]
+        },
+        "assetsByClaim": {
+          "CLM001": [
+            "A001"
+          ]
+        },
+        "assetsByConcept": {
+          "C001": [
+            "A002"
+          ]
+        },
+        "oneSided": []
+      },
+      "paths": {
+        "PTH001": {
+          "visits": [
+            {
+              "visit": 1,
+              "sceneId": "SC001",
+              "arrival": null,
+              "departure": "TR001"
+            },
+            {
+              "visit": 2,
+              "sceneId": "SC003",
+              "arrival": "TR001",
+              "departure": "TR003"
+            },
+            {
+              "visit": 3,
+              "sceneId": "SC001",
+              "arrival": "TR003",
+              "departure": "TR002"
+            },
+            {
+              "visit": 4,
+              "sceneId": "SC002",
+              "arrival": "TR002",
+              "departure": "TR004"
+            },
+            {
+              "visit": 5,
+              "sceneId": "SC004",
+              "arrival": "TR004",
+              "departure": null
+            }
+          ],
+          "firstVisits": [
+            "SC001",
+            "SC003",
+            "SC002",
+            "SC004"
+          ]
+        }
+      },
+      "variants": {
+        "DLV001": {
+          "id": "DLV001",
+          "pathId": "PTH001",
+          "sceneIds": [
+            "SC001",
+            "SC003",
+            "SC002",
+            "SC004"
+          ],
+          "sceneSource": "path",
+          "readAlone": false,
+          "speakerIndependent": false
+        },
+        "DLV002": {
+          "id": "DLV002",
+          "pathId": null,
+          "sceneIds": [
+            "SC001",
+            "SC002"
+          ],
+          "sceneSource": "written",
+          "readAlone": false,
+          "speakerIndependent": false
+        }
+      },
+      "shots": {}
+    },
+    "provenanceSplit": {
+      "assets#": {
+        "file": "assets.yaml",
+        "plane": "knowledge",
+        "layer": "assets",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "assets"
+        ]
+      },
+      "assets#/assets/0": {
+        "file": "assets.yaml",
+        "plane": "knowledge",
+        "layer": "assets",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/assets/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "kind",
+          "illustrates"
+        ]
+      },
+      "assets#/assets/1": {
+        "file": "assets.yaml",
+        "plane": "knowledge",
+        "layer": "assets",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/assets/1",
+        "authoredFields": [
+          "id",
+          "title",
+          "kind",
+          "illustrates"
+        ]
+      },
+      "claims#": {
+        "file": "claims.yaml",
+        "plane": "knowledge",
+        "layer": "claims",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "claims"
+        ]
+      },
+      "claims#/claims/0": {
+        "file": "claims.yaml",
+        "plane": "knowledge",
+        "layer": "claims",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/claims/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "strength",
+          "supports_goals",
+          "evidence_refs"
+        ]
+      },
+      "concepts#": {
+        "file": "concepts.yaml",
+        "plane": "knowledge",
+        "layer": "concepts",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "concepts"
+        ]
+      },
+      "concepts#/concepts/0": {
+        "file": "concepts.yaml",
+        "plane": "knowledge",
+        "layer": "concepts",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/concepts/0",
+        "authoredFields": [
+          "id",
+          "term",
+          "definition"
+        ]
+      },
+      "script:en-GB#": {
+        "file": "en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "en-GB",
+        "path": "",
+        "authoredFields": [
+          "version",
+          "narrative_id",
+          "generation",
+          "voice",
+          "script"
+        ]
+      },
+      "script:en-GB#/script/screenplay/0": {
+        "file": "en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "en-GB",
+        "path": "/script/screenplay/0",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:en-GB#/script/screenplay/1": {
+        "file": "en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "en-GB",
+        "path": "/script/screenplay/1",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:en-GB#/script/screenplay/2": {
+        "file": "workshop/search.en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": "workshop",
+        "file_prefix": "search",
+        "language": "en-GB",
+        "path": "/script/screenplay/0",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:en-GB#/script/screenplay/3": {
+        "file": "workshop/search.en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": "workshop",
+        "file_prefix": "search",
+        "language": "en-GB",
+        "path": "/script/screenplay/1",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:en-GB#/script/screenplay/4": {
+        "file": "en-GB.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "en-GB",
+        "path": "/script/screenplay/2",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "evidence#": {
+        "file": "evidence.yaml",
+        "plane": "knowledge",
+        "layer": "evidence",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "evidence"
+        ]
+      },
+      "evidence#/evidence/0": {
+        "file": "evidence.yaml",
+        "plane": "knowledge",
+        "layer": "evidence",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/evidence/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "kind",
+          "citation",
+          "accessed_on"
+        ]
+      },
+      "evidence#/evidence/1": {
+        "file": "evidence.yaml",
+        "plane": "knowledge",
+        "layer": "evidence",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/evidence/1",
+        "authoredFields": [
+          "id",
+          "title",
+          "kind",
+          "citation"
+        ]
+      },
+      "intent#": {
+        "file": "intent.yaml",
+        "plane": "intent",
+        "layer": "intent",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "topic_statement",
+          "audience",
+          "goals",
+          "constraints",
+          "north_star"
+        ]
+      },
+      "script:pl-PL#": {
+        "file": "pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "pl-PL",
+        "path": "",
+        "authoredFields": [
+          "version",
+          "narrative_id",
+          "generation",
+          "voice",
+          "script"
+        ]
+      },
+      "script:pl-PL#/script/screenplay/0": {
+        "file": "pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "pl-PL",
+        "path": "/script/screenplay/0",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:pl-PL#/script/screenplay/1": {
+        "file": "pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "pl-PL",
+        "path": "/script/screenplay/1",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:pl-PL#/script/screenplay/2": {
+        "file": "workshop/search.pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": "workshop",
+        "file_prefix": "search",
+        "language": "pl-PL",
+        "path": "/script/screenplay/0",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:pl-PL#/script/screenplay/3": {
+        "file": "workshop/search.pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": "workshop",
+        "file_prefix": "search",
+        "language": "pl-PL",
+        "path": "/script/screenplay/1",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:pl-PL#/script/screenplay/4": {
+        "file": "pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "pl-PL",
+        "path": "/script/screenplay/2",
+        "authoredFields": [
+          "block_ref",
+          "text"
+        ]
+      },
+      "script:pl-PL#/script/record_overlays/0": {
+        "file": "pl-PL.script.yaml",
+        "plane": "delivery",
+        "layer": "script",
+        "slice": null,
+        "file_prefix": null,
+        "language": "pl-PL",
+        "path": "/script/record_overlays/0",
+        "authoredFields": [
+          "target_ref",
+          "appearances"
+        ]
+      },
+      "scenes#": {
+        "file": "scenes.yaml",
+        "plane": "orchestration",
+        "layer": "scenes",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "narrative_arc",
+          "linear_scene_order",
+          "scenes",
+          "graph"
+        ]
+      },
+      "scenes#/scenes/0": {
+        "file": "scenes.yaml",
+        "plane": "orchestration",
+        "layer": "scenes",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/scenes/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "role",
+          "timebox",
+          "covers",
+          "scene_intents",
+          "appearances"
+        ]
+      },
+      "scenes#/scenes/1": {
+        "file": "workshop/search.scenes.yaml",
+        "plane": "orchestration",
+        "layer": "scenes",
+        "slice": "workshop",
+        "file_prefix": "search",
+        "language": null,
+        "path": "/scenes/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "role",
+          "timebox",
+          "covers",
+          "duration_seconds",
+          "appearances"
+        ]
+      },
+      "scenes#/scenes/2": {
+        "file": "festival/parade.scenes.yaml",
+        "plane": "orchestration",
+        "layer": "scenes",
+        "slice": "festival",
+        "file_prefix": "parade",
+        "language": null,
+        "path": "/scenes/1",
+        "authoredFields": [
+          "id",
+          "title",
+          "role",
+          "timebox",
+          "covers",
+          "pays_off",
+          "appearances"
+        ]
+      },
+      "scenes#/scenes/3": {
+        "file": "festival/parade.scenes.yaml",
+        "plane": "orchestration",
+        "layer": "scenes",
+        "slice": "festival",
+        "file_prefix": "parade",
+        "language": null,
+        "path": "/scenes/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "role",
+          "timebox",
+          "covers",
+          "appearances"
+        ]
+      },
+      "screenplay#": {
+        "file": "screenplay.yaml",
+        "plane": "orchestration",
+        "layer": "screenplay",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "scenes"
+        ]
+      },
+      "variants#": {
+        "file": "variants.yaml",
+        "plane": "delivery",
+        "layer": "variants",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "variants"
+        ]
+      },
+      "storyworld#": {
+        "file": "knowledge/storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "",
+        "authoredFields": [
+          "version",
+          "characters",
+          "story_events",
+          "story_facts"
+        ]
+      },
+      "storyworld#/characters/0": {
+        "file": "knowledge/storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/characters/0",
+        "authoredFields": [
+          "id",
+          "name"
+        ]
+      },
+      "storyworld#/characters/1": {
+        "file": "workshop/apprentice.storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": "workshop",
+        "file_prefix": "apprentice",
+        "language": null,
+        "path": "/characters/0",
+        "authoredFields": [
+          "id",
+          "name"
+        ]
+      },
+      "storyworld#/characters/2": {
+        "file": "festival/visitors.storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": "festival",
+        "file_prefix": "visitors",
+        "language": null,
+        "path": "/characters/0",
+        "authoredFields": [
+          "id",
+          "name"
+        ]
+      },
+      "storyworld#/story_events/0": {
+        "file": "knowledge/storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/story_events/0",
+        "authoredFields": [
+          "id",
+          "title",
+          "occurs_in",
+          "false_beliefs"
+        ]
+      },
+      "storyworld#/story_events/1": {
+        "file": "knowledge/storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/story_events/1",
+        "authoredFields": [
+          "id",
+          "title",
+          "occurs_in",
+          "reveals_facts"
+        ]
+      },
+      "storyworld#/story_facts/0": {
+        "file": "knowledge/storyworld.yaml",
+        "plane": "knowledge",
+        "layer": "storyworld",
+        "slice": null,
+        "file_prefix": null,
+        "language": null,
+        "path": "/story_facts/0",
+        "authoredFields": [
+          "id",
+          "statement",
+          "known_from_start"
+        ]
+      }
+    }
+  },
+  "ajv": [
+    {
+      "case": "appearance-names-a-scene",
+      "layer": "ajv",
+      "says": "The scene is the owner, so the entry does not repeat it.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/scenes/0/appearances/0/scene",
+          "value": "SC001"
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/scenes/0/appearances/0"
+      }
+    },
+    {
+      "case": "appearance-transitions-empty",
+      "layer": "ajv",
+      "says": "An entry without transitions omits the field.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/1/on_transitions",
+          "value": []
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "minItems",
+        "path": "/scenes/0/appearances/1/on_transitions"
+      }
+    },
+    {
+      "case": "appearance-transitions-repeated",
+      "layer": "ajv",
+      "says": "Each transition is named once in an entry.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/1/on_transitions",
+          "value": [
+            "TR001",
+            "TR001"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "uniqueItems",
+        "path": "/scenes/0/appearances/1/on_transitions"
+      }
+    },
+    {
+      "case": "appearance-without-character",
+      "layer": "ajv",
+      "says": "An appearance names its character.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/scenes/0/appearances/0/character_ref"
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "required",
+        "path": "/scenes/0/appearances/0"
+      }
+    },
+    {
+      "case": "appearances-empty",
+      "layer": "ajv",
+      "says": "A scene without a recorded presence omits the field.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances",
+          "value": []
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "minItems",
+        "path": "/scenes/0/appearances"
+      }
+    },
+    {
+      "case": "asset-refs-is-gone",
+      "layer": "ajv",
+      "says": "The asset names the claim it illustrates.",
+      "document": "claims",
+      "base": "story-1.9.0/knowledge/claims.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/claims/0/asset_refs",
+          "value": [
+            "A001"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/claims/0"
+      }
+    },
+    {
+      "case": "backs-claims-is-gone",
+      "layer": "ajv",
+      "says": "The claim names its evidence.",
+      "document": "evidence",
+      "base": "story-1.9.0/knowledge/evidence.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/evidence/0/backs_claims",
+          "value": [
+            "CLM001"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/evidence/0"
+      }
+    },
+    {
+      "case": "character-appearances-are-gone",
+      "layer": "ajv",
+      "says": "Presence stands on the scene.",
+      "document": "storyworld",
+      "base": "story-1.9.0/knowledge/storyworld.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/characters/0/appearances",
+          "value": [
+            {
+              "scene": "SC001",
+              "presence": "on_screen"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/characters/0"
+      }
+    },
+    {
+      "case": "illustrated-by-assets-is-gone",
+      "layer": "ajv",
+      "says": "The asset names the concept it illustrates.",
+      "document": "concepts",
+      "base": "story-1.9.0/knowledge/concepts.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/concepts/0/illustrated_by_assets",
+          "value": [
+            "A002"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/concepts/0"
+      }
+    },
+    {
+      "case": "linear-order-names-no-scene",
+      "layer": "ajv",
+      "says": "The list holds scene identifiers.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/linear_scene_order",
+          "value": [
+            "EVT001"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "pattern",
+        "path": "/linear_scene_order/0"
+      }
+    },
+    {
+      "case": "linear-order-repeats-a-scene",
+      "layer": "ajv",
+      "says": "Every scene is named once.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/linear_scene_order",
+          "value": [
+            "SC001",
+            "SC001"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "uniqueItems",
+        "path": "/linear_scene_order"
+      }
+    },
+    {
+      "case": "linear-order",
+      "layer": "ajv",
+      "says": "The shape is legal here. A semantic check decides whether the order is needed and complete.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/linear_scene_order",
+          "value": [
+            "SC001",
+            "SC003",
+            "SC002",
+            "SC004"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "manifest-planes-are-gone",
+      "layer": "ajv",
+      "says": "Files are found by their names.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/planes",
+          "value": {}
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": ""
+      }
+    },
+    {
+      "case": "manifest-short",
+      "layer": "ajv",
+      "says": "Only version and name are required by the shape.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/slices"
+        },
+        {
+          "op": "remove",
+          "path": "/primary_language"
+        },
+        {
+          "op": "remove",
+          "path": "/slides"
+        },
+        {
+          "op": "remove",
+          "path": "/id"
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "manifest-split",
+      "layer": "ajv",
+      "says": "Two slices, a primary language and a slide file.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "manifest-unknown-field",
+      "layer": "ajv",
+      "says": "The manifest has a closed list of fields.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/files",
+          "value": []
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": ""
+      }
+    },
+    {
+      "case": "overlay-appearance-on-character",
+      "layer": "ajv",
+      "says": "The note is addressed to the scene.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "CHR002",
+              "appearances": [
+                {
+                  "scene": "SC001",
+                  "note": "Woła ze schodów."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/script/record_overlays/0"
+      }
+    },
+    {
+      "case": "overlay-appearance-without-note",
+      "layer": "ajv",
+      "says": "A translated appearance holds its note.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/script/record_overlays/0/appearances/0/note"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "required",
+        "path": "/script/record_overlays/0/appearances/0"
+      }
+    },
+    {
+      "case": "overlay-belief-audience-false",
+      "layer": "ajv",
+      "says": "The audience is named with true or left out.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "EVT001",
+              "false_beliefs": [
+                {
+                  "fact_ref": "FCT001",
+                  "audience": false,
+                  "belief": "Zegar zepsuł się na zawsze."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "const",
+        "path": "/script/record_overlays/0/false_beliefs/0/audience"
+      }
+    },
+    {
+      "case": "overlay-belief-without-holder",
+      "layer": "ajv",
+      "says": "A translated belief says who holds it.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "EVT001",
+              "false_beliefs": [
+                {
+                  "fact_ref": "FCT001",
+                  "belief": "Zegar zepsuł się na zawsze."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "anyOf",
+        "path": "/script/record_overlays/0/false_beliefs/0"
+      }
+    },
+    {
+      "case": "overlay-intent-blank",
+      "layer": "ajv",
+      "says": "A translation is no blank text.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "SC001",
+              "scene_intents": [
+                {
+                  "character_ref": "CHR001",
+                  "objective": "  "
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "pattern",
+        "path": "/script/record_overlays/0/scene_intents/0/objective"
+      }
+    },
+    {
+      "case": "overlay-intent-without-words",
+      "layer": "ajv",
+      "says": "A translated intention holds at least one sentence.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "SC001",
+              "scene_intents": [
+                {
+                  "character_ref": "CHR001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "minProperties",
+        "path": "/script/record_overlays/0/scene_intents/0"
+      }
+    },
+    {
+      "case": "overlays-translated",
+      "layer": "ajv",
+      "says": "Appearance notes, intentions and false beliefs have a translation.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/script/record_overlays",
+          "value": [
+            {
+              "target_ref": "SC001",
+              "appearances": [
+                {
+                  "character_ref": "CHR002",
+                  "on_transitions": [
+                    "TR001"
+                  ],
+                  "note": "Woła ze schodów."
+                }
+              ],
+              "scene_intents": [
+                {
+                  "character_ref": "CHR001",
+                  "objective": "Uruchomić zegar przed świtem.",
+                  "obstacle": "Brakuje kluczyka do nakręcania."
+                }
+              ]
+            },
+            {
+              "target_ref": "EVT001",
+              "false_beliefs": [
+                {
+                  "fact_ref": "FCT001",
+                  "audience": true,
+                  "character_refs": [
+                    "CHR002"
+                  ],
+                  "belief": "Zegar zepsuł się na zawsze."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "path-variant-with-edits",
+      "layer": "ajv",
+      "says": "A variant with a path can still adjust a scene.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/0/scene_selection",
+          "value": {
+            "overrides": [
+              {
+                "scene_ref": "SC001",
+                "timebox_minutes": 3
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "path-variant-with-scenes",
+      "layer": "ajv",
+      "says": "A variant with a path writes no scene list.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/0/scene_selection",
+          "value": {
+            "scene_ids": [
+              "SC001"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "false schema",
+        "path": "/variants/0/scene_selection/scene_ids"
+      }
+    },
+    {
+      "case": "path-variant-without-selection",
+      "layer": "ajv",
+      "says": "DLV001 takes its scenes from its path.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "presence-as-one-word",
+      "layer": "ajv",
+      "says": "Presence is a list also when it has one value.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/0/presence",
+          "value": "on_screen"
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "type",
+        "path": "/scenes/0/appearances/0/presence"
+      }
+    },
+    {
+      "case": "presence-empty",
+      "layer": "ajv",
+      "says": "An appearance has at least one presence.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/0/presence",
+          "value": []
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "minItems",
+        "path": "/scenes/0/appearances/0/presence"
+      }
+    },
+    {
+      "case": "presence-in-scene",
+      "layer": "ajv",
+      "says": "A scene lists its characters, one of them with a changing presence.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [],
+      "also_without_graph": true,
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "presence-left-out",
+      "layer": "ajv",
+      "says": "An appearance states a presence.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/scenes/0/appearances/0/presence"
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "required",
+        "path": "/scenes/0/appearances/0"
+      }
+    },
+    {
+      "case": "presence-returns-to-an-earlier-value",
+      "layer": "ajv",
+      "says": "A character can be heard, seen and heard again.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/0/presence",
+          "value": [
+            "heard",
+            "on_screen",
+            "heard"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "presence-sequence-is-gone",
+      "layer": "ajv",
+      "says": "The list replaces presence_sequence.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/scenes/0/appearances/0/presence_sequence",
+          "value": [
+            "heard",
+            "on_screen"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/scenes/0/appearances/0"
+      }
+    },
+    {
+      "case": "presence-unknown-value",
+      "layer": "ajv",
+      "says": "Presence has four values.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/scenes/0/appearances/0/presence",
+          "value": [
+            "asleep"
+          ]
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "enum",
+        "path": "/scenes/0/appearances/0/presence/0"
+      }
+    },
+    {
+      "case": "primary-language-malformed",
+      "layer": "ajv",
+      "says": "A language tag uses hyphens.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/primary_language",
+          "value": "en_GB"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "pattern",
+        "path": "/primary_language"
+      }
+    },
+    {
+      "case": "primary-language-with-a-private-part",
+      "layer": "ajv",
+      "says": "A language tag may end in a private part.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/primary_language",
+          "value": "pl-PL-x-demo"
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "read-alone-false-with-film",
+      "layer": "ajv",
+      "says": "The field is not allowed beside film, not even as false.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/film",
+          "value": {
+            "voice": {
+              "source": "none"
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": false
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "false schema",
+        "path": "/variants/1/read_alone"
+      }
+    },
+    {
+      "case": "read-alone-false-with-posts",
+      "layer": "ajv",
+      "says": "The field is not allowed beside posts, not even as false.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/posts",
+          "value": {
+            "channel": "linkedin"
+          }
+        },
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": false
+        },
+        {
+          "op": "remove",
+          "path": "/variants/1/duration_minutes"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "false schema",
+        "path": "/variants/1/read_alone"
+      }
+    },
+    {
+      "case": "read-alone-false",
+      "layer": "ajv",
+      "says": "False says the same as nothing.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": false
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "read-alone-true-with-film",
+      "layer": "ajv",
+      "says": "The field is not allowed beside film, not even as false.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/film",
+          "value": {
+            "voice": {
+              "source": "none"
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": true
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "false schema",
+        "path": "/variants/1/read_alone"
+      }
+    },
+    {
+      "case": "read-alone-true-with-posts",
+      "layer": "ajv",
+      "says": "The field is not allowed beside posts, not even as false.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/posts",
+          "value": {
+            "channel": "linkedin"
+          }
+        },
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": true
+        },
+        {
+          "op": "remove",
+          "path": "/variants/1/duration_minutes"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "false schema",
+        "path": "/variants/1/read_alone"
+      }
+    },
+    {
+      "case": "read-alone-true",
+      "layer": "ajv",
+      "says": "A deck sent by mail.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": true
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "read-alone-word",
+      "layer": "ajv",
+      "says": "The value is a boolean.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/1/read_alone",
+          "value": "yes"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "type",
+        "path": "/variants/1/read_alone"
+      }
+    },
+    {
+      "case": "scene-sequence-is-gone",
+      "layer": "ajv",
+      "says": "The order of the scenes gives the neighbours.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/scenes/0/sequence",
+          "value": {
+            "next": "SC003"
+          }
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": false,
+        "keyword": "additionalProperties",
+        "path": "/scenes/0"
+      }
+    },
+    {
+      "case": "scene-without-written-length",
+      "layer": "ajv",
+      "says": "The shape allows it, because the screenplay can give the length. A semantic check judges the length.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/scenes/0/timebox"
+        }
+      ],
+      "also_without_graph": true,
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "selection-empty",
+      "layer": "ajv",
+      "says": "A selection holds scenes or edits.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/0/scene_selection",
+          "value": {}
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "minProperties",
+        "path": "/variants/0/scene_selection"
+      }
+    },
+    {
+      "case": "shot-with-lines",
+      "layer": "ajv",
+      "says": "SH001 names its scene, and SH002 takes it from its lines.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "case": "shot-writes-both",
+      "layer": "ajv",
+      "says": "A shot with lines does not write its scene.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/shots/1/scene_ref",
+          "value": "SC001"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "oneOf",
+        "path": "/shots/1"
+      }
+    },
+    {
+      "case": "shot-writes-neither",
+      "layer": "ajv",
+      "says": "A shot without lines writes its scene.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/shots/0/scene_ref"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "oneOf",
+        "path": "/shots/0"
+      }
+    },
+    {
+      "case": "silent-beat-needs-its-scene",
+      "layer": "ajv",
+      "says": "A silent beat spans no line, so it writes its scene.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/shots/1/silent_beat",
+          "value": true
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "not",
+        "path": "/shots/1"
+      }
+    },
+    {
+      "case": "slice-in-a-subfolder",
+      "layer": "ajv",
+      "says": "A slice lies directly in the model folder.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/slices",
+          "value": [
+            "parts/workshop"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "pattern",
+        "path": "/slices/0"
+      }
+    },
+    {
+      "case": "slice-named-like-a-plane",
+      "layer": "ajv",
+      "says": "The six plane names are taken.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/slices",
+          "value": [
+            "knowledge"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "not",
+        "path": "/slices/0"
+      }
+    },
+    {
+      "case": "slice-named-like-a-side-folder",
+      "layer": "ajv",
+      "says": "Folders for pictures, builds and reports hold no model files.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/slices",
+          "value": [
+            "media"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "not",
+        "path": "/slices/0"
+      }
+    },
+    {
+      "case": "slice-repeated",
+      "layer": "ajv",
+      "says": "A slice is declared once.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/slices",
+          "value": [
+            "workshop",
+            "workshop"
+          ]
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "uniqueItems",
+        "path": "/slices"
+      }
+    },
+    {
+      "case": "slides-empty",
+      "layer": "ajv",
+      "says": "A slide file is a path.",
+      "document": "manifest",
+      "base": "story-1.9.0-split/narrative.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/slides",
+          "value": ""
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "minLength",
+        "path": "/slides"
+      }
+    },
+    {
+      "case": "variant-without-path-and-scene-list",
+      "layer": "ajv",
+      "says": "Edits alone select no scene.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/variants/1/scene_selection",
+          "value": {
+            "overrides": [
+              {
+                "scene_ref": "SC001",
+                "timebox_minutes": 3
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "required",
+        "path": "/variants/1/scene_selection"
+      }
+    },
+    {
+      "case": "variant-without-path-and-selection",
+      "layer": "ajv",
+      "says": "A variant without a path selects its scenes.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/variants/1/scene_selection"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "keyword": "required",
+        "path": "/variants/1"
+      }
+    }
+  ],
+  "discovery": [
+    {
+      "case": "document-value-in-an-added-file",
+      "layer": "discovery",
+      "says": "The arc, the timing, the graph, the promises, the threads and the deck belong to the whole document.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/narrative_arc",
+              "value": "journey"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "value_of_whole_document",
+            "file": "workshop/search.scenes.yaml",
+            "path": "/narrative_arc",
+            "message": "\"workshop/search.scenes.yaml\" writes narrative_arc, which belongs to the whole document. Move it to \"scenes.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "folder-inside-a-slice",
+      "layer": "discovery",
+      "says": "A slice has one level.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/drafts/x.scenes.yaml": {
+          "content": {
+            "scenes": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "stray_model_folder",
+            "file": "workshop/drafts",
+            "path": "root",
+            "message": "Folder \"workshop/drafts\" holds YAML files, but plane folders and slices have no folders inside. Move the files to \"workshop\", or outside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "folder-without-yaml",
+      "layer": "discovery",
+      "says": "A folder without YAML files loses nothing, so it is no error.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "notes/ideas.md": {
+          "content": {
+            "text": "x"
+          }
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "intent-missing",
+      "layer": "discovery",
+      "says": "The intent and the scenes are always there.",
+      "base": "story-1.9.0",
+      "files": {
+        "intent/intent.yaml": {
+          "delete": true
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "missing_model_file",
+            "file": "narrative.yaml",
+            "path": "root",
+            "message": "The model has no \"intent.yaml\". Every narrative needs one."
+          }
+        ]
+      }
+    },
+    {
+      "case": "kind-that-is-one-file",
+      "layer": "discovery",
+      "says": "Variants stay together.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/evening.variants.yaml": {
+          "content": {
+            "variants": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "layer_not_divisible",
+            "file": "workshop/evening.variants.yaml",
+            "path": "root",
+            "message": "\"workshop/evening.variants.yaml\": the variants document is one file. Move its content to \"variants.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "loose-slide-file",
+      "layer": "discovery",
+      "says": "A slide file that the manifest does not name is an unread file.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/slides"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "unread_model_file",
+            "file": "delivery/slides.yaml",
+            "path": "root",
+            "message": "Unread YAML file \"delivery/slides.yaml\". Name a model file <kind>.yaml or <subject>.<kind>.yaml, name a slide file under slides in narrative.yaml, or move the file outside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "manifest-still-lists-files",
+      "layer": "discovery",
+      "says": "One plain finding replaces the shape error for this field.",
+      "base": "story-1.9.0",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/planes",
+              "value": {
+                "intent": {
+                  "folder": "intent",
+                  "intent": "intent/intent.yaml"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "manifest_lists_files",
+            "file": "narrative.yaml",
+            "path": "/planes",
+            "message": "narrative.yaml lists model files under planes, but release 1.9.0 finds files by their names. Remove planes, or run schema-update --from 1.8.15 --to 1.9.0 on the earlier version of the model."
+          }
+        ]
+      }
+    },
+    {
+      "case": "nested-model",
+      "layer": "discovery",
+      "says": "A folder with its own narrative.yaml is another model.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "exercise/narrative.yaml": {
+          "content": {
+            "version": "1.0.0",
+            "name": "Another story"
+          }
+        },
+        "exercise/scenes.yaml": {
+          "content": {
+            "scenes": []
+          }
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "no-script",
+      "layer": "discovery",
+      "says": "A model without a script has no primary language, and that is no error.",
+      "base": "story-1.9.0",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/primary_language"
+            }
+          ]
+        },
+        "delivery/en-GB.script.yaml": {
+          "delete": true
+        },
+        "delivery/pl-PL.script.yaml": {
+          "delete": true
+        }
+      },
+      "expect": {
+        "findings": [],
+        "primary_language": null
+      }
+    },
+    {
+      "case": "order-incomplete",
+      "layer": "discovery",
+      "says": "Every scene stands in the order.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/linear_scene_order",
+              "value": [
+                "SC001",
+                "SC003",
+                "SC002"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "linear_scene_order_incomplete",
+            "file": "scenes.yaml",
+            "path": "/linear_scene_order",
+            "message": "linear_scene_order leaves out SC004. List every scene once."
+          }
+        ]
+      }
+    },
+    {
+      "case": "order-missing",
+      "layer": "discovery",
+      "says": "Divided scenes need an order.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/linear_scene_order"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "linear_scene_order_missing",
+            "file": "scenes.yaml",
+            "path": "root",
+            "message": "Scenes are divided between \"scenes.yaml\", \"workshop/search.scenes.yaml\", \"festival/parade.scenes.yaml\". List every scene once in linear_scene_order in \"scenes.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "order-names-unknown-scene",
+      "layer": "discovery",
+      "says": "The order names scenes of the model.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/linear_scene_order/-",
+              "value": "SC009"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "linear_scene_order_unknown_scene",
+            "file": "scenes.yaml",
+            "path": "/linear_scene_order/4",
+            "message": "linear_scene_order names SC009, which no scenes file holds."
+          }
+        ]
+      }
+    },
+    {
+      "case": "order-not-needed",
+      "layer": "discovery",
+      "says": "One file has one order already.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/linear_scene_order",
+              "value": [
+                "SC001",
+                "SC003",
+                "SC002",
+                "SC004"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "linear_scene_order_unneeded",
+            "file": "orchestration/scenes.yaml",
+            "path": "/linear_scene_order",
+            "message": "One scenes file uses the order of its scenes list. Remove linear_scene_order from \"orchestration/scenes.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "owner-missing",
+      "layer": "discovery",
+      "says": "Files with a subject need the file without one.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "knowledge/storyworld.yaml": {
+          "rename": "knowledge/people.storyworld.yaml"
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "layer_owner_missing",
+            "file": "knowledge/people.storyworld.yaml",
+            "path": "root",
+            "message": "\"knowledge/people.storyworld.yaml\" adds records to the storyworld document, but no \"storyworld.yaml\" exists. Create it, or drop the subject from the file name."
+          }
+        ]
+      }
+    },
+    {
+      "case": "primary-language-from-the-intent",
+      "layer": "discovery",
+      "says": "The language of the intent decides when the manifest is silent.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/primary_language"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "primary-language-not-clear",
+      "layer": "discovery",
+      "says": "Two scripts and no word about the main one.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/primary_language"
+            }
+          ]
+        },
+        "intent.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/constraints/language"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "primary_language_missing",
+            "file": "narrative.yaml",
+            "path": "root",
+            "message": "The model has scripts in en-GB, pl-PL. Name the main one in primary_language."
+          }
+        ]
+      }
+    },
+    {
+      "case": "primary-language-without-script",
+      "layer": "discovery",
+      "says": "The primary language has a script.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/primary_language",
+              "value": "de-DE"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "primary_language_without_script",
+            "file": "narrative.yaml",
+            "path": "/primary_language",
+            "message": "primary_language is de-DE, but no script file has that language. Languages found: en-GB, pl-PL."
+          }
+        ]
+      }
+    },
+    {
+      "case": "record-in-two-files",
+      "layer": "discovery",
+      "says": "The finding names both files.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "festival/visitors.storyworld.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/characters/-",
+              "value": {
+                "id": "CHR002",
+                "name": "Tobias Reed"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "record_written_twice",
+            "file": "festival/visitors.storyworld.yaml",
+            "path": "/characters/1/id",
+            "message": "CHR002 is written in \"workshop/apprentice.storyworld.yaml\" and in \"festival/visitors.storyworld.yaml\". Keep one."
+          }
+        ]
+      }
+    },
+    {
+      "case": "renamed-files-keep-the-order",
+      "layer": "discovery",
+      "says": "File names never decide the order of the scenes.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yaml": {
+          "rename": "workshop/zz-search.scenes.yaml"
+        },
+        "festival/parade.scenes.yaml": {
+          "rename": "festival/aa-parade.scenes.yaml"
+        }
+      },
+      "expect": {
+        "findings": [],
+        "scene_order": [
+          "SC001",
+          "SC003",
+          "SC002",
+          "SC004"
+        ]
+      }
+    },
+    {
+      "case": "script-language-differs",
+      "layer": "discovery",
+      "says": "File name and header agree.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/voice/language",
+              "value": "en-GB"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_language_mismatch",
+            "file": "pl-PL.script.yaml",
+            "path": "/voice/language",
+            "message": "\"pl-PL.script.yaml\" is named for pl-PL, but its voice.language is en-GB. Change one of them."
+          }
+        ]
+      }
+    },
+    {
+      "case": "script-language-with-a-private-part",
+      "layer": "discovery",
+      "says": "File name and voice.language are compared in one form. After a single letter every part is small.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "rename": "delivery/pl-pl-X-Demo.script.yaml"
+        },
+        "delivery/pl-pl-X-Demo.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/voice/language",
+              "value": "pl-PL-x-demo"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [],
+        "scripts": [
+          "en-GB",
+          "pl-PL-x-demo"
+        ]
+      }
+    },
+    {
+      "case": "script-row-in-two-files",
+      "layer": "discovery",
+      "says": "A row is found by its key, so a key stands in one file.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/script/screenplay/-",
+              "value": {
+                "block_ref": "SB001",
+                "text": "Ida zdejmuje płótno."
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "row_written_twice",
+            "file": "workshop/search.pl-PL.script.yaml",
+            "path": "/script/screenplay/2",
+            "message": "The row for SB001 in script.screenplay is written in \"pl-PL.script.yaml\" and in \"workshop/search.pl-PL.script.yaml\". Keep one."
+          }
+        ]
+      }
+    },
+    {
+      "case": "script-subject-is-no-language",
+      "layer": "discovery",
+      "says": "A word of more than three letters is no language.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "repairs.script.yaml": {
+          "content": {
+            "script": {}
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_file_without_language",
+            "file": "repairs.script.yaml",
+            "path": "root",
+            "message": "\"repairs.script.yaml\" names no language. Name a script after its language, such as \"en-GB.script.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "script-without-language",
+      "layer": "discovery",
+      "says": "The file name says the language.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "en-GB.script.yaml": {
+          "rename": "script.yaml"
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_file_without_language",
+            "file": "script.yaml",
+            "path": "root",
+            "message": "\"script.yaml\" names no language. Name a script after its language, such as \"en-GB.script.yaml\"."
+          },
+          {
+            "code": "layer_owner_missing",
+            "file": "workshop/search.en-GB.script.yaml",
+            "path": "root",
+            "message": "\"workshop/search.en-GB.script.yaml\" adds rows to the en-GB script, but no \"en-GB.script.yaml\" exists. Create it, or drop the subject from the file name."
+          },
+          {
+            "code": "primary_language_without_script",
+            "file": "narrative.yaml",
+            "path": "/primary_language",
+            "message": "primary_language is en-GB, but no script file has that language. Languages found: pl-PL."
+          }
+        ]
+      }
+    },
+    {
+      "case": "side-folders",
+      "layer": "discovery",
+      "says": "Files that tools write or read beside the model are left alone.",
+      "base": "story-1.9.0-split",
+      "files": {
+        ".artifacts/recipe.yaml": {
+          "content": {}
+        },
+        "media/list.yaml": {
+          "content": {}
+        },
+        "visuals/a.yaml": {
+          "content": {}
+        },
+        "motion/opening.motion.yaml": {
+          "content": {}
+        },
+        "presentation/visual-config.yaml": {
+          "content": {}
+        },
+        "render.manifest.yaml": {
+          "content": {}
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "slice-without-files",
+      "layer": "discovery",
+      "says": "A declared slice holds at least one model file.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/slices/-",
+              "value": "market"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "slice_without_files",
+            "file": "narrative.yaml",
+            "path": "/slices/2",
+            "message": "Slice \"market\" is declared, but its folder holds no model file. Add a file there or remove the name from slices."
+          }
+        ]
+      }
+    },
+    {
+      "case": "split-model",
+      "layer": "discovery",
+      "says": "Three storyworld files, three scenes files and two files for each language are one model.",
+      "base": "story-1.9.0-split",
+      "files": {},
+      "expect": {
+        "findings": [],
+        "scene_order": [
+          "SC001",
+          "SC003",
+          "SC002",
+          "SC004"
+        ]
+      }
+    },
+    {
+      "case": "stray-folder",
+      "layer": "discovery",
+      "says": "One finding for the folder, not one for each file.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "notes/ideas.yaml": {
+          "content": {
+            "a": 1
+          }
+        },
+        "notes/old.storyworld.yaml": {
+          "content": {
+            "characters": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "stray_model_folder",
+            "file": "notes",
+            "path": "root",
+            "message": "Folder \"notes\" holds YAML files, but it is no plane folder and no slice. Add it to slices in narrative.yaml, or move it outside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "subject-with-dots",
+      "layer": "discovery",
+      "says": "Everything before the last dot is the subject.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yaml": {
+          "rename": "workshop/act.one.search.scenes.yaml"
+        }
+      },
+      "expect": {
+        "findings": [],
+        "file_prefixes": {
+          "workshop/act.one.search.scenes.yaml": "act.one.search"
+        }
+      }
+    },
+    {
+      "case": "two-endings",
+      "layer": "discovery",
+      "says": "One name with two endings is one file too many.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yml": {
+          "content": {
+            "version": "1.1.0"
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "duplicate_file_name",
+            "file": "workshop/search.scenes.yml",
+            "path": "root",
+            "message": "\"workshop/search.scenes.yaml\" and \"workshop/search.scenes.yml\" differ only in the ending. Keep one."
+          }
+        ]
+      }
+    },
+    {
+      "case": "two-scenes-owners",
+      "layer": "discovery",
+      "says": "One file without a subject owns the values of the document, wherever it lies.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "content": {
+            "version": "1.1.0",
+            "narrative_arc": "journey",
+            "scenes": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "duplicate_layer_owner",
+            "file": "orchestration/scenes.yaml",
+            "path": "root",
+            "message": "\"scenes.yaml\" and \"orchestration/scenes.yaml\" both own the scenes document. Keep one file without a subject and give the other a subject, such as \"repairs.scenes.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "two-script-owners",
+      "layer": "discovery",
+      "says": "pl-pl and pl-PL are one language.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "delivery/pl-pl.script.yaml": {
+          "content": {
+            "version": "1.0.0",
+            "generation": {
+              "status": "draft"
+            },
+            "voice": {
+              "language": "pl-PL"
+            },
+            "script": {}
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "duplicate_script_owner",
+            "file": "delivery/pl-pl.script.yaml",
+            "path": "root",
+            "message": "\"pl-PL.script.yaml\" and \"delivery/pl-pl.script.yaml\" both own the pl-PL script. Keep one file without a subject and give the other a subject, such as \"repairs.pl-PL.script.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "unread-file-in-motion",
+      "layer": "discovery",
+      "says": "The motion folder holds motion files only.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "motion/plan.yaml": {
+          "content": {}
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "unread_model_file",
+            "file": "motion/plan.yaml",
+            "path": "root",
+            "message": "Unread YAML file \"motion/plan.yaml\". Name a model file <kind>.yaml or <subject>.<kind>.yaml, name a slide file under slides in narrative.yaml, or move the file outside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "unread-file",
+      "layer": "discovery",
+      "says": "A collection is no kind of file.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "characters.yaml": {
+          "content": {
+            "characters": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "unread_model_file",
+            "file": "characters.yaml",
+            "path": "root",
+            "message": "Unread YAML file \"characters.yaml\". Name a model file <kind>.yaml or <subject>.<kind>.yaml, name a slide file under slides in narrative.yaml, or move the file outside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "unsafe-path",
+      "layer": "discovery",
+      "says": "A path never leaves the model folder.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "../outside.scenes.yaml": {
+          "content": {
+            "scenes": []
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "unsafe_model_path",
+            "file": "../outside.scenes.yaml",
+            "path": "root",
+            "message": "\"../outside.scenes.yaml\" is no safe path inside the model folder."
+          }
+        ]
+      }
+    },
+    {
+      "case": "version-differs",
+      "layer": "discovery",
+      "says": "An added file needs no version, and never another one.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/version",
+              "value": "1.0.0"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "file_version_differs",
+            "file": "workshop/search.scenes.yaml",
+            "path": "/version",
+            "message": "\"workshop/search.scenes.yaml\" says version 1.0.0, and \"scenes.yaml\" says 1.1.0. Remove the version from \"workshop/search.scenes.yaml\"."
+          }
+        ]
+      }
+    },
+    {
+      "case": "wrong-plane-folder",
+      "layer": "discovery",
+      "says": "A plane folder holds the kinds of its plane.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "variants.yaml": {
+          "rename": "knowledge/variants.yaml"
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "layer_in_wrong_plane_folder",
+            "file": "knowledge/variants.yaml",
+            "path": "root",
+            "message": "\"knowledge/variants.yaml\" holds variants, which belong to the folder \"delivery\". Move the file there, to the model folder or to a slice."
+          }
+        ]
+      }
+    },
+    {
+      "case": "yml-ending",
+      "layer": "discovery",
+      "says": "Both endings are read.",
+      "base": "story-1.9.0-split",
+      "files": {
+        "workshop/search.scenes.yaml": {
+          "rename": "workshop/search.scenes.yml"
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    }
+  ],
+  "format": [
+    {
+      "case": "asset-source",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "assets",
+      "base": "story-1.9.0/knowledge/assets.yaml",
+      "path": "/assets/0/x-sources",
+      "malformed": [
+        "clock drawing"
+      ],
+      "repaired": [
+        "https://www.example.org/drawing"
+      ],
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/assets/0/x-sources/0"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/assets/0/x-sources/0"
+          },
+          "message": "knowledge.assets: /assets/0/x-sources/0 -> must match the \"uri\" format"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "claim-source",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "claims",
+      "base": "story-1.9.0/knowledge/claims.yaml",
+      "path": "/claims/0/x-sources",
+      "malformed": [
+        "the workshop diary"
+      ],
+      "repaired": [
+        "urn:isbn:9780000000001"
+      ],
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/claims/0/x-sources/0"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/claims/0/x-sources/0"
+          },
+          "message": "knowledge.claims: /claims/0/x-sources/0 -> must match the \"uri\" format"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "concept-source",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "concepts",
+      "base": "story-1.9.0/knowledge/concepts.yaml",
+      "path": "/concepts/0/x-sources",
+      "malformed": [
+        "www.example.org/clock"
+      ],
+      "repaired": [
+        "https://www.example.org/clock"
+      ],
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/concepts/0/x-sources/0"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/concepts/0/x-sources/0"
+          },
+          "message": "knowledge.concepts: /concepts/0/x-sources/0 -> must match the \"uri\" format"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "evidence-accessed-on",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "evidence",
+      "base": "story-1.9.0/knowledge/evidence.yaml",
+      "path": "/evidence/0/accessed_on",
+      "malformed": "14 March 2026",
+      "repaired": "2026-03-14",
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/evidence/0/accessed_on"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/evidence/0/accessed_on"
+          },
+          "message": "knowledge.evidence: /evidence/0/accessed_on -> must match the \"date\" format"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "post-link",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "prepare": [
+        {
+          "op": "add",
+          "path": "/script/posts",
+          "value": [
+            {
+              "scene_ref": "SC001",
+              "body": "Zegar stoi.",
+              "call_to_action": {
+                "url": "x"
+              }
+            }
+          ]
+        }
+      ],
+      "path": "/script/posts/0/call_to_action/url",
+      "malformed": "mailto:ida@example.org",
+      "repaired": "https://www.example.org/tickets",
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/script/posts/0/call_to_action/url"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/script/posts/0/call_to_action/url"
+          },
+          "message": "delivery.scripts[0]: /script/posts/0/call_to_action/url -> must match an absolute HTTP(S) URL with a valid authority"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "script-created-at",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "path": "/generation/created_at",
+      "malformed": "2026-03-14 09:00",
+      "repaired": "2026-03-14T09:00:00Z",
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/generation/created_at"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/generation/created_at"
+          },
+          "message": "delivery.scripts[0]: /generation/created_at -> must match a date-time with a T separator and Z or a signed HH:MM offset"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "script-updated-at",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "script",
+      "base": "story-1.9.0/delivery/pl-PL.script.yaml",
+      "path": "/generation/updated_at",
+      "malformed": "2026-03-14T09:00:00",
+      "repaired": "2026-03-14T09:00:00+01:00",
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/generation/updated_at"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/generation/updated_at"
+          },
+          "message": "delivery.scripts[0]: /generation/updated_at -> must match a date-time with a T separator and Z or a signed HH:MM offset"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    },
+    {
+      "case": "variant-date",
+      "layer": "format",
+      "says": "A value that is not of its format is an error in 1.9.0 and a warning in 1.8.10 to 1.8.15. An omitted value is always right.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "path": "/variants/0/date",
+      "malformed": "2026-02-30",
+      "repaired": "2026-02-28",
+      "omitted": true,
+      "expect": {
+        "malformed": {
+          "1.9.0": {
+            "code": "schema_format_invalid",
+            "severity": "error",
+            "path": "/variants/0/date"
+          },
+          "1.8.15": {
+            "code": "schema_format_warning",
+            "severity": "warning",
+            "path": "/variants/0/date"
+          },
+          "message": "delivery.variants: /variants/0/date -> must match the \"date\" format"
+        },
+        "repaired": "no finding",
+        "omitted": "no finding"
+      }
+    }
+  ],
+  "message": [
+    {
+      "case": "asset-refs",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "claims",
+      "base": "story-1.9.0/knowledge/claims.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/claims/0/asset_refs",
+          "value": [
+            "A001"
+          ]
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/claims/0/asset_refs",
+          "message": "CLM001 writes asset_refs, which release 1.9.0 does not have. Write the claim in illustrates.claims of the asset."
+        }
+      }
+    },
+    {
+      "case": "backs-claims",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "evidence",
+      "base": "story-1.9.0/knowledge/evidence.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/evidence/0/backs_claims",
+          "value": [
+            "CLM001"
+          ]
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/evidence/0/backs_claims",
+          "message": "E001 writes backs_claims, which release 1.9.0 does not have. Write the evidence in evidence_refs of the claim."
+        }
+      }
+    },
+    {
+      "case": "character-appearances",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "storyworld",
+      "base": "story-1.9.0/knowledge/storyworld.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/characters/0/appearances",
+          "value": [
+            {
+              "scene": "SC001",
+              "presence": "on_screen"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/characters/0/appearances",
+          "message": "CHR001 writes appearances, which release 1.9.0 does not have. Write who is present in appearances of each scene."
+        }
+      }
+    },
+    {
+      "case": "illustrated-by-assets",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "concepts",
+      "base": "story-1.9.0/knowledge/concepts.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/concepts/0/illustrated_by_assets",
+          "value": [
+            "A002"
+          ]
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/concepts/0/illustrated_by_assets",
+          "message": "C001 writes illustrated_by_assets, which release 1.9.0 does not have. Write the concept in illustrates.concepts of the asset."
+        }
+      }
+    },
+    {
+      "case": "lines-and-equal-scene",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/shots/1/scene_ref",
+          "value": "SC001"
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "calculable_value_written",
+          "path": "/shots/1/scene_ref",
+          "message": "Shot SH002 writes scene_ref, which its lines already give. Remove scene_ref."
+        }
+      }
+    },
+    {
+      "case": "lines-and-other-scene",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/shots/1/scene_ref",
+          "value": "SC003"
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "calculable_value_written",
+          "path": "/shots/1/scene_ref",
+          "message": "Shot SH002 names SC003, but its lines belong to SC001. Remove scene_ref, or choose other lines."
+        }
+      }
+    },
+    {
+      "case": "path-and-equal-scenes",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/0/scene_selection",
+          "value": {
+            "scene_ids": [
+              "SC001",
+              "SC003",
+              "SC002",
+              "SC004"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "calculable_value_written",
+          "path": "/variants/0/scene_selection/scene_ids",
+          "message": "Variant DLV001 writes scene_ids, which path PTH001 already gives. Remove scene_ids."
+        }
+      }
+    },
+    {
+      "case": "path-and-other-scenes",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "variants",
+      "base": "story-1.9.0/delivery/variants.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/variants/0/scene_selection",
+          "value": {
+            "scene_ids": [
+              "SC001",
+              "SC002"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "calculable_value_written",
+          "path": "/variants/0/scene_selection/scene_ids",
+          "message": "Variant DLV001 selects SC001, SC002, but path PTH001 visits SC001, SC003, SC002, SC004. Remove scene_ids, or choose another path."
+        }
+      }
+    },
+    {
+      "case": "presence-sequence",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/scenes/0/appearances/0/presence_sequence",
+          "value": [
+            "heard",
+            "on_screen"
+          ]
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/scenes/0/appearances/0/presence_sequence",
+          "message": "SC001 writes presence_sequence, which release 1.9.0 does not have. Write the changes in presence, as a list."
+        }
+      }
+    },
+    {
+      "case": "scene-sequence",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "scenes",
+      "base": "story-1.9.0/orchestration/scenes.yaml",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/scenes/0/sequence",
+          "value": {
+            "next": "SC003"
+          }
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "removed_field",
+          "path": "/scenes/0/sequence",
+          "message": "SC001 writes sequence, which release 1.9.0 does not have. The order of the scenes gives the neighbours."
+        }
+      }
+    },
+    {
+      "case": "shot-without-scene",
+      "layer": "message",
+      "says": "Ajv refuses the document. The reader gets this one finding instead of the Ajv text.",
+      "document": "film",
+      "base": "documents/film.yaml",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/shots/0/scene_ref"
+        }
+      ],
+      "expect": {
+        "finding": {
+          "code": "shot_scene_missing",
+          "path": "/shots/0",
+          "message": "Shot SH001 has no scene. Write its scene_ref, or its lines in spans."
+        }
+      }
+    }
+  ],
+  "normalize": [
+    {
+      "case": "deck-presented",
+      "layer": "normalize",
+      "says": "False and absent mean a presented deck.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/read_alone",
+              "value": false
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": false
+      }
+    },
+    {
+      "case": "deck-read-alone-from-scenes",
+      "layer": "normalize",
+      "says": "The slides come from the scenes.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/read_alone",
+              "value": true
+            }
+          ]
+        },
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/slides"
+            }
+          ]
+        },
+        "delivery/slides.yaml": {
+          "delete": true
+        },
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/deck_projection",
+              "value": {}
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": true
+      }
+    },
+    {
+      "case": "deck-read-alone",
+      "layer": "normalize",
+      "says": "The slides come from a slide file, which changes nothing.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/read_alone",
+              "value": true
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": true
+      }
+    },
+    {
+      "case": "f6-1a-order-within-a-visit",
+      "layer": "normalize",
+      "says": "On a visit the entry of the arrival comes first, then the entry for every visit, then the entry of the departure. The written order does not decide between the three.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/0/appearances",
+              "value": [
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "mentioned"
+                  ]
+                },
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "on_screen"
+                  ],
+                  "on_transitions": [
+                    "TR002"
+                  ]
+                },
+                {
+                  "character_ref": "CHR002",
+                  "presence": [
+                    "heard"
+                  ],
+                  "on_transitions": [
+                    "TR003"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/script/record_overlays"
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "appearancesOnRoute",
+        "path": "PTH001",
+        "character": "CHR002"
+      },
+      "expect": {
+        "rows": [
+          {
+            "visit": 1,
+            "sceneId": "SC001",
+            "index": 0,
+            "presence": [
+              "mentioned"
+            ],
+            "takenTransition": null
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "index": 2,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": "TR003"
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "index": 0,
+            "presence": [
+              "mentioned"
+            ],
+            "takenTransition": null
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "index": 1,
+            "presence": [
+              "on_screen"
+            ],
+            "takenTransition": "TR002"
+          },
+          {
+            "visit": 4,
+            "sceneId": "SC002",
+            "index": 1,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "f6-1b-one-entry-for-arrival-and-departure",
+      "layer": "normalize",
+      "says": "One entry that names the arrival and the departure of the same visit gives one row, with the arrival as its transition.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "appearancesOnRoute",
+        "path": "PTH001",
+        "character": "CHR002"
+      },
+      "expect": {
+        "rows": [
+          {
+            "visit": 1,
+            "sceneId": "SC001",
+            "index": 1,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": "TR001"
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "index": 2,
+            "presence": [
+              "on_screen"
+            ],
+            "takenTransition": "TR003"
+          },
+          {
+            "visit": 4,
+            "sceneId": "SC002",
+            "index": 1,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "f6-1c-order-of-the-scene",
+      "layer": "normalize",
+      "says": "A scene presents its characters in the order in which it writes them, also when that is not the order of their identifiers.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/3/appearances/-",
+              "value": {
+                "character_ref": "CHR001",
+                "presence": [
+                  "heard"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "scene",
+        "scene": "SC004"
+      },
+      "expect": {
+        "characters": [
+          "CHR003",
+          "CHR001"
+        ]
+      }
+    },
+    {
+      "case": "f6-2-transitions-are-a-set",
+      "layer": "normalize",
+      "says": "TR003, TR002 and TR002, TR003 are the same address. The read model holds the sorted form.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/0/appearances/2/on_transitions",
+              "value": [
+                "TR003",
+                "TR002"
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "scene",
+        "scene": "SC001"
+      },
+      "expect": {
+        "onTransitions": [
+          null,
+          [
+            "TR001"
+          ],
+          [
+            "TR002",
+            "TR003"
+          ],
+          null
+        ]
+      }
+    },
+    {
+      "case": "f6-3-repeated-visits",
+      "layer": "normalize",
+      "says": "The path visits SC001 first and third. The number of a visit is its place on the route, so the two visits are 1 and 3.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "appearancesOnRoute",
+        "path": "PTH001",
+        "character": "CHR003"
+      },
+      "expect": {
+        "rows": [
+          {
+            "visit": 1,
+            "sceneId": "SC001",
+            "index": 3,
+            "presence": [
+              "in_story_off_stage"
+            ],
+            "takenTransition": null
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "index": 3,
+            "presence": [
+              "in_story_off_stage"
+            ],
+            "takenTransition": null
+          },
+          {
+            "visit": 5,
+            "sceneId": "SC004",
+            "index": 0,
+            "presence": [
+              "mentioned"
+            ],
+            "takenTransition": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "f6-3b-scene-that-leads-to-itself",
+      "layer": "normalize",
+      "says": "A move from a scene to itself is a departure and no arrival, so its entry gives one row, on the visit that it ends.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/graph/transitions/-",
+              "value": {
+                "id": "TR005",
+                "from": "SC001",
+                "to": "SC001",
+                "kind": "choice",
+                "label": "Listen again"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/graph/paths/0/transitions",
+              "value": [
+                "TR005",
+                "TR002",
+                "TR004"
+              ]
+            },
+            {
+              "op": "replace",
+              "path": "/scenes/0/appearances/1/on_transitions",
+              "value": [
+                "TR005"
+              ]
+            }
+          ]
+        },
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/script/record_overlays"
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "appearancesOnRoute",
+        "path": "PTH001",
+        "character": "CHR002"
+      },
+      "expect": {
+        "rows": [
+          {
+            "visit": 1,
+            "sceneId": "SC001",
+            "index": 1,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": "TR005"
+          },
+          {
+            "visit": 2,
+            "sceneId": "SC001",
+            "index": 2,
+            "presence": [
+              "on_screen"
+            ],
+            "takenTransition": "TR002"
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC002",
+            "index": 1,
+            "presence": [
+              "heard"
+            ],
+            "takenTransition": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "f6-4-strongest-presence",
+      "layer": "normalize",
+      "says": "The list keeps its order. The strongest value is found by rank, not by place.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/2/appearances/0/presence",
+              "value": [
+                "mentioned",
+                "in_story_off_stage",
+                "heard"
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "scene",
+        "scene": "SC002"
+      },
+      "expect": {
+        "presence": [
+          [
+            "mentioned",
+            "in_story_off_stage",
+            "heard"
+          ],
+          [
+            "heard"
+          ]
+        ],
+        "strongest": [
+          "heard",
+          "heard"
+        ]
+      }
+    },
+    {
+      "case": "f6-5a-entrance-inside-a-list",
+      "layer": "normalize",
+      "says": "A character who is first heard and then seen enters in that scene.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/0/appearances/0/presence",
+              "value": [
+                "heard"
+              ]
+            },
+            {
+              "op": "replace",
+              "path": "/scenes/1/appearances/0/presence",
+              "value": [
+                "mentioned"
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "firstEntrance",
+        "path": "PTH001",
+        "character": "CHR001"
+      },
+      "expect": {
+        "entrance": {
+          "sceneId": "SC002",
+          "visit": 4,
+          "takenTransition": null
+        }
+      }
+    },
+    {
+      "case": "f6-5b-entrance-on-a-later-visit",
+      "layer": "normalize",
+      "says": "CHR002 is heard on the first visit of SC001 and seen on the second.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "firstEntrance",
+        "path": "PTH001",
+        "character": "CHR002"
+      },
+      "expect": {
+        "entrance": {
+          "sceneId": "SC001",
+          "visit": 3,
+          "takenTransition": "TR003"
+        }
+      }
+    },
+    {
+      "case": "f6-5c-no-entrance",
+      "layer": "normalize",
+      "says": "A character who is never on_screen has no entrance. An event that requires the character changes nothing.",
+      "base": "story-1.9.0",
+      "files": {
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/story_events/0/required_characters",
+              "value": [
+                "CHR003"
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "firstEntrance",
+        "path": "PTH001",
+        "character": "CHR003"
+      },
+      "expect": {
+        "entrance": null
+      }
+    },
+    {
+      "case": "f6-5d-entrance-without-a-route",
+      "layer": "normalize",
+      "says": "Without a route the first written appearance counts, in the order of the scenes, also when it names transitions.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "firstEntrance",
+        "path": null,
+        "character": "CHR002"
+      },
+      "expect": {
+        "entrance": {
+          "sceneId": "SC001",
+          "visit": null,
+          "takenTransition": null
+        }
+      }
+    },
+    {
+      "case": "f6-5e-entrance-on-a-linear-reading",
+      "layer": "normalize",
+      "says": "A reading from the first scene to the last takes no transition, so an entry that names one does not hold.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "firstEntrance",
+        "path": "linear",
+        "character": "CHR002"
+      },
+      "expect": {
+        "entrance": null
+      }
+    },
+    {
+      "case": "f6-5f-written-order-without-a-route",
+      "layer": "normalize",
+      "says": "Without a route, appearances follow the written list documents.scenes.scenes even when an older model's sequence orders scenes differently.",
+      "base": "story-1.8.15",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes",
+              "value": [
+                {
+                  "id": "SC002",
+                  "title": "The window at dawn",
+                  "role": "payoff",
+                  "timebox": {
+                    "target": 5
+                  },
+                  "covers": {
+                    "goals": [
+                      "G001"
+                    ]
+                  },
+                  "sequence": {
+                    "prev": "SC001"
+                  }
+                },
+                {
+                  "id": "SC001",
+                  "title": "The stopped clock",
+                  "role": "hook",
+                  "timebox": {
+                    "target": 5
+                  },
+                  "covers": {
+                    "claims": [
+                      "CLM001"
+                    ]
+                  },
+                  "sequence": {
+                    "next": "SC002"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/characters/0/appearances",
+              "value": [
+                {
+                  "scene": "SC001",
+                  "presence": "on_screen"
+                },
+                {
+                  "scene": "SC002",
+                  "presence": "on_screen"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "firstEntrance",
+        "path": null,
+        "character": "CHR001"
+      },
+      "expect": {
+        "entrance": {
+          "sceneId": "SC002",
+          "visit": null,
+          "takenTransition": null
+        }
+      }
+    },
+    {
+      "case": "f6-6a-counts-without-a-route",
+      "layer": "normalize",
+      "says": "Without a route each written entry counts once.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "presenceCounts",
+        "character": "CHR003",
+        "path": null
+      },
+      "expect": {
+        "counts": {
+          "distinctSceneCount": 2,
+          "totalAppearances": 2,
+          "onScreenCount": 0,
+          "heardCount": 0,
+          "inStoryOffStageCount": 1,
+          "mentionedCount": 1
+        }
+      }
+    },
+    {
+      "case": "f6-6b-counts-on-a-route",
+      "layer": "normalize",
+      "says": "On the path SC001 is visited twice: one scene more, two appearances more.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "presenceCounts",
+        "character": "CHR003",
+        "path": "PTH001"
+      },
+      "expect": {
+        "counts": {
+          "distinctSceneCount": 2,
+          "totalAppearances": 3,
+          "onScreenCount": 0,
+          "heardCount": 0,
+          "inStoryOffStageCount": 1,
+          "mentionedCount": 1
+        }
+      }
+    },
+    {
+      "case": "f6-6c-one-scene-in-two-ranks",
+      "layer": "normalize",
+      "says": "CHR002 is heard and seen in SC001, so the scene counts in both ranks and once among the scenes.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "presenceCounts",
+        "character": "CHR002",
+        "path": null
+      },
+      "expect": {
+        "counts": {
+          "distinctSceneCount": 2,
+          "totalAppearances": 3,
+          "onScreenCount": 1,
+          "heardCount": 2,
+          "inStoryOffStageCount": 0,
+          "mentionedCount": 0
+        }
+      }
+    },
+    {
+      "case": "film-with-a-voice",
+      "layer": "normalize",
+      "says": "A film with a voice has a speaker.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/film",
+              "value": {
+                "voice": {
+                  "source": "recorded"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": false
+      }
+    },
+    {
+      "case": "length-of-a-part",
+      "layer": "normalize",
+      "says": "A visit that plays one segment lasts as long as that segment.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC001",
+        "played_segments": [
+          "SEG002"
+        ]
+      },
+      "expect": {
+        "durationMs": 7500,
+        "partial": true
+      }
+    },
+    {
+      "case": "length-of-a-scene-without-segments",
+      "layer": "normalize",
+      "says": "An empty list says nothing about a scene that has no segments. The visit is whole.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/2/duration_seconds",
+              "value": 12
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC002",
+        "played_segments": []
+      },
+      "expect": {
+        "durationMs": 12000,
+        "partial": false
+      }
+    },
+    {
+      "case": "length-of-a-timed-part",
+      "layer": "normalize",
+      "says": "A part whose segments are all timed has a length, although the scene writes another.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC003",
+        "played_segments": [
+          "SEG003"
+        ]
+      },
+      "expect": {
+        "durationMs": 10000,
+        "partial": true
+      }
+    },
+    {
+      "case": "length-of-a-whole-visit",
+      "layer": "normalize",
+      "says": "12.5 and 7.5 seconds are 20000 milliseconds.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC001",
+        "played_segments": null
+      },
+      "expect": {
+        "durationMs": 20000,
+        "partial": false
+      }
+    },
+    {
+      "case": "length-of-an-empty-part",
+      "layer": "normalize",
+      "says": "A visit that plays no segment of a scene with segments is a part without a length, not a whole visit.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC001",
+        "played_segments": []
+      },
+      "expect": {
+        "durationMs": null,
+        "partial": true
+      }
+    },
+    {
+      "case": "length-of-an-untimed-part",
+      "layer": "normalize",
+      "says": "The written number belongs to the whole scene, never to a part.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC003",
+        "played_segments": [
+          "SEG004"
+        ]
+      },
+      "expect": {
+        "durationMs": null,
+        "partial": true
+      }
+    },
+    {
+      "case": "length-unknown",
+      "layer": "normalize",
+      "says": "A timebox is a plan, not a length.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC002",
+        "played_segments": null
+      },
+      "expect": {
+        "durationMs": null,
+        "partial": false
+      }
+    },
+    {
+      "case": "length-when-every-segment-plays",
+      "layer": "normalize",
+      "says": "All segments in their order are a whole visit.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC001",
+        "played_segments": [
+          "SEG001",
+          "SEG002"
+        ]
+      },
+      "expect": {
+        "durationMs": 20000,
+        "partial": false
+      }
+    },
+    {
+      "case": "length-written",
+      "layer": "normalize",
+      "says": "One segment has no duration, so the written number counts.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "visitDuration",
+        "scene": "SC003",
+        "played_segments": null
+      },
+      "expect": {
+        "durationMs": 30000,
+        "partial": false
+      }
+    },
+    {
+      "case": "path-scenes-at-first-visit",
+      "layer": "normalize",
+      "says": "The variant with a path delivers each scene of the path at its first visit.",
+      "base": "story-1.9.0",
+      "files": {},
+      "call": {
+        "function": "variant",
+        "variant": "DLV001"
+      },
+      "expect": {
+        "sceneIds": [
+          "SC001",
+          "SC003",
+          "SC002",
+          "SC004"
+        ],
+        "sceneSource": "path"
+      }
+    },
+    {
+      "case": "path-that-does-not-connect",
+      "layer": "normalize",
+      "says": "A path whose transitions do not follow one another gives no scenes. The finding stands on the path.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/graph/paths/0/transitions",
+              "value": [
+                "TR001",
+                "TR004"
+              ]
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "variant",
+        "variant": "DLV001"
+      },
+      "expect": {
+        "sceneIds": null,
+        "sceneSource": "path"
+      }
+    },
+    {
+      "case": "played-segments-of-a-path",
+      "layer": "normalize",
+      "says": "The first visit ends after SEG001 and the third begins at SEG002. A scene without segments has an empty list.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/graph/transitions/0/from_segment",
+              "value": "SEG001"
+            },
+            {
+              "op": "add",
+              "path": "/graph/transitions/2/to_segment",
+              "value": "SEG002"
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "playedVisits",
+        "path": "PTH001"
+      },
+      "expect": {
+        "visits": [
+          {
+            "visit": 1,
+            "sceneId": "SC001",
+            "arrival": null,
+            "departure": "TR001",
+            "entrySegment": null,
+            "playedSegments": [
+              "SEG001"
+            ]
+          },
+          {
+            "visit": 2,
+            "sceneId": "SC003",
+            "arrival": "TR001",
+            "departure": "TR003",
+            "entrySegment": null,
+            "playedSegments": [
+              "SEG003",
+              "SEG004"
+            ]
+          },
+          {
+            "visit": 3,
+            "sceneId": "SC001",
+            "arrival": "TR003",
+            "departure": "TR002",
+            "entrySegment": "SEG002",
+            "playedSegments": [
+              "SEG002"
+            ]
+          },
+          {
+            "visit": 4,
+            "sceneId": "SC002",
+            "arrival": "TR002",
+            "departure": "TR004",
+            "entrySegment": null,
+            "playedSegments": []
+          },
+          {
+            "visit": 5,
+            "sceneId": "SC004",
+            "arrival": "TR004",
+            "departure": null,
+            "entrySegment": null,
+            "playedSegments": []
+          }
+        ]
+      }
+    },
+    {
+      "case": "posts-need-no-speaker",
+      "layer": "normalize",
+      "says": "A post is read.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/posts",
+              "value": {
+                "channel": "linkedin"
+              }
+            },
+            {
+              "op": "remove",
+              "path": "/variants/1/duration_minutes"
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": true
+      }
+    },
+    {
+      "case": "shot-scene-from-lines",
+      "layer": "normalize",
+      "says": "SH002 belongs to the scene of its two lines.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/film.yaml": {
+          "copy": "documents/film.yaml"
+        }
+      },
+      "call": {
+        "function": "shots"
+      },
+      "expect": {
+        "shots": {
+          "SH001": {
+            "sceneId": "SC001",
+            "sceneSource": "written",
+            "lineIds": []
+          },
+          "SH002": {
+            "sceneId": "SC001",
+            "sceneSource": "spans",
+            "lineIds": [
+              "LN001",
+              "LN002"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "voiceless-film",
+      "layer": "normalize",
+      "says": "A film without a voice is read from the screen.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/variants/1/film",
+              "value": {
+                "voice": {
+                  "source": "none"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "call": {
+        "function": "isSpeakerIndependentDelivery",
+        "variant": "DLV002"
+      },
+      "expect": {
+        "value": true
+      }
+    }
+  ],
+  "semantic": [
+    {
+      "case": "duration-beside-an-untimed-segment",
+      "layer": "semantic",
+      "says": "SC003 has one segment without a duration, so its written number is the only source of its length.",
+      "base": "story-1.9.0",
+      "files": {},
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "duration-contradicts-the-segments",
+      "layer": "semantic",
+      "says": "The message names both numbers.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/duration_seconds",
+              "value": 25
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "calculable_value_written",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/0/duration_seconds",
+            "message": "Scene SC001 writes duration_seconds 25, but its timed screenplay segments add up to 20 seconds. Remove duration_seconds, or correct a segment."
+          }
+        ]
+      }
+    },
+    {
+      "case": "duration-repeats-the-segments",
+      "layer": "semantic",
+      "says": "The equal number is one copy too many.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/duration_seconds",
+              "value": 20
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "calculable_value_written",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/0/duration_seconds",
+            "message": "Scene SC001 writes duration_seconds 20, which its timed screenplay segments already give. Remove duration_seconds."
+          }
+        ]
+      }
+    },
+    {
+      "case": "entry-with-a-foreign-transition",
+      "layer": "semantic",
+      "says": "The transition enters or leaves the scene.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/3/appearances/0/on_transitions",
+              "value": [
+                "TR001"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "storyworld_appearance_detached_transition",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/3/appearances/0/on_transitions/0",
+            "message": "Scene SC004 limits an appearance of CHR003 to TR001 (SC001 -> SC003), which neither enters nor leaves SC004."
+          }
+        ]
+      }
+    },
+    {
+      "case": "length-from-segments",
+      "layer": "semantic",
+      "says": "Segments that all have a duration give the length.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/scenes/0/timebox"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "length-missing",
+      "layer": "semantic",
+      "says": "A timed scene has a length.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/scenes/2/timebox"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "scene_length_missing",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/2",
+            "message": "Scene SC002 has no length. Add a timebox, a duration_seconds, or a duration for every screenplay segment."
+          }
+        ]
+      }
+    },
+    {
+      "case": "one-entry-for-a-transition",
+      "layer": "semantic",
+      "says": "A transition stands in one entry of a character.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/appearances/-",
+              "value": {
+                "character_ref": "CHR002",
+                "presence": [
+                  "mentioned"
+                ],
+                "on_transitions": [
+                  "TR001"
+                ]
+              }
+            }
+          ]
+        },
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/script/record_overlays"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "storyworld_duplicate_appearance_transition",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/0/appearances/4/on_transitions/0",
+            "message": "Scene SC001 names TR001 in more than one appearance of CHR002."
+          }
+        ]
+      }
+    },
+    {
+      "case": "one-entry-for-every-visit",
+      "layer": "semantic",
+      "says": "A character has one entry without transitions in a scene.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/appearances/-",
+              "value": {
+                "character_ref": "CHR001",
+                "presence": [
+                  "mentioned"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "storyworld_duplicate_appearance_scene",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/0/appearances/4/character_ref",
+            "message": "Scene SC001 has more than one appearance of CHR001 without transitions. Keep one and list the changes of presence in it."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlay-belief-forgets-the-audience",
+      "layer": "semantic",
+      "says": "Everybody who holds the belief is part of the address.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays",
+              "value": [
+                {
+                  "target_ref": "EVT001",
+                  "false_beliefs": [
+                    {
+                      "fact_ref": "FCT001",
+                      "character_refs": [
+                        "CHR002"
+                      ],
+                      "belief": "Zegar zepsuł się na zawsze."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_overlay_item_unmatched",
+            "file": "delivery/pl-PL.script.yaml",
+            "path": "/script/record_overlays/0/false_beliefs/0",
+            "message": "EVT001 has no item in false_beliefs with fact_ref FCT001 held by CHR002."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlay-intent-of-another-character",
+      "layer": "semantic",
+      "says": "The scene holds an intention of the character.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays",
+              "value": [
+                {
+                  "target_ref": "SC001",
+                  "scene_intents": [
+                    {
+                      "character_ref": "CHR002",
+                      "objective": "Pomóc Idzie."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_overlay_item_unmatched",
+            "file": "delivery/pl-PL.script.yaml",
+            "path": "/script/record_overlays/0/scene_intents/0",
+            "message": "SC001 has no item in scene_intents with character_ref CHR002."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlay-names-one-transition-of-two",
+      "layer": "semantic",
+      "says": "A part of the set selects nothing.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays/0/appearances/0/on_transitions",
+              "value": [
+                "TR003"
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_overlay_item_unmatched",
+            "file": "delivery/pl-PL.script.yaml",
+            "path": "/script/record_overlays/0/appearances/0",
+            "message": "SC001 has no item in appearances with character_ref CHR002 and on_transitions TR003."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlay-transitions-in-any-order",
+      "layer": "semantic",
+      "says": "Transitions are compared as a set.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/scenes/0/appearances/2/note",
+              "value": "She sees him at last."
+            }
+          ]
+        },
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays",
+              "value": [
+                {
+                  "target_ref": "SC001",
+                  "appearances": [
+                    {
+                      "character_ref": "CHR002",
+                      "on_transitions": [
+                        "TR003",
+                        "TR002"
+                      ],
+                      "note": "Wreszcie go widzi."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "overlay-translates-twice",
+      "layer": "semantic",
+      "says": "One source has one translation in a language.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/script/record_overlays/0/appearances/-",
+              "value": {
+                "character_ref": "CHR002",
+                "on_transitions": [
+                  "TR001"
+                ],
+                "note": "Krzyczy ze schodów."
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_overlay_item_ambiguous",
+            "file": "delivery/pl-PL.script.yaml",
+            "path": "/script/record_overlays/0/appearances/1",
+            "message": "appearances translates SC001 with character_ref CHR002 and on_transitions TR001 twice."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlay-without-transitions",
+      "layer": "semantic",
+      "says": "Without transitions the note selects the entry for every visit, and CHR002 has none here.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/script/record_overlays/0/appearances/0/on_transitions"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "script_overlay_item_unmatched",
+            "file": "delivery/pl-PL.script.yaml",
+            "path": "/script/record_overlays/0/appearances/0",
+            "message": "SC001 has no item in appearances with character_ref CHR002 and no on_transitions."
+          }
+        ]
+      }
+    },
+    {
+      "case": "overlays-match",
+      "layer": "semantic",
+      "says": "Each translated item has exactly one source.",
+      "base": "story-1.9.0",
+      "files": {
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/script/record_overlays",
+              "value": [
+                {
+                  "target_ref": "SC001",
+                  "appearances": [
+                    {
+                      "character_ref": "CHR002",
+                      "on_transitions": [
+                        "TR001"
+                      ],
+                      "note": "Woła ze schodów."
+                    }
+                  ],
+                  "scene_intents": [
+                    {
+                      "character_ref": "CHR001",
+                      "objective": "Uruchomić zegar przed świtem.",
+                      "obstacle": "Brakuje kluczyka do nakręcania."
+                    }
+                  ]
+                },
+                {
+                  "target_ref": "EVT001",
+                  "false_beliefs": [
+                    {
+                      "fact_ref": "FCT001",
+                      "audience": true,
+                      "character_refs": [
+                        "CHR002"
+                      ],
+                      "belief": "Zegar zepsuł się na zawsze."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": []
+      }
+    },
+    {
+      "case": "shot-across-two-scenes",
+      "layer": "semantic",
+      "says": "The lines of a shot belong to one scene.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/film.yaml": {
+          "copy": "documents/film.yaml",
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/shots/1/spans/to_line_ref",
+              "value": "LN003"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "film_span_cross_scene",
+            "file": "orchestration/film.yaml",
+            "path": "/shots/1/spans",
+            "message": "Film check 3: shot SH002 spans lines of SC001 and SC003. A shot belongs to one scene. Divide the shot."
+          }
+        ]
+      }
+    },
+    {
+      "case": "shot-backwards",
+      "layer": "semantic",
+      "says": "A span runs forward.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/film.yaml": {
+          "copy": "documents/film.yaml",
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/shots/1/spans",
+              "value": {
+                "from_line_ref": "LN002",
+                "to_line_ref": "LN001"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "film_span_backwards",
+            "file": "orchestration/film.yaml",
+            "path": "/shots/1/spans",
+            "message": "Film check 3: shot SH002 spans runs backwards, from_line_ref LN002 to to_line_ref LN001"
+          }
+        ]
+      }
+    },
+    {
+      "case": "shot-names-unknown-line",
+      "layer": "semantic",
+      "says": "The film holds the line.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/film.yaml": {
+          "copy": "documents/film.yaml",
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/shots/1/spans",
+              "value": {
+                "from_line_ref": "LN009"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "missing_reference",
+            "file": "orchestration/film.yaml",
+            "path": "/shots/1/spans/from_line_ref",
+            "message": "orchestration/film.yaml /shots/1/spans/from_line_ref: Shot SH002 names unknown line LN009. Correct the ID or add the line."
+          }
+        ]
+      }
+    },
+    {
+      "case": "transitions-without-a-graph",
+      "layer": "semantic",
+      "says": "Only a branching story has transitions.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/graph"
+            },
+            {
+              "op": "replace",
+              "path": "/version",
+              "value": "1.0.0"
+            },
+            {
+              "op": "remove",
+              "path": "/scenes/0/appearances/2"
+            }
+          ]
+        },
+        "delivery/variants.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/variants/0"
+            }
+          ]
+        },
+        "delivery/pl-PL.script.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/script/record_overlays"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "storyworld_appearance_on_transitions_requires_graph",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/0/appearances/1/on_transitions",
+            "message": "Scene SC001 limits an appearance of CHR002 to transitions, but the scenes document declares no story graph."
+          }
+        ]
+      }
+    },
+    {
+      "case": "two-slide-sources",
+      "layer": "semantic",
+      "says": "A deck comes from the scenes or from a slide file.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "add",
+              "path": "/deck_projection",
+              "value": {}
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "slide_source_conflict",
+            "file": "narrative.yaml",
+            "path": "slides",
+            "message": "deck_projection competes with narrative.yaml:slides."
+          }
+        ]
+      }
+    },
+    {
+      "case": "unknown-character",
+      "layer": "semantic",
+      "says": "The storyworld holds the character.",
+      "base": "story-1.9.0",
+      "files": {
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/scenes/3/appearances/0/character_ref",
+              "value": "CHR009"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "missing_reference",
+            "file": "orchestration/scenes.yaml",
+            "path": "/scenes/3/appearances/0/character_ref",
+            "message": "orchestration/scenes.yaml /scenes/3/appearances/0/character_ref: Scene SC004 names unknown character CHR009. Correct the ID or add the character."
+          }
+        ]
+      }
+    }
+  ],
+  "unpinned": [
+    {
+      "case": "newer-model-pinned-to-an-older-release",
+      "layer": "unpinned",
+      "says": "The pin decides, never the shape.",
+      "base": "story-1.9.0",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "replace",
+              "path": "/schemaVersion",
+              "value": "1.8.15"
+            }
+          ]
+        }
+      },
+      "surface": "every",
+      "expect": {
+        "valid": false,
+        "read_as": "1.8.15"
+      }
+    },
+    {
+      "case": "newer-model",
+      "layer": "unpinned",
+      "says": "The model is read as 1.9.0 and gets one finding for the missing release.",
+      "base": "story-1.9.0",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/schemaVersion"
+            }
+          ]
+        }
+      },
+      "surface": "every",
+      "expect": {
+        "valid": false,
+        "findings": [
+          {
+            "code": "schema_version_missing",
+            "severity": "error",
+            "file": "narrative.yaml",
+            "path": "/schemaVersion"
+          }
+        ],
+        "message": "narrative.yaml has no schemaVersion, and its files follow release 1.9.0. Write schemaVersion: \"1.9.0\"."
+      }
+    },
+    {
+      "case": "older-model-with-pinned-fields",
+      "layer": "unpinned",
+      "says": "Older models without a pin keep the findings that these fields give today.",
+      "base": "story-1.8.15",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/schemaVersion"
+            }
+          ]
+        }
+      },
+      "surface": "every",
+      "expect": {
+        "valid": false,
+        "findings_as_in": "1.8.15",
+        "notices": [
+          {
+            "code": "schema_version_missing",
+            "file": "narrative.yaml",
+            "path": "/schemaVersion"
+          }
+        ],
+        "message": "narrative.yaml has no schemaVersion, and its planes list files as releases up to 1.8.15 do. Write schemaVersion: \"1.8.15\" to keep the model as it is, or run schema-update --from 1.8.15 --to 1.9.0 to bring it to 1.9.0."
+      }
+    },
+    {
+      "case": "older-model",
+      "layer": "unpinned",
+      "says": "The model uses no field that asks for a pin, so it passes as before. The notice stands apart from the verdict.",
+      "base": "story-1.8.15",
+      "files": {
+        "narrative.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/schemaVersion"
+            }
+          ]
+        },
+        "knowledge/storyworld.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/characters/2/appearances/0"
+            },
+            {
+              "op": "remove",
+              "path": "/story_events/0/false_beliefs"
+            }
+          ]
+        },
+        "orchestration/scenes.yaml": {
+          "patch": [
+            {
+              "op": "remove",
+              "path": "/scenes/0/scene_intents"
+            }
+          ]
+        }
+      },
+      "surface": "every",
+      "expect": {
+        "valid": true,
+        "findings": [],
+        "notices": [
+          {
+            "code": "schema_version_missing",
+            "file": "narrative.yaml",
+            "path": "/schemaVersion"
+          }
+        ],
+        "message": "narrative.yaml has no schemaVersion, and its planes list files as releases up to 1.8.15 do. Write schemaVersion: \"1.8.15\" to keep the model as it is, or run schema-update --from 1.8.15 --to 1.9.0 to bring it to 1.9.0."
+      }
+    }
+  ]
+}

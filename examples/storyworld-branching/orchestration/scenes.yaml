@@ -5,30 +5,42 @@ scenes:
     title: Harbour at dawn
     role: hook
     timebox: { target: 1 }
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ mentioned ], note: Mara says only Tomas has a spare lens., character_ref: CHR002 }
   - id: SC002
     title: The storm warning
     role: setup
     timebox: { target: 1 }
-    supports_goals: [G001]
-    covers: { concepts: [C002] }
+    supports_goals: [ G001 ]
+    covers: { concepts: [ C002 ] }
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ heard ], note: "His voice on the radio.", character_ref: CHR002 }
+      - { presence: [ on_screen ], on_transitions: [ TR003 ], note: "Seen only on the cliff route, where he hands Mara the spare lens.", character_ref: CHR002 }
   - id: SC003
     title: At the lighthouse
     role: turn
     timebox: { target: 1 }
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
   - id: SC004
     title: The lamp is relit
     role: payoff
     timebox: { target: 1 }
-    covers: { concepts: [C003], claims: [CLM001] }
+    covers: { concepts: [ C003 ], claims: [ CLM001 ] }
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
+      - { presence: [ on_screen ], note: He follows Mara down from the cliff., character_ref: CHR002 }
   - id: SC005
     title: Dark harbour fallback
     role: close
     timebox: { target: 1 }
-    supports_goals: [G001]
+    supports_goals: [ G001 ]
     covers: {}
 graph:
   entry: SC001
@@ -82,6 +94,6 @@ graph:
     - { scene_id: SC002, no_input_choice: TR006, time_limit_seconds: 8, picture_ref: A008 }
     - { scene_id: SC003, after_segment: SEG001, time_limit_seconds: 8 }
   paths:
-    - { id: PTH001, name: Direct Pier, transitions: [TR001, TR002, TR005] }
-    - { id: PTH002, name: Cliff Detour, transitions: [TR001, TR003, TR004] }
+    - { id: PTH001, name: Direct Pier, transitions: [ TR001, TR002, TR005 ] }
+    - { id: PTH002, name: Cliff Detour, transitions: [ TR001, TR003, TR004 ] }
   main_path: PTH002

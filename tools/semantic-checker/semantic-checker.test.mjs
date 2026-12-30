@@ -1,6 +1,6 @@
 // @ts-check
 // Portable unit and CLI tests for the Narrative semantic checker (5 declarative + 3 custom rules).
-// Runs in both the deployed public repository and the monorepo without external fixtures.
+// Runs in both source and installed layouts without external fixtures.
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -261,7 +261,15 @@ test('lists all 23 canonical catalog rules in stable order (5 declarative + 3 cu
 
   const listCli = runCli(['--list', '--json']);
   assert.equal(listCli.status, 0, listCli.stderr);
-  assert.equal(JSON.parse(listCli.stdout).rules.length, 23);
+  assert.deepEqual(JSON.parse(listCli.stdout).rules, rules);
+  const supportedLenses = new Set([
+    'character_kinship_conflict', 'event_cause_not_real', 'scene_bearer_absent', 'story_fact_unused',
+  ]);
+  for (const rule of rules) {
+    assert.equal(rule.provider_available, rule.kind !== 'lens' || supportedLenses.has(rule.id), rule.id);
+  }
+  assert.match(runCli(['--list']).stdout, /fact_revealed_again .*provider unavailable/);
+  assert.match(runCli(['--help']).stdout, /provider availability/);
 });
 
 test('passes cleanly on connected model and reports authored entity counts (excluding internal subjects)', async (context) => {
@@ -854,6 +862,7 @@ test('handles profiles, --rules-config alias, unavailable continuity coverage, l
   const explicitFilmReport = JSON.parse(explicitFilm.stdout);
   assert.equal(explicitFilmReport.status, 'engine_error');
   assert.equal(explicitFilmReport.error.code, 'unavailable_provider');
+  assert.match(explicitFilmReport.error.message, /--profile auto.*--profile base.*--list/);
 
   const explicitLens = runCli([dir, '--lens', 'character-entrance-after-need', '--json']);
   assert.equal(explicitLens.status, 2);
@@ -1500,5 +1509,137 @@ test('story_fact_unused counts false_beliefs and dramatic_promises answer_fact_r
   assert.deepEqual(
     causeIssues.map((issue) => ({ entityId: issue.entityId, targetId: issue.targetId, severity: issue.severity, path: issue.path })),
     [{ entityId: 'EVT003', targetId: 'EVT002', severity: 'warn', path: 'story_events[2].requires_events[0]' }],
+  );
+});
+
+test('emits unpinned notice on source checks with and without --skip-preflight, unaffected by --strict, and stays silent on model.json', (context) => {
+  const dir = createFixture(context, {
+    intent: {
+      version: '1.0.0',
+      topic_statement: 'Check unpinned semantic notices cleanly.',
+      audience: { level: 'intermediate', roles: ['developer'] },
+      goals: [{ id: 'G001', statement: 'Verify notices.', priority: 'must' }],
+      constraints: { format: 'lecture', language: 'en-US', duration_minutes: 10 },
+      north_star: { statement: 'One validated model.' },
+    },
+    concepts: {
+      version: '1.0.0',
+      concepts: [{ id: 'C001', term: 'Notice', definition: 'Separate from verdict.' }],
+    },
+    claims: {
+      version: '1.0.0',
+      claims: [{
+        id: 'CLM001',
+        title: 'Notices do not fail strict mode',
+        strength: 'strong',
+        supports_goals: ['G001'],
+        key_terms: ['C001'],
+        evidence_refs: ['E001'],
+      }],
+    },
+    evidence: {
+      version: '1.0.0',
+      evidence: [{
+        id: 'E001',
+        title: 'Proof',
+        kind: 'benchmark',
+        citation: 'Verified run.',
+        backs_claims: ['CLM001'],
+      }],
+    },
+    scenes: {
+      version: '1.0.0',
+      narrative_arc: 'problem_solution',
+      scenes: [{
+        id: 'SC001',
+        title: 'Opening',
+        role: 'hook',
+        timebox: { target: 10 },
+        supports_goals: ['G001'],
+        covers: { concepts: ['C001'], claims: ['CLM001'], evidence: ['E001'] },
+      }],
+    },
+    variants: {
+      version: '1.0.0',
+      variants: [{
+        id: 'DLV001',
+        name: 'Default',
+        language: 'en-US',
+        confidentiality: 'public',
+        duration_minutes: 10,
+        scene_selection: { scene_ids: ['SC001'] },
+      }],
+    },
+  });
+  const manifestPath = path.join(dir, 'narrative.yaml');
+  const manifest = YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+  delete manifest.schemaVersion;
+  fs.writeFileSync(manifestPath, YAML.stringify(manifest), 'utf8');
+
+  const preflightStrict = runCli([dir, '--strict']);
+  assert.equal(preflightStrict.status, 0, preflightStrict.stdout + preflightStrict.stderr);
+  assert.match(preflightStrict.stdout, /^Notice: narrative\.yaml has no schemaVersion, and its planes list files as releases up to 1\.8\.15 do\./u);
+
+  const skipPreflightStrict = runCli([dir, '--skip-preflight', '--strict']);
+  assert.equal(skipPreflightStrict.status, 0, skipPreflightStrict.stdout + skipPreflightStrict.stderr);
+  assert.match(skipPreflightStrict.stderr, /Notice: narrative\.yaml has no schemaVersion, and its planes list files as releases up to 1\.8\.15 do\./u);
+
+  const skipPreflightJson = runCli([dir, '--skip-preflight', '--strict', '--json']);
+  assert.equal(skipPreflightJson.status, 0, skipPreflightJson.stderr);
+  const parsed = JSON.parse(skipPreflightJson.stdout);
+  assert.equal(parsed.passed, true);
+  assert.equal(parsed.notices?.length, 1);
+  assert.equal(parsed.notices[0].code, 'schema_version_missing');
+
+  const snapshotPath = path.join(dir, 'model.json');
+  const { model } = loadAndBuildNarrativeModel(dir);
+  fs.writeFileSync(snapshotPath, `${JSON.stringify(model)}\n`, 'utf8');
+  const snapshotRun = runCli([snapshotPath, '--strict']);
+  assert.equal(snapshotRun.status, 0, snapshotRun.stdout + snapshotRun.stderr);
+  assert.equal(snapshotRun.stderr, '');
+  assert.doesNotMatch(snapshotRun.stdout, /schemaVersion/u);
+});
+
+test('1.9.0 split model exposes structure.slices, scene-owned presence in scene_bearer_absent, and path-derived variant scenes in unused-scene-in-variants', async (t) => {
+  const bundlePath = path.resolve(CHECKER_DIR, '..', 'validator', 'contract-190.cases.json');
+  const bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'narrative-semantic-190-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const [relPath, text] of Object.entries(bundle.stories['story-1.9.0-split'])) {
+    put(dir, relPath, text);
+  }
+
+  const built = loadAndBuildNarrativeModel(dir);
+  const { toNarrativeCheckableModel } = await import('./adapter.mjs');
+  const adapted = toNarrativeCheckableModel(built.model);
+  assert.deepEqual(
+    adapted.checkableModel.structure.slices.map((s) => s.id),
+    ['festival', 'workshop'],
+  );
+  const sc003 = adapted.checkableModel.entities.find((e) => e.id === 'SC003');
+  assert.deepEqual(sc003?.slices, ['workshop']);
+
+  const clean = await runNarrativeSemanticCheck(built.model, { profile: 'auto' });
+  assert.equal(
+    clean.issues.some((i) => i.ruleId === 'scene_bearer_absent'),
+    false,
+    'scene-owned appearances satisfy scene_bearer_absent on clean 1.9.0 split story',
+  );
+  assert.equal(
+    clean.issues.some((i) => i.ruleId === 'unused-scene-in-variants'),
+    false,
+    'path-derived variant scenes satisfy unused-scene-in-variants',
+  );
+
+  // Drop CHR001 appearance from SC001 -> scene_bearer_absent fires for SC001 intent
+  const scenesPath = path.join(dir, 'scenes.yaml');
+  const scenesDoc = YAML.parse(fs.readFileSync(scenesPath, 'utf8'));
+  scenesDoc.scenes[0].appearances = scenesDoc.scenes[0].appearances.filter((a) => a.character_ref !== 'CHR001');
+  fs.writeFileSync(scenesPath, YAML.stringify(scenesDoc), 'utf8');
+  const absentResult = await runNarrativeSemanticCheck(loadAndBuildNarrativeModel(dir).model, { profile: 'auto' });
+  assert.equal(
+    absentResult.issues.some((i) => i.ruleId === 'scene_bearer_absent' && i.entityId === 'SC001' && i.targetId === 'CHR001'),
+    true,
+    'removing scene-owned appearance triggers scene_bearer_absent',
   );
 });

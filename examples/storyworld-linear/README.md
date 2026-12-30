@@ -15,7 +15,7 @@ From the repository root (after `npm ci`):
 ```sh
 npm run validate -- --model examples/storyworld-linear
 npm run check:semantic -- examples/storyworld-linear
-node tools/renderer/cli.mjs examples/storyworld-linear
+node tools/renderer/index.mjs examples/storyworld-linear
 ```
 
 See the [reading outline walkthrough](../../docs/2026-11-27-author-a-reading-outline.md) and [all examples](../README.md).

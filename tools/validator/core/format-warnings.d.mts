@@ -3,12 +3,12 @@ export const NARRATIVE_FORMAT_ANNOTATIONS: Readonly<Record<string, true>>;
 
 export interface NarrativeFormatWarning {
   layer: 'schema';
-  code: 'schema_format_warning';
-  severity: 'warning';
+  code: 'schema_format_warning' | 'schema_format_invalid';
+  severity: 'warning' | 'error';
   file: string;
   path: string;
   pointerLabel: string;
-  section: 'warnings';
+  section: 'warnings' | 'schema';
   message: string;
 }
 
@@ -21,6 +21,7 @@ export type NarrativeFormatChecks = (
     push(finding: NarrativeFormatWarning): unknown;
     some(predicate: (finding: { code: string; file: string; path: string }) => boolean): boolean;
   },
+  locate?: (label: string, file: string, path: string) => { file: string; path: string },
 ) => void;
 
 export function createNarrativeFormatChecks(

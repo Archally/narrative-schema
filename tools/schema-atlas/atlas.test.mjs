@@ -47,7 +47,7 @@ test('renders a link to each plane and lists Music cue under reserved identifier
   const pages = renderAtlas(atlas);
 
   const index = pages.get(indexName);
-  assert.doesNotMatch(index, /step 02|\.shared\/|previews\/|\binventory\b/i);
+  assert.doesNotMatch(index, /step \d{2}|\.shared\/|previews\/|\binventory\b/i);
   const [active, reserved] = index.split('## Reserved identifiers');
   assert.match(active, /Character \| `CHR`/);
   assert.doesNotMatch(active, /Music cue/);
@@ -65,9 +65,12 @@ test('preserves local requiredness, conditional records, and forbidden fields', 
 
   const pages = renderAtlas(atlas);
 
-  assert.equal(fieldAt(atlas, manifest, '/properties/planes/properties/orchestration/properties/scenes').required, true);
-  assert.equal(fieldAt(atlas, manifest, '/properties/planes/properties/knowledge/properties/claims').required, false);
-  assert.equal(fieldAt(atlas, manifest, '/properties/planes/properties/knowledge/properties/storyworld').required, false);
+  const documentRequired = file => atlas.fileRows.get(`schema/${file}`).find(row => row.kind === 'document').required;
+  assert.equal(documentRequired(manifest), true);
+  assert.equal(documentRequired('intent/narrative.intent.schema.yaml'), true);
+  assert.equal(documentRequired('orchestration/narrative.scenes.schema.yaml'), true);
+  assert.equal(documentRequired('knowledge/narrative.claims.schema.yaml'), false);
+  assert.equal(documentRequired('knowledge/narrative.storyworld.schema.yaml'), false);
   assert.equal(fieldAt(atlas, sceneFile, '/$defs/deck_slide_visual/allOf/0/if/properties/kind').required, true);
   const orchestration = [...pages.values()].find(page => page.startsWith(
     `${generatedBanner}\n\n# Narrative Schema Atlas · orchestration`,
@@ -81,10 +84,12 @@ test('preserves local requiredness, conditional records, and forbidden fields', 
 test('reports local, external, and generated links with descriptions and skips identifier declarations', () => {
   const atlas = readSuite(schemaDir);
 
-  const local = fieldAt(atlas, 'knowledge/narrative.storyworld.schema.yaml', '/$defs/appearance/properties/scene');
+  const local = fieldAt(atlas, 'knowledge/narrative.storyworld.schema.yaml', '/$defs/character_relation/properties/shifts_in_scene_ref');
   const external = fieldAt(atlas, metamodel, '/$defs/external_link/properties/entity_id');
   const generated = fieldAt(atlas, 'presentation/narrative.film-ir.schema.yaml', '/$defs/render_address/properties/project');
-  const localFile = fieldAt(atlas, manifest, '/properties/planes/properties/orchestration/properties/scenes');
+  // A manifest names the slide file at its top level, or among the files of the delivery plane.
+  const slides = atlas.manifestListsFiles ? '/properties/planes/properties/delivery/properties/slides' : '/properties/slides';
+  const localFile = fieldAt(atlas, manifest, slides);
 
   assert.equal(local.linkKind, 'Local link');
   assert.match(local.description, /scene/i);

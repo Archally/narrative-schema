@@ -412,6 +412,9 @@ script:
       idea: "Wilk naśladuje głos dziewczynki, dostaje się do domu, zjada babcię i czeka w jej łóżku."
     - target_ref: SC007
       idea: "Dziewczynka bierze obcy głos za głos chorej babci i otwiera drzwi zgodnie z poleceniem ukrytego wilka."
+      appearances:
+        - note: Przemawia do dziewczynki przez zamknięte drzwi.
+          character_ref: CHR004
     - target_ref: SC008
       idea: "Dziewczynka kładzie się obok wilka, pyta o jego wygląd i zostaje zjedzona."
     - target_ref: SC009
@@ -422,6 +425,9 @@ script:
       idea: "Dziewczynka wchodzi przez otwarte drzwi, odsuwa zasłony i dopytuje o wygląd babci. Wilk ją połyka."
     - target_ref: SC012
       idea: "Przechodzący myśliwy słyszy chrapanie wilka i zatrzymuje się, by sprawdzić, co się stało."
+      appearances:
+        - note: Głośno chrapie w domku, zanim wejdzie myśliwy.
+          character_ref: CHR004
     - target_ref: SC013
       idea: "Myśliwy rozcina wilka i wydobywa dziewczynkę oraz babcię żywe."
       tension_basis: Myśliwy rozcina brzuch wilka, choć jeszcze nie wie, czy dziewczynka i babcia żyją.
@@ -429,6 +435,9 @@ script:
       idea: "Dziewczynka przynosi kamienie, którymi wypełniają brzuch wilka. Wilk pada martwy, gdy próbuje uciec."
     - target_ref: SC015
       idea: "Myśliwy zabiera skórę, babcia je i pije, a dziewczynka postanawia posłuchać mamy."
+      appearances:
+        - note: Dziewczynka przypomina sobie przestrogę mamy.
+          character_ref: CHR003
     - target_ref: SC016
       idea: "Perrault zwraca się do młodych czytelników i ostrzega, że najłagodniejsze z pozoru wilki są najgroźniejsze."
     - target_ref: SC017
@@ -469,7 +478,7 @@ script:
       idea: "Zachowaj te same sceny i źródła. Przygotuj slajdy i notatki dla każdej publiczności w jej języku."
     - target_ref: CHR001
       summary: "Dziewczynka odwiedza chorą babcię. U Grimmów nosi przydomek Czerwony Kapturek."
-      traits: [ufna i ciekawska, obowiązkowa]
+      traits: [ ufna i ciekawska, obowiązkowa ]
       stated_goals:
         - Zanieść jedzenie chorej babci.
       hidden_goals:
@@ -482,7 +491,7 @@ script:
         end_state: Po ocaleniu postanawia posłuchać przestrogi mamy.
     - target_ref: CHR002
       summary: "Jej podarunek daje dziewczynce przydomek, a jej choroba jest powodem odwiedzin."
-      traits: [czuła, słabowita]
+      traits: [ czuła, słabowita ]
       stated_goals:
         - Nabierać sił dzięki jedzeniu przyniesionemu z domu.
       hidden_goals:
@@ -492,7 +501,7 @@ script:
       vulnerability: Jest przykuta do łóżka w domku na uboczu.
     - target_ref: CHR003
       summary: "Prosi córkę, żeby odwiedziła babcię."
-      traits: [troskliwa, ostrożna]
+      traits: [ troskliwa, ostrożna ]
       stated_goals:
         - Dopilnować, żeby jedzenie bezpiecznie dotarło do jej chorej mamy.
       hidden_goals:
@@ -502,12 +511,9 @@ script:
       vulnerability: Gdy córka wyjdzie z domu, mama nie może jej ani obserwować, ani pomóc.
       steadfast:
         state: Wierzy, że córka jest najbezpieczniejsza, kiedy trzyma się ścieżki.
-      appearances:
-        - scene: SC015
-          note: Dziewczynka przypomina sobie przestrogę mamy.
     - target_ref: CHR004
       summary: "Dwa razy podaje się za kogoś innego, by zbliżyć się do swoich ofiar."
-      traits: [wyrachowany, przekonujący, cierpliwy]
+      traits: [ wyrachowany, przekonujący, cierpliwy ]
       stated_goals:
         - Uprzejmie przywitać dziewczynkę i zaproponować jej miły objazd lub wyścig.
       hidden_goals:
@@ -515,14 +521,9 @@ script:
       # stakes intentionally omitted so CHR004 exercises authored en-US fallback tagging in SOL regression tests.
       flaw: Zbyt duża pewność siebie sprawia, że po uczcie w wersji Grimmów zasypia i głośno chrapie.
       vulnerability: Narażony zawsze, gdy w pobliżu są uzbrojeni drwale albo myśliwy.
-      appearances:
-        - scene: SC007
-          note: Przemawia do dziewczynki przez zamknięte drzwi.
-        - scene: SC012
-          note: Głośno chrapie w domku, zanim wejdzie myśliwy.
     - target_ref: CHR005
       summary: "Sprawdza, skąd dobiega chrapanie, i ratuje obie bohaterki w wersji Grimmów."
-      traits: [spostrzegawczy, zdecydowany, opanowany]
+      traits: [ spostrzegawczy, zdecydowany, opanowany ]
       stated_goals:
         - Sprawdzić, czy starsza kobieta w domku potrzebuje pomocy.
       hidden_goals:
@@ -532,13 +533,13 @@ script:
       vulnerability: W jednej chwili musi ocenić, czy babcia jeszcze żyje.
     - target_ref: CHR006
       summary: "Ich obecność powstrzymuje wilka przed pierwszym atakiem w wersji Perraulta."
-      traits: [zrównoważeni, czujni]
+      traits: [ zrównoważeni, czujni ]
       stated_goals:
         - Rąbać drewno na leśnej polanie.
       stakes: Porządek i bezpieczeństwo wzdłuż uczęszczanego odcinka drogi.
     - target_ref: CHR007
       summary: "Przedstawia dziewczynkę i wygłasza końcowy morał Perraulta."
-      traits: [spostrzegawczy, ostrzegający]
+      traits: [ spostrzegawczy, ostrzegający ]
       stated_goals:
         - Wprowadzić w baśń i ostrzec słuchaczy przed uprzejmymi drapieżcami.
       stakes: Czy młodzi słuchacze rozpoznają łagodne pozory, zanim pojawi się niebezpieczeństwo.
@@ -644,7 +645,7 @@ script:
       age_text: dziewczynka
       grammatical_agreement: { gender: feminine, number: singular }
       basis: Baśń przedstawia ją jako małą dziewczynkę.
-      evidence: [E003, E004]
+      evidence: [ E003, E004 ]
     - { character_ref: CHR002, grammatical_agreement: { gender: feminine, number: singular } }
     - { character_ref: CHR003, grammatical_agreement: { gender: feminine, number: singular } }
     - { character_ref: CHR004, grammatical_agreement: { gender: masculine, number: singular, animacy: animate } }

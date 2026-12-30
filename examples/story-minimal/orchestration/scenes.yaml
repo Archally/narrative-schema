@@ -7,8 +7,12 @@ scenes:
     idea: Mira folds a sheet of paper into a boat.
     role: setup
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }
   - id: SC002
     title: The launch
     idea: Mira sets the boat on a rain puddle and watches it float.
     role: payoff
     covers: {}
+    appearances:
+      - { presence: [ on_screen ], character_ref: CHR001 }

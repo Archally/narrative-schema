@@ -5,7 +5,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
+import { linkFinding, manifestFindingForFile, readNarrativeSource190 } from './reader-190.mjs';
+import {
+  NARRATIVE_HISTORICAL_MAX_RELEASE,
+  NARRATIVE_SCHEMA_VERSION_MISSING_CODE,
+  NARRATIVE_UNPINNED_1_9_FINDING_MESSAGE,
+  NARRATIVE_UNPINNED_LEGACY_NOTICE_MESSAGE,
+  isHistoricalNarrativeRelease,
+  manifestHasLegacyPlanes,
+  selectNarrativeRelease,
+} from './release-selection.mjs';
 import { storyPointerRequired } from './story-release.mjs';
+
+export {
+  NARRATIVE_HISTORICAL_MAX_RELEASE,
+  NARRATIVE_SCHEMA_VERSION_MISSING_CODE,
+  NARRATIVE_UNPINNED_1_9_FINDING_MESSAGE,
+  NARRATIVE_UNPINNED_LEGACY_NOTICE_MESSAGE,
+  isHistoricalNarrativeRelease,
+  manifestHasLegacyPlanes,
+  selectNarrativeRelease,
+};
 
 export const NARRATIVE_ROOT_SCHEMA_URN = 'urn:narrative:talk:1.0.0';
 export const NARRATIVE_SCENES_SCHEMA_URN_V1 = 'urn:narrative:scenes:1.0.0';
@@ -78,12 +98,30 @@ function toPosix(filePath) {
  */
 export function resolveManifestPath(inputPath) {
   const absolute = path.resolve(inputPath);
-  if (!fs.existsSync(absolute)) {
+  const stat = fs.lstatSync(absolute, { throwIfNoEntry: false });
+  if (!stat) {
     throw new NarrativeReadError('root_not_found', `Narrative path not found: ${absolute}`, absolute);
   }
-  const stat = fs.statSync(absolute);
-  const manifestPath = stat.isDirectory() ? path.join(absolute, 'narrative.yaml') : absolute;
-  if (!fs.existsSync(manifestPath)) {
+
+  let isDirectory = stat.isDirectory();
+  if (stat.isSymbolicLink()) {
+    // Preserve directory inputs reached through a link without statting a linked manifest.
+    // readlink examines the link itself. lstat on the resolved path can identify a directory chain.
+    let targetPath = absolute;
+    const visited = new Set();
+    while (!visited.has(targetPath)) {
+      visited.add(targetPath);
+      targetPath = path.resolve(path.dirname(targetPath), fs.readlinkSync(targetPath));
+      const target = fs.lstatSync(targetPath, { throwIfNoEntry: false });
+      if (!target?.isSymbolicLink()) {
+        isDirectory = target?.isDirectory() ?? false;
+        break;
+      }
+    }
+  }
+
+  const manifestPath = isDirectory ? path.join(absolute, 'narrative.yaml') : absolute;
+  if (isDirectory && !fs.lstatSync(manifestPath, { throwIfNoEntry: false })) {
     throw new NarrativeReadError(
       'manifest_not_found',
       `Narrative manifest not found: ${manifestPath}`,
@@ -472,20 +510,34 @@ function readPointerEntry(spec, rawValue, rootDir, manifestFile, diagnostics, in
 }
 
 /**
- * Read a Narrative manifest and all explicitly declared plane pointer files.
- * Built presentation files (for example `build/presentation.yaml`) are never added to the pointer list.
+ * Read a Narrative manifest and its model files.
+ * Release 1.9.0 models (or unpinned manifests without `planes`) are discovered from disk via
+ * `discovery-190.mjs`. Models up to 1.8.15 follow declared `planes` pointers unchanged.
  *
  * @param {string} inputPath - Directory containing `narrative.yaml` or direct path to manifest file.
+ * @param {string} [sourceReleaseWhenUnpinned] - Release supplied by the caller for a manifest without a declaration.
  */
-export function readNarrativeSource(inputPath) {
+export function readNarrativeSource(inputPath, sourceReleaseWhenUnpinned) {
   const manifestPath = resolveManifestPath(inputPath);
   const rootDir = path.dirname(manifestPath);
   const manifestFile = toPosix(path.relative(rootDir, manifestPath)) || path.basename(manifestPath);
 
+  const linked = fs.lstatSync(manifestPath, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+  const read190 = (rawManifest, root, releaseSelection, refusal = null) => readNarrativeSource190({
+    manifestPath, rootDir, manifestFile, rawManifest, root, releaseSelection, refusal,
+    rootSchemaUrn: NARRATIVE_ROOT_SCHEMA_URN,
+    singleSpecs: SINGLE_POINTER_SPECS,
+    postScriptsSpecs: POST_SCRIPTS_POINTER_SPECS,
+    resolveScenesSchemaUrn,
+  });
+  const refuseLinked = () => read190('', {}, selectNarrativeRelease({ schemaVersion: '1.9.0' }, manifestFile), linkFinding(manifestFile));
+
+  // A linked manifest needs a release probe because historical manifests may be opened through a link.
   let rawManifest;
   try {
     rawManifest = fs.readFileSync(manifestPath, 'utf8');
   } catch (error) {
+    if (linked) return refuseLinked();
     const reason = error instanceof Error ? error.message : String(error);
     throw new NarrativeReadError(
       'manifest_read_error',
@@ -498,6 +550,7 @@ export function readNarrativeSource(inputPath) {
   try {
     root = YAML.parse(rawManifest);
   } catch (error) {
+    if (linked) return refuseLinked();
     const reason = error instanceof Error ? error.message : String(error);
     throw new NarrativeReadError(
       'manifest_parse_error',
@@ -507,11 +560,24 @@ export function readNarrativeSource(inputPath) {
   }
 
   if (!isRecord(root)) {
+    if (linked) return refuseLinked();
     throw new NarrativeReadError(
       'manifest_invalid',
       `Invalid narrative manifest ${manifestPath}: expected a YAML object`,
       manifestPath,
     );
+  }
+
+  if (root.schemaVersion === undefined && sourceReleaseWhenUnpinned !== undefined) {
+    root.schemaVersion = sourceReleaseWhenUnpinned;
+  }
+  const releaseSelection = selectNarrativeRelease(root, manifestFile);
+  if (releaseSelection.schemaTarget === '1.9.0') {
+    if (linked) return refuseLinked();
+    const { missingReleaseFinding } = releaseSelection;
+    return read190(rawManifest, root, missingReleaseFinding && manifestFile !== 'narrative.yaml'
+      ? { ...releaseSelection, missingReleaseFinding: manifestFindingForFile(missingReleaseFinding, manifestFile) }
+      : releaseSelection);
   }
 
   const release = root.schemaVersion;

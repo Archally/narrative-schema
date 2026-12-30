@@ -3,21 +3,15 @@
 This guide shows a minimal untimed reading outline with four files under `.narrative/v1/`: a root
 manifest, audience intent, a storyworld with one character and one event, and two scenes. Run
 `npm run doc-snippets` from the package root to validate these named YAML blocks against
-`schema/v1.8`.
+`schema/v1.9`.
 
 #### `.narrative/v1/narrative.yaml`
 
 ```yaml
 version: "1.0.0"
-schemaVersion: "1.8.15"
+schemaVersion: "1.9.0"
 id: N001
 name: The Brass Bell
-planes:
-  intent: { folder: intent, intent: intent/intent.yaml }
-  knowledge: { folder: knowledge, storyworld: knowledge/storyworld.yaml }
-  orchestration: { folder: orchestration, scenes: orchestration/scenes.yaml }
-  delivery: { folder: delivery }
-  assurance: { folder: assurance }
 ```
 
 #### `.narrative/v1/intent/intent.yaml`
@@ -39,9 +33,6 @@ version: "1.0.0"
 characters:
   - id: CHR001
     name: Nora
-    appearances:
-      - { scene: SC001, presence: on_screen }
-      - { scene: SC002, presence: on_screen }
 story_events:
   - id: EVT001
     title: Nora rings the repaired bell
@@ -61,22 +52,20 @@ scenes:
     idea: Nora inspects a hairline crack along the rim of the harbor bell.
     role: setup
     covers: {}
+    appearances:
+      - { character_ref: CHR001, presence: [on_screen] }
   - id: SC002
     title: The signal
     idea: Nora rings the mended bell as fog rolls across the pier.
     role: payoff
     covers: {}
+    appearances:
+      - { character_ref: CHR001, presence: [on_screen] }
 ```
 
-## Optional fragment: adding a second character
+Add a character to `characters` in the storyworld and an appearance to each scene where the
+reader sees or hears them. The story is ready for its first reading without a script. A strict
+semantic check can flag the two scenes because neither cites a goal or claim. Those warnings
+point to possible next edits. The four-file outline passes schema validation.
 
-To track another character in `knowledge/storyworld.yaml`, add a `CHR###` entry under
-`characters`. Because the snippet below is a partial excerpt rather than a complete file, the
-snippet checker counts it as an unnamed fragment without validating it as a standalone document.
-
-```yaml
-- id: CHR002
-  name: Bram
-  appearances:
-    - { scene: SC002, presence: heard }
-```
+[Continue with split files, translations and decks](2026-12-28-author-a-narrative-1-9-0-model.md).

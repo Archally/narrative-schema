@@ -339,7 +339,7 @@ export function checkWave1Static(context) {
     if (count === 1) {
       return rawTarget;
     }
-    const loc = formatLocation(pointerLabel, yamlPath);
+    const loc = formatLocation(pointerLabel, context.authoredAddress?.(pointerLabel, file, yamlPath) ?? yamlPath);
     if (count > 1) {
       findings.push({
         layer: 'reference',
@@ -404,7 +404,7 @@ export function checkWave1Static(context) {
             path: `${basePath}.id`,
             pointerLabel: scenesLabel,
             section: 'cross',
-            message: `${scenesLabel}.${basePath}.id: duplicate dramatic promise ID '${promiseId}' (first declared at ${firstPath})`,
+            message: `${scenesLabel}.${context.authoredAddress?.(scenesLabel, scenesFile, `${basePath}.id`) ?? `${basePath}.id`}: duplicate dramatic promise ID '${promiseId}' (first declared at ${context.authoredAddress?.(scenesLabel, scenesFile, firstPath) ?? firstPath})`,
           });
         } else {
           seenPromises.set(promiseId, `${basePath}.id`);
@@ -447,7 +447,7 @@ export function checkWave1Static(context) {
             path: `${basePath}.id`,
             pointerLabel: scenesLabel,
             section: 'cross',
-            message: `${scenesLabel}.${basePath}.id: duplicate plot thread ID '${threadId}' (first declared at ${firstPath})`,
+            message: `${scenesLabel}.${context.authoredAddress?.(scenesLabel, scenesFile, `${basePath}.id`) ?? `${basePath}.id`}: duplicate plot thread ID '${threadId}' (first declared at ${context.authoredAddress?.(scenesLabel, scenesFile, firstPath) ?? firstPath})`,
           });
         } else {
           seenThreads.set(threadId, `${basePath}.id`);
@@ -487,6 +487,7 @@ export function checkWave1Static(context) {
       const coverAssetId = asNonEmptyString(rawScene.cover_asset);
       if (coverAssetId) {
         const coverPath = `${basePath}.cover_asset`;
+        const coverAddress = context.authoredAddress?.(scenesLabel, scenesFile, coverPath) ?? coverPath;
         const indexedAsset = assetsById.get(coverAssetId);
         const assetCount = countByKindAndId.get(`asset\u0000${coverAssetId}`) ?? (indexedAsset?.count ?? 0);
         if (assetCount === 0) {
@@ -499,7 +500,7 @@ export function checkWave1Static(context) {
               path: coverPath,
               pointerLabel: scenesLabel,
               section: 'cross',
-              message: `${scenesLabel}.${coverPath}: cover asset '${coverAssetId}' is not declared in ${assetsLabel}`,
+              message: `${scenesLabel}.${coverAddress}: cover asset '${coverAssetId}' is not declared in ${assetsLabel}`,
             });
           }
         } else if (assetCount > 1) {
@@ -511,7 +512,7 @@ export function checkWave1Static(context) {
             path: coverPath,
             pointerLabel: scenesLabel,
             section: 'cross',
-            message: `${scenesLabel}.${coverPath}: cover asset '${coverAssetId}' is declared ${assetCount} times in ${assetsLabel}`,
+            message: `${scenesLabel}.${coverAddress}: cover asset '${coverAssetId}' is declared ${assetCount} times in ${assetsLabel}`,
           });
         } else if (indexedAsset && isLinkOnlyPicture(indexedAsset.firstRecord)) {
           const linkPath = `assets[${indexedAsset.firstIndex}].media.source.uri`;
@@ -524,7 +525,7 @@ export function checkWave1Static(context) {
             pointerLabel: scenesLabel,
             section: 'cross',
             related: [{ file: assetsFile, path: linkPath, pointerLabel: assetsLabel }],
-            message: `${scenesLabel}.${coverPath}: cover asset '${coverAssetId}' (${assetsLabel}.${linkPath}) is a preview link; a delivery needs a local copy in the media folder`,
+            message: `${scenesLabel}.${coverAddress}: cover asset '${coverAssetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, linkPath) ?? linkPath}) is a preview link; a delivery needs a local copy in the media folder`,
           });
         } else if (indexedAsset) {
           const assetPath = `assets[${indexedAsset.firstIndex}]`;
@@ -541,7 +542,7 @@ export function checkWave1Static(context) {
               pointerLabel: scenesLabel,
               section: 'cross',
               related,
-              message: `${scenesLabel}.${coverPath}: cover asset '${coverAssetId}' at ${assetsLabel}.${relatedPath} does not resolve to an eligible picture path`,
+              message: `${scenesLabel}.${coverAddress}: cover asset '${coverAssetId}' at ${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath} does not resolve to an eligible picture path`,
             });
           } else if (pictureAvailabilityProbe) {
             const status = pictureAvailabilityProbe(candidate.uri, {
@@ -559,7 +560,7 @@ export function checkWave1Static(context) {
                 pointerLabel: scenesLabel,
                 section: 'cross',
                 related,
-                message: `${scenesLabel}.${coverPath}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${relatedPath}) has an unsafe path`,
+                message: `${scenesLabel}.${coverAddress}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) has an unsafe path`,
               });
             } else if (status === 'missing') {
               findings.push({
@@ -571,7 +572,7 @@ export function checkWave1Static(context) {
                 pointerLabel: scenesLabel,
                 section: 'warnings',
                 related,
-                message: `${scenesLabel}.${coverPath}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${relatedPath}) is unavailable`,
+                message: `${scenesLabel}.${coverAddress}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) is unavailable`,
               });
             } else if (status === 'unknown') {
               findings.push({
@@ -583,7 +584,7 @@ export function checkWave1Static(context) {
                 pointerLabel: scenesLabel,
                 section: 'info',
                 related,
-                message: `${scenesLabel}.${coverPath}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${relatedPath}) availability is unverified`,
+                message: `${scenesLabel}.${coverAddress}: cover picture '${candidate.uri}' for '${coverAssetId}' (${assetsLabel}.${context.authoredAddress?.(assetsLabel, assetsFile, relatedPath) ?? relatedPath}) availability is unverified`,
               });
             }
           }
@@ -592,7 +593,7 @@ export function checkWave1Static(context) {
 
       const sceneMs = toMilliseconds(rawScene.duration_seconds);
       const spEntry = screenplayBySceneRef.get(sceneId);
-      if (sceneMs !== null && spEntry) {
+      if (sceneMs !== null && spEntry && !context?.skipStaticDurationSumCheck) {
         const rawSegments = rows(spEntry.entry.segments).filter(isRecord);
         if (rawSegments.length > 0 && rawSegments.every((seg) => toMilliseconds(seg.duration_seconds) !== null)) {
           let segmentSumMs = 0;

@@ -11,6 +11,7 @@ import {
   NarrativeSchemaRegistryError,
   formatAjvErrors,
   loadNarrativeSchemaRegistry,
+  resolveHistoricalSchemasDir,
   resolveSchemaLocations,
 } from './core/native-schema.mjs';
 import { extractNarrativeOccurrences } from './core/occurrences.mjs';
@@ -24,6 +25,7 @@ import {
   readNarrativeSource,
   resolveManifestPath,
   resolveScenesSchemaUrn,
+  selectNarrativeRelease,
 } from './core/reader.mjs';
 import { loadValidationInputs } from './core/source-status.mjs';
 
@@ -129,6 +131,7 @@ export function parseStandaloneCliArgs(argv, defaultSchemasDir) {
   const args = {
     model: path.resolve('.narrative/v1'),
     schemas: defaultSchemasDir ? path.resolve(defaultSchemasDir) : resolveDefaultSchemasDir(),
+    schemasExplicit: false,
     compat: false,
     json: false,
     help: false,
@@ -167,6 +170,7 @@ export function parseStandaloneCliArgs(argv, defaultSchemasDir) {
         throw new Error(`Missing value for ${token}`);
       }
       args.schemas = path.resolve(value);
+      args.schemasExplicit = true;
       i += 1;
       continue;
     }
@@ -196,6 +200,12 @@ export function formatValidationReportText(report) {
 
   /** @type {string[]} */
   const lines = [];
+  if (Array.isArray(report.notices) && report.notices.length > 0) {
+    for (const notice of report.notices) {
+      lines.push(`Notice: ${notice.message}`);
+    }
+    lines.push('');
+  }
   lines.push(`Model: ${report.model_path}`);
   lines.push(`Mode: ${report.mode}`);
   lines.push('');
@@ -283,6 +293,7 @@ export function runStandaloneCli(argv = process.argv, options = {}) {
   const report = validateNarrative({
     modelPath: args.model,
     schemasPath: args.schemas,
+    explicitSchemasDir: args.schemasExplicit,
     compat: args.compat,
   });
 
@@ -316,8 +327,10 @@ export {
   loadNarrativeSchemaRegistry,
   loadValidationInputs,
   readNarrativeSource,
+  resolveHistoricalSchemasDir,
   resolveManifestPath,
   resolveScenesSchemaUrn,
   resolveSchemaLocations,
+  selectNarrativeRelease,
   validateNarrative,
 };

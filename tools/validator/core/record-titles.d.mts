@@ -131,6 +131,8 @@ export function checkRecordTitles(
   authoringLanguage: unknown,
   variants: unknown,
   variantsFile: string,
+  normalizedModel?: import('./normalize-190.mjs').NormalizedNarrativeModel | null,
+  authoredAddress?: (label: string, file: string, path: string) => string,
 ): RecordTitleFinding[];
 
 export function checkRecordOverlays(
@@ -140,4 +142,5 @@ export function checkRecordOverlays(
   },
   scripts?: readonly RecordTitleScript[],
   scenesDoc?: Record<string, unknown>,
+  options?: { sceneOwnedPresence?: boolean; authoredAddress?: (label: string, file: string, path: string) => string },
 ): RecordTitleFinding[];

@@ -1,6 +1,6 @@
 {
   "name": "@archally/narrative-schema",
-  "version": "1.8.15",
+  "version": "1.9.0",
   "description": "YAML format and conformance tools for narrative models",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Adam Walkowski",
@@ -14,7 +14,8 @@
     "node": ">=22"
   },
   "exports": {
-    "./schema/v1.8/*": "./schema/v1.8/*"
+    "./schema/v1.8/*": "./schema/v1.8/*",
+    "./schema/v1.9/*": "./schema/v1.9/*"
   },
   "files": [
     "schema/",
@@ -30,18 +31,18 @@
     "README.md"
   ],
   "scripts": {
-    "validate": "node tools/validator/cli.mjs --schemas schema/v1.8",
+    "validate": "node tools/validator/cli.mjs --schemas schema/v1.9",
     "validate:example": "npm run validate -- --model examples/public-deck",
     "build:model": "node tools/model-builder/cli.mjs",
     "next-id": "node tools/next-id/cli.mjs",
     "check:semantic": "node tools/semantic-checker/cli.mjs",
     "check:semantic:example": "npm run check:semantic -- examples/public-deck --strict",
     "schema:update": "node tools/schema-update/cli.mjs",
-    "atlas": "node tools/schema-atlas/cli.mjs generate --schemas schema/v1.8 --out docs/atlas",
-    "atlas:check": "node tools/schema-atlas/cli.mjs check --schemas schema/v1.8 --out docs/atlas",
-    "doc-snippets": "node tools/doc-snippet-validate/cli.mjs docs/minimal-model-guide.md --schemas schema/v1.8 --model-root .narrative/v1 --validator \"node tools/validator/cli.mjs --model {model} --schemas {schemas}\"",
+    "atlas": "node tools/schema-atlas/cli.mjs generate --schemas schema/v1.9 --out docs/atlas",
+    "atlas:check": "node tools/schema-atlas/cli.mjs check --schemas schema/v1.9 --out docs/atlas",
+    "doc-snippets": "node tools/doc-snippet-validate/cli.mjs docs/minimal-model-guide.md --schemas schema/v1.9 --model-root .narrative/v1 --validator \"node tools/validator/cli.mjs --model {model} --schemas {schemas}\"",
     "port:verify": "node tools/port/verify-ported.mjs",
-    "release:check": "node tools/port/release-check.mjs --expect 1.8.15",
+    "release:check": "node tools/port/release-check.mjs --expect 1.9.0",
     "test": "node --test tools/port/*.test.mjs tools/validator/*.test.mjs tools/model-builder/*.test.mjs tools/next-id/*.test.mjs tools/semantic-checker/*.test.mjs tools/renderer/*.test.mjs tools/schema-update/*.test.mjs tools/schema-atlas/*.test.mjs"
   },
   "dependencies": {

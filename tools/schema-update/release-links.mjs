@@ -12,6 +12,7 @@ function declarationOnly(from, to) {
 }
 
 const [legacy, ...later] = NARRATIVE_DISK_SUITE_RELEASES;
+export const legacyRelease = legacy;
 export const legacyLine = legacy.split('.').slice(0, 2).join('.');
 export const upgradeReleases = [legacyLine, ...later];
 
@@ -33,6 +34,7 @@ export const releaseLinks = new Map([
   ['1.8.13', declarationOnly('1.8.12', '1.8.13')],
   ['1.8.14', declarationOnly('1.8.13', '1.8.14')],
   ['1.8.15', declarationOnly('1.8.14', '1.8.15')],
+  ['1.9.0', declarationOnly('1.8.15', '1.9.0')],
 ]);
 
 /** @param {string} release */
